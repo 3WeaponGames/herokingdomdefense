@@ -408,7 +408,7 @@
             "unitId": 91128,
             "spawnId": 3,
             "count": 5,
-            "startSeconds": 0.5,
+            "startSeconds": 11,
             "intervalSeconds": 1,
             "id": "entry-4",
             "unitGroupId": "unit-group-0"
@@ -426,7 +426,7 @@
             "unitId": 91139,
             "spawnId": 1,
             "count": 2,
-            "startSeconds": 3,
+            "startSeconds": 1,
             "intervalSeconds": 1,
             "id": "entry-5"
           },
@@ -435,7 +435,7 @@
             "unitId": 91136,
             "spawnId": 2,
             "count": 1,
-            "startSeconds": 3.5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5
           },
           {
@@ -443,7 +443,7 @@
             "unitId": 91139,
             "spawnId": 8,
             "count": 1,
-            "startSeconds": 5.5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5
           },
           {
@@ -451,7 +451,7 @@
             "unitId": 91128,
             "spawnId": 3,
             "count": 4,
-            "startSeconds": 6,
+            "startSeconds": 16.5,
             "intervalSeconds": 1
           },
           {
@@ -459,7 +459,7 @@
             "unitId": 91136,
             "spawnId": 9,
             "count": 1,
-            "startSeconds": 6,
+            "startSeconds": 11,
             "intervalSeconds": 0.5
           },
           {
@@ -467,7 +467,7 @@
             "unitId": 101856,
             "spawnId": 1,
             "count": 1,
-            "startSeconds": 7,
+            "startSeconds": 5,
             "intervalSeconds": 0.5
           },
           {
@@ -483,7 +483,7 @@
             "unitId": 101856,
             "spawnId": 8,
             "count": 1,
-            "startSeconds": 7.5,
+            "startSeconds": 8,
             "intervalSeconds": 0.5
           }
         ],
@@ -522,7 +522,7 @@
             "unitId": 91128,
             "spawnId": 1,
             "count": 6,
-            "startSeconds": 0.5,
+            "startSeconds": 1,
             "intervalSeconds": 0.5,
             "id": "entry-3",
             "unitGroupId": "unit-group-1"
@@ -531,7 +531,7 @@
             "unitId": 91128,
             "spawnId": 5,
             "count": 5,
-            "startSeconds": 0.5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5,
             "id": "entry-6",
             "unitGroupId": "unit-group-1"
@@ -540,7 +540,7 @@
             "unitId": 91136,
             "spawnId": 6,
             "count": 2,
-            "startSeconds": 1.5,
+            "startSeconds": 11,
             "intervalSeconds": 0.5,
             "id": "entry-2"
           },
@@ -549,7 +549,7 @@
             "unitId": 91139,
             "spawnId": 2,
             "count": 2,
-            "startSeconds": 2,
+            "startSeconds": 6,
             "intervalSeconds": 0.5
           },
           {
@@ -557,14 +557,14 @@
             "unitId": 91136,
             "spawnId": 3,
             "count": 2,
-            "startSeconds": 2.5,
+            "startSeconds": 11,
             "intervalSeconds": 0.5
           },
           {
             "unitId": 101856,
             "spawnId": 4,
             "count": 1,
-            "startSeconds": 2.5,
+            "startSeconds": 1,
             "intervalSeconds": 0.5,
             "id": "entry-4"
           },
@@ -572,7 +572,7 @@
             "unitId": 91128,
             "spawnId": 5,
             "count": 4,
-            "startSeconds": 3.5,
+            "startSeconds": 9,
             "intervalSeconds": 0.5,
             "id": "legacy-11-0"
           },
@@ -580,7 +580,7 @@
             "unitId": 91128,
             "spawnId": 1,
             "count": 6,
-            "startSeconds": 4.5,
+            "startSeconds": 5,
             "intervalSeconds": 0.5,
             "id": "entry-9"
           },
@@ -589,7 +589,7 @@
             "unitId": 91139,
             "spawnId": 6,
             "count": 1,
-            "startSeconds": 4.5,
+            "startSeconds": 14,
             "intervalSeconds": 0.5
           },
           {
@@ -597,7 +597,7 @@
             "unitId": 101856,
             "spawnId": 2,
             "count": 1,
-            "startSeconds": 5,
+            "startSeconds": 9,
             "intervalSeconds": 0.5
           }
         ],
@@ -10352,7 +10352,7 @@
   "nextBuilding": 43,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "5a945d07eae78b32a3b1a0793763ec8c4ab115a598a3e3ba942d1fe3c104419d",
+  "sourceRevision": "3a577824c45e2196f85d0ed59d5a21d404391459adff824c077a4117ac165306",
   "templates": {
     "Map01": [
       {

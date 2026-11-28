@@ -167,9 +167,10 @@ function fadeTaskSpeaker(ui, dt) {
   }
   if (!alpha && state.taskCompletion === "fading") state.taskCompletion = "finished";
   speaker.active = showSpeaker || alpha > 0 && (state.hasTasks || state.taskCompletion === "fading");
-  var canInteract = state.hasTasks && planning && alpha > 0;
-  state.collectControl.interactable = state.closeControl.interactable = state.markerControl.interactable = canInteract;
-  state.advisorControl.interactable = canInteract;
+  state.closeControl.node.active = speaker.active;
+  var canInteract = showSpeaker && alpha > 0;
+  state.collectControl.interactable = state.hasTasks && canInteract;
+  state.closeControl.interactable = state.markerControl.interactable = state.advisorControl.interactable = canInteract;
 }
 var nativeNode = cc.Node && cc.Node.prototype, nativeScene = cc.Scene && cc.Scene.prototype;
 var nativeToLocal = nativeNode && nativeNode.convertToNodeSpaceAR;
@@ -496,11 +497,12 @@ function paintTaskBubble(task, state, opacity, tailOffset) {
   }
 }
 function paintQuestMarker(state, opacity) {
+  var complete = state.taskCompletion === "shown" || state.taskCompletion === "fading";
   var ready = state.collectButton.active;
-  var signature = (ready ? 256 : 0) + opacity;
+  var signature = (complete ? 512 : ready ? 256 : 0) + opacity;
   if (state.markerPaintSignature === signature) return;
   state.markerPaintSignature = signature;
-  var tint = ready ? cc.color(155, 240, 181) : cc.color(255, 214, 106);
+  var tint = complete || ready ? cc.color(155, 240, 181) : cc.color(255, 214, 106);
   var art = state.markerArt;
   art.clear();
   art.fillColor = cc.color(16, 23, 32, Math.round(QUEST_MARKER_ALPHA * opacity / 255));
@@ -509,6 +511,12 @@ function paintQuestMarker(state, opacity) {
   art.circle(0, 0, state.questMarker.width / 2 - 1.5);
   art.fill();
   art.stroke();
+  state.markerGlyph.node.active = !complete;
+  if (complete) {
+    art.lineWidth = 4;
+    art.moveTo(-9, 0); art.lineTo(-3, -6); art.lineTo(10, 7); art.stroke();
+    return;
+  }
   state.markerGlyph.string = ready ? "?" : "!";
   state.markerGlyph.node.color = tint;
   state.markerGlyph.node.opacity = opacity;
@@ -579,7 +587,7 @@ function updateTasks(ui, task, current) {
     component(state.taskName, cc.Label).string = task.index < task.list.length ?
       "[[loc:battle.task.complete]]" : "[[loc:battle.tasks.complete]]";
   }
-  state.hasTasks = state.closeControl.node.active = current;
+  state.hasTasks = current;
   var readyIndex = state.hasTasks && task.stage == 1 ? task.index : null;
   // Open once per ready reward so a manual close survives later HUD refreshes.
   if (readyIndex !== null && readyIndex !== state.readyTaskIndex) state.popupClosed = false;

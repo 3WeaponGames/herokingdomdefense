@@ -408,7 +408,7 @@
             "unitId": 100807,
             "spawnId": 5,
             "count": 1,
-            "startSeconds": 5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5,
             "id": "entry-6"
           },
@@ -416,7 +416,7 @@
             "unitId": 100086,
             "spawnId": 6,
             "count": 1,
-            "startSeconds": 5.5,
+            "startSeconds": 11,
             "intervalSeconds": 0.5,
             "id": "entry-8",
             "editorManualTiming": true
@@ -434,7 +434,7 @@
             "unitId": 101858,
             "spawnId": 5,
             "count": 1,
-            "startSeconds": 7.5,
+            "startSeconds": 8.5,
             "intervalSeconds": 0.5
           },
           {
@@ -442,7 +442,7 @@
             "unitId": 100807,
             "spawnId": 7,
             "count": 2,
-            "startSeconds": 12,
+            "startSeconds": 1,
             "intervalSeconds": 1
           },
           {
@@ -450,7 +450,7 @@
             "unitId": 100086,
             "spawnId": 8,
             "count": 1,
-            "startSeconds": 13,
+            "startSeconds": 6,
             "intervalSeconds": 0.5
           },
           {
@@ -458,7 +458,7 @@
             "unitId": 101858,
             "spawnId": 9,
             "count": 1,
-            "startSeconds": 14,
+            "startSeconds": 11,
             "intervalSeconds": 0.5
           }
         ],
@@ -495,7 +495,7 @@
             "unitId": 91122,
             "spawnId": 7,
             "count": 6,
-            "startSeconds": 0.5,
+            "startSeconds": 1,
             "intervalSeconds": 0.5,
             "id": "entry-7",
             "unitGroupId": "unit-group-1"
@@ -504,7 +504,7 @@
             "unitId": 91122,
             "spawnId": 5,
             "count": 5,
-            "startSeconds": 0.5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5,
             "id": "entry-6",
             "unitGroupId": "unit-group-1",
@@ -514,7 +514,7 @@
             "unitId": 100807,
             "spawnId": 8,
             "count": 2,
-            "startSeconds": 1,
+            "startSeconds": 6,
             "intervalSeconds": 0.5,
             "id": "entry-10"
           },
@@ -522,7 +522,7 @@
             "unitId": 100086,
             "spawnId": 6,
             "count": 2,
-            "startSeconds": 1,
+            "startSeconds": 11,
             "intervalSeconds": 0.5,
             "id": "entry-5"
           },
@@ -531,7 +531,7 @@
             "unitId": 100086,
             "spawnId": 9,
             "count": 2,
-            "startSeconds": 1.5,
+            "startSeconds": 11,
             "intervalSeconds": 0.5
           },
           {
@@ -539,14 +539,14 @@
             "unitId": 101858,
             "spawnId": 4,
             "count": 1,
-            "startSeconds": 1.5,
+            "startSeconds": 1,
             "intervalSeconds": 0.5
           },
           {
             "unitId": 91122,
             "spawnId": 1,
             "count": 5,
-            "startSeconds": 2,
+            "startSeconds": 1,
             "intervalSeconds": 0.5,
             "id": "entry-1"
           },
@@ -554,7 +554,7 @@
             "unitId": 91122,
             "spawnId": 5,
             "count": 4,
-            "startSeconds": 2,
+            "startSeconds": 7.5,
             "intervalSeconds": 0.5,
             "id": "entry-11"
           },
@@ -563,7 +563,7 @@
             "unitId": 101858,
             "spawnId": 2,
             "count": 1,
-            "startSeconds": 2.5,
+            "startSeconds": 6,
             "intervalSeconds": 0.5
           },
           {
@@ -571,7 +571,7 @@
             "unitId": 100807,
             "spawnId": 6,
             "count": 1,
-            "startSeconds": 2.5,
+            "startSeconds": 12.5,
             "intervalSeconds": 0.5
           }
         ],
@@ -6200,7 +6200,7 @@
   "nextBuilding": 28,
   "nextSpawn": 14,
   "nextSpecial": 7,
-  "sourceRevision": "ad166cc821b2ce4e5efb89049f7dc24623d1800cbe59a44e5861a1eb696dd207",
+  "sourceRevision": "e8e56e3832cee9ef1ed2f86973aa72c0fdcc81e72fa78c2313db49fe966b3021",
   "templates": {
     "Map03": [
       {

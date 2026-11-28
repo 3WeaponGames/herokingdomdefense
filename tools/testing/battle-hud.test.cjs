@@ -260,6 +260,7 @@ test('clicking the Advisor toggles the task and follows the visible model',()=>{
 test('the Advisor offers one task each planning phase and fades for good after the last reward',()=>{
  const {ui,hud,cc,loadKing}=fixture(),game=ui.ctrGame,state=ui._battleHud,task=ui.ndTask;
  const info=game.gameData.taskInfo,advisor=state.king,name=state.taskName.getComponent(cc.Label);
+ const close=state.closeControl.node,marker=state.questMarker,tap=state.advisorControl.node;
  const claim=()=>{info.index++;info.stage=0;info.claimedRound=game.gameData.round;ui.initView();};
  loadKing();
  info.stage=1;ui.initView();
@@ -269,16 +270,28 @@ test('the Advisor offers one task each planning phase and fades for good after t
  assert(advisor.active && task.active);
  assert.equal(name.string,'Task complete');
  assert(!state.pendingLabel.active && !state.collectButton.active && !state.rewardPreview.active);
- assert(!state.closeControl.node.active && !state.questMarker.active && !state.advisorControl.node.active);
+ assert(close.activeInHierarchy && tap.active && !marker.active);
+ const completed=structuredClone(info);
+ close.emit('click');
+ assert(marker.active && !task.active && !state.markerGlyph.node.active);
+ assert.deepEqual(state.markerArt.points,[{x:-9,y:0},{x:-3,y:-6},{x:10,y:7}]);
  ui.initView();hud.layout(ui,.4);
+ assert(marker.active && !task.active);
+ marker.emit('click');
+ assert(task.active && !marker.active);
+ tap.emit('click');
+ assert(marker.active && !task.active);
+ tap.emit('click');
  assert.equal(name.string,'Task complete');
- assert(task.active && advisor.opacity===255);
+ assert(task.active && advisor.opacity===255 && !marker.active);
+ assert.deepEqual(info,completed);
 
  game.gameStatus=GameStage.Transition;hud.layout(ui,.2);
  assert(advisor.active && task.active);
  assert.equal(advisor.opacity,128);
  assert.equal(name.node.opacity,128);
  assert.equal(state.backdropArt.fillColor.a,77);
+ assert(!state.closeControl.interactable && !tap.active);
  game.gameStatus=GameStage.Fight;hud.layout(ui,.2);
  assert(!advisor.active && !task.active);
  game.gameStatus=GameStage.Prepare;ui.initView();hud.layout(ui,.4);
@@ -286,6 +299,7 @@ test('the Advisor offers one task each planning phase and fades for good after t
 
  game.gameData.round++;ui.initView();hud.layout(ui,.4);
  assert(advisor.active && state.questMarker.active && !task.active);
+ assert(state.markerGlyph.node.activeInHierarchy);
  assert.equal(state.markerGlyph.string,'!');
  assert.equal(name.string,'Upgrade 1 Arrow Tower to Level 3 and defend the castle');
  info.stage=1;ui.initView();
@@ -293,10 +307,20 @@ test('the Advisor offers one task each planning phase and fades for good after t
  claim();
  assert(advisor.active && task.active);
  assert.equal(name.string,'All tasks complete');
- assert(!state.collectButton.active && !state.closeControl.node.active);
+ assert(!state.collectButton.active && close.activeInHierarchy);
+ close.emit('click');
+ assert(marker.active && !task.active && !state.markerGlyph.node.active);
+ tap.emit('click');
+ assert(task.active && !marker.active);
+ tap.emit('click');
+ assert(marker.active && !task.active);
 
  game.gameStatus=GameStage.Transition;hud.layout(ui,.2);
  assert.equal(advisor.opacity,128);
+ assert.equal(state.markerArt.strokeColor.a,128);
+ assert(!state.markerControl.interactable && !tap.active);
+ marker.emit('click');
+ assert(marker.active && !task.active);
  game.gameStatus=GameStage.Fight;hud.layout(ui,.1);
  assert.equal(advisor.opacity,64);
  game.gameStatus=GameStage.Prepare;game.gameData.round++;ui.initView();
