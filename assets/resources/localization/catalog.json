@@ -1244,6 +1244,16 @@
       "zh": "建造房屋",
       "context": "Action in the opening Royal Advisor house tutorial."
     },
+    "tutorial.eliteWave.warning": {
+      "en": "<b><size=54>Wave 5 brings an <color=#106cff>elite monster</c>.\nIt's much stronger than regular foes.\nPrepare barracks, towers, and walls.</size></b>",
+      "zh": "<b><size=54>第5波会出现<color=#106cff>精英怪物</c>。\n它比普通敌人强得多。\n准备好兵营、防御塔和城墙。</size></b>",
+      "context": "Royal Advisor warning as Stage 1 enters Wave 5 planning."
+    },
+    "tutorial.eliteWave.prepare": {
+      "en": "Prepare defenses",
+      "zh": "准备防御",
+      "context": "Dismiss the Wave 5 warning and return to planning."
+    },
     "data.guidecfg.6.describe": {
       "en": "<b>Press the <color=#106cff>Start Battle</c> button to begin the first wave.</b>",
       "zh": "<b>点击<color=#106cff>战斗</c>按钮，开始第一波战斗。</b>",

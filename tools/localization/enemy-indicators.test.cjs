@@ -32,7 +32,8 @@ class Node{
 }
 Node.EventType={TOUCH_END:'touchend'};
 const cc={v2:(x,y)=>({x,y}),color:()=>({}),Color:{BLACK:{}},isValid:x=>!!x&&!x.destroyed,Label,LabelOutline:class{},Sprite,Graphics,Node,BlockInputEvents:class{},Camera:{main:{getWorldToScreenPoint:p=>p}}};
-const context={cc,$z1KinghtFallModle:{KinghtFallGameStage:{Prepare:0,Transition:1,Fight:2}},$z1KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getSoldierCfgById:id=>({loadIcon:String(id)})})}},$z1KinghtFallConfig:{KinghtFallBundelName:{Enemy:'enemy'}}};
+const portraitUnits=new Map();
+const context={cc,UnitCombatPower:require('../../assets/_script/UnitCombatPower'),$z1KinghtFallModle:{KinghtFallGameStage:{Prepare:0,Transition:1,Fight:2}},$z1KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getSoldierCfgById:id=>({loadIcon:String(id),...portraitUnits.get(id)})})}},$z1KinghtFallConfig:{KinghtFallBundelName:{Enemy:'enemy'}}};
 context.resolveEnemyPictogram=vm.runInNewContext('('+functionAt('function resolveEnemyPictogram')+')',context);
 const loadPictogram=vm.runInNewContext('('+functionAt('_ctor.prototype._loadEnemyPictogram =')+')',context);
 context.placeEnemyIndicator=vm.runInNewContext('('+functionAt('function placeEnemyIndicator')+')',context);
@@ -276,7 +277,7 @@ test('every monster and boss form uses its own head through the guarded Resource
 });
 test('Upcoming portraits from one side pack closer together and retain their true spawn arrows',()=>{
  const f=fixture(),markers=[1200,1100,1000].map(y=>({record:{ndItem:f.indicator()},target:{x:1200,y}})),rectangles=[];
- updateUpcoming.call(f.state,markers,rectangles);
+ updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),rectangles);
  const positions=markers.map(m=>m.record.ndItem.getPosition());
  for(const marker of markers){const node=marker.record.ndItem;assert.equal(node.width,130);assert.equal(node.getChildByName('labName').active,true,'upcoming-wave captions remain available');arrowPoints(node,marker.target);const r=bounds(node,f.ui);assert(r.minX>=-359&&r.maxX<=359&&r.minY>=-651&&r.maxY<=651);near(node.x,positions[0].x);near(rectangles[markers.indexOf(marker)].maxX,359);}
  for(let i=1;i<positions.length;i++){
@@ -296,7 +297,7 @@ test('Upcoming waves stay in vertical side lists even for centered, top and bott
  const f=fixture(),targets=[[-5,1200],[-1200,50],[-20,-900],[0,0],[1200,80],[5,-900]];
  const markers=targets.map(([x,y])=>({record:{ndItem:f.indicator()},target:{x,y}}));
  const obstacles=[{minX:-375,maxX:-220,minY:360,maxY:667},{minX:220,maxX:375,minY:300,maxY:667}],fixed=obstacles.slice();
- updateUpcoming.call(f.state,markers,obstacles);
+ updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),obstacles);
  for(const marker of markers){const node=marker.record.ndItem,r=bounds(node,f.ui),reserved=obstacles[fixed.length+markers.indexOf(marker)];arrowPoints(node,marker.target);near(marker.target.x<0?reserved.minX:reserved.maxX,marker.target.x<0?-359:359);assert(r.maxY<=(marker.target.x<0?354:294));}
  for(const side of[-1,1]){
   const list=markers.filter(m=>Math.sign(m.record.ndItem.x)===side).sort((a,b)=>b.target.y-a.target.y);
@@ -304,7 +305,7 @@ test('Upcoming waves stay in vertical side lists even for centered, top and bott
  }
  for(let i=fixed.length;i<obstacles.length;i++)for(let j=0;j<i;j++)assert(clear(obstacles[i],obstacles[j],j<fixed.length?12:2));
  const before=markers.map(m=>m.record.ndItem.getPosition());
- updateUpcoming.call(f.state,markers,fixed.slice());markers.forEach((m,i)=>{near(m.record.ndItem.x,before[i].x);near(m.record.ndItem.y,before[i].y);});
+ updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),fixed.slice());markers.forEach((m,i)=>{near(m.record.ndItem.x,before[i].x);near(m.record.ndItem.y,before[i].y);});
 });
 
 test('Upcoming columns follow the actual visible safe area through canvas transforms and screen resizing',()=>{
@@ -315,12 +316,12 @@ test('Upcoming columns follow the actual visible safe area through canvas transf
   cc.sys={getSafeAreaRect:()=>({x:24,y:32,width:702,height:height-96})};
   const a=f.ui.convertToNodeSpaceAR({x:24,y:32}),b=f.ui.convertToNodeSpaceAR({x:726,y:height-64});
   const markers=[{record:{ndItem:f.indicator()},target:{x:a.x,y:0}},{record:{ndItem:f.indicator()},target:{x:b.x,y:0}}],obstacles=[];
-  updateUpcoming.call(f.state,markers,obstacles);
+  updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),obstacles);
   near(obstacles[0].minX,a.x+16);near(obstacles[1].maxX,b.x-16);
   for(const r of obstacles){assert(r.minY>=a.y+16-1e-6);assert(r.maxY<=b.y-16+1e-6);}
  }}finally{cc.view=previousView;cc.sys=previousSys;}
 });
-test('Crowded next-wave previews follow saved spawn order and open one horizontal row at a time',()=>{
+test('Crowded next-wave previews fall back to spawn order and open one row at a time',()=>{
  const f=upcomingFixture([[1,3,2],[4,5,6]],[
   [1,-1000,240,[{id:-1,num:1}]], [2,-1000,190], [3,-1000,400],
   [4,1000,150], [5,1000,220], [6,1000,350], [13,-1000,-400]
@@ -363,6 +364,45 @@ test('Crowded next-wave previews follow saved spawn order and open one horizonta
  assert.equal(f.toggle(3).node.active,false);
  assert.equal(f.toggle(4).node.active,false);
  assert.equal(f.portrait(5).getChildByName('labName').active,true);
+});
+test('Drawers lead with the highest per-unit CP across all batches and keep their spawn arrows',()=>{
+ const bossProfile=1000000000;
+ const stats = (ID, Health, AttackDamage) => ({ID, Health, AttackDamage, AttackInterval:1});
+ portraitUnits.set(7,stats(7,40,10));
+ portraitUnits.set(8,stats(8,40,10));
+ portraitUnits.set(9,stats(9,50,10));
+ portraitUnits.set(10,stats(10,64,9));
+ portraitUnits.set(11,{...stats(11,100,0),BehaviorTemplate:90009,AttackType:3,Data:[.5,200,3]});
+ portraitUnits.set(bossProfile,stats(bossProfile,900,20));
+ try {
+  const f=upcomingFixture([[1,3,2],[4,5]],[
+   [1,-1000,240,[{id:7,num:80}]],
+   [2,-1000,320,[{id:9,num:5},{id:bossProfile,num:1}]],
+   [3,-1000,400,[{id:8,num:7}]],
+   [4,1000,150,[{id:10,num:12}]],
+   [5,1000,220,[{id:11,num:2}]]
+  ]);
+  const state=f.state,queue=state.ctrGame.gameData.enemyQueue,before=JSON.stringify(queue);
+  state.loadSpriteFrame=(_bundle,key,done)=>done({key});
+  assert.deepEqual(f.paint(),[2,5]);
+  assert.equal(f.toggle(2).label.string,'+2 \u203a');
+  assert.equal(f.portrait(2).getChildByName('sprIcon').getComponent(Sprite).spriteFrame.key,'icon/'+bossProfile);
+  assert.equal(f.portrait(2).getChildByName('labNum').getComponent(Label).string,'1');
+  assert.deepEqual(Array.from(state.enemyIconInfo[2]._guideIds),[9,bossProfile]);
+  arrowPoints(f.portrait(2),{x:-1000,y:320});
+  f.tap(2);
+  assert.deepEqual(f.paint(),[1,2,3,5]);
+  assert(f.portrait(2).x<f.portrait(1).x && f.portrait(1).x<f.portrait(3).x);
+  near(f.portrait(2).y,f.portrait(1).y);
+  arrowPoints(f.portrait(3),{x:-1000,y:400});
+  assert.equal(JSON.stringify(queue),before);
+  delete queue[5];
+  assert.deepEqual(f.paint(),[1,2,3,4]);
+  assert.equal(state.enemyIconInfo[2].id,9,'Individual portraits show their first scheduled batch');
+  assert.equal(f.toggle(2).node.active,false);
+ } finally {
+  portraitUnits.clear();
+ }
 });
 test('A long expanded wave group fits the safe area in one row and restores portrait size when closed',()=>{
  const f=upcomingFixture([[1,2,3,4,5,6]],Array.from({length:6},(_,i)=>[i+1,1000,180]),450);

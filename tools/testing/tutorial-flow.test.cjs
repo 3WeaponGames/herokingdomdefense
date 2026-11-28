@@ -100,6 +100,44 @@ test('battle tutorial points to the current Main Hall purchase field and waits f
  const count=h.requests.length;h.game.startGuide();assert.equal(h.requests.length,count);h.setMainLevel(1);h.game.startGuide();assert.equal(h.ready().cfg.distNode,h.housePad);
 });
 
+test('the Advisor warns about the elite once, when Stage 1 Wave 5 planning begins',()=>{
+ const h=fixture(), controller=h.game.ctrGame, battle=controller.gameData;
+ h.position(4);
+ battle.round=4;
+ h.game.startGuide();
+ assert.equal(h.requests.length,0);
+ battle.round=5;
+ controller.gameStatus=2;
+ h.game.startGuide();
+ assert.equal(h.requests.length,0);
+ controller.gameStatus=0;
+ h.game._battleDialog={kind:'perk'};
+ h.game.startGuide();
+ assert.equal(h.requests.length,0);
+ h.game._battleDialog=null;
+ h.game.startGuide();
+ const stale=h.requests.at(-1);
+ controller._combatEpoch=1;
+ assert.equal(h.ready(stale),false,'A restart retires the pending warning');
+ assert.equal(h.writes(),0);
+ h.game.startGuide();
+ const warning=h.ready();
+ assert.equal(warning.cfg.tipstring,'[[loc:tutorial.eliteWave.warning]]');
+ assert.equal(warning.cfg.actionText,'tutorial.eliteWave.prepare');
+ assert.equal(warning.cfg.showAni,true);
+ assert.equal(h.writes(),0);
+ h.acknowledge(warning);
+ assert.equal(h.writes(),1);
+ assert.equal(h.guide.getGuideTips(12),1);
+ assert.equal(h.guide.getGroupId(),4);
+ assert.equal(h.game.roundStarts,undefined);
+ assert.equal(controller.gameStatus,0);
+ h.guide.initData();
+ h.game.onCloseUI('guide');
+ h.flush();
+ assert.equal(h.requests.length,2);
+});
+
 test('House 1 follows the Main Hall, and the Start Battle guide starts the wave on one press',()=>{
  const h=fixture();h.position(2,1);h.setMainLevel(1);h.game.startGuide();const house=h.ready();
  assert.equal(h.guide.getStepId(),2);

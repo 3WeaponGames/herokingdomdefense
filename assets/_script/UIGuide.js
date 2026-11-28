@@ -271,7 +271,6 @@ var def_UIGuide = function (t) {
     if (!this.actionLabel) {
       var button = new cc.Node("Tutorial action"), width = 230, height = 52;
       button.parent = this.tipBg;
-      button.setPosition(0, -this.tipBg.height / 2 + 40);
       var fill = button.addComponent(cc.Graphics);
       fill.fillColor = cc.color("#ffdc56");
       fill.strokeColor = cc.color("#423015");
@@ -298,7 +297,9 @@ var def_UIGuide = function (t) {
       }, this);
       this.actionLabel = label;
     }
-    this.actionLabel.node.parent.active = true;
+    var action = this.actionLabel.node.parent;
+    action.setPosition(0, -this.tipBg.height / 2 + (this.cfg.actionBelowTip ? -36 : 40));
+    action.active = true;
     require("LanguageMgr").LanguageMgr.getInstance().bindLabel(this.actionLabel, text);
   };
   _ctor.prototype.showTip = function (t) {

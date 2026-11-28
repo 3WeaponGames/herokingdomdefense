@@ -1,5 +1,7 @@
 "use strict";
 
+var ELITE_WAVE_TIP = 12;
+
 // The original group/step IDs remain the save format. A lesson advances only
 // when its visible guide is acknowledged, never when a prefab starts loading.
 function visible(node) {
@@ -51,8 +53,8 @@ function present(owner, guide, group, step, rows, cfg) {
   return open(owner, cfg, function () { return guide.getGroupId() === group && guide.getStepId() === step; },
     function () { return advance(guide, group, step, rows.length); });
 }
-function tip(owner, guide, id, cfg) {
-  return open(owner, cfg, function () { return !guide.getGuideTips(id); }, function () {
+function tip(owner, guide, id, cfg, current) {
+  return open(owner, cfg, function () { return !guide.getGuideTips(id) && (!current || current()); }, function () {
     if (guide.setGuideTips(id) === false) return false;
     return true;
   });
@@ -80,6 +82,20 @@ function config(row) {
   cfg.tipstring = row.Describe; cfg.showAni = !!row.ShowKing;
   cfg.deviationTipsAll = cc.v2(0, row.Offset || 0);
   return cfg;
+}
+function eliteWave(ui, guide) {
+  var game = ui.ctrGame, data = game && game.gameData;
+  if (!data || !data.levelCfg || data.levelCfg.Level !== 1 || data.round !== 5 || guide.getGuideTips(ELITE_WAVE_TIP)) return false;
+  var epoch = game._combatEpoch, prepare = require("KinghtFallModle").KinghtFallGameStage.Prepare;
+  function current() {
+    return ui.ctrGame === game && game.gameData === data && game._combatEpoch === epoch &&
+      data.round === 5 && game.gameStatus === prepare && !ui._battleDialog;
+  }
+  if (!current()) return false;
+  var cfg = config({ Close: true, Mask: true, ShowKing: true, Describe: "[[loc:tutorial.eliteWave.warning]]" });
+  cfg.actionText = "tutorial.eliteWave.prepare";
+  cfg.actionBelowTip = true;
+  return tip(ui, guide, ELITE_WAVE_TIP, cfg, current);
 }
 function openingHouse(ui, guide) {
   var game = ui.ctrGame, data = game && game.gameData, stage = data && data.levelCfg;
@@ -122,6 +138,7 @@ exports.tip = tip;
 exports.state = state;
 exports.scrollTo = scrollTo;
 exports.config = config;
+exports.eliteWave = eliteWave;
 exports.openingHouse = openingHouse;
 exports.homeBlocked = homeBlocked;
 exports.heroHit = heroHit;
