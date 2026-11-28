@@ -36,10 +36,11 @@ function open(ui, fromPause) {
   var spawns = new Map(groupNames(game).map(function (spawn) { return [spawn.id, spawn.name]; }));
   var counts = model.rows.map(function (row, index) { return String(model.test ? model.test.counts[index] : row.count); });
   var values = model.test ? model.test.wave : model.wave;
+  var saveToProgress = false;
   var page = 0, pageCount = Math.max(1, Math.ceil(counts.length / ROWS_PER_PAGE)), slots = [];
   var rowCount = Math.min(counts.length, ROWS_PER_PAGE);
   var listEnd = 254 + 62 * Math.max(1, rowCount), footer = listEnd + (pageCount > 1 ? 48 : 2);
-  var height = footer + 216;
+  var height = footer + 274;
   var dialog = ui.beginBattleDialog("wave-test");
   if (!dialog) return false;
   var parent = ui.ctrUI.node, root = node(null, "WaveTestOverlay", 0, 0, 0, 0);
@@ -147,7 +148,7 @@ function open(ui, fromPause) {
   function clearStage(stars) {
     if (!current()) return;
     try {
-      if (!ui.clearPausedStageForTest(dialog, stars)) message.string = "The stage could not be cleared.";
+      if (!ui.clearPausedStageForTest(dialog, stars, saveToProgress)) message.string = "The stage could not be cleared.";
     } catch (error) {
       message.string = error.message;
     }
@@ -211,7 +212,7 @@ function open(ui, fromPause) {
     pageLabel = label(panel, "Page", "", 82, listEnd, 136, 42, 23, colors.muted);
     next = button(panel, "Next page", "›", 228, listEnd, 48, 42, function () { shift(1); });
   }
-  var message = label(panel, "Message", fighting ? "Restart to apply these values." : "Test values and rewards stay in the preview.",
+  var message = label(panel, "Message", fighting ? "Restart to apply these values." : "Wave adjustments use temporary progress.",
     24, footer, 656, 42, 22, colors.muted, true);
   button(panel, "Reset values", "Reset fields", 24, footer + 50, 178, 48, reset);
   if (fighting && !data._roundCompleted) {
@@ -219,10 +220,22 @@ function open(ui, fromPause) {
   }
   button(panel, fighting ? "Restart wave" : "Apply", fighting ? "Restart wave" : "Apply to wave",
     435, footer + 50, 245, 48, apply, true);
-  label(panel, "Stage clear caption", "Clear stage", 24, footer + 112, 656, 31, 23, colors.text, true);
+  label(panel, "Stage clear caption", "Clear stage", 24, footer + 112, 196, 38, 23, colors.text, true);
+  var previewClear = button(panel, "Preview only", "Preview only", 230, footer + 108, 206, 44, function () { chooseClearDestination(false); });
+  var savedClear = button(panel, "Save to progress", "Save to progress", 446, footer + 108, 234, 44, function () { chooseClearDestination(true); });
+  var clearDestination = label(panel, "Clear destination", "", 24, footer + 162, 656, 34, 21, colors.muted, true);
+  function chooseClearDestination(save) {
+    var temporary = require("RewardTestProgress").active();
+    saveToProgress = save && !temporary;
+    previewClear.setEnabled(true, !saveToProgress);
+    savedClear.setEnabled(!temporary, saveToProgress);
+    clearDestination.string = temporary ? "Use F4 to return to saved progress before saving a clear." :
+      saveToProgress ? "Stars, rewards and unlocks will go to your current save." : "Uses a temporary profile for the rest of this preview.";
+  }
+  chooseClearDestination(false);
   [1, 2, 3].forEach(function (stars, index) {
     var caption = stars + (stars === 1 ? " star" : " stars");
-    button(panel, "Clear stage with " + caption, caption, 24 + index * 222, footer + 150, 212, 48,
+    button(panel, "Clear stage with " + caption, caption, 24 + index * 222, footer + 208, 212, 48,
       function () { clearStage(stars); });
   });
 

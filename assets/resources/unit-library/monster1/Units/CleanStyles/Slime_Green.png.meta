@@ -9,7 +9,7 @@
   "genMipmaps": false,
   "packable": false,
   "width": 1024,
-  "height": 256,
+  "height": 177,
   "platformSettings": {},
   "subMetas": {
     "Slime_Green": {
@@ -25,9 +25,9 @@
       "trimX": 0,
       "trimY": 0,
       "width": 1024,
-      "height": 256,
+      "height": 177,
       "rawWidth": 1024,
-      "rawHeight": 256,
+      "rawHeight": 177,
       "borderTop": 0,
       "borderBottom": 0,
       "borderLeft": 0,

@@ -370,34 +370,51 @@ function applyPlayback(owner, type, all, observation) {
   return relative;
 }
 var visualNodes = new WeakMap();
+var enemyScales = new WeakMap();
 var emptyVisual = {};
+function enemyScale(owner, data) {
+  var cfg = owner.cfg;
+  var cached = enemyScales.get(cfg);
+  if (cached !== undefined) return cached;
+  var profiles = require("./EnemyStageProfiles");
+  var stage = owner._combatData && owner._combatData.levelCfg;
+  var rank = profiles.configuredClass(cfg.ID, data, stage, cfg);
+  if (!rank && profiles.isLegacyBoss(cfg.ID, data, stage, null, cfg)) rank = "boss";
+  var scale = rank === "boss" ? 2 : rank === "elite" ? 1.5 : 1;
+  enemyScales.set(cfg, scale);
+  return scale;
+}
 function applyModel(owner, type, node, left) {
-  var settings = config(), item = settings && settings.visuals && settings.visuals[keyFor(owner, type)] || emptyVisual;
+  var data = dataManager().data, settings = data && data.GameTools;
+  var item = settings && settings.visuals && settings.visuals[keyFor(owner, type)] || emptyVisual;
+  var multiplier = type === "enemy" && owner.cfg ? enemyScale(owner, data) : 1;
   var base = visualNodes.get(node);
+  var customized = base && base.customized || item !== emptyVisual && Object.keys(item).length > 0;
   var direction = left ? -1 : 1;
-  if (!base && (item === emptyVisual || !Object.keys(item).length)) {
+  if (!base && !customized && multiplier === 1) {
     var facingScale = direction * node.scaleY;
     if (node.scaleX !== facingScale) node.scaleX = facingScale;
     return;
   }
   if (!base) { base = { x: node.x || 0, y: node.y || 0, scale: Math.abs(node.scaleY), angle: node.angle || 0, color: node.color && node.color.clone ? node.color.clone() : node.color }; visualNodes.set(node, base); }
-  var x = base.x + (item.x || 0), y = base.y + (item.y || 0);
-  var scaleX = base.scale * (item.scaleX === undefined ? 1 : item.scaleX) * direction * (item.mirrorX === true ? -1 : 1);
-  var scaleY = base.scale * (item.scaleY === undefined ? 1 : item.scaleY);
-  var angle = base.angle + (item.rotation || 0);
+  var scaleX = base.scale * multiplier * (item.scaleX === undefined ? 1 : item.scaleX) * direction * (item.mirrorX === true ? -1 : 1);
+  var scaleY = base.scale * multiplier * (item.scaleY === undefined ? 1 : item.scaleY);
   // Cocos stores position and scale in Float32. Compare against what the
   // setter would store so an unchanged authored decimal does not dirty the
   // Spine hierarchy on every movement update.
-  if (node._trs instanceof Float32Array) {
-    x = Math.fround(x); y = Math.fround(y);
-    scaleX = Math.fround(scaleX); scaleY = Math.fround(scaleY);
-  }
-  if (node.x !== x) node.x = x;
-  if (node.y !== y) node.y = y;
+  var nativeTransform = node._trs instanceof Float32Array;
+  if (nativeTransform) { scaleX = Math.fround(scaleX); scaleY = Math.fround(scaleY); }
   if (node.scaleX !== scaleX) node.scaleX = scaleX;
   if (node.scaleY !== scaleY) node.scaleY = scaleY;
-  if (node.angle !== angle || node.is3DNode && (node.eulerAngles.x !== 0 || node.eulerAngles.y !== 0)) node.angle = angle;
-  if (cc.color) node.color = item.tint ? cc.color(item.tint) : base.color;
+  if (customized) {
+    base.customized = true;
+    var x = base.x + (item.x || 0), y = base.y + (item.y || 0), angle = base.angle + (item.rotation || 0);
+    if (nativeTransform) { x = Math.fround(x); y = Math.fround(y); }
+    if (node.x !== x) node.x = x;
+    if (node.y !== y) node.y = y;
+    if (node.angle !== angle || node.is3DNode && (node.eulerAngles.x !== 0 || node.eulerAngles.y !== 0)) node.angle = angle;
+    if (cc.color) node.color = item.tint ? cc.color(item.tint) : base.color;
+  }
 }
 exports.projectileSpeed=function(owner,type,authoredSpeed){
   var settings=config(),table=settings&&settings.projectileSpeeds,value=table&&table[keyFor(owner,type)];

@@ -88,9 +88,14 @@ function point(node, overlay, x, y) {
   return overlay.convertToNodeSpaceAR(node.convertToWorldSpaceAR(cc.v2(x, y)));
 }
 
-function healthBarTop(actor, overlay) {
+function healthBarTop(actor, overlay, game) {
   var health = actor.hpctrl || actor.ctrHp, bar = health && health.node;
   if (cc.isValid(bar, true) && bar.parent) {
+    // Healing and status cues keep their headroom when a full bar is hidden.
+    if (bar.activeInHierarchy === false && game && health.measureBattleTop) {
+      var hiddenTop = health.measureBattleTop(game, overlay);
+      if (hiddenTop) return hiddenTop;
+    }
     return point(bar, overlay, (.5 - bar.anchorX) * bar.width, (1 - bar.anchorY) * bar.height);
   }
   var marker = actor.ndHp;
@@ -175,9 +180,9 @@ function placeHealing(target, overlay, anchor, remaining) {
   node.opacity = Math.round(255 * Math.min(1, remaining * 2));
 }
 
-function place(target, overlay, slowed, healing) {
+function place(target, overlay, slowed, healing, game) {
   if (!cc.Graphics || !cc.isValid(overlay, true)) return;
-  var anchor = healthBarTop(target.entry.actor, overlay);
+  var anchor = healthBarTop(target.entry.actor, overlay, game);
   placeHealing(target, overlay, anchor, healing);
   placeBadges(target, overlay, anchor, slowed);
 }

@@ -9,9 +9,9 @@ const singleton = value => ({ getInstance: () => value });
 const noop = () => {};
 const phases = { Prepare: 0, Transition: 1, Fight: 2, End: 4 };
 
-function stageClear(phase, preview = true, finalWave = false) {
-  const scene = fixture(), progress = harness(), { cc, modules, ui } = scene, player = progress.player;
-  const level = config.LevelCfg[0], stage = level.Level, record = player.getGameData();
+function stageClear(phase, preview = true, finalWave = false, { stage = 1, progress = harness() } = {}) {
+  const scene = fixture(), { cc, modules, ui } = scene, player = progress.player;
+  const level = config.LevelCfg[stage - 1], record = player.getGameData();
   const round = finalWave ? level.WaveCfg.length : 1;
   record.setLevelInfo(stage, round, 0);
   player.rewardRecords().forEach(item => item.saveData());
@@ -150,6 +150,84 @@ for (const [stars, phase] of [[1, phases.Prepare], [2, phases.Fight], [3, phases
     assert.deepEqual(f.progress.persist(), f.saved);
   });
 }
+
+test('Save to progress keeps an F6 Stage 2 clear and a normal Stage 3 win after restarting the save', () => {
+  function boot(saved) {
+    return harness(saved, ({ globals, modules, load }) => {
+      globals.cc.sys = { isNative: true, localStorage: globals.localStorage };
+      modules.TestMode = { TestMode: singleton({ isAvailable: () => true }) };
+      const slots = load('PreviewSaveSlots').create(globals.localStorage, [modules.Config.GameConfig.AppCacheName]);
+      const view = slots.read();
+      if (view.revision === null) {
+        slots.add(view.state);
+        slots.commit(view, view.state);
+      }
+      load('RewardTestProgress').prepareStartup();
+    });
+  }
+  function win(f) {
+    f.flush();
+    assert.deepEqual(f.requests.map(request => request.name), ['victory']);
+    f.requests[0].done(null, f.asset);
+    const result = f.ui.getUIById('victory');
+    result.start();
+    result.btnBreak.handlers.end();
+    assert.equal(f.home.node.active, true);
+    return result.settlement;
+  }
+
+  const progress = boot(), user = progress.player.getUserData();
+  user.setMaxStage(2);
+  user.setStage(2);
+  const slot = progress.load('RewardTestProgress').listSaves().current;
+  assert(progress.Cache.isPreviewProgress(user.gameKey), 'named preview saves still write to disk');
+  const stage2 = stageClear(phases.Prepare, true, false, { stage: 2, progress });
+  const { Coin } = stage2.modules.KinghtFallEnum.KinghtFallEnumGoodsCfg;
+  const expectedGold = user.getGoldNum() + stage2.level.WaveCfg.flatMap(wave => wave.WaveReward)
+    .reduce((total, [id, amount]) => total + (id === Coin ? amount : 0), 0);
+  assert(stage2.load('WaveTestPanel').toggle(stage2.battle));
+  const panel = stage2.battle.node.getChildByName('WaveTestOverlay').getChildByName('WaveTestPanel');
+  panel.getChildByName('Save to progress').handlers.end({ stopPropagation: noop });
+  assert.deepEqual(progress.persist(), stage2.saved, 'selecting the destination does not clear or save');
+  const clear = panel.getChildByName('Clear stage with 2 stars').handlers.end;
+  clear({ stopPropagation: noop });
+  clear({ stopPropagation: noop });
+  assert.equal(win(stage2).challengeMask, 3);
+  assert.equal(stage2.modules.RewardTestProgress.active(), false);
+
+  const afterSkip = boot(progress.persist()), next = afterSkip.player.getUserData();
+  assert.equal(afterSkip.load('RewardTestProgress').listSaves().current, slot);
+  assert.equal(next.getStageInfo(2), 3);
+  assert.equal(next.getStage(), 3);
+  assert.equal(next.getMaxStage(), 3);
+  assert.equal(next.getGoldNum(), expectedGold);
+  assert.equal(afterSkip.player.getGameData().hasSave(2), false);
+
+  const stage3 = stageClear(phases.Fight, true, true, { stage: 3, progress });
+  const data = stage3.battle.ctrGame.gameData;
+  data.authoredTimeline = null;
+  data.enemyQueue = {};
+  // The last enemy has been defeated in the ordinary battle loop.
+  data.tryEndGame();
+  assert.equal(win(stage3).stage, 3);
+  assert.equal(stage3.modules.RewardTestProgress.active(), false);
+  const reopened = boot(progress.persist()).player.getUserData();
+  assert.equal(reopened.getStageInfo(2), 3);
+  assert.equal(Stars.count(stage3.level, reopened.getStageInfo(3), true), 1);
+  assert.equal(reopened.getMaxStage(), 4);
+  assert.equal(reopened.getStage(), 4);
+});
+
+test('an active temporary profile cannot be written as a saved stage clear', () => {
+  const f = stageClear(phases.Prepare);
+  f.modules.RewardTestProgress.start(f.player);
+  assert(f.load('WaveTestPanel').toggle(f.battle));
+  const dialog = f.battle._battleDialog;
+  assert.throws(() => f.battle.clearPausedStageForTest(dialog, 3, true), /return to saved progress/);
+  assert.equal(f.battle._battleDialog, dialog);
+  assert.equal(f.battle.ctrGame.gameStatus, phases.Prepare);
+  assert.deepEqual(f.progress.persist(), f.saved);
+});
 
 test('the stage-clear action rejects release builds and stale paused dialogs', () => {
   const release = stageClear(phases.Prepare, false);

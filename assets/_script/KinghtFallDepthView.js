@@ -3017,7 +3017,7 @@ DepthView.prototype.updateUnitHealthBars = function () {
   var roster = [game.ctrPlay].concat(game.gameData.getSoldierList(), game.gameData.getEnemyList());
   if (game._unitTest) game._unitTest.actors.forEach(function (actor) { roster.push(actor); });
   var active = new Set(roster.filter(function (actor) {
-    return actor.node.activeInHierarchy && !(actor.hp <= 0) && !(actor.isDead && actor.isDead());
+    return actor.hp > 0 && actor.hp < actor.hpMax && actor.node.activeInHierarchy && !(actor.isDead && actor.isDead());
   }));
   bars.forEach(function (bar, actor) {
     if (!active.has(actor) || (actor.hpctrl || actor.ctrHp) !== bar) {
@@ -3025,10 +3025,11 @@ DepthView.prototype.updateUnitHealthBars = function () {
       bars.delete(actor);
     }
   });
+  if (!active.size) return;
   var heroBar = game.ctrPlay.ctrHp;
   if (!heroBar) return;
   var reference = heroBar.battleReferenceSize(layer);
-  var population = active.size - 1;
+  var population = active.size - (active.has(game.ctrPlay) ? 1 : 0);
   var cadence = population >= 64 ? 4 : population >= 32 ? 2 : 1;
   var frame = cc.director.getTotalFrames();
   var main = this.main;

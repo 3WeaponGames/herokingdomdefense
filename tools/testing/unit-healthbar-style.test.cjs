@@ -217,9 +217,10 @@ test('foreground unit bars track movement between pose samples and return to the
   hp.setType(army.Enemy, actor);
   hp.setHp(actor.hp, actor.hpMax);
   assert.equal(hp.node.active, false);
+  actor.hp = 75;
   hp.moveToBattleLayer(layer);
   assert.equal(hp.node.active, true);
-  assert.equal(hp.sprPro.fillRange, 1);
+  assert.equal(hp.sprPro.fillRange, .75);
   const reference = { width: 64, height: 10 };
   const projection = { x: 0, y: 0, a: 1, b: 0, c: 0, d: 1 };
   hp.syncBattlePosition({}, reference, 1, 4, projection);
@@ -234,12 +235,63 @@ test('foreground unit bars track movement between pose samples and return to the
   hp.syncBattlePosition({}, reference, 5, 4, projection);
   assert.equal(reads, 2, 'a reused actor does not keep the old pose sample');
 
+  actor.hp = actor.hpMax;
+  hp.setHp(actor.hp, actor.hpMax);
+  hp.syncBattlePosition({}, reference, 8, 4, projection);
+  assert.equal(hp.node.active, false);
+  assert.equal(reads, 2, 'a healed bar never measures another pose');
+  assert.deepEqual({ ...hp.measureBattleTop({}, layer) }, { x: 92, y: 156 });
+  assert.equal(hp.node.active, false, 'status indicators can measure the anchor without showing the bar');
   actor._isPooled = true;
   hp.restoreBattleParent();
   assert.equal(hp.node.parent, anchor);
   assert.equal(hp.node.active, false);
   assert.deepEqual([hp.node.x, hp.node.y, hp.node.angle, hp.node.scaleX, hp.node.scaleY, hp.node.zIndex],
     [17, 31, 7, 2.25, .75, 2]);
+});
+
+test('the foreground pass only enrolls injured enemies, allies and hero', () => {
+  const cc = { director: { getTotalFrames: () => 1 }, v2: (x, y) => ({ x, y }), isValid: value => !!value };
+  const depth = { exports: {}, cc, sp: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/_script/KinghtFallDepthView.js'), 'utf8'), depth);
+  const main = { convertToWorldSpaceAR: point => point };
+  const layer = { convertToNodeSpaceAR: point => point };
+  let referenceReads = 0;
+  function unit(hero = false) {
+    const bar = {
+      node: {}, moves: 0, updates: 0, restores: 0,
+      moveToBattleLayer(value) { assert.equal(value, layer); this.moves++; },
+      syncBattlePosition(_game, reference, _frame, cadence) {
+        assert.deepEqual(reference, { width: 64, height: 10 });
+        assert.equal(cadence, 1);
+        this.updates++;
+      },
+      restoreBattleParent() { this.restores++; },
+      battleReferenceSize() { referenceReads++; return { width: 64, height: 10 }; }
+    };
+    return { node: { activeInHierarchy: true, parent: main }, hp: 100, hpMax: 100, [hero ? 'ctrHp' : 'hpctrl']: bar };
+  }
+  const hero = unit(true), enemies = Array.from({ length: 90 }, () => unit()), allies = Array.from({ length: 9 }, () => unit());
+  const view = {
+    main, _unitHealthLayer: layer, _unitHealthBars: new Map(),
+    game: { ctrPlay: hero, gameData: { getEnemyList: () => enemies, getSoldierList: () => allies } }
+  };
+  const update = () => depth.exports.DepthView.prototype.updateUnitHealthBars.call(view);
+  update();
+  assert.equal(view._unitHealthBars.size, 0);
+  assert.equal(referenceReads, 0);
+  for (const actor of [hero, enemies[0], allies[0]]) actor.hp = 80;
+  update();
+  assert.equal(view._unitHealthBars.size, 3);
+  assert.equal(referenceReads, 1);
+  for (const bar of view._unitHealthBars.values()) assert.deepEqual([bar.moves, bar.updates], [1, 1]);
+  hero.hp = 100;
+  enemies[0].hp = 0;
+  allies[0].node.activeInHierarchy = false;
+  update();
+  assert.equal(view._unitHealthBars.size, 0);
+  assert.equal(referenceReads, 1);
+  for (const bar of [hero.ctrHp, enemies[0].hpctrl, allies[0].hpctrl]) assert.deepEqual([bar.restores, bar.updates], [1, 1]);
 });
 
 function bar(file) {

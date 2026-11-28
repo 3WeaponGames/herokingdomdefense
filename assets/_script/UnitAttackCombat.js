@@ -108,7 +108,7 @@ function placeEffects(game) {
   for (var [node, target] of state.targets) {
     var slowed = activeSlow(target.entry.actor, target.slowType);
     if (targetCurrent(target.entry) && (target.effects.size || slowed || target.healTime > 0)) {
-      Indicators.place(target, game.ndUI, slowed, target.healTime / healingCueDuration);
+      Indicators.place(target, game.ndUI, slowed, target.healTime / healingCueDuration, game);
     } else removeEffectTarget(state, node, target);
   }
   if (game._unitAttackEffects === state && !state.targets.size) clearEffects(game);

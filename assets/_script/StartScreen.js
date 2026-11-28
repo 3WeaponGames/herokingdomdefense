@@ -15,6 +15,7 @@ var StartScreen = cc.Class({
   onLoad: function () {
     this._resetProgressPage = require("ProgressReset").openIfRequested();
     if (this._resetProgressPage) return;
+    require("UnitTextureQuality").install();
     this._resumeSavedProgress = require("RewardTestProgress").prepareStartup();
     this._starting = false;
     Startup.start(this, cc);

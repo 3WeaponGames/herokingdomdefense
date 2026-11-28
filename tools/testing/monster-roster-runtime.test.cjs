@@ -326,3 +326,36 @@ test('new monster timing, mirror and counter settings use independent default ke
   }
   assert.equal(JSON.stringify(settings), before);
 });
+
+test('enemy class enlarges its authored model through facing changes, inherited profiles and pool reuse', () => {
+  const e = environment();
+  const boss = { ID: 40 }, elite = { ID: 41, IsBoss: true }, normal = { ID: 42 };
+  const variant = { ID: 43 }, stageCopy = { ID: 1000000000, ProfileBaseID: elite.ID };
+  const form = { ID: 1000000002, ProfileBaseID: 90012 };
+  e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data = {
+    SoldierCfg: { 40: boss, 41: elite, 42: normal, 43: variant },
+    GameTools: {
+      enemyClasses: { 'enemy:40:default': 'boss', 'enemy:41:default': 'elite' },
+      unitProfiles: { entries: { 43: { baseId: 40, enemyClass: 'normal' } } },
+      visuals: { 'enemy:40:default': { scaleX: 1.25, scaleY: .75, mirrorX: true, x: 7 } }
+    }
+  };
+  const tools = e.load('GameToolsOverrides');
+  const model = { x: 12, y: 9, angle: 0, scaleX: .4, scaleY: .4 };
+  const actor = { cfg: boss };
+  tools.applyModel(actor, 'enemy', model, false);
+  assert.deepEqual([model.scaleX, model.scaleY, model.x], [-1, .4 * 2 * .75, 19]);
+  for (let i = 0; i < 5; i++) tools.applyModel(actor, 'enemy', model, true);
+  assert.deepEqual([model.scaleX, model.scaleY, model.x], [1, .4 * 2 * .75, 19]);
+
+  for (const [cfg, scale] of [[elite, .6], [stageCopy, .6], [form, .8], [variant, .4], [normal, .4]]) {
+    actor.cfg = cfg;
+    tools.applyModel(actor, 'enemy', model, false);
+    assert(Math.abs(model.scaleY - scale) < 1e-12, String(cfg.ID));
+    assert.equal(model.scaleX, model.scaleY);
+    assert.deepEqual([model.x, model.y], [12, 9]);
+  }
+  actor.cfg = elite;
+  tools.applyModel(actor, 'ally', model, false);
+  assert.equal(model.scaleY, .4);
+});

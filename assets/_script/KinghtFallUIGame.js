@@ -571,7 +571,7 @@ var def_KinghtFallUIGame = function (t) {
     if (this._battleDialog === dialog) this._waveTestPanel.close();
     return true;
   };
-  _ctor.prototype.clearPausedStageForTest = function (dialog, stars) {
+  _ctor.prototype.clearPausedStageForTest = function (dialog, stars, saveToProgress) {
     if (!this.ownsPausedWaveTest(dialog)) return false;
     var game = this.ctrGame, data = game.gameData;
     var phases = $z1KinghtFallModle.KinghtFallGameStage;
@@ -580,7 +580,12 @@ var def_KinghtFallUIGame = function (t) {
     var mask = require("StageStarsCore").maskForStars(data.levelCfg, stars);
     if (mask === null) throw Error("This stage cannot award that number of stars.");
     var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
-    require("RewardTestProgress").start(player);
+    var testProgress = require("RewardTestProgress");
+    if (saveToProgress === true) {
+      if (testProgress.active()) throw Error("Use F4 to return to saved progress before saving a stage clear.");
+    } else {
+      testProgress.start(player);
+    }
     if (!player.getGameData().readyForNewBattle() || !dialog.isCurrent()) return false;
     var ui = this;
     this.finishPausedTestVictory(dialog, function () { ui.onGameOver(true, mask); });

@@ -140,6 +140,8 @@ var def_KinghtFallEnemyItem10 = function (t) {
     if (!transformCurrent(this, scope, transform)) return;
     this.cfg = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getSoldierCfgById(t);
     if (this.cfg.UnitAttack) this.cfg = require("UnitAttackRules").runtimeCfg(this.cfg);
+    this.setLeft(this._visualLeft);
+    if (!transformCurrent(this, scope, transform)) return;
     if (!this._unitTestActor && this.cfg.BuildingCross !== undefined) this.rigidBody.active = !!this.cfg.BuildingCross;
     this.attack = Math.round(this.cfg.AttackDamage * scope.data.getAttAdd(this.cfg.ID));
     this.time = {};

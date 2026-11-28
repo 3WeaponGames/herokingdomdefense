@@ -101,6 +101,27 @@ test('Android Settings displays the installed APK version instead of analytics m
  assert.equal(calls.length, 1);
  assert.equal(panel.version.string, 'Version 1.0.6 · 1.0.6 · 0');
 });
+test('Graphics quality fits narrow Settings and only writes a preset when tapped', () => {
+ const f = settings(), ui = f.owner(540, 820), layouts = f.load('SettingsPanelLayout');
+ const quality = f.load('UnitTextureQuality');
+ quality.available = () => true;
+ f.h.cc.sys = { localStorage: {
+   getItem: () => null,
+   setItem: (key, value) => f.writes.push([key, value])
+ } };
+ layouts.settings(ui);
+ f.start(ui.node);
+ const root = ui.node.getChildByName('root'), group = root.getChildByName('TextureQuality');
+ const high = group.getChildByName('high'), low = group.getChildByName('low');
+ assert.equal(high.getChildByName('Caption').color, '#fff8e8');
+ assert(high.x + high.width / 2 < low.x - low.width / 2);
+ assert(group.y + 18 < root.getChildByName('IdleControlHelp').y - 28);
+ assert.deepEqual(f.writes, []);
+ low.handlers.end({ stopPropagation() {} });
+ layouts.settings(ui);
+ assert.equal(low.getChildByName('Caption').color, '#fff8e8');
+ assert.deepEqual(f.writes, [['project-cocos.unitTextureQuality', 'low']]);
+});
 test('developer controls fit narrow Settings and open the right tool with a touch', () => {
  const f = settings(), calls = [];
  let debug = false, enabled = false, currentPause = null;

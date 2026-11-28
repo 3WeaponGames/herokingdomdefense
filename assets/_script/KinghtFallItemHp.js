@@ -137,6 +137,14 @@ var def_KinghtFallItemHp = function (t) {
       (node.width || 64) * (saved ? Math.abs(saved.scaleX) : 1),
       (node.height || 10) * (saved ? Math.abs(saved.scaleY) : 1), scratch);
   };
+  _ctor.prototype.measureBattleTop = function (game, layer) {
+    if (!this.actor || !this.actor.node) return null;
+    var box = healthBounds(this, this.actor, game, layer, this._hpSizeScratch || (this._hpSizeScratch = {}));
+    if (!box) return null;
+    var reference = game.ctrPlay && game.ctrPlay.ctrHp;
+    var height = reference ? reference.battleReferenceSize(layer).height : 10;
+    return { x: (box.minX + box.maxX) / 2, y: box.maxY + 1.4 * height };
+  };
   _ctor.prototype.moveToBattleLayer = function (layer) {
     var node = this.node;
     this._battleParent = { parent: node.parent, x: node.x, y: node.y, angle: node.angle,
@@ -153,7 +161,10 @@ var def_KinghtFallItemHp = function (t) {
       node.active = false;
       return;
     }
-    if (!node.active) this.setHp(actor.hp, actor.hpMax);
+    if (!node.active) {
+      this.setHp(actor.hp, actor.hpMax);
+      if (!node.active) return;
+    }
     var originX, originY;
     if (projection) {
       // Combat roots share the map-to-layer transform even when their own
@@ -226,7 +237,7 @@ var def_KinghtFallItemHp = function (t) {
   };
   _ctor.prototype.setHp = function (t, e) {
     if (this.sprPro) {
-      if (t <= 0 || e <= 0 || (t >= e && !this._battleParent)) {
+      if (!(t > 0 && t < e)) {
         this.node.active = false;
       } else {
         this.node.active = true;

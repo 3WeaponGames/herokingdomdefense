@@ -19,6 +19,7 @@ function fixture(resumeSavedProgress = false, toggleRewardTesting = () => false)
     imports.push(name);
     if(name==='StartupPresentation')return{fit:presentation.exports.fit,start(){},carry(){}};
     if(name==='ProgressReset')return require('../../assets/_script/ProgressReset');
+    if(name==='UnitTextureQuality')return{install(){}};
     if(name==='RewardTestProgress')return{prepareStartup:() => resumeSavedProgress};
     if(name==='TestMode')return{TestMode:{getInstance:()=>({toggleRewardTesting})}};
     assert.equal(name, 'LanguageMgr', 'title screen initializes only language and its presentation');
