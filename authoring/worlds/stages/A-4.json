@@ -31,25 +31,17 @@
       ],
       [
         4,
-        14
-      ],
-      [
-        4,
         13
       ],
       [
         4,
-        25
+        12
       ]
     ],
     "HomeLevel2Unlock": [
       [
         2,
         4
-      ],
-      [
-        4,
-        12
       ],
       [
         5,
@@ -69,11 +61,11 @@
       ],
       [
         4,
-        27
+        14
       ],
       [
-        4,
-        28
+        3,
+        24
       ]
     ],
     "HomeLevel3Unlock": [
@@ -98,8 +90,8 @@
         23
       ],
       [
-        3,
-        24
+        4,
+        27
       ]
     ],
     "ChallengeReward": [
@@ -1744,7 +1736,13 @@
           "Speed": 230
         }
       }
-    }
+    },
+    "HomeLevel4Unlock": [
+      [
+        4,
+        25
+      ]
+    ]
   },
   "basePrefab": "Generated/Stages/A-4",
   "buildings": [
@@ -2604,7 +2602,7 @@
         "x": 138.378,
         "y": 524.079
       },
-      "x": 121.43081889476025,
+      "x": 119.88005215895146,
       "y": -128.66417394054946,
       "scale": 1,
       "angle": 0,
@@ -3344,7 +3342,7 @@
       "y": 617.5114855156231,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 1,
       "enabled": true,
       "template": {
         "prefab": "Map03",
@@ -3737,7 +3735,7 @@
       "y": 714.4897256825033,
       "scale": 1,
       "angle": 0,
-      "unlock": 1,
+      "unlock": 2,
       "enabled": true,
       "template": {
         "prefab": "Map03",
@@ -5159,7 +5157,7 @@
       "y": 480.9134551560789,
       "scale": 1,
       "angle": 0,
-      "unlock": 3,
+      "unlock": 2,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -5528,10 +5526,10 @@
         "y": 525.515
       },
       "x": 245.63866470259697,
-      "y": 473.2299850325778,
+      "y": 476.0556662569153,
       "scale": 1,
       "angle": 0,
-      "unlock": 1,
+      "unlock": 4,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -5931,7 +5929,7 @@
       "y": 388.1753372579936,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map03",
@@ -6114,201 +6112,6 @@
       ],
       "purchaseSide": "default",
       "editorOrder": 15
-    },
-    {
-      "id": 28,
-      "name": "House 7",
-      "kind": 4,
-      "origin": {
-        "x": 65.143,
-        "y": -565.45
-      },
-      "x": -414.4415144948366,
-      "y": 91.1461625627258,
-      "scale": 1,
-      "angle": 0,
-      "unlock": 2,
-      "enabled": true,
-      "template": {
-        "prefab": "Map03",
-        "node": 1295,
-        "roots": [
-          1295,
-          513
-        ],
-        "revision": "cd51c5b74438eb8597e6e6463282c4a4dd4068d296497674cdf95b40edad2e46"
-      },
-      "sprites": [
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "de5efb11-6931-4bdf-8bf8-428b171ce96b",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            54.761776915970756,
-            -592.7947769159708
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            146.04177691597076,
-            -646.3487769159708
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        }
-      ],
-      "purchaseSide": "default"
     }
   ],
   "specials": [
@@ -7687,7 +7490,7 @@
   "nextBuilding": 29,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "4c21df60532c2702826840f1da105061926b2b330f7cd36e2c3c54a0e6ddba8d",
+  "sourceRevision": "3e53be5408b320344636696d8f1e6456c2bfd782381d71c39d5470da121d934b",
   "templates": {
     "Map03": [
       {

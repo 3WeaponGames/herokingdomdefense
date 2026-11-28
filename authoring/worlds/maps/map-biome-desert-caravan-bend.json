@@ -6419,6 +6419,166 @@
             "y": 0
           },
           "nativeSize": true
+        },
+        {
+          "id": "object-589",
+          "assetId": "env-5e1143150c9cc504781caab0bad8300a",
+          "name": "Stone Gray1 12",
+          "x": -404.94079051504445,
+          "y": 77.50344982665777,
+          "scale": 0.7224201100187534,
+          "angle": 0,
+          "flipX": false,
+          "depth": "world",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-592",
+          "assetId": "env-7f3ad81ccfc2b0141bb9eaf1a9172eea",
+          "name": "Cactus Green1 3",
+          "x": -483.7840009843449,
+          "y": 84.07371736576616,
+          "scale": 0.72599904619145,
+          "angle": 0,
+          "flipX": true,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-593",
+          "assetId": "env-7f3ad81ccfc2b0141bb9eaf1a9172eea",
+          "name": "Cactus Green1 3",
+          "x": -353.4736947920288,
+          "y": 122.400278010565,
+          "scale": 0.8843514026615215,
+          "angle": 0,
+          "flipX": true,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-595",
+          "assetId": "env-7d7f286d601d6344fa3eefa29765b4a8",
+          "name": "Coconut 1",
+          "x": -363.3290961006914,
+          "y": 62.17282556873824,
+          "scale": 1.060412846302408,
+          "angle": 0,
+          "flipX": true,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-596",
+          "assetId": "env-98e1e0f44ea5f7445be9f04e01cf6f35",
+          "name": "Cactus Green2 5",
+          "x": -319.52731250663555,
+          "y": 101.59443080338849,
+          "scale": 1.066551558028537,
+          "angle": 0,
+          "flipX": false,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-597",
+          "assetId": "env-91dde90b392e3744185ee2c008bddd0e",
+          "name": "Plam Green 2",
+          "x": -353.4736947920288,
+          "y": 99.4043416236857,
+          "scale": 0.8082789468190377,
+          "angle": 0,
+          "flipX": false,
+          "depth": "world",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-598",
+          "assetId": "env-a8b5e9abfaed9914c9e158ac6dcd298d",
+          "name": "Cactus Green1 2",
+          "x": -455.31284164820863,
+          "y": 64.36291474844103,
+          "scale": 0.7995376569348069,
+          "angle": 0,
+          "flipX": true,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-599",
+          "assetId": "env-43f029703fd39d441b97efdb3b5aecf9",
+          "name": "Cactus Green2 1",
+          "x": -391.8002554368277,
+          "y": 46.8422013108187,
+          "scale": 0.7804319395324926,
+          "angle": 0,
+          "flipX": true,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-600",
+          "assetId": "env-eddd2be0cd39e324195474c3f8636ea9",
+          "name": "Plam Yellow Green 3",
+          "x": -443.2673511598433,
+          "y": 43.557067541264516,
+          "scale": 0.9385953380742326,
+          "angle": 0,
+          "flipX": true,
+          "depth": "world",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
+        },
+        {
+          "id": "object-601",
+          "assetId": "env-f9ebcfb357ce8da4eb03c637eea02513",
+          "name": "Desert Dune",
+          "x": 671.6723778917167,
+          "y": -1041.5753151061326,
+          "scale": 1.5742903673406283,
+          "angle": 76.5011610464916,
+          "flipX": false,
+          "depth": "ground",
+          "ground": {
+            "x": 0,
+            "y": 0
+          },
+          "nativeSize": true
         }
       ],
       "blockers": [],
@@ -14023,7 +14183,7 @@
       "blockers": []
     }
   ],
-  "nextObject": 589,
+  "nextObject": 602,
   "nextLayer": 6,
   "blockerMask": [
     [
@@ -14095,6 +14255,30 @@
         [
           -1351.8635876767719,
           1678.3831953305146
+        ]
+      ]
+    ],
+    [
+      [
+        [
+          -449.5885163576833,
+          59.717090470720045
+        ],
+        [
+          -381.8166760144924,
+          64.5579362095194
+        ],
+        [
+          -356.40223588579573,
+          135.96041085680986
+        ],
+        [
+          -436.2761905759851,
+          126.27871937921114
+        ],
+        [
+          -449.5885163576833,
+          59.717090470720045
         ]
       ]
     ],
