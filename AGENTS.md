@@ -31,6 +31,11 @@
 - Before moving existing artifacts, check for active processes and references, preserve their contents in the external archive, and verify the resolved source/destination paths. Keep files required by an active editor/simulator session in place until that session ends, then archive its disposable output.
 - Cleanup is local unless the user explicitly authorizes a repository cleanup commit and push. Do not rewrite Git history. Preserve unrelated work and record what was moved and where outside the repository.
 
+## Maintain combat power documentation
+
+- Update [Combat Power](docs/COMBAT_POWER.md) in the same change when adjusting CP, a balance-relevant combat stat or default, or adding or changing skills, on-hit effects, attack patterns, gear, or relic mechanics. Document how the change is scored, update affected examples, and verify its solo and group impact.
+- Use the shared CP calculation in Gear, the Unit Editor, the Waves picker, and balance exports. Leave fighting type, Wrecker's building bonus, targeting, and wave multipliers out of CP.
+
 ## Keep structure shadows on the ground
 
 - Generated building, wall and gate shadows always use ground projection. Do not reintroduce a silhouette/offset rendering mode or a shadow-shape selector.

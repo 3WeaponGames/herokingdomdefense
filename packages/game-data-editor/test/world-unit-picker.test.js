@@ -282,6 +282,13 @@ test('saved character appearances take precedence over legacy models and do not 
 test('the complete saved catalog exposes every spawnable unit and read-only model descriptions without creating drafts',()=>{
  const root=path.resolve(__dirname,'../../..'),file=path.join(root,'assets/KinghtFallConfig/GameJsonCfg.json'),before=fs.readFileSync(file),service=new Service(root,{artifacts:path.join(os.tmpdir(),'hkd-picker-readonly-'+process.pid)}),catalog=service.catalog(),config=JSON.parse(before);
  assert.equal(catalog.units.length,Object.values(config.SoldierCfg).filter(unit=>unit.prefab&&![90011,90012].includes(Number(unit.ID))&&!config.GameTools.unitProfiles.aliases[unit.ID]).length);assert(catalog.units.every(unit=>typeof unit.description==='string'&&unit.unitType&&unit.assetPack));assert.equal(catalog.units.find(unit=>unit.id===91001).assetPack,'monster1');
+ assert(catalog.units.every(unit=>Number.isFinite(unit.cp)));
+ const Cards=require('../units/card-data'),editor=Cards.editorPowerContext(root,config,config.GameTools);
+ for(const [id,expected] of [[91122,14],[100807,16],[91071,23],[100801,48],[91134,132],[91025,156]]){
+  const card=Cards.fromRecord(config.SoldierCfg[id],id,'enemy',editor),picker=catalog.units.find(unit=>unit.id===id);
+  assert.equal(card.cp,picker.cp);
+  assert.equal(Math.round(picker.cp),expected);
+ }
  for(const name of ['Ironclad Slime','Ram Slime','Quake Slime','Prism Slime King']){
   const profiles=catalog.units.filter(unit=>unit.name===name);
   assert.equal(profiles.length,name==='Ram Slime'?7:6);

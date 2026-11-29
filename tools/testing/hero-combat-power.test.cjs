@@ -4,6 +4,8 @@ const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json'),Loadout=r
 const Stats = require('../../assets/_script/HeroEquipmentStats');
 const baseDamage=style=>config.HeroEquipment.damageProgressions?.[style]?.baseDamage??Math.ceil(config.EquipCfg.find(row=>row.id===4).levelInfo[0].Parameters*config.HeroEquipment.damageMultipliers[style]);
 const source=path.resolve(__dirname,'../../assets/_script/HeroWeaponCombat.js');
+const weighted=score=>Math.sqrt(score.cases.reduce((sum,encounter)=>sum+encounter.weight*encounter.effectiveHp*encounter.pressure,0));
+const close=(a,b)=>assert(Math.abs(a-b)<1e-9,`${a} != ${b}`);
 test('hero CP uses the combat formula and applies shared levels to the equipped style stats', () => {
  const data = {personLevel: [1, 1, 1, 1, 1, 1], heroWeapon: {selected: 'fighter', levels: {skirmisher: {3: 11, 4: 15}, fighter: {3: 1, 4: 1}}}, future: {keep: 7}};
  const before = JSON.stringify(data), cfg = JSON.stringify(config);
@@ -16,7 +18,9 @@ test('hero CP uses the combat formula and applies shared levels to the equipped 
  assert.equal(sword.effectiveAttackRate, 1 / 1.1667);
  assert.equal(sword.lifeStealHps, 0);
  assert.equal(sword.regen, 10 + 100 * Stats.secondary(config, 'fighter', 11).healthRegenPercent);
- assert.equal(sword.cp, Core.calculate({health: 100, directDps: sword.damage * (1 / 1.1667), healingHps: sword.healingHps}).cp);
+ close(sword.cp,weighted(sword));
+ assert(sword.skillDps>0);
+ assert(sword.cases[0].reachFactor>1);
  assert.equal(sword.reason, null);
  assert.equal(JSON.stringify(data), before);
  assert.equal(JSON.stringify(config), cfg);
@@ -40,12 +44,33 @@ test('the CP loadout and actual runtime style setup apply only owned active-styl
 test('owned critical, cleave and barrier relics retain separate outputs without increasing maximum HP or critical damage',()=>{
  const data={personLevel:[1,1,1,1,1,1],treasureInfo:[{id:120031,level:1},{id:120035,level:1},{id:120036,level:1},{id:120044,level:1},{id:120028,level:3}]},before=JSON.stringify(data),value=Loadout.calculate(config,data);
  assert.equal(value.health,100);assert.equal(value.criticalChance,.014);assert.equal(value.criticalMultiplier,1.5);assert.equal(value.expectedDamage,baseDamage("skirmisher")*(1+.014*(1.5-1)));assert.equal(value.range,Loadout.calculate(config,{personLevel:data.personLevel}).range*1.006);assert.equal(value.healingHps,0);assert(value.cleaveDps>0);assert.equal(value.chainDps,0);assert(Math.abs(value.barrierPreventedDps-100*.03*.2/30)<1e-12);assert.equal(JSON.stringify(data),before);
- const utilized=Loadout.calculate(config,data,{heroHealingUtilization:.25});assert.equal(utilized.healingHps,2.5);assert.equal(utilized.cp,Core.calculate({health:100,directDps:value.directDps,splashDps:value.splashDps,preventedDps:value.preventedDps,healingHps:2.5}).cp);
+ const utilized=Loadout.calculate(config,data,{heroHealingUtilization:.25});assert.equal(utilized.healingHps,2.5);
+ close(utilized.effectiveHp-value.effectiveHp,Core.recovery(value.health,2.5));assert(utilized.cp>value.cp);
 });
 test('snapshot bounds reads safely, rejects malformed outputs and preserves unavailable-stat diagnostics',()=>{
  const data={personLevel:[99999,1,99999,99999,1,1],heroWeapon:{selected:'fighter',levels:{fighter:{3:99999,4:0}}}},before=JSON.stringify(data),value=Loadout.calculate(config,data);assert.equal(value.levels[1],config.EquipCfg.find(row=>row.id===1).levelInfo.length);assert.equal(value.levels[3],25);assert.equal(value.levels[4],50);assert.equal(JSON.stringify(data),before);assert.equal(value.reason,null);
  const bad=structuredClone(config);bad.EquipCfg.find(row=>row.id===1).levelInfo[0].Parameters=Infinity;const invalid=Loadout.calculate(bad,{personLevel:[1,1,1,1,1,1]});assert.equal(invalid.cp,null);assert.match(invalid.reason,/invalid/);assert.equal(Loadout.calculate(config,data,{heroHealingUtilization:2}).cp,null);
- const missingCritical=structuredClone(config);delete missingCritical.ParameterCfg[60015];const ownedCrit={personLevel:[1,1,1,1,1,1],treasureInfo:[{id:120031,level:1}]};assert.equal(Loadout.calculate(missingCritical,ownedCrit).cp,null);missingCritical.EquipCfg[2].levelInfo[0].SecondaryStats.skirmisher.criticalChance=0;assert.equal(Loadout.calculate(missingCritical,{personLevel:[1,1,1,1,1,1]}).cp,Math.sqrt(100*(baseDamage("skirmisher")*(1/1.1667))));
+ const missingCritical=structuredClone(config);delete missingCritical.ParameterCfg[60015];const ownedCrit={personLevel:[1,1,1,1,1,1],treasureInfo:[{id:120031,level:1}]};assert.equal(Loadout.calculate(missingCritical,ownedCrit).cp,null);missingCritical.EquipCfg[2].levelInfo[0].SecondaryStats.skirmisher.criticalChance=0;
+ const valid=Loadout.calculate(missingCritical,{personLevel:[1,1,1,1,1,1]});assert.equal(valid.reason,null);close(valid.cp,weighted(valid));
+});
+
+test('hero range, mount speed and published skill tuning affect the weighted Gear score',()=>{
+ const starting={personLevel:[1,1,1,1,1,1],heroWeapon:{selected:'skirmisher'}};
+ const original=Loadout.calculate(config,starting),longer=structuredClone(config),weaker=structuredClone(config);
+ longer.HeroEquipment.baseRange+=40;
+ assert(Loadout.calculate(longer,starting).cp>original.cp);
+ const mounted=Loadout.calculate(config,{...starting,personLevel:[1,1,1,1,1,10]});
+ assert(mounted.cases[0].accessFactor>original.cases[0].accessFactor);
+ weaker.HeroSkills.skirmisher.activeDamage=0;
+ const sameBow=Loadout.calculate(weaker,starting);
+ assert.equal(sameBow.skillDps,0);assert(sameBow.cp<original.cp);
+ assert(original.cases[2].skillDps>original.cases[1].skillDps);
+ assert(original.cases[1].skillDps>original.cases[0].skillDps);
+ close(original.cp,weighted(original));
+ for(const style of Weapons.styles){
+  const score=Loadout.calculate(config,{...starting,heroWeapon:{selected:style.id}});
+  assert(Number.isSafeInteger(score.displayCp),style.id);close(score.cp,weighted(score));
+ }
 });
 
 test('actual hero combat initialization follows the equipped weapon through bow-to-sword switches and repeated initialization',()=>{

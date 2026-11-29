@@ -15,7 +15,10 @@ function collect(root, options = {}) {
   const charactersFile = path.join(root, 'assets/resources/characters/catalog.json');
   const configBytes = fs.readFileSync(configFile), charactersBytes = fs.existsSync(charactersFile) ? fs.readFileSync(charactersFile) : Buffer.alloc(0);
   const config = options.config || JSON.parse(configBytes.toString('utf8').replace(/^\uFEFF/, ''));
-  const settings = config.GameTools || {}, documents = { A: { data: config } };
+  const settings = config.GameTools || {};
+  const characters = charactersBytes.length ? JSON.parse(charactersBytes.toString('utf8').replace(/^\uFEFF/, '')) : null;
+  const metadata = Assets.combatMetadata(root, characters, settings);
+  const lookup = id => config.SoldierCfg?.[id];
   const requests = Object.keys(config.SoldierCfg || {}).sort((a, b) => Number(a) - Number(b)).map(id => ({ type: 'enemy', id }))
     .concat(Object.keys(config.AllyCfg || {}).sort((a, b) => Number(a) - Number(b)).map(id => ({ type: 'ally', id, level: Records.levels(config, 'ally', id)[0], base: true })));
   if (options.allyLevels) {
@@ -25,11 +28,12 @@ function collect(root, options = {}) {
     const base = Records.record(config, request.type, request.id);
     const record = request.type === 'ally' && request.level && !request.base ? LevelStats.resolve(base, settings, request.level) : base;
     const unit = { ...record, side: request.type };
-    const description = Assets.describe(root, { ...request, record, documents, noRuntime: true, noShared: true });
-    const descriptor = Profile.describe(description, settings, { ...request, record });
-    const power = Units.calculate(unit, options.assumptions, { settings, descriptor });
-    if (power.reason) throw Error('Cannot calculate ' + description.key + (request.level ? ' level ' + request.level : '') + ': ' + power.reason);
-    return { side: request.type, id: Number(request.id), level: request.base ? 0 : request.level || 0, sourceLevel: request.level || 0, key: description.key,
+    const details = metadata(record, request.type, request.level);
+    const descriptor = Profile.describe({ ...details, attackDuration: details.duration, form: Records.form(request.type, request.id) }, settings, { ...request, record });
+    if (details.projectileSpeed !== undefined) descriptor.projectileSpeed = details.projectileSpeed;
+    const power = Units.calculate(unit, options.assumptions, { settings, descriptor, describeUnit: metadata, lookup });
+    if (power.reason) throw Error('Cannot calculate ' + descriptor.key + (request.level ? ' level ' + request.level : '') + ': ' + power.reason);
+    return { side: request.type, id: Number(request.id), level: request.base ? 0 : request.level || 0, sourceLevel: request.level || 0, key: descriptor.key,
       name: record.Name, icon: record.loadIcon, stats: { Health: record.Health, AttackDamage: record.AttackDamage, AttackInterval: record.AttackInterval }, descriptor, timing: power.attackTiming, power };
   });
   if (!configBytes.equals(fs.readFileSync(configFile)) || !charactersBytes.equals(fs.existsSync(charactersFile) ? fs.readFileSync(charactersFile) : Buffer.alloc(0))) throw Error('Configuration or character speeds changed during the CP export. Retry with the current source.');

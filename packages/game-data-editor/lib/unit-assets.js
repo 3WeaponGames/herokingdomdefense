@@ -5,7 +5,11 @@ const path = require('path');
 const url = require('url');
 const AttackTimings = require('./attack-timing-defaults');
 const AssetValidation = require('./asset-validation');
+const StageProfiles = require('../../../assets/_script/EnemyStageProfiles');
+const AttackRules = require('../../../assets/_script/UnitAttackRules');
+const AttackProfile = require('./attack-profile');
 let cachedRoot = '', cachedIndex = null, cachedSpineRoot = '', cachedSpineIndex = null;
+let combatRoot, combatPrefabs, combatClips;
 function index(root, spineOnly) {
     if (spineOnly && cachedSpineRoot === root && cachedSpineIndex) return cachedSpineIndex;
     if (!spineOnly && cachedRoot === root && cachedIndex) return cachedIndex;
@@ -73,6 +77,69 @@ function projectile(prefab, type, id) {
         addAngleSpeed: 100, arrivalRadius: 25, straight: type === 'hero' || Number(id) === 90008,
         directHoming: type === 'enemy' && Number(id) === 90008 };
 }
+function unitRig(type, id, record) {
+    const source = UnitRecords.boss(id) ? Number(id) : record?.BehaviorTemplate;
+    const boss = type === 'enemy' && UnitRecords.boss(source);
+    return {
+        boss,
+        prefabName: boss ? 'ItemEnemy10' : (type === 'ally' ? 'Play' : '') + record.prefab,
+        rendererIndex: boss ? Number(source) - 90010 : 0
+    };
+}
+function enemyKeys(record, id, settings) {
+    const ids = record && (record.ID >= 100000 || record.ProfileBaseID) ? StageProfiles.referenceIds(record, settings) : [Number(id)];
+    return ids.map(parent => 'enemy:' + parent + ':' + UnitRecords.form('enemy', parent));
+}
+function unitAppearance(characters, keys) {
+    for (const key of keys) {
+        const profile = characters?.profiles?.[characters.assignments?.[key]];
+        if (profile && typeof profile === 'object' && !Array.isArray(profile)) return profile;
+    }
+    return null;
+}
+
+// The cards only need combat metadata. Share reads across profiles using the
+// same rig and skip atlases, texture validation and preview initialization.
+function combatMetadata(root, characters, settings) {
+    if (combatRoot !== root || !combatPrefabs) {
+        combatRoot = root;
+        combatPrefabs = new Map();
+        combatClips = new Map();
+    }
+    const prefabs = combatPrefabs, clips = combatClips;
+    return (record, type, level) => {
+        const id = record.ProfileBaseID || record.ID;
+        const {prefabName, rendererIndex} = unitRig(type, id, record);
+        const key = type + ':' + id + ':' + UnitRecords.form(type, id);
+        const keys = type === 'enemy' ? enemyKeys(record, id, settings) : level ? ['ally:' + id + ':level:' + level, key] : [key];
+        const speeds = characters?.unitAnimationSpeeds || {};
+        const relative = keys.map(key => speeds[key]).find(value => Number.isFinite(value) && value >= 0 && value <= 2);
+        const result = { ...(relative === undefined ? {} : {unitAnimationSpeed: relative}), ...(level ? {level} : {}) };
+        if (!/^[A-Za-z0-9_-]+$/.test(prefabName)) return result;
+        if (!prefabs.has(prefabName)) {
+            let data = null;
+            try {
+                const prefab = json(path.join(root, 'assets/KinghtFallEnemy', prefabName + '.prefab'));
+                data = { renderers: prefab.filter(row => row.__type__ === 'sp.Skeleton'), projectile: projectile(prefab, type, id) };
+            } catch (_) { /* Invalid or absent asset keeps the saved gameplay timings usable. */ }
+            prefabs.set(prefabName, data);
+        }
+        const data = prefabs.get(prefabName), stock = data?.renderers[rendererIndex];
+        if (!AttackRules.active(record) && data?.projectile) result.projectileSpeed = data.projectile.speed;
+        const uuid = unitAppearance(characters, keys)?.baked?.uuid || stock?.['_N$skeletonData']?.__uuid__;
+        if (uuid && !clips.has(uuid)) {
+            let clip = null;
+            try {
+                const file = index(root, true).uuids[uuid], skeleton = json(file);
+                const pack = skeleton._fantasy?.pack;
+                clip = {duration: AttackProfile.duration(skeleton.animations?.attack),
+                    modelAnimationSpeed: pack === 'fantasy-bosses' ? .25 : pack === 'fantasy-monsters' ? .35 : 1};
+            } catch (_) { /* The animation's duration is optional while a model is being authored. */ }
+            clips.set(uuid, clip);
+        }
+        return Object.assign(result, clips.get(uuid));
+    };
+}
 function battleHeroLayers(prefab, gamePrefab, layers) {
     const Maps = require('./map-assets');
     const source = Maps.model(prefab), game = Maps.model(gamePrefab);
@@ -135,23 +202,24 @@ function describe(root, request) {
     // A layered preview resolves only JSON Spine UUIDs. Avoid reading every
     // texture/sprite metadata file; the full public index remains available.
     const files = index(root, true);
-    const record = request.record || (type === 'ally' && cfg.AllyCfg && cfg.AllyCfg[id]) || cfg.SoldierCfg[id], bossSource=UnitRecords.boss(id)?Number(id):record&&UnitRecords.boss(record.BehaviorTemplate)?record.BehaviorTemplate:null, boss = type === 'enemy' && bossSource!==null;
+    const record = request.record || (type === 'ally' && cfg.AllyCfg && cfg.AllyCfg[id]) || cfg.SoldierCfg[id];
     if (type !== 'hero' && !record) throw new Error('Unit does not exist.');
-    const prefabName = type === 'hero' ? null : boss ? 'ItemEnemy10' : (type === 'ally' ? 'Play' : '') + record.prefab;
+    const rig = type === 'hero' ? {} : unitRig(type, id, record);
+    const {prefabName, boss, rendererIndex} = rig;
     if (prefabName && !/^[A-Za-z0-9_-]+$/.test(prefabName)) throw new Error('Invalid unit prefab name.');
     const file = type === 'hero' ? path.join(root, 'assets/KinghtFallEnemyAni/ndPlay.prefab') : path.join(root, 'assets/KinghtFallEnemy', prefabName + '.prefab');
     const prefab = json(file), skeletons = prefab.filter(c => c.__type__ === 'sp.Skeleton');
-    let chosen = type === 'hero' ? skeletons : [skeletons[boss ? bossSource - 90010 : 0]];
+    let chosen = type === 'hero' ? skeletons : [skeletons[rendererIndex]];
     if (!chosen[0]) throw new Error('Unit has no display skeleton.');
     const levels=type==='ally'?[...new Set(Object.values(cfg.BuildEnum||{}).flatMap(build=>(build.levelList||[]).filter(level=>level.Data&&Number(level.Data[1])===Number(id)&&Number.isInteger(level.level)&&level.level>0).map(level=>level.level)))].sort((a,b)=>a-b):[];
     const characterFile=path.join(root,'assets/resources/characters/catalog.json'),characters=fs.existsSync(characterFile)?json(characterFile):null;
-    const parentIds=type==='enemy'?(record&&(record.ID>=100000||record.ProfileBaseID)?require('../../../assets/_script/EnemyStageProfiles').referenceIds(record,settings):[Number(id)]):[],parentKeys=parentIds.map(parent=>'enemy:'+parent+':'+UnitRecords.form('enemy',parent));
+    const parentKeys=type==='enemy'?enemyKeys(record,id,settings):[];
     let levelProfile=null;
     if(type==='ally'&&request.level){
         if(!Number.isInteger(request.level)||!(levels.length?levels:[1]).includes(request.level))throw Error('Choose an existing ally level.');
         if(characters){const selected=characters.assignments['ally:'+id+':level:'+request.level]||characters.assignments['ally:'+id+':default'];levelProfile=characters.profiles[selected];}
     }
-    if(type==='enemy'&&characters)for(const key of parentKeys){const profile=characters.profiles[characters.assignments[key]];if(profile&&typeof profile==='object'&&!Array.isArray(profile)){levelProfile=profile;break;}}
+    if(type==='enemy')levelProfile=unitAppearance(characters,parentKeys);
     let layers = chosen.map(c => layer(root,levelProfile&&levelProfile.baked?Object.assign({},c,{_N$skeletonData:{__uuid__:levelProfile.baked.uuid},defaultSkin:'default'}):c,prefab,files));
     if(type==='hero'&&!request.noAppearance){
         const items=path.join(root,'assets/resources/hero-items/catalog.json'),profiles=[];
@@ -200,7 +268,7 @@ function describe(root, request) {
         const liveLook=levelProfile&&!levelProfile.baked?levelProfile:null;
         layers=layers.map((description,i)=>battleTroopLayer(prefab,chosen[i],description,liveLook,visual));
     }
-    const custom=require('../../../assets/_script/UnitAttackRules').active(record);
+    const custom=AttackRules.active(record);
     const effect = custom
         ? custom.delivery === 'ranged' ? 'Projectile release' : custom.pattern === 'splash' ? 'Hit and splash damage' : 'Melee hit'
         : type === 'hero' || record && record.AttackType === 2 ? 'Projectile release' : behavior === 90006 ? 'Attack-speed buff' : behavior === 90009 ? 'Healing pulse' : behavior === 90007 ? 'Hit and splash damage' : 'Melee hit';
@@ -231,4 +299,9 @@ function describe(root, request) {
         forms: boss ? (()=>{const profiles=cfg.GameTools&&cfg.GameTools.unitProfiles,linked=profiles&&profiles.bossForms&&profiles.bossForms[id],first=UnitRecords.boss(id)?90010:linked?linked.profileId:Number(id),second=cfg.SoldierCfg[first].Data[2],third=cfg.SoldierCfg[second].Data[2];return[first,second,third].map((id,index)=>({id,label:'Form '+(index+1)}));})() : [],
         ...(type==='ally'?{levels:levels.length?levels:[1],level:request.level||0}:{}),runtimePath: request.noRuntime ? null : enginePath(), silence: 'Render only; audio and gameplay are not loaded.' };
 }
-module.exports = { describe, index, layer, enginePath, invalidate: function () { cachedIndex = null; cachedSpineIndex = null; } };
+module.exports = { describe, combatMetadata, index, layer, enginePath, invalidate: function () {
+    cachedIndex = null;
+    cachedSpineIndex = null;
+    combatPrefabs = null;
+    combatClips = null;
+} };

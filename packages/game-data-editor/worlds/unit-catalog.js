@@ -12,8 +12,9 @@ function enemyClass(unit){return Classes.CHOICES.some(choice=>choice.value===uni
 function profileLabel(unit){if(unit.stageProfile)return unit.profileName==='Custom'?'Custom':'Custom · '+unit.profileName;if(unit.fightingProfile)return unit.unitTypeName;return [unit.profileName||unit.profileKind||'Standard',Classes.label(enemyClass(unit)),unit.unitTypeName||'Unassigned',profileStats(unit),unit.archived?'Archived':''].filter(Boolean).join(' · ');}
 function firstProfile(units){return units.find(unit=>unit.defaultProfile)||units.find(unit=>unit.profileKind==='Standard')||units.find(unit=>unit.profileKind!=='Campaign')||units[0];}
 function optionLabels(units){const names=new Map(),labels=new Map(),counts=new Map();for(const unit of units)names.set(name(unit),(names.get(name(unit))||0)+1);for(const unit of units){const label=name(unit)+' · '+(names.get(name(unit))>1?profileLabel(unit):Classes.label(enemyClass(unit)));labels.set(unit.id,label);counts.set(label,(counts.get(label)||0)+1);}for(const unit of units){const label=labels.get(unit.id);if(counts.get(label)>1)labels.set(unit.id,label+' · '+unit.id);}return labels;}
-function rows(config,localization,icon,characters,customSources=new Set()){
+function rows(config,localization,icon,characters,customSources=new Set(),describeUnit){
  const units=config.SoldierCfg||{},tools=config.GameTools||{},types=tools.unitTypes||{},assignments=tools.unitTypeAssignments||{},profiles=tools.unitProfiles&&tools.unitProfiles.entries||{};
+ const power=CardData.powerContext(units,tools,describeUnit);
  const text=value=>{if(typeof value!=='string')return typeof value==='number'?String(value):'';const key=/^\[\[loc:(.+)\]\]$/.exec(value),entry=key&&(localization.entries||{})[key[1]];return entry&&entry.en||value;};
  function appearance(id){
   const assigned=characters&&characters.assignments&&characters.assignments['enemy:'+id+':'+Records.form('enemy',id)],profile=assigned&&characters.profiles&&characters.profiles[assigned];
@@ -38,7 +39,7 @@ function rows(config,localization,icon,characters,customSources=new Set()){
   const unit=units[id],type=unit.FightingType||assignments['enemy:'+id+':'+Records.form('enemy',id)]||'',assetPack=pack(id,new Set([String(id)])),enemyClass=Classes.resolve(tools,id),family=Fighting.familyFor(tools,id);
   const baseId=Number(profiles[id]&&profiles[id].baseId||id);
   const customUnit=UnitPacks.isCustomEnemy(id,units,profiles,customSources);
-  const traits=CardData.fromRecord(unit,id);
+  const traits=CardData.fromRecord(unit,id,'enemy',power);
   const kingdom=Kingdoms.resolve(id,units,tools);
   return{id:Number(id),name:text(family?.name||unit.Name)||'Unit '+id,description:[text(unit.Guide&&unit.Guide.description),text(unit.Describe)].filter(Boolean).join(' '),unitType:type||'untyped',unitTypeName:type&&types[type]?text(types[type].name):'Unassigned',enemyClass,enemyClassName:Classes.label(enemyClass),kingdom,assetPack,assetPackName:PACKS[assetPack]||assetPack,...(customUnit?{customUnit}:{}),icon:unit.loadIcon,iconUrl:icon?icon(unit.loadIcon):null,modelKey:family?'fighting:'+baseId:model(id,new Set([String(id)])),profileName:family?type&&types[type]?text(types[type].name):type:profiles[id]&&profiles[id].name||(unit.MonsterSource?'Default':''),fightingProfile:!!family,defaultProfile:Number(id)===Fighting.defaultProfileId(tools,id),archived:!!(profiles[id]&&profiles[id].archived),profileKind:family?'Fighting type':unit.CampaignBaseUnit!==undefined?'Campaign':unit.MonsterSource?'Standard':profiles[id]?'Custom':'Original',health:unit.Health,damage:unit.AttackDamage,attackRate:unit.AttackInterval,speed:unit.Speed,attackRange:unit.AttackRange,searchRange:unit.SearchRange,...traits};
  });

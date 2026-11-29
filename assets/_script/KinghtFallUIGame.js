@@ -1539,7 +1539,10 @@ var def_KinghtFallUIGame = function (t) {
         portraitGroups = upcomingIndicatorGroups(upcomingMarkers, data.levelCfg && data.levelCfg.SpawnGroups, function (id) {
           if (!powers.has(id)) {
             var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
-            var cp = UnitCombatPower.calculate(manager.getSoldierCfgById(id)).cp;
+            var cp = UnitCombatPower.calculate(manager.getSoldierCfgById(id), undefined, {
+              settings: manager.data && manager.data.GameTools,
+              lookup: function (unitId) { return manager.getSoldierCfgById(unitId); }
+            }).cp;
             powers.set(id, Number.isFinite(cp) ? cp : -1);
           }
           return powers.get(id);

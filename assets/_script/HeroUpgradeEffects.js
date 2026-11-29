@@ -2,7 +2,7 @@
 // Read-only upgrade ledger. UI categories and similar model names never make
 // an army/building effect apply to the hero; these scopes follow runtime code.
 // Account CP credits supported army stats separately from gameplay eligibility.
-var Weapons = require("./HeroWeapons"), Eligibility = require("./RelicEligibility");
+var Weapons = require("./HeroWeapons"), Eligibility = require("./RelicEligibility"), Power = require("./CombatPower");
 var TYPE_WEIGHT = .2;
 var RELICS = {
   120001: ["reviveSeconds", "utility", "hero"], 120002: ["enemySlow", "utility", "hero"],
@@ -126,24 +126,22 @@ function effect(ledger, name) {
   return finite(first) && first > 0 ? first : 0;
 }
 function scenario(input) {
-  var defaults = Object.assign({ heroOpeningTargetFraction: .25, heroFocusStacks: 1.5 }, require("./CombatPower").DEFAULTS), result = {}, reason = null;
+  var defaults = Object.assign({ heroOpeningTargetFraction: .25, heroFocusStacks: 1.5 }, Power.DEFAULTS), result = {}, reason = null;
   input = input === undefined ? {} : input;
   if (!input || typeof input !== "object" || Array.isArray(input)) return { reason: "Hero CP assumptions must be an object." };
   var fractions = ["heroHealingUtilization", "heroTriggeredHealingUtilization", "heroCloseTargetFraction", "heroSlowedTargetFraction", "heroBossTargetFraction", "heroMovingFraction", "heroRangedDamageFraction", "heroOpeningTargetFraction"];
-  var numbers = ["heroIncomingDps", "heroIncomingHitsPerSecond", "heroKillsPerSecond", "heroWaveSeconds", "splashTargets", "heroFocusStacks"];
+  var numbers = ["referenceDps", "heroIncomingDps", "heroIncomingHitsPerSecond", "heroKillsPerSecond", "heroWaveSeconds", "splashTargets", "heroFocusStacks"];
   fractions.concat(numbers).forEach(function (key) {
     var value = Object.prototype.hasOwnProperty.call(input, key) ? input[key] : defaults[key]; result[key] = value;
     if (!finite(value) || value < 0 || fractions.indexOf(key) >= 0 && value > 1 || key === "heroWaveSeconds" && value === 0 || key === "splashTargets" && Math.floor(value) !== value || key === "heroFocusStacks" && value > 3) reason = reason || "Invalid hero CP assumption: " + key + ".";
   });
   return { values: result, reason: reason };
 }
-function evaluate(loadout, assumptions) {
-  var settings = scenario(assumptions), a = settings.values;
-  if (settings.reason) return { reason: settings.reason };
+function evaluate(loadout, a, encounter, kit) {
   var ledger = loadout.upgrades, close = 1 + effect(ledger, "closeDamage") * a.heroCloseTargetFraction;
   // The comparison's controlled-target fraction represents temporary control.
   // Owning the permanent global movement slow never increases that fraction.
-  var slowedFraction = a.heroSlowedTargetFraction;
+  var slowedFraction = Math.max(a.heroSlowedTargetFraction, kit.slowUptime);
   var target = 1 + effect(ledger, "slowedDamage") * slowedFraction + effect(ledger, "bossDamage") * a.heroBossTargetFraction +
     effect(ledger, "openingDamage") * a.heroOpeningTargetFraction + effect(ledger, "focusDamage") * a.heroFocusStacks;
   var attackRate = loadout.effectiveAttackRate === undefined ? loadout.attackRate : loadout.effectiveAttackRate;
@@ -151,7 +149,7 @@ function evaluate(loadout, assumptions) {
   // with the same saved windup, so haste cannot speed up the authored release.
   var hasteUptime = 1 - Math.exp(-Math.max(0, loadout.criticalChance || 0) * attackRate * 2);
   var haste = effect(ledger, "critHaste"), timing = loadout.attackTiming;
-  var hastedRate = timing && loadout.attackRate > 0 ? 1 / (timing.windup + 1 / (loadout.attackRate * (1 + haste))) : attackRate * (1 + haste);
+  var hastedRate = Power.rateAfterBonus(timing, haste) * kit.basicUptime;
   attackRate += Math.max(0, hastedRate - attackRate) * hasteUptime;
   var primaryDps = loadout.expectedDamage * close * target * attackRate;
   var noncriticalPrimary = loadout.damage * close * target;
@@ -159,13 +157,12 @@ function evaluate(loadout, assumptions) {
   var directDps = primaryDps + echoDps;
   // Thunder is dispatched before the critical roll. Secondary hits do not
   // receive the primary target's boss/slowed bonuses a second time.
-  var chainDps = loadout.damage * close * attackRate * effect(ledger, "chainDamage") / 8 * Math.min(2, a.splashTargets);
-  var pierceDps = noncriticalPrimary * attackRate * effect(ledger, "pierceDamage") * Math.min(1, a.splashTargets);
-  var cleaveDps = noncriticalPrimary * attackRate * effect(ledger, "cleaveDamage") * Math.min(1, a.splashTargets);
-  // Crystal Orb strengthens the charged active, not basic attacks. Active-skill
-  // damage is not counted as permanent basic-attack DPS by this benchmark.
+  var chainDps = loadout.damage * close * attackRate * effect(ledger, "chainDamage") / 8 * Power.areaTargets(encounter, 200, 2);
+  var pierceDps = noncriticalPrimary * attackRate * effect(ledger, "pierceDamage") * (encounter.nearby ? encounter.pierce : 0);
+  var cleaveDps = noncriticalPrimary * attackRate * effect(ledger, "cleaveDamage") * Power.areaTargets(encounter, 100, 1);
+  // Crystal Orb is handled at the active burst.
   var gear = loadout.secondary || {}, equipmentSplashDps = 0;
-  var ranged = effect(ledger, "rangedReduction"), moving = effect(ledger, "movingReduction"), stationary = effect(ledger, "stationaryReduction"), flat = effect(ledger, "armyMeleeReduction") + (gear.damageReduction || 0);
+  var ranged = effect(ledger, "rangedReduction"), moving = effect(ledger, "movingReduction"), stationary = effect(ledger, "stationaryReduction"), flat = effect(ledger, "armyMeleeReduction") + (gear.damageReduction || 0) + kit.damageReduction;
   var stillRanged = Math.min(.8, flat + ranged + stationary), movingRanged = Math.min(.8, flat + ranged + moving), movingMelee = Math.min(.8, flat + moving), stillMelee = Math.min(.8, flat + stationary);
   // Clamp each encounter state before averaging. Averaging reductions first
   // would overvalue overlapping defenses near the runtime's 80% cap.

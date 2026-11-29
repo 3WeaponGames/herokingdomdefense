@@ -15,9 +15,17 @@ test('zero output is valid but malformed stats and arithmetic overflow never bec
  assert(Object.isFrozen(Power.DEFAULTS));assert.equal(Power.DEFAULTS.healingUtilization,1);assert.equal(Power.DEFAULTS.heroHealingUtilization,0);
 });
 
-test('unit damage and support adapters use the common calculation without changing established scores',()=>{
+test('unit damage and support adapters blend shared solo and group scores in squared CP space',()=>{
  const sources=[{ID:90001,Health:40,AttackDamage:10,AttackInterval:1},{ID:90006,Health:100,AttackInterval:.2,Data:[1.2,3,200,15]},{ID:90009,Health:300,AttackInterval:.3,Data:[.5,300,10]},{ID:90007,Health:500,AttackDamage:20,AttackInterval:1,Data:[20,200,5]},{ID:90012,Health:500,AttackDamage:75,AttackInterval:1.2,Data:[2,5,.5,300,10,5]}];
- const expected=[20,Math.sqrt(2160),Math.sqrt(5400),Math.sqrt(30000),Math.sqrt(52500)];sources.forEach((source,index)=>{const value=Units.calculate(source);assert(Math.abs(value.cp-expected[index])<1e-10);assert.equal(value.cp,Power.calculate({health:source.Health,...value}).cp);});
+ for(const source of sources){
+  const value=Units.calculate(source);
+  assert.deepEqual(value.cases.map(row=>[row.id,row.weight]),[['solo',.5],['loose',.35],['clustered',.15]]);
+  assert(Math.abs(value.cp-Math.sqrt(value.cases.reduce((sum,row)=>sum+row.weight*row.cp**2,0)))<1e-10);
+  for(const row of value.cases)assert.equal(row.cp,Power.calculate({health:source.Health,...row}).cp);
+ }
+ assert.equal(Units.calculate(sources[0]).cp,20);
+ assert.equal(Units.calculate(sources[1]).cases[0].cp,0);
+ assert.equal(Units.calculate(sources[2]).cases[0].cp,0);
 });
 
 test('the actual shared module runs without Node or Cocos globals for native/browser callers',()=>{

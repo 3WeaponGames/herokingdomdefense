@@ -17,7 +17,11 @@ test('actual unit CP uses release windup and clip completion for the shipped con
   close(Units.calculate(melee, undefined, context(melee, { duration: 4 })).effectiveAttackRate, .25);
   close(Units.calculate(ranged, undefined, context(ranged, { duration: 2 })).effectiveAttackRate, .5);
   const cast = Units.calculate(support, undefined, context(support, { duration: 9 }));
-  close(cast.effectiveAttackRate, 1 / .6); close(cast.buffDps, 10 * 1.2 * 3 * 3 / .6);
+  close(cast.effectiveAttackRate, 1 / .6);
+  const haste = 1.4 / (1 / (1 + 5 * 1.2) + .4) - 1;
+  close(cast.buffDps, 10 * (.35 * 1.5 + .15 * 3) * haste);
+  const legacyPack = Units.calculate(unit({ MonsterPack: 'fantasy-bosses' }));
+  assert.equal(legacyPack.attackTiming.modelAnimationSpeed, .25);
   assert.equal(Units.calculate(melee).effectiveAttackRate, 1, 'old callers without source metadata retain their previous nominal score');
 });
 
@@ -29,7 +33,8 @@ test('whole-unit zero freezes direct, healing, buff and splash releases but not 
   }
   const boss = unit({ ID: 90012, Health: 500, AttackDamage: 75, AttackInterval: 1.2, Data: [2, 5, .5, 300, 10, 5] });
   const frozen = Units.calculate(boss, undefined, context(boss, { relative: 0 }));
-  assert.equal(frozen.directDps, 0); assert.equal(frozen.preventedDps, 15); close(frozen.cp, Math.sqrt(500 * 15));
+  const prevented = 10 * (.5 + .35 * 3 + .15 * 5) * .5 * 25 / 30;
+  assert.equal(frozen.directDps, 0); close(frozen.preventedDps, prevented); close(frozen.cp, Math.sqrt(500 * prevented));
 });
 
 test('actual release rates update from edited cooldown/stage stats without mutating timing settings', () => {
@@ -39,7 +44,8 @@ test('actual release rates update from edited cooldown/stage stats without mutat
   close(staged.effectiveAttackRate, 1 / Math.max(1 / .37, .5 / .37 + .5));
   close(staged.cp, Math.sqrt(120 * 40 * staged.effectiveAttackRate));
   assert.equal(JSON.stringify(timing), before); assert.equal(source.AttackInterval, 1);
-  for (const invalid of [null, {}, { descriptor: null }]) assert.equal(Units.calculate(source, undefined, invalid).cp, null);
+  for (const invalid of [null, [], { descriptor: null }]) assert.equal(Units.calculate(source, undefined, invalid).cp, null);
+  assert.equal(Units.calculate(source, undefined, {}).cp, Units.calculate(source).cp);
 });
 
 test('real controller timer anchors and completion gates agree with CP policies', () => {
@@ -80,7 +86,9 @@ test('maintained roster export covers every unit, respects first ally level meta
       assert.equal(row.stats.Health, stats.Health); assert.equal(row.stats.AttackDamage, stats.AttackDamage); assert.equal(row.stats.AttackInterval, stats.AttackInterval);
     }
   }
-  close(base.find(row => row.side === 'enemy' && row.id === 90001).power.cp, Math.sqrt(48 * 5 / 1.5));
+  const soldier = base.find(row => row.side === 'enemy' && row.id === 90001);
+  close(soldier.power.directDps, 5 / 1.5);
+  close(soldier.power.cp, Math.sqrt(48 * soldier.power.cases[0].pressure));
   const fantasy = Profile.describe({ attackDuration: 1, layers: [{ json: { _fantasy: { pack: 'fantasy-bosses' } } }] }, Config.GameTools,
     { type: 'enemy', id: 90001, record: Config.SoldierCfg[90001] });
   assert.equal(fantasy.modelAnimationSpeed, .25, 'Imported Fantasy Boss metadata retains its legacy playback rate');

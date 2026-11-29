@@ -2,9 +2,34 @@
 // Read-only combat release metadata. Saved gold timings control gameplay;
 // authored animation event markers must never create an unsaved windup.
 var Cadence = require("./AttackCadence");
+var AttackRules = require("./UnitAttackRules");
 function finite(value) { return typeof value === "number" && isFinite(value); }
 function validSpeed(value) { return finite(value) && value >= .1 && value <= 4; }
 function validRelative(value) { return finite(value) && value >= 0 && value <= 2; }
+function unitCooldownStart(type, id, record, authored) {
+  var custom = AttackRules.active(record);
+  if (custom) return custom.delivery === "ranged" ? "start" : "hit";
+  if (authored === "start" || authored === "hit" || authored === "hit-unblocked") return authored;
+  var prefab = /^(?:Play)?ItemEnemy(\d+)$/.exec(record && record.prefab || "");
+  var behavior = prefab ? 90000 + Number(prefab[1]) :
+    Number(record && record.BehaviorTemplate !== undefined ? record.BehaviorTemplate : id);
+  if (type === "ally") return behavior === 90003 ? "start" : "hit";
+  if (type === "hero" || behavior === 90006 || behavior === 90009) return "hit-unblocked";
+  return [90003, 90005, 90008].indexOf(behavior) >= 0 ? "start" : "hit";
+}
+function unitKey(type, id) {
+  return type + ":" + id + ":" + (type === "enemy" && id >= 90010 && id <= 90012 ? id - 90009 : "default");
+}
+function projectileSpeed(settings, key, fallback, inheritedIds) {
+  var speeds = settings && settings.projectileSpeeds, value = speeds && speeds[key];
+  if (speeds && value === undefined && inheritedIds) {
+    for (var i = 0; i < inheritedIds.length; i++) {
+      value = speeds[unitKey("enemy", inheritedIds[i])];
+      if (value !== undefined) break;
+    }
+  }
+  return finite(value) && value >= 1 && value <= 20000 ? value : fallback;
+}
 function resolve(settings, descriptor) {
   settings = settings || {}; descriptor = descriptor || {};
   var type = descriptor.type || "enemy", id = type === "hero" ? "hero" : String(descriptor.id === undefined ? "" : descriptor.id);
@@ -32,3 +57,6 @@ function resolve(settings, descriptor) {
   return Object.assign(result, measured);
 }
 exports.resolve = resolve;
+exports.unitCooldownStart = unitCooldownStart;
+exports.unitKey = unitKey;
+exports.projectileSpeed = projectileSpeed;

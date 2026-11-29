@@ -33,7 +33,7 @@ function pathSubtitle(stage,graph){const required=graph.requiresAnyBuilding||[],
 function create(c){
  const {state,el,button,field,select,note,section,edit,render,draw}=c;
  const waveOverview=WaveOverview.create(el);
- const stage=()=>c.stageLayout?c.stageLayout():state.snap.value,catalog=()=>state.catalog,unitRows=()=>StageProfiles.rows(stage().config,catalog().units),summary=wave=>Waves.summary(wave,catalog().interval),wave=()=>stage().config.WaveCfg[state.wave],stageCards=StageCards.create(c);
+ const stage=()=>c.stageLayout?c.stageLayout():state.snap.value,catalog=()=>state.catalog,unitRows=()=>StageProfiles.rows(stage().config,catalog().units,catalog().unitPower),summary=wave=>Waves.summary(wave,catalog().interval),wave=()=>stage().config.WaveCfg[state.wave],stageCards=StageCards.create(c);
  let waveModels,modelCatalog,waveView,validation,draftActions,updateOverview;
  function destroy(){
   if(waveModels)waveModels.destroy();

@@ -5,6 +5,7 @@ const SpawnGroups=require('./spawn-groups');
 const StageLayoutEdit=require('./stage-layout-edit');
 const fs=require('fs'),path=require('path'),os=require('os'),crypto=require('crypto'),url=require('url');
 const UnitCatalog=require('./unit-catalog');
+const CardData=require('../units/card-data');
 const WaveCounts=require('./wave-counts');
 const {activeStages}=require('../lib/campaign-stages');
 const UnitLibrary=require('../../hkd-characters/lib/unit-library');
@@ -66,11 +67,12 @@ class Service{
  });}
  catalog(){const index=this.index(),catalog=L.read(this.root,'assets/resources/localization/catalog.json');const text=value=>{const key=/^\[\[loc:(.+)\]\]$/.exec(value||'');const entry=key&&(catalog.entries||{})[key[1]];return entry&&entry.en||value;};const validation=require('../lib/asset-validation'),unitAssets=require('../lib/unit-assets');const buildingLooks={};for(let kind=1;kind<=6;kind++)buildingLooks[kind]=unitAssets.describe(this.root,{type:'building',id:String(kind)});const unitIcon=key=>{try{return url.pathToFileURL(validation.imported(this.root,'resources',key,'sprite').file).href;}catch(_){return null;}};
   const charactersFile='assets/resources/characters/catalog.json',characters=fs.existsSync(path.join(this.root,charactersFile))?L.read(this.root,charactersFile):null;
-  const units=UnitCatalog.rows(index.documents.A,catalog,unitIcon,characters,UnitLibrary.customSources(this.root));
+  const config=index.documents.A,unitPower=CardData.stagePowerSource(config,unitAssets.combatMetadata(this.root,characters,config.GameTools));
+  const units=UnitCatalog.rows(config,catalog,unitIcon,characters,UnitLibrary.customSources(this.root),unit=>unitPower.descriptors[unit.ID]);
   const battleTasks=require('../lib/stage-tasks').catalog(index.documents.A,text);
   const interval=Number(index.documents.A.ParameterCfg['60018'].Value)||.5;
   const waveCountTargets=WaveCounts.referenceTotals(index.documents.A.LevelCfg,interval);
-  return {version:this.version,buildingLooks,maps:this.mapCatalog(),stages:this.stageCatalog().map(s=>Object.assign({},s,{name:text(s.name)})),library:index.library,units,battleTasks,interval,waveCountTargets,recovery:this.hadRecovery||this.recoveries().length>0,recoveries:this.recoveries(),images:this.images,collections:Library.summary(this)};}
+  return {version:this.version,buildingLooks,maps:this.mapCatalog(),stages:this.stageCatalog().map(s=>Object.assign({},s,{name:text(s.name)})),library:index.library,units,unitPower,battleTasks,interval,waveCountTargets,recovery:this.hadRecovery||this.recoveries().length>0,recoveries:this.recoveries(),images:this.images,collections:Library.summary(this)};}
  availableMaps(){return this.index().maps.filter(map=>map.archived!==true);}
  mapCatalog(){
   const index=this.index(),stages=index.stages||[],count=activeStages(index.documents?.A).length;

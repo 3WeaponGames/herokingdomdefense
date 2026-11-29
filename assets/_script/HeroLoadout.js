@@ -49,11 +49,11 @@ function readLoadout(config, user, timingContext, accountPower) {
 }
 function snapshot(config, user, timingContext) { return readLoadout(config, user, timingContext, false); }
 function calculate(config, user, assumptions, timingContext) {
-  var Core = require("./CombatPower"), loadout = readLoadout(config, user, timingContext, true), effects = Upgrades.evaluate(loadout, assumptions), reason = loadout.reason || effects.reason;
-  var combat = Core.calculate({ health: reason ? 0 : loadout.health, directDps: effects.directDps, healingHps: effects.healingHps, splashDps: effects.splashDps, reflectionDps: effects.reflectionDps, preventedDps: effects.preventedDps });
-  if (reason) combat.reason = reason;
+  var loadout = readLoadout(config, user, timingContext, true);
+  var combat = require("./HeroSkillPower").calculate(loadout, config || {}, assumptions);
   // Round separately so a quarter point of regeneration always grants one Gear point.
   var displayCp = combat.reason ? null : Math.round(combat.cp * 10) + Math.round(loadout.regen * 4);
-  return Object.assign({}, loadout, effects, combat, { displayCp: Number.isSafeInteger(displayCp) ? displayCp : null, heroHealingUtilization: effects.assumptions && effects.assumptions.heroHealingUtilization });
+  return Object.assign({}, loadout, combat, { displayCp: Number.isSafeInteger(displayCp) ? displayCp : null,
+    heroHealingUtilization: combat.assumptions && combat.assumptions.heroHealingUtilization });
 }
 exports.selected = selected; exports.applyStyle = applyStyle; exports.snapshot = snapshot; exports.calculate = calculate;

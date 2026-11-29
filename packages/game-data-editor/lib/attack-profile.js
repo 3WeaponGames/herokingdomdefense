@@ -6,23 +6,7 @@
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const validSpeed=value=>finite(value)&&value>=.1&&value<=4;
 const validLevel=value=>Number.isInteger(value)&&value>0;
-
-function cooldownStart(type,id,record,description){
-  const custom=record&&record.UnitAttack&&typeof require==='function'&&require('../../../assets/_script/UnitAttackRules').active(record);
-  if(custom)return custom.delivery==='ranged'?'start':'hit';
-  if(['hit','start','hit-unblocked'].includes(description.cooldownStart))return description.cooldownStart;
-  record=record||{};
-  // Imported and campaign records copy these implemented controller templates.
-  // An explicit original prefab remains authoritative when editing its model.
-  const prefab=/^(?:Play)?ItemEnemy(\d+)$/.exec(record.prefab||'');
-  const behavior=prefab?90000+Number(prefab[1]):record.BehaviorTemplate===undefined?Number(id):Number(record.BehaviorTemplate);
-  if(type==='ally')return behavior===90003?'start':'hit';
-  if(type==='enemy'){
-    if([90003,90005,90008].includes(behavior))return 'start';
-    if([90006,90009].includes(behavior))return 'hit-unblocked';
-  }
-  return 'hit';
-}
+const {unitCooldownStart}=require('../../../assets/_script/CombatCadence');
 
 function duration(animation){
   let maximum=0;
@@ -64,7 +48,7 @@ function describe(description,settings,request){
     }
   }
   const rate=request.record&&request.record.AttackInterval;
-  return {type,id,level,duration:attackDuration,hitTime,animationSpeed,modelAnimationSpeed:modelSpeed,...(wholeUnit?{unitAnimationSpeed:relative}:{}),cooldownRate:finite(rate)&&rate>0?rate:0,key,speedKey,cooldownStart:cooldownStart(type,id,request.record,description)};
+  return {type,id,level,duration:attackDuration,hitTime,animationSpeed,modelAnimationSpeed:modelSpeed,...(wholeUnit?{unitAnimationSpeed:relative}:{}),cooldownRate:finite(rate)&&rate>0?rate:0,key,speedKey,cooldownStart:unitCooldownStart(type,id,request.record,description.cooldownStart)};
 }
 
 module.exports={describe,duration};

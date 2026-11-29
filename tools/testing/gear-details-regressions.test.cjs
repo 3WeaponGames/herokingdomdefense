@@ -281,8 +281,8 @@ test('Gear CP includes the saved hero animation speed and refreshes paused attac
   f.context.cc.resources={};f.deps.CharacterAppearance={animationSpeed(actor,team){assert.equal(actor,f.owner);assert.equal(team,'hero');return relative;}};
   const before=JSON.stringify(f.user.data),config=JSON.stringify(f.data),hit=f.data.GameTools.timingDefaults['hero:hero:default'].attack;
   f.owner.refreshCombatPower();const slow=f.owner._combatPower;
-  assert.equal(slow.effectiveAttackRate,1/(1+hit/.5));assert.equal(slow.directDps,20*slow.effectiveAttackRate);
+  assert.equal(slow.effectiveAttackRate,1/(1+hit/.5));assert(slow.directDps>0);assert(slow.skillDps>0);
   relative=1;f.owner.refreshCombatPower();assert(f.owner._combatPower.cp>slow.cp);
-  relative=0;f.owner.refreshCombatPower();assert.equal(f.owner._combatPower.effectiveAttackRate,0);assert.equal(f.owner._combatPower.directDps,0);assert.equal(f.owner.labPower.string,'40');
+  relative=0;f.owner.refreshCombatPower();assert.equal(f.owner._combatPower.effectiveAttackRate,0);assert.equal(f.owner._combatPower.directDps,0);assert.equal(f.owner._combatPower.skillDps,0);assert.equal(f.owner.labPower.string,'40');
   assert.equal(JSON.stringify(f.user.data),before);assert.equal(JSON.stringify(f.data),config);
 });

@@ -168,7 +168,7 @@ test('pack and kingdom filters, search and wave choices leave drafts and files u
         assert.deepEqual(Object.keys(card.attack.onHit || {}), effects, name + ' on-hit effects');
         assert.deepEqual(Array.from(card.skills), skills, name + ' skills');
         const record = before.A.SoldierCfg[card.key.split(':')[1]];
-        assert.equal(card.cp, UnitPower.calculate({ ...record, side: 'enemy' }).cp, name + ' base CP');
+        assert.equal(card.cp, UnitPower.calculate({ ...record, side: 'enemy' }, undefined, f.panel._unitPowerContext).cp, name + ' base CP');
     }
     f.panel._unitKingdom = 'plant'; f.panel._renderList();
     assert.deepEqual(Array.from(cards.find(card => card.label === 'Stump Walker').skills),

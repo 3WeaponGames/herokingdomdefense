@@ -11,6 +11,17 @@ test('Custom boss profiles keep their own transformation chain, role and inherit
 test('stage selectors show Custom only in the owning stage and preserve inherited model and fighting type',()=>{
  const shared=[{id:1,name:'Slime',health:40,damage:10,attackRate:1,speed:100,unitType:'guardian',unitTypeName:'Guardian',fightingProfile:true,modelKey:'slime'}],s=stage(),rows=Editor.rows(s,shared);assert.equal(rows.length,2);assert.equal(Catalog.profileLabel(rows[1]),'Custom');assert.equal(rows[1].health,999);assert.equal(rows[1].modelKey,shared[0].modelKey);assert.equal(Editor.rows({},shared).length,1);assert.equal(shared[0].health,40);assert.equal(s.EnemyProfiles[1000000000].stats.AttackDamage,undefined);
 });
+test('a custom profile rescores its draft stats in the Waves picker with the parent animation cadence',()=>{
+ const Cards=require('../units/card-data'),config={SoldierCfg:units,GameTools:{...tools,timingDefaults:{'enemy:1:default':{attack:.5}}}};
+ const base=Catalog.rows(config,{entries:{}}),source=Cards.stagePowerSource(config,()=>({duration:1}));
+ const draft=stage(160),snapshot=structuredClone(draft);
+ draft.WaveCfg[0].HpMul=100;
+ const row=Editor.rows(draft,base,source).find(unit=>unit.id===1000000000);
+ const shared=Cards.fromRecord(units[1],1,'enemy',Cards.powerContext(units,config.GameTools,()=>({duration:1})));
+ assert(Math.abs(row.cp/shared.cp-2)<1e-10);
+ assert.equal(Editor.rows(snapshot,base,source).find(unit=>unit.id===row.id).cp,row.cp);
+ assert.equal(units[1].Health,40);
+});
 test('explicit wave transfer copies only used Custom profiles and avoids ID collisions without changing the source stage',()=>{
  const source=stage(),original=structuredClone(source),target=stage(123),waves=structuredClone(source.WaveCfg);Runtime.transfer(source,target,waves);assert.equal(waves[0].SpawnTimeline[0].unitId,1000000003);assert.equal(target.EnemyProfiles[1000000000].stats.Health,123);assert.equal(target.EnemyProfiles[1000000003].stats.Health,999);assert.deepEqual(source,original);assert(Runtime.validate({EnemyProfiles:{1:{name:'Bad',baseId:1,stats:{Health:1}}}},units).length);assert(Runtime.validate({EnemyProfiles:{1000000000:{name:'Bad',baseId:1,stats:{Health:-1}}}},units).length);
 });
