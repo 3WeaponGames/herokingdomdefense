@@ -249,7 +249,8 @@ function render(ctx,strokes,images,brush,options){
  function isRoadPaint(stroke){return stroke.mode==='road'&&stroke.op!=='erase'&&stroke.opacity!==0&&ready(images[stroke.assetId]);}
  for(var stroke of strokes){
   if(isRoadPaint(stroke)&&!stroke.preview){outlineStrokes.push(stroke);roadCount++;}
-  else if(stroke.op==='erase')outlineStrokes.push(stroke);
+  // The paint pass previews the eraser over the cached road outline.
+  else if(stroke.op==='erase'&&!stroke.preview)outlineStrokes.push(stroke);
   else if(fieldCut(stroke,images))outlineStrokes.push(Object.assign({},stroke,{op:'erase'}));
  }
  var outline={strokes:outlineStrokes,roadCount,key:JSON.stringify(outlineStrokes),geometry:function(){

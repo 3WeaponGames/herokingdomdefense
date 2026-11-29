@@ -6,28 +6,48 @@ async function verify(){
  const checks=[],assert=(v,label)=>{if(!v)throw Error(label);checks.push(label);},pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),clone=M.clone;
  const picture=P.canvas(48,48),g=picture.getContext('2d');g.fillStyle='#74a75b';g.fillRect(0,0,48,48);
  const asset={id:'tile',name:'Test tile',width:48,height:48,anchor:{x:.5,y:.5},category:'custom',biomes:M.BIOMES.slice(),url:picture.toDataURL(),depth:'world'},maps={};
+ const upperPicture=P.canvas(48,48),upperColor=upperPicture.getContext('2d');
+ upperColor.fillStyle='#0000ff';upperColor.fillRect(0,0,48,48);
+ const upperAsset=Object.assign({},asset,{id:'overlap-tile',name:'Overlap tile',url:upperPicture.toDataURL()});
+ const fieldAsset=Object.assign({},asset,{id:'field',name:'Field Forest',category:'field',depth:'ground'});
  for(const id of ['Map01','Map02','Map03']){maps[id]=M.createLayer(M.createMap(id,id,'forest','tile'),'Trees');maps[id].size={width:400,height:600};maps[id].playable={width:400,height:600};}
  let version=1,changes=0,undo=[],redo=[];
  const snapshot=key=>({key,version,value:clone(maps[key.slice(4)]),dirty:changes>0,canUndo:undo.length>0,canRedo:redo.length>0,issues:[],affected:[]});
- const catalog=()=>({version,maps:Object.values(maps).map(m=>({id:m.id,name:m.name,biome:m.biome})),library:[asset],images:{},recovery:false,interval:.5});
+ const catalog=()=>({version,maps:Object.values(maps).map(m=>({id:m.id,name:m.name,biome:m.biome})),library:[asset,upperAsset,fieldAsset],images:{},recovery:false,interval:.5});
  async function ipc(name,q){if(name==='world-catalog')return catalog();if(name==='world-load'){if(q.key==='map:Map02')await pause(45);return snapshot(q.key);}if(name==='world-change'){if(q.version!==version)throw Error('Conflicting revision');undo.push(clone(maps[q.key.slice(4)]));maps[q.key.slice(4)]=clone(q.value);changes++;version++;return snapshot(q.key);}if(name==='world-undo'){redo.push(clone(maps[q.key.slice(4)]));maps[q.key.slice(4)]=undo.pop();version++;return snapshot(q.key);}if(name==='world-redo'){undo.push(clone(maps[q.key.slice(4)]));maps[q.key.slice(4)]=redo.pop();version++;return snapshot(q.key);}throw Error('Unsupported test IPC '+name);}
  const host=document.createElement('div');host.style.cssText='height:850px;width:1260px';document.body.appendChild(host);
  const client=Client.mount(host,{kind:'maps',ipc}),state=client._state;
  try{
   for(let i=0;i<80&&!state.snap;i++)await pause(10);if(!state.snap)throw Error('Panel did not load');await raf();await raf();
-  const root=host.querySelector('.world-tool'),canvas=root.querySelector('.world-view canvas');canvas.setPointerCapture=()=>{};
+  const root=host.querySelector('.world-tool'),view=root.querySelector('.world-view'),canvas=view.querySelector('canvas');canvas.setPointerCapture=()=>{};
   const button=text=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent===text),click=async text=>{const b=button(text);if(!b)throw Error('Missing button '+text);await b.onclick();await state.pending;await raf();},tool=async label=>{const b=root.querySelector('[aria-label="'+label+'"]');if(!b)throw Error('Missing tool '+label);await b.onclick();await state.pending;await raf();};
-  const point=(x,y)=>{const r=canvas.getBoundingClientRect();return {clientX:r.left+canvas.width/2+state.pan.x+x*state.zoom,clientY:r.top+canvas.height/2+state.pan.y-y*state.zoom,button:0,pointerId:12};},down=(x,y)=>canvas.onpointerdown(point(x,y)),move=(x,y)=>canvas.onpointermove(point(x,y)),up=async()=>{canvas.onpointerup();await state.pending;await raf();},key=(k,ctrl)=>canvas.onkeydown({key:k,ctrlKey:!!ctrl,preventDefault(){}});
+  const viewPoint=(x,y)=>({x:view.clientWidth/2+state.pan.x+x*state.zoom,y:view.clientHeight/2+state.pan.y-y*state.zoom});
+  const point=(x,y)=>{
+   const rect=canvas.getBoundingClientRect(),position=viewPoint(x,y);
+   return {clientX:rect.left+position.x*rect.width/view.clientWidth,clientY:rect.top+position.y*rect.height/view.clientHeight,button:0,pointerId:12};
+  };
+  const down=(x,y)=>canvas.onpointerdown(point(x,y)),move=(x,y)=>canvas.onpointermove(point(x,y)),up=async()=>{canvas.onpointerup();await state.pending;await raf();},key=(k,ctrl)=>canvas.onkeydown({key:k,ctrlKey:!!ctrl,preventDefault(){}});
   await click('Objects');await click('Trees');await root.querySelector('[data-asset="tile"]').onclick();await state.pending;down(0,0);await state.pending;await raf();const id=state.selection[0];
   await tool('Select / move (V)');down(0,0);move(35,20);assert(state.map===state.snap.value&&Math.abs(state.map.layers[1].objects[0].x-35)<.0001,'drag previews use the current working map');move(70,40);assert(Math.abs(state.map.layers[1].objects[0].x-70)<.0001,'drag uses absolute deltas without accumulating drift');key('Escape');assert(state.map.layers[1].objects[0].x===0&&!state.drag,'Escape cancels movement without committing');
   down(0,0);move(40,15);await up();assert(Math.abs(state.snap.value.layers[1].objects[0].x-40)<.0001,'drag commits the visible position');await click('Undo');assert(state.snap.value.layers[1].objects[0].x===0,'one undo restores the complete drag');
   const thumbnail=root.querySelector('[data-asset="tile"] img');await tool('Hand / pan (H)');await tool('Select / move (V)');assert(root.querySelector('[data-asset="tile"] img')===thumbnail,'tool changes reuse asset thumbnail nodes');
-  let overlapping=M.createLayer(maps.Map01,'Upper layer');overlapping=M.place(overlapping,overlapping.layers[2].id,asset,{x:0,y:8},1,1,0).map;const backId=overlapping.layers[2].objects[0].id;maps.Map01=overlapping;version++;client.changed();await state.pending;await raf();await tool('Select / move (V)');down(0,0);await up();assert(state.selection[0]===id,'overlapping objects are picked in the same depth order as their artwork');state.selection=[id,backId];await click('Duplicate object');assert(state.selection.length===2&&state.snap.value.layers.reduce((n,l)=>n+l.objects.length,0)===4,'duplicate selection includes objects from every selected layer');await click('Undo');
-  await click('Ground');await tool('Place image');await root.querySelector('[data-asset="tile"]').onclick();await state.pending;assert(state.tool==='ground-image','selecting an asset preserves whole-image placement mode');
+  const overlapMap=M.createLayer(maps.Map01,'Upper layer');
+  const {map:overlapping,object:upperObject}=M.place(overlapMap,overlapMap.layers[2].id,upperAsset,{x:0,y:8},1,1,0);
+  maps.Map01=overlapping;version++;client.changed();
+  for(let i=0;i<100&&(state.snap.version!==version||!state.images[upperAsset.id]?.image?.naturalWidth);i++)await pause(10);
+  await tool('Select / move (V)');
+  const overlap={x:8,y:-4},pixel=viewPoint(overlap.x,overlap.y);
+  const displayed=canvas.getContext('2d').getImageData(Math.floor(pixel.x*canvas.width/view.clientWidth),Math.floor(pixel.y*canvas.height/view.clientHeight),1,1).data;
+  assert(displayed.join(',')==='0,0,255,255','the upper layer is visible where both objects overlap');
+  down(overlap.x,overlap.y);await up();
+  assert(state.selection[0]===upperObject.id,'overlap selection follows the visible upper layer');
+  state.selection=[id,upperObject.id];await click('Duplicate object');
+  assert(state.selection.length===2&&state.snap.value.layers.reduce((n,l)=>n+l.objects.length,0)===4,'duplicate selection includes objects from every selected layer');await click('Undo');
+  await click('Ground');await tool('Place image');await root.querySelector('[data-asset="field"]').onclick();await state.pending;assert(state.tool==='ground-image','selecting a terrain texture preserves whole-image placement mode');
   await click('+ Ground layer');const layerId=state.ground;await tool('Place image');state.imageScale=2;down(0,0);await state.pending;await raf();assert(M.groundImage(state.snap.value,state.selection[0]).object.scale===2,'whole images use their placement scale');
   await tool('Select / move (V)');const scale=Array.from(root.querySelectorAll('label')).find(l=>l.querySelector('span')&&l.querySelector('span').textContent==='Image scale').querySelector('input');scale.value=0;scale.onchange();await state.pending;assert(M.groundImage(state.snap.value,state.selection[0]).object.scale===2,'zero-scale input cannot break map selection');
   await tool('Soft Eraser (E)');const target=Array.from(root.querySelectorAll('label')).find(l=>l.querySelector('span')&&l.querySelector('span').textContent==='Erase target').querySelector('select');target.value='image';target.onchange();assert(root.querySelector('.world-inspector').textContent.includes('Image mask:'),'erase target refreshes its contextual instructions');state.opacity=.5;state.hardness=.2;down(0,0);move(10,0);await up();assert(M.groundImage(state.snap.value,state.selection[0]).object.mask.length===1,'image erasing stores one reversible stroke');
-  const row=Array.from(root.querySelectorAll('.world-layers .world-row')).find(row=>row.querySelector('button.active'));await chooseLayerAction(row,'Lock layer');await state.pending;await raf();const before=changes;await root.querySelector('[data-asset="tile"]').onclick();await state.pending;down(20,20);await up();assert(changes===before&&!state.drag,'locked ground layers reject brush gestures');
+  const row=Array.from(root.querySelectorAll('.world-layers .world-row')).find(row=>row.querySelector('button.active'));await chooseLayerAction(row,'Lock layer');await state.pending;await raf();const before=changes;await root.querySelector('[data-asset="field"]').onclick();await state.pending;down(20,20);await up();assert(changes===before&&!state.drag,'locked ground layers reject brush gestures');
   await tool('Hand / pan (H)');assert(!root.querySelector('.world-inspector').textContent.includes('Hardness'),'pan inspector hides brush settings');
   const select=root.querySelector('.world-top>select');select.value='Map02';select.onchange();select.value='Map03';select.onchange();await pause(100);assert(state.snap.value.id==='Map03','rapid map selection cannot load a stale document');
   const map=M.createMap('stress','Stress','forest','tile');for(let i=0;i<120;i++)map.ground.roads.strokes.push({assetId:'tile',op:i%5===0?'erase':'paint',size:120,hardness:.5,opacity:.7,points:[{x:i%12*70-400,y:Math.floor(i/12)*70-350}]});
