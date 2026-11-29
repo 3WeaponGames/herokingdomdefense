@@ -1,5 +1,6 @@
 var BattleSounds = require("BattleSounds");
 var BattleMusic = require("BattleMusic");
+var EnemyStageProfiles = require("EnemyStageProfiles");
 var UnitCombatPower = require("UnitCombatPower");
 var battleHudModule;
 var GameplayAdOwner = require("GameplayAdOwner");
@@ -43,6 +44,12 @@ function resolveEnemyPictogram(settings, id) {
   var key = 'enemy:' + id + ':' + form;
   var typeId = settings && settings.unitTypeAssignments && settings.unitTypeAssignments[key];
   return settings && settings.unitTypes && settings.unitTypes[typeId] || null;
+}
+function tintUpcomingEnemyIndicator(node, rank) {
+  var tint = cc.color(rank === "boss" ? "#c12a2a" : rank === "elite" ? "#ff852e" : "#ffd34d");
+  node.color = tint;
+  node.getChildByName("ndArr").color = tint;
+  node.getChildByName("wg_zd_drsl").color = tint;
 }
 // Keep the complete enemy indicator clear of HUD controls and earlier indicators.
 // Candidate edges are bounded and deterministic; this is UI placement, not movement.
@@ -573,13 +580,18 @@ var def_KinghtFallUIGame = function (t) {
       else this._pauseOwners.delete(dialog);
     }
   };
-  _ctor.prototype.completePausedWaveForTest = function (dialog) {
+  _ctor.prototype.preparePausedTestClear = function (dialog, saveToProgress) {
+    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
+    var testProgress = require("RewardTestProgress");
+    if (saveToProgress === false) testProgress.start(player);
+    else if (testProgress.active()) throw Error("Use F4 to return to saved progress before saving a clear.");
+    return player.getGameData().readyForNewBattle() && dialog.isCurrent();
+  };
+  _ctor.prototype.completePausedWaveForTest = function (dialog, saveToProgress) {
     if (!this.ownsPausedWaveTest(dialog) || !this.isWaveInProgress()) return false;
     var game = this.ctrGame, data = game.gameData;
     if (game._restartRetired || game._battleSettlement || data._roundCompleted) return false;
-    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
-    require("RewardTestProgress").start(player);
-    if (!player.getGameData().readyForNewBattle() || !dialog.isCurrent()) return false;
+    if (!this.preparePausedTestClear(dialog, saveToProgress)) return false;
 
     if (data.round === data.levelCfg.WaveCfg.length) {
       this.finishPausedTestVictory(dialog, function () { data.completeWaveForTest(); });
@@ -598,14 +610,7 @@ var def_KinghtFallUIGame = function (t) {
         game.gameStatus !== phases.Prepare && !this.isWaveInProgress()) return false;
     var mask = require("StageStarsCore").maskForStars(data.levelCfg, stars);
     if (mask === null) throw Error("This stage cannot award that number of stars.");
-    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
-    var testProgress = require("RewardTestProgress");
-    if (saveToProgress === true) {
-      if (testProgress.active()) throw Error("Use F4 to return to saved progress before saving a stage clear.");
-    } else {
-      testProgress.start(player);
-    }
-    if (!player.getGameData().readyForNewBattle() || !dialog.isCurrent()) return false;
+    if (!this.preparePausedTestClear(dialog, saveToProgress)) return false;
     var ui = this;
     this.finishPausedTestVictory(dialog, function () { ui.onGameOver(true, mask); });
     return this._battleDialog !== dialog;
@@ -1551,6 +1556,8 @@ var def_KinghtFallUIGame = function (t) {
           var record = marker.record, unit = marker.unit;
           if (record.id !== unit.id) {
             record.id = unit.id;
+            var config = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data;
+            tintUpcomingEnemyIndicator(record.ndItem, EnemyStageProfiles.enemyClass(unit.id, config, data.levelCfg));
             self._loadEnemyPictogram(record, unit.id);
           }
           record.ndItem.getChildByName("labNum").getComponent(cc.Label).string = String(unit.num);

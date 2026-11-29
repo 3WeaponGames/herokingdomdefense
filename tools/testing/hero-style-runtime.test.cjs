@@ -316,9 +316,9 @@ test('Fighter knockback lasts .3 seconds, pauses with battle and releases recycl
  const status=scene('fighter',{hitTime:0}),target=status.enemy(100);
  status.rt.cast({x:1,y:0});status.rt.update(.1);
  const beforeFlash=target.node.x;
- target._statusHitReaction=true;status.rt.update(.2);
+ target._statusHitReaction=true;target._hitReactionPlaying=true;status.rt.update(.2);
  close(target.node.x,beforeFlash);
- target._statusHitReaction=false;status.rt.update(.3);
+ target._hitReactionPlaying=false;status.rt.update(.3);
  close(target.node.x,240);assert.equal(target._heroKnockback,undefined);
 });
 test('pause and preparation phase cannot advance skill damage or cooldowns',()=>{

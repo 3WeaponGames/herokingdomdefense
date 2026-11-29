@@ -1,5 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
+const {environment}=require('../navigation/runtime-harness.cjs');
 const root=path.resolve(__dirname,'../..'),Bake=require('../../packages/hkd-characters/lib/native-bake');
 const Units=require('../../packages/game-data-editor/lib/unit-assets'),spine=require(Units.enginePath());
 function rig(file){const json=JSON.parse(fs.readFileSync(file)),atlasText=fs.readFileSync(file.replace(/\.json$/,'.atlas'),'utf8');const atlas=new spine.TextureAtlas(atlasText,name=>{const bytes=fs.readFileSync(path.join(path.dirname(file),name));return new spine.FakeTexture({width:bytes.readUInt32BE(16),height:bytes.readUInt32BE(20)});});const data=new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas)).readSkeletonData(json),skeleton=new spine.Skeleton(data);skeleton.setSkinByName('default');return{json,data,skeleton,state:new spine.AnimationState(new spine.AnimationStateData(data))};}
@@ -17,7 +18,7 @@ test('all deployed units retain authored hit art or equipped-part white flashes 
   assert(r.skeleton.slots.every(slot=>!slot.darkColor||slot.darkColor.r===0),key+' has no stuck white flash');
  }
 });
-function feedbackFixture(native){
+function feedbackFixture(native,overrides){
  const tracks=[],plays=[],entries=new WeakMap(),actor={node:{_combatGeneration:1},rigidBody:{linearVelocity:{x:20,y:0}},isDead:()=>false};
  const baseColor={r:220,g:225,b:240,a:231};
  let useTint=false,tintWrites=0;
@@ -36,6 +37,7 @@ function feedbackFixture(native){
   clearTrack(index){const old=tracks[index];tracks[index]=null;if(old){old.disposed=true;if(old.dispose)old.dispose();}},setSlotsToSetupPose(){}};
  Object.defineProperty(renderer,'useTint',{get(){return useTint;},set(value){useTint=value;tintWrites++;}});
  const context={exports:{},cc:{Vec2:{ZERO:{x:0,y:0}},Component:class{},color:(r,g,b,a)=>({r,g,b,a}),isValid:value=>!!value&&!value.destroyed,Class:d=>{function C(){}Object.assign(C.prototype,d);return C;}}};
+ context.require=name=>{assert.equal(name,'GameToolsOverrides');return overrides;};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/UnitHitFeedback.js'),'utf8'),context);
  let feedback;actor.node.getComponent=()=>feedback;actor.node.addComponent=C=>(feedback=new C());
  return{actor,renderer,tracks,plays,baseTrack,baseColor,api:context.exports,tintWrites:()=>tintWrites,hit:()=>context.exports.play(actor),reset:()=>context.exports.reset(actor),feedback:()=>feedback,
@@ -104,6 +106,38 @@ for(const native of [false,true])test((native?'native':'browser')+' status color
  assert.equal(f.actor._hitReactionPlaying,false);
  assert.equal(f.actor._statusHitReaction,false);
  assert.equal(f.tracks[0],f.baseTrack);
+});
+
+test('saved and legacy boss classes skip direct flinches and keep moving through status tints',()=>{
+ const e=environment(),boss={ID:40},stageBoss={ID:1000000000,ProfileBaseID:40},legacyBoss={ID:90012},elite={ID:41,IsBoss:true};
+ e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data={
+  SoldierCfg:{40:boss,41:elite},GameTools:{enemyClasses:{'enemy:40:default':'boss','enemy:41:default':'elite'}}
+ };
+ const overrides=e.load('GameToolsOverrides');
+ for(const native of [false,true])for(const cfg of [boss,stageBoss,legacyBoss]){
+  const f=feedbackFixture(native,overrides),velocity=f.actor.rigidBody.linearVelocity;
+  Object.assign(f.actor,{cfg,navigationTeam:'enemy'});
+  f.hit();
+  assert.equal(f.feedback(),undefined);
+  f.api.playStatus(f.actor,['poison','burn','bleed'],()=>true,{});
+  assert.equal(f.plays.length,0);
+  assert(!f.actor._hitReactionPlaying);
+  assert.equal(f.actor.rigidBody.linearVelocity,velocity);
+  assert.notDeepEqual(f.renderer.node.color,f.baseColor);
+  f.hit();
+  assert.equal(f.plays.length,0);
+  f.feedback().update(.18);
+  assert.equal(f.renderer.node.color,f.baseColor);
+  assert.equal(f.tracks[0],f.baseTrack);
+  assert.equal(f.baseTrack.trackTime,.31);
+
+  // A new actor lifetime must use its own class when it reuses the node.
+  f.reset();f.actor.cfg=elite;f.actor.node._combatGeneration++;
+  f.hit();
+  assert.equal(f.plays.length,1);
+  assert.equal(f.actor._hitReactionPlaying,true);
+  assert.equal(f.actor.rigidBody.linearVelocity.x,0);
+ }
 });
 
 test('a target without a hit clip briefly stops and flashes, and pause and pool reuse clean up the right reaction',()=>{

@@ -107,7 +107,7 @@ function stageClear(phase, preview = true, finalWave = false, { stage = 1, progr
 
 for (const [stars, phase] of [[1, phases.Prepare], [2, phases.Fight], [3, phases.Transition]]) {
   const rating = stars + (stars === 1 ? ' star' : ' stars');
-  test(`F6 clears the stage with ${rating} through the normal victory and lobby flow`, () => {
+  test(`F6 saves a ${rating} stage clear through the normal victory and lobby flow`, () => {
     const f = stageClear(phase), { battle, level, player, record } = f;
     const user = player.getUserData(), mission = player.getMissionData();
     const { Coin, PassPoints } = f.modules.KinghtFallEnum.KinghtFallEnumGoodsCfg;
@@ -147,11 +147,17 @@ for (const [stars, phase] of [[1, phases.Prepare], [2, phases.Fight], [3, phases
     assert.equal(user.getStageReward(level.Level, 1), false);
     victory.btnBreak.handlers.end();
     assert.equal(f.home.node.active, true);
-    assert.deepEqual(f.progress.persist(), f.saved);
+    assert.equal(f.modules.RewardTestProgress.active(), false);
+    const reopened = harness(f.progress.persist()).player;
+    assert.equal(reopened.getUserData().getStageInfo(level.Level), victory.settlement.challengeMask);
+    assert.equal(reopened.getUserData().getGoldNum(), gold + total(Coin));
+    assert.equal(reopened.getUserData().getMaxStage(), level.Level + 1);
+    assert.equal(reopened.getMissionData().data.achievementPoint, pass + total(PassPoints));
+    assert.equal(reopened.getGameData().hasSave(level.Level), false);
   });
 }
 
-test('Save to progress keeps an F6 Stage 2 clear and a normal Stage 3 win after restarting the save', () => {
+test('F6 adjustments and a Stage 2 clear keep the same save for a normal Stage 3 win', () => {
   function boot(saved) {
     return harness(saved, ({ globals, modules, load }) => {
       globals.cc.sys = { isNative: true, localStorage: globals.localStorage };
@@ -185,11 +191,21 @@ test('Save to progress keeps an F6 Stage 2 clear and a normal Stage 3 win after 
   const { Coin } = stage2.modules.KinghtFallEnum.KinghtFallEnumGoodsCfg;
   const expectedGold = user.getGoldNum() + stage2.level.WaveCfg.flatMap(wave => wave.WaveReward)
     .reduce((total, [id, amount]) => total + (id === Coin ? amount : 0), 0);
-  assert(stage2.load('WaveTestPanel').toggle(stage2.battle));
-  const panel = stage2.battle.node.getChildByName('WaveTestOverlay').getChildByName('WaveTestPanel');
-  panel.getChildByName('Save to progress').handlers.end({ stopPropagation: noop });
-  assert.deepEqual(progress.persist(), stage2.saved, 'selecting the destination does not clear or save');
-  const clear = panel.getChildByName('Clear stage with 2 stars').handlers.end;
+  const toggle = () => stage2.load('WaveTestPanel').toggle(stage2.battle);
+  const panel = () => stage2.battle.node.getChildByName('WaveTestOverlay').getChildByName('WaveTestPanel');
+  const data = stage2.battle.ctrGame.gameData;
+  const authored = JSON.stringify(stage2.level.WaveCfg[0]);
+  const count = stage2.load('WaveTestSettings').describe(data).rows[0].count;
+  assert(toggle());
+  assert.deepEqual(progress.persist(), stage2.saved, 'opening F6 does not save');
+  panel().getChildByName('Enemy group 1').getChildByName('Increase').handlers.end({ stopPropagation: noop });
+  panel().getChildByName('Apply').handlers.end({ stopPropagation: noop });
+  assert.equal(data._waveTest.counts[0], count + 1);
+  assert.equal(JSON.stringify(stage2.level.WaveCfg[0]), authored);
+  assert.equal(stage2.modules.RewardTestProgress.active(), false);
+  assert.deepEqual(progress.persist(), stage2.saved, 'wave adjustments are only held in the run');
+  assert(toggle());
+  const clear = panel().getChildByName('Clear stage with 2 stars').handlers.end;
   clear({ stopPropagation: noop });
   clear({ stopPropagation: noop });
   assert.equal(win(stage2).challengeMask, 3);
@@ -204,11 +220,11 @@ test('Save to progress keeps an F6 Stage 2 clear and a normal Stage 3 win after 
   assert.equal(afterSkip.player.getGameData().hasSave(2), false);
 
   const stage3 = stageClear(phases.Fight, true, true, { stage: 3, progress });
-  const data = stage3.battle.ctrGame.gameData;
-  data.authoredTimeline = null;
-  data.enemyQueue = {};
+  const nextWave = stage3.battle.ctrGame.gameData;
+  nextWave.authoredTimeline = null;
+  nextWave.enemyQueue = {};
   // The last enemy has been defeated in the ordinary battle loop.
-  data.tryEndGame();
+  nextWave.tryEndGame();
   assert.equal(win(stage3).stage, 3);
   assert.equal(stage3.modules.RewardTestProgress.active(), false);
   const reopened = boot(progress.persist()).player.getUserData();
@@ -218,7 +234,22 @@ test('Save to progress keeps an F6 Stage 2 clear and a normal Stage 3 win after 
   assert.equal(reopened.getStage(), 4);
 });
 
-test('an active temporary profile cannot be written as a saved stage clear', () => {
+test('Preview only keeps an F6 stage clear in the temporary profile', () => {
+  const f = stageClear(phases.Prepare);
+  assert(f.load('WaveTestPanel').toggle(f.battle));
+  const panel = f.battle.node.getChildByName('WaveTestOverlay').getChildByName('WaveTestPanel');
+  panel.getChildByName('Preview only').handlers.end({ stopPropagation: noop });
+  assert.equal(f.modules.RewardTestProgress.active(), false);
+  panel.getChildByName('Clear stage with 3 stars').handlers.end({ stopPropagation: noop });
+  f.flush();
+  f.requests[0].done(null, f.asset);
+  f.ui.getUIById('victory').start();
+  assert.equal(f.player.getUserData().getStageInfo(f.level.Level), 7);
+  assert.equal(f.modules.RewardTestProgress.active(), true);
+  assert.deepEqual(f.progress.persist(), f.saved);
+});
+
+test('an active temporary profile cannot be written as a saved clear', () => {
   const f = stageClear(phases.Prepare);
   f.modules.RewardTestProgress.start(f.player);
   assert(f.load('WaveTestPanel').toggle(f.battle));
@@ -324,11 +355,11 @@ test('Complete Wave appears after Start Battle and enters the usual perk flow fr
   assert.equal(game.gameStatus, phases.Prepare);
   assert.deepEqual(f.requests.map(request => request.name), ['perk']);
   assert.equal(f.events.filter(([name]) => name === 'round-end').length, 1);
-  assert.equal(f.modules.RewardTestProgress.active(), true);
-  assert.deepEqual(f.progress.persist(), f.saved);
+  assert.equal(f.modules.RewardTestProgress.active(), false);
+  assert.equal(harness(f.progress.persist()).player.getUserData().getMaxOrder(), 1);
 });
 
-test('Complete Wave on the final wave uses earned stars and the normal victory rewards', () => {
+test('Complete Wave on the final wave saves earned stars and the normal victory rewards', () => {
   const f = stageClear(phases.Fight, true, true), { battle, level, player } = f;
   const game = battle.ctrGame;
   const user = player.getUserData(), gold = user.getGoldNum();
@@ -353,5 +384,9 @@ test('Complete Wave on the final wave uses earned stars and the normal victory r
   assert.equal(victory.settlement.challengeMask, 3);
   assert.equal(user.getGoldNum(), gold + waveGold);
   assert.equal(user.getMaxStage(), level.Level + 1);
-  assert.deepEqual(f.progress.persist(), f.saved);
+  assert.equal(f.modules.RewardTestProgress.active(), false);
+  const reopened = harness(f.progress.persist()).player;
+  assert.equal(reopened.getUserData().getStageInfo(level.Level), 3);
+  assert.equal(reopened.getUserData().getGoldNum(), gold + waveGold);
+  assert.equal(reopened.getUserData().getMaxStage(), level.Level + 1);
 });

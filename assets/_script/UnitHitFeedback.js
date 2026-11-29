@@ -9,6 +9,9 @@ var statusColors = {
   bleed: { r: 255, g: 38, b: 65 }
 };
 var tintedNodes = new WeakMap();
+function isBoss(actor) {
+  return actor.navigationTeam === "enemy" && require("GameToolsOverrides").enemyClass(actor) === "boss";
+}
 function sameColor(a, b) {
   return !!a && !!b && a.r === b.r && a.g === b.g && a.b === b.b && a.a === b.a;
 }
@@ -116,7 +119,8 @@ var Feedback = cc.Class({
         actor._isPooled || actor.isDead && actor.isDead()) return;
     var generation = node._combatGeneration;
     var renderer = statusRenderer(actor);
-    var animated = cc.isValid(renderer, true) && renderer.skeletonData && renderer.timeScale !== 0 &&
+    var flinch = !(ui && ui.ctrGame && ui.ctrGame.ctrPlay === actor) && !isBoss(actor);
+    var animated = flinch && cc.isValid(renderer, true) && renderer.skeletonData && renderer.timeScale !== 0 &&
       (!renderer.node || renderer.node.activeInHierarchy !== false) &&
       (!renderer.isAnimationCached || !renderer.isAnimationCached()) &&
       renderer.findAnimation && renderer.findAnimation("hit");
@@ -130,8 +134,10 @@ var Feedback = cc.Class({
       this.token = {};
       this.actorNode = node;
       this.generation = generation;
-      actor._hitReactionPlaying = true;
-      if (actor.rigidBody) actor.rigidBody.linearVelocity = cc.Vec2.ZERO;
+      if (flinch) {
+        actor._hitReactionPlaying = true;
+        if (actor.rigidBody) actor.rigidBody.linearVelocity = cc.Vec2.ZERO;
+      }
     }
     this.clearStatus();
     var entry = this.renderer && this.renderer.getCurrent && this.renderer.getCurrent(TRACK);
@@ -205,7 +211,7 @@ var Feedback = cc.Class({
   onDestroy: function () { this.reset(); this.actor = null; }
 });
 exports.play = function (actor) {
-  if (!actor || !actor.node || !actor.node.addComponent) return;
+  if (!actor || !actor.node || !actor.node.addComponent || isBoss(actor)) return;
   var feedback = actor.node.getComponent(Feedback) || actor.node.addComponent(Feedback);
   feedback.init(actor); feedback.play();
 };

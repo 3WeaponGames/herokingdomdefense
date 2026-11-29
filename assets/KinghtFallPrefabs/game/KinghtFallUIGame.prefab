@@ -2218,6 +2218,13 @@
   {
     "__type__": "cc.Node",
     "_name": "ndEnemyIcon",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 193,
+      "g": 42,
+      "b": 42,
+      "a": 255
+    },
     "_parent": {
       "__id__": 99
     },
@@ -2312,6 +2319,13 @@
   {
     "__type__": "cc.Node",
     "_name": "ndArr",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 193,
+      "g": 42,
+      "b": 42,
+      "a": 255
+    },
     "_parent": {
       "__id__": 118
     },
@@ -2380,6 +2394,13 @@
   {
     "__type__": "cc.Node",
     "_name": "wg_zd_drsl",
+    "_color": {
+      "__type__": "cc.Color",
+      "r": 193,
+      "g": 42,
+      "b": 42,
+      "a": 255
+    },
     "_parent": {
       "__id__": 118
     },

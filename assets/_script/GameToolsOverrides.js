@@ -370,24 +370,24 @@ function applyPlayback(owner, type, all, observation) {
   return relative;
 }
 var visualNodes = new WeakMap();
-var enemyScales = new WeakMap();
+var enemyRanks = new WeakMap();
 var emptyVisual = {};
-function enemyScale(owner, data) {
+function enemyClass(owner, data) {
   var cfg = owner.cfg;
-  var cached = enemyScales.get(cfg);
-  if (cached !== undefined) return cached;
-  var profiles = require("./EnemyStageProfiles");
+  if (!cfg) return "normal";
+  var rank = enemyRanks.get(cfg);
+  if (rank) return rank;
   var stage = owner._combatData && owner._combatData.levelCfg;
-  var rank = profiles.configuredClass(cfg.ID, data, stage, cfg);
-  if (!rank && profiles.isLegacyBoss(cfg.ID, data, stage, null, cfg)) rank = "boss";
-  var scale = rank === "boss" ? 1.5 : rank === "elite" ? 1.25 : 1;
-  enemyScales.set(cfg, scale);
-  return scale;
+  var config = data === undefined ? dataManager().data : data;
+  rank = require("./EnemyStageProfiles").enemyClass(cfg.ID, config, stage, cfg);
+  enemyRanks.set(cfg, rank);
+  return rank;
 }
 function applyModel(owner, type, node, left) {
   var data = dataManager().data, settings = data && data.GameTools;
   var item = settings && settings.visuals && settings.visuals[keyFor(owner, type)] || emptyVisual;
-  var multiplier = type === "enemy" && owner.cfg ? enemyScale(owner, data) : 1;
+  var rank = type === "enemy" ? enemyClass(owner, data) : "normal";
+  var multiplier = rank === "boss" ? 2 : rank === "elite" ? 1.5 : 1;
   var base = visualNodes.get(node);
   var customized = base && base.customized || item !== emptyVisual && Object.keys(item).length > 0;
   var direction = left ? -1 : 1;
@@ -441,6 +441,7 @@ exports.damageTaken = damageTaken;
 exports.perkEnabled = perkEnabled;
 exports.parameter = parameter;
 exports.facing = facing;
+exports.enemyClass = enemyClass;
 exports.applyModel = applyModel;
 exports.attackPlayback = attackPlayback;
 exports.animationPlayback = animationPlayback;

@@ -344,11 +344,11 @@ test('enemy class enlarges its authored model through facing changes, inherited 
   const model = { x: 12, y: 9, angle: 0, scaleX: .4, scaleY: .4 };
   const actor = { cfg: boss };
   tools.applyModel(actor, 'enemy', model, false);
-  assert.deepEqual([model.scaleX, model.scaleY, model.x], [-.4 * 1.5 * 1.25, .4 * 1.5 * .75, 19]);
+  assert.deepEqual([model.scaleX, model.scaleY, model.x], [-.4 * 2 * 1.25, .4 * 2 * .75, 19]);
   for (let i = 0; i < 5; i++) tools.applyModel(actor, 'enemy', model, true);
-  assert.deepEqual([model.scaleX, model.scaleY, model.x], [.4 * 1.5 * 1.25, .4 * 1.5 * .75, 19]);
+  assert.deepEqual([model.scaleX, model.scaleY, model.x], [.4 * 2 * 1.25, .4 * 2 * .75, 19]);
 
-  for (const [cfg, scale] of [[elite, .5], [stageCopy, .5], [form, .6], [variant, .4], [normal, .4]]) {
+  for (const [cfg, scale] of [[elite, .6], [stageCopy, .6], [form, .8], [variant, .4], [normal, .4]]) {
     actor.cfg = cfg;
     tools.applyModel(actor, 'enemy', model, false);
     assert(Math.abs(model.scaleY - scale) < 1e-12, String(cfg.ID));

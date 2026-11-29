@@ -542,6 +542,60 @@ test('the hero holds movement during the reaction and uses the same input after 
   assert.deepEqual([idle, move], [1, 1]);
 });
 
+test('burn, poison and bleed tick on a moving hero with a tint and without playing a hit animation', () => {
+  const f = fixture(), player = hero(f), { cc, stubs } = f.e;
+  cc.resources = {};
+  cc.Class = methods => {
+    function Feedback() {}
+    Object.assign(Feedback.prototype, methods);
+    return Feedback;
+  };
+  cc.color = (r, g, b, a) => typeof r === 'string' ? r : { r, g, b, a };
+  const feedback = stubs.UnitHitFeedback = {};
+  const file = path.join(__dirname, '../../assets/_script/UnitHitFeedback.js');
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), { cc, exports: feedback }, { filename: file });
+
+  player.node.setParent(f.game.ndMain);
+  player.node.setPosition(60, 0);
+  player.node._combatGeneration = 1;
+  player.hp = player.hpMax = 300;
+  player.setLeft = f.noop;
+  player.getSpeed = () => 100;
+  player.time.RenSoundTime = 1;
+  const body = new Node('hero body', player.node);
+  const baseColor = body.color = cc.color(255, 255, 255, 255);
+  player.ctrPlayAni.spAniBody = {
+    node: body, skeletonData: {}, findAnimation: () => true,
+    setAnimation() { assert.fail('A status tick started a hero hit animation'); }
+  };
+  player.ctrPlayAni.setIdle = () => assert.fail('A status tick interrupted hero movement');
+  player.ctrPlayAni.setMove = f.noop;
+
+  const owner = f.attacker('KinghtFallEnemyBase', {
+    delivery: 'melee', pattern: 'single', onHit: {
+      burn: { percent: .1, duration: 2 }, poison: { percent: .2, duration: 2 }, bleed: { percent: .3, duration: 2 }
+    }
+  }, player);
+  owner.doAttackStart();
+  assert.equal(player.hp, 200);
+  const combat = f.load('UnitAttackCombat'), direction = cc.v2(1, 0);
+  for (const hp of [140, 80]) {
+    const velocity = player.rigidBody.linearVelocity = cc.v2(50, 0);
+    combat.tickEffects(f.game, 1);
+    assert.equal(player.hp, hp);
+    assert.equal(player.rigidBody.linearVelocity, velocity);
+    assert(!player._hitReactionPlaying);
+    assert.notDeepEqual(body.color, baseColor);
+    const x = player.node.x;
+    player.doMove(direction, .1, f.game);
+    assert.equal(player.node.x, x + 10);
+    assert.equal(player._relicMoving, true);
+  }
+  player.node.getComponent(feedback.component).update(.18);
+  assert.equal(body.color, baseColor);
+  assert(!player._statusHitReaction);
+});
+
 test('Burn is applied to structures on ranged impact and expires with its target or wave', () => {
   const f = fixture(), structure = f.target('structure', 80);
   const effects = f.load('UnitAttackCombat');

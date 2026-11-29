@@ -31,14 +31,15 @@ class Node{
   convertToNodeSpaceAR(point){const p=this.parent?this.parent.convertToNodeSpaceAR(point):point,a=-this.angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-this.x,y=p.y-this.y;return{x:(c*x-s*y)/this.scaleX,y:(s*x+c*y)/this.scaleY};}
 }
 Node.EventType={TOUCH_END:'touchend'};
-const cc={v2:(x,y)=>({x,y}),color:()=>({}),Color:{BLACK:{}},isValid:x=>!!x&&!x.destroyed,Label,LabelOutline:class{},Sprite,Graphics,Node,BlockInputEvents:class{},Camera:{main:{getWorldToScreenPoint:p=>p}}};
+const cc={v2:(x,y)=>({x,y}),color:value=>value,Color:{BLACK:{}},isValid:x=>!!x&&!x.destroyed,Label,LabelOutline:class{},Sprite,Graphics,Node,BlockInputEvents:class{},Camera:{main:{getWorldToScreenPoint:p=>p}}};
 const portraitUnits=new Map();
 const context={cc,UnitCombatPower:require('../../assets/_script/UnitCombatPower'),$z1KinghtFallModle:{KinghtFallGameStage:{Prepare:0,Transition:1,Fight:2}},$z1KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getSoldierCfgById:id=>({loadIcon:String(id),...portraitUnits.get(id)})})}},$z1KinghtFallConfig:{KinghtFallBundelName:{Enemy:'enemy'}}};
+context.EnemyStageProfiles=require('../../assets/_script/EnemyStageProfiles');
 context.resolveEnemyPictogram=vm.runInNewContext('('+functionAt('function resolveEnemyPictogram')+')',context);
 const loadPictogram=vm.runInNewContext('('+functionAt('_ctor.prototype._loadEnemyPictogram =')+')',context);
 context.placeEnemyIndicator=vm.runInNewContext('('+functionAt('function placeEnemyIndicator')+')',context);
 context.enemyIndicatorBounds=vm.runInNewContext('('+functionAt('function enemyIndicatorBounds')+')',context);
-for(const name of ['enemyIndicatorSpriteRect','enemyIndicatorFootprint','reserveEnemyIndicator','positionEnemyIndicator','upcomingIndicatorGroups','scaleUpcomingPortrait']){
+for(const name of ['tintUpcomingEnemyIndicator','enemyIndicatorSpriteRect','enemyIndicatorFootprint','reserveEnemyIndicator','positionEnemyIndicator','upcomingIndicatorGroups','scaleUpcomingPortrait']){
  context[name]=vm.runInNewContext('('+functionAt('function '+name)+')',context);
 }
 const getObstacles=vm.runInNewContext('('+functionAt('_ctor.prototype._enemyIndicatorObstacles')+')',context);
@@ -403,6 +404,32 @@ test('Drawers lead with the highest per-unit CP across all batches and keep thei
  } finally {
   portraitUnits.clear();
  }
+});
+test('Next Wave colors follow the displayed class, including inherited elites and legacy bosses',()=>{
+ const eliteProfile=1000000000;
+ const manager=context.$z1KinghtFallDataMgr.KinghtFallDataMgr,original=manager.getInstance;
+ const config={GameTools:{enemyClasses:{'enemy:40:default':'elite'}}};
+ manager.getInstance=()=>({...original(),data:config});
+ try {
+  const f=upcomingFixture([],[[1,-900,410,[{id:7,num:5}]],[2,-900,100,[{id:eliteProfile,num:2}]],[3,900,-120,[{id:90010,num:1}]]]);
+  const battle=f.state.ctrGame.gameData;
+  battle.levelCfg.EnemyProfiles={[eliteProfile]:{baseId:40}};
+  assert.deepEqual(f.paint(),[1,2,3]);
+  function assertTint(id,tint){
+   const marker=f.portrait(id);
+   for(const node of [marker,marker.getChildByName('ndArr'),marker.getChildByName('wg_zd_drsl')])assert.equal(node.color,tint);
+   assert.equal(marker.getChildByName('sprIcon').color,'#ffffff');
+   assert.equal(marker.getChildByName('labNum').color,undefined);
+   return marker;
+  }
+  assertTint(1,'#ffd34d');
+  const reused=assertTint(2,'#ff852e');
+  assertTint(3,'#c12a2a');
+  battle.enemyQueue={...battle.enemyQueue,2:[{id:7,num:4}]};
+  battle.round++;
+  f.paint();
+  assert.equal(assertTint(2,'#ffd34d'),reused);
+ } finally { manager.getInstance=original; }
 });
 test('A long expanded wave group fits the safe area in one row and restores portrait size when closed',()=>{
  const f=upcomingFixture([[1,2,3,4,5,6]],Array.from({length:6},(_,i)=>[i+1,1000,180]),450);

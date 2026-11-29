@@ -49,6 +49,11 @@ function isLegacyBoss(id, config, level, seen, actorCfg) {
     !unit && profiles.aliases && isLegacyBoss(profiles.aliases[id], config, level, seen));
 }
 
+function enemyClass(id, config, level, actorCfg) {
+  return configuredClass(id, config, level, actorCfg) ||
+    (isLegacyBoss(id, config, level, null, actorCfg) ? "boss" : "normal");
+}
+
 function validLocalId(id, units) {
   var number = Number(id);
   return Number.isSafeInteger(number) && String(number) === id && number >= 1000000000 &&
@@ -97,3 +102,4 @@ function current(data,id){if(!active||!active.EnemyProfiles||Number(id)<10000000
 exports.fields=fields;exports.validate=validate;exports.records=records;exports.transfer=transfer;exports.activate=activate;exports.clear=clear;exports.current=current;exports.referenceIds=referenceIds;
 exports.configuredClass = configuredClass;
 exports.isLegacyBoss = isLegacyBoss;
+exports.enemyClass = enemyClass;

@@ -36,7 +36,7 @@ function open(ui, fromPause) {
   var spawns = new Map(groupNames(game).map(function (spawn) { return [spawn.id, spawn.name]; }));
   var counts = model.rows.map(function (row, index) { return String(model.test ? model.test.counts[index] : row.count); });
   var values = model.test ? model.test.wave : model.wave;
-  var saveToProgress = false;
+  var saveToProgress;
   var page = 0, pageCount = Math.max(1, Math.ceil(counts.length / ROWS_PER_PAGE)), slots = [];
   var rowCount = Math.min(counts.length, ROWS_PER_PAGE);
   var listEnd = 254 + 62 * Math.max(1, rowCount), footer = listEnd + (pageCount > 1 ? 48 : 2);
@@ -134,7 +134,9 @@ function open(ui, fromPause) {
     readCounts();
     try {
       var test = Settings.adjustment(model, hp.string, damage.string, counts, data.packInterval);
-      if (test) require("RewardTestProgress").start(require("KinghtFallPlayerMgr").KinghtFallPlayerMgr.getInstance());
+      if (test && !saveToProgress) {
+        require("RewardTestProgress").start(require("KinghtFallPlayerMgr").KinghtFallPlayerMgr.getInstance());
+      }
       if (fighting) {
         if (!ui.restartPausedBattle(dialog, "wave", test)) message.string = "The wave could not be restarted.";
         return;
@@ -157,7 +159,7 @@ function open(ui, fromPause) {
   function completeWave() {
     if (!current()) return;
     try {
-      if (!ui.completePausedWaveForTest(dialog)) message.string = "The wave could not be completed.";
+      if (!ui.completePausedWaveForTest(dialog, saveToProgress)) message.string = "The wave could not be completed.";
     } catch (error) {
       message.string = error.message;
     }
@@ -212,7 +214,7 @@ function open(ui, fromPause) {
     pageLabel = label(panel, "Page", "", 82, listEnd, 136, 42, 23, colors.muted);
     next = button(panel, "Next page", "›", 228, listEnd, 48, 42, function () { shift(1); });
   }
-  var message = label(panel, "Message", fighting ? "Restart to apply these values." : "Wave adjustments use temporary progress.",
+  var message = label(panel, "Message", fighting ? "Restart to apply these values." : "Wave adjustments apply to this run.",
     24, footer, 656, 42, 22, colors.muted, true);
   button(panel, "Reset values", "Reset fields", 24, footer + 50, 178, 48, reset);
   if (fighting && !data._roundCompleted) {
@@ -229,10 +231,10 @@ function open(ui, fromPause) {
     saveToProgress = save && !temporary;
     previewClear.setEnabled(true, !saveToProgress);
     savedClear.setEnabled(!temporary, saveToProgress);
-    clearDestination.string = temporary ? "Use F4 to return to saved progress before saving a clear." :
-      saveToProgress ? "Stars, rewards and unlocks will go to your current save." : "Uses a temporary profile for the rest of this preview.";
+    clearDestination.string = temporary ? "Temporary progress is active. Return to your saved slot in F4." :
+      saveToProgress ? "Wave and stage clears save to your current slot." : "F6 uses a temporary profile for this session.";
   }
-  chooseClearDestination(false);
+  chooseClearDestination(true);
   [1, 2, 3].forEach(function (stars, index) {
     var caption = stars + (stars === 1 ? " star" : " stars");
     button(panel, "Clear stage with " + caption, caption, 24 + index * 222, footer + 208, 212, 48,

@@ -271,7 +271,7 @@ Runtime.prototype.startKnockback=function(enemy,away,amount){
 };
 Runtime.prototype.advanceKnockbacks=function(){var self=this,owned=this.knockbacks,remaining=[];owned.forEach(function(record){
   if(!self.knockbackCurrent(record)){if(record.enemy._heroKnockback===record)delete record.enemy._heroKnockback;return;}
-  if(record.enemy._statusHitReaction){
+  if(record.enemy._statusHitReaction&&record.enemy._hitReactionPlaying){
     if(record.pausedAt===undefined)record.pausedAt=self.state.time;
     remaining.push(record);
     return;
