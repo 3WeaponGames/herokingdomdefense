@@ -16,18 +16,23 @@ var exp_KinghtFallBuildInfo = function () {
     this.pointId = pointId;
     this.standTime = 0;
     this.cfg = e;
-    if (t == $z1KinghtFallEnum.KinghtFallEnumBuildEnum.CastleCenter) {
-      var ui = $z1KinghtFallUIGame.default.instance, game = ui && ui.ctrGame;
-      var stage = game && game.gameData && game.gameData.levelCfg;
-      if (stage && (stage.Level === 1 || stage.Level === 2)) this.levelCap = 3;
-    }
+    var kinds = $z1KinghtFallEnum.KinghtFallEnumBuildEnum, castle = t == kinds.CastleCenter;
+    var ui = $z1KinghtFallUIGame.default.instance, game = ui && ui.ctrGame, data = game && game.gameData;
+    var stage = data && data.levelCfg;
+    if (castle && stage && (stage.Level === 1 || stage.Level === 2)) this.levelCap = 3;
     if (e) {
       if (e.BranchBuild && e.BranchBuild.length > 0) {
-        if (t == $z1KinghtFallEnum.KinghtFallEnumBuildEnum.CastleCenter) {
+        if (castle) {
           this.canUpgrade = !this.levelCap || e.level < this.levelCap;
         } else {
-          var n = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getBaseLevel();
-          this.canUpgrade = n > e.level;
+          var hallLevel = data.getBaseLevel();
+          this.canUpgrade = hallLevel > e.level;
+          // Stage 1 teaches the first house upgrade before the Hall upgrade.
+          var task = data.taskInfo;
+          if (t == kinds.PrivateHouse && stage && stage.Level === 1 && e.level === 1 && hallLevel === 1 &&
+              task && data.hasActiveTask() && Number(task.list[task.index]) === $z1KinghtFallEnum.KinghtFallEnumInGameTaskEnum.UpgradeHome) {
+            this.canUpgrade = true;
+          }
         }
       } else {
         this.canUpgrade = false;

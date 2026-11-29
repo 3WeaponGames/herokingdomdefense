@@ -107,6 +107,7 @@ test('fresh entry waits through transition, prefab and map loads, then journals 
   view.update(.016); view.lateUpdate(.016); assert.deepEqual(f.input, []);
   const pending = f.requests.at(-1); f.mapReady(); pending.done(null, { map: true, addRef() {} });
   assert.equal(f.user.getPowerNum(), 100 - cost); assert.equal(f.user.getStage(), stage); assert.equal(view.isPauset, false);
+  assert.equal(view.ctrUI.ndGuide.parent, view.ctrGame.ndUI, 'The tutorial arrow draws in the map UI above purchase cards');
   assert.equal(view.ctrGame._audioPaused, false, 'the completed entry transition releases presentation pause');
   assert.equal(f.player.gameData.hasSave(stage), true); assert.equal(f.player.gameData.getRoundNum(), 1);
   assert.equal(f.earnedSilver(), config.LevelCfg[stage - 1].WaveCfg[0].StartSliver);

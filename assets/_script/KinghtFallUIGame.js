@@ -292,7 +292,8 @@ var def_KinghtFallUIGame = function (t) {
         game.onLateUpdate(0);
         if (t._battleHud) require("BattleHud").mountTaskSpeaker(t);
         t.initBtnView();
-        t.ctrUI.ndGuide.setParent(game.ndPath);
+        // The map UI draws above building models and purchase cards.
+        t.ctrUI.ndGuide.setParent(game.ndUI);
         if (!entry && game.loadGame()) {
           if (t._restartWaveTest) game.gameData.setWaveTest(t._restartWaveTest);
           t.onRestart(false);

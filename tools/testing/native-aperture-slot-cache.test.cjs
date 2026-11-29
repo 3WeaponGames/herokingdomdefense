@@ -86,4 +86,9 @@ test('native occlusion bounds retain projection, once-per-draw pose updates and 
   renderer._skeleton.updateWorldTransform = function () { trace.push('custom pose'); };
   assert.deepEqual(depth.bounds(renderer, main, makeCache()), expected);
   assert.deepEqual(trace.splice(0), ['custom pose','bounds']);
+
+  renderer._skeleton = {};
+  renderer._nativeSkeleton.updateWorldTransform = function () { trace.push('renderer pose'); };
+  assert.deepEqual(depth.bounds(renderer, main, makeCache()), expected);
+  assert.deepEqual(trace, ['renderer pose', 'bounds']);
 });

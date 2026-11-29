@@ -49,8 +49,10 @@ test('all forty bodies, native skins, masks and distinct library icons resolve t
  }
  assert.equal(icons.size,40);const docs={A:{data:config}},before=JSON.stringify(docs);assert.deepEqual(Assets.validate(root,docs,[{doc:'A',path:['BuildEnum']}]),[]);assert.equal(JSON.stringify(docs),before);
 });
-function buildInfo(baseLevel,stage){
- const module={exports:{}},game={levelCfg:{Level:stage},getBaseLevel:()=>baseLevel,getGameBuff:()=>null,talentAdd:{},treasureAdd:{}},deps={KinghtFallEnum:{KinghtFallEnumBuildEnum:{CastleCenter:1,ArrowTower:2,Wall:6},KinghtFallEnumBuffCfg:{},KinghtFallEnumTalentCfg:{TalenType09:9},KinghtFallEnumTreasureEnum:{}},KinghtFallUIGame:{default:{instance:{ctrGame:{gameData:game}}}},RelicRuntime:{current:()=>null,value:()=>0},RelicBattle:{applyEconomicGrowth(){}}};
+function buildInfo(baseLevel,stage,taskId){
+ const module={exports:{}},game={levelCfg:{Level:stage},getBaseLevel:()=>baseLevel,getGameBuff:()=>null,talentAdd:{},treasureAdd:{},
+  taskInfo:{index:0,list:taskId===undefined?[]:[taskId]},hasActiveTask:()=>taskId!==undefined};
+ const deps={KinghtFallEnum:require('../../assets/_script/KinghtFallEnum'),KinghtFallUIGame:{default:{instance:{ctrGame:{gameData:game}}}},RelicRuntime:{current:()=>null,value:()=>0},RelicBattle:{applyEconomicGrowth(){}}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/KinghtFallBuildInfo.js'),'utf8'),{module,exports:module.exports,require:name=>{assert(deps[name],name);return deps[name];}});return module.exports.KinghtFallBuildInfo;
 }
 test('actual upgrade eligibility requires castle4 for tier3 defenses and ends at tier4',()=>{
@@ -70,6 +72,14 @@ test('early campaign halls cap both paid and perk upgrade choices by stage slot'
    if(level>=cap)assert.equal(base.onBuffUpgrade.call(hall),false);
   }
  }
+});
+test('Stage 1 opens the tier 2 house purchase at Hall tier 1 for the active house upgrade task',()=>{
+ const stageOne=buildInfo(1,1,6),before=buildInfo(1,1,2),elsewhere=buildInfo(1,2,6);
+ assert.equal(new stageOne(4,row(4,1)).canUpgrade,true);
+ assert.equal(new before(4,row(4,1)).canUpgrade,false);
+ assert.equal(new elsewhere(4,row(4,1)).canUpgrade,false);
+ assert.equal(new stageOne(4,row(4,2)).canUpgrade,false);
+ assert.equal(new stageOne(2,row(2,1)).canUpgrade,false);
 });
 const dataSource=fs.readFileSync(path.join(root,'assets/_script/KinghtFallGameCtrlData.js'),'utf8');
 function unlockReader(){const match=/_ctor\.prototype\.initData\s*=\s*function\s*\([^)]*\)\s*\{/.exec(dataSource);assert(match);const body=match.index+match[0].length,end=dataSource.indexOf('    this.taskInfo = this.createTaskInfo',body);assert(end>body);return vm.runInNewContext('(function(){'+dataSource.slice(body,end)+'})');}

@@ -19,7 +19,7 @@ function fixture(start = true, game = null) {
   Vector.multiplyScalar = (out, point, scale) => { out.x = point.x * scale; out.y = point.y * scale; };
   const events = [], moves = [], manager = { on() {}, off() {}, emit(...args) { events.push(args); } };
   const ui = { isPauset: false, ctrGame: game };
-  const context = { exports: {}, cc: { Component: function () {}, Node: TouchNode, Vec2: Vector, isValid: value => !!value && !value.destroyed,
+  const context = { exports: {}, cc: { Component: function () {}, Node: TouchNode, Vec2: Vector, Vec3: { ZERO: Vec2.ZERO }, isValid: value => !!value && !value.destroyed,
     _decorator: { ccclass: value => value, property: () => () => {} } },
     require: name => name === 'EventMgr' ? { EventMgr: { getInstance: () => manager } } : name === 'KinghtFallUIGame' ? { default: { instance: ui } } : { KinghtFallEventName: { GamePause: 'pause', PlayVideoSucc: 'video' } },
     __extends(ctor, base) { ctor.prototype = Object.create(base.prototype); ctor.prototype.constructor = ctor; },
@@ -48,6 +48,30 @@ function resting(f) {
   assert.equal(f.knob.x, 0); assert.equal(f.knob.y, 0);
   assert(f.control.ndAround.every(node => !node.active));
 }
+
+test('The tutorial arrow follows the hero and purchase card across map layers', () => {
+  const map = new Node('map', null, 95, -40);
+  map.scaleX = map.scaleY = 1.25;
+  const buildings = new Node('ndMain', map, 30, -20);
+  const overlay = new Node('ndUI', map, -10, 25);
+  const hero = new Node('hero', buildings, 10, 15);
+  const card = new Node('purchase card', buildings, 90, 75);
+  const { control } = fixture(true, { ctrPlay: { node: hero } });
+  const arrow = control.ndGuide, tip = new Node('arrowhead', arrow);
+  arrow.setParent(overlay);
+  control.setGuide(card);
+  control.upGuide();
+  assert.equal(arrow.active, true);
+  assert.deepEqual(arrow.getPosition(), new Vec2(50, -30));
+  assert.equal(arrow.angle, Math.atan2(60, 80) * (180 / Math.PI));
+  assert.equal(arrow.width, 60);
+  assert.equal(tip.x, 60);
+  hero.setPosition(70, 75);
+  control.upGuide();
+  assert.equal(arrow.active, false);
+  control.setGuide(null);
+  assert.equal(arrow.active, false);
+});
 
 for (const terminal of ['end', 'cancel']) test('Joystick ' + terminal + ' restores the authored resting point and sends one stop', () => {
   const f = fixture();

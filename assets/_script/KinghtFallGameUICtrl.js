@@ -176,22 +176,19 @@ var def_KinghtFallGameUICtrl = function (t) {
     this.ndGuide.active = !!t;
   };
   _ctor.prototype.upGuide = function () {
-    if (this.guideTag) {
-      var t = $z1KinghtFallUIGame.default.instance.ctrGame.ctrPlay.node.getPosition();
-      this.ndGuide.setPosition(t);
-      var e = this.guideTag.convertToWorldSpaceAR(cc.Vec3.ZERO);
-      var n = $z1KinghtFallUIGame.default.instance.ctrGame.ndPath.convertToNodeSpaceAR(e);
-      var i = cc.v2(n.x - t.x, n.y - t.y);
-      if (i.mag() <= 40) {
-        this.ndGuide.active = false;
-      } else {
-        this.ndGuide.active = true;
-        var a = Math.atan2(i.y, i.x) * (180 / Math.PI);
-        this.ndGuide.angle = a;
-        this.ndGuide.width = i.mag() - 40;
-        this.ndGuide.children[0].x = i.mag() - 40;
-      }
-    }
+    if (!this.guideTag) return;
+    var guide = this.ndGuide, layer = guide.parent;
+    var hero = $z1KinghtFallUIGame.default.instance.ctrGame.ctrPlay.node;
+    var start = layer.convertToNodeSpaceAR(hero.convertToWorldSpaceAR(cc.Vec3.ZERO));
+    var target = layer.convertToNodeSpaceAR(this.guideTag.convertToWorldSpaceAR(cc.Vec3.ZERO));
+    var dx = target.x - start.x, dy = target.y - start.y;
+    var length = Math.hypot(dx, dy) - 40;
+    guide.active = length > 0;
+    if (!guide.active) return;
+    guide.setPosition(start);
+    guide.angle = Math.atan2(dy, dx) * (180 / Math.PI);
+    guide.width = length;
+    guide.children[0].x = length;
   };
   cc__decorate([ccp_property({
     type: cc.Node,

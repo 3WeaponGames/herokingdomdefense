@@ -477,7 +477,10 @@ function overlaps(a, b) {
 }
 function updatePose(renderer, cache) {
   if(cache&&cache.poses.has(renderer))return;
-  renderer._skeleton.updateWorldTransform();
+  var pose = renderer._skeleton;
+  // Some JSB builds expose pose updates on the native renderer.
+  if (!pose || typeof pose.updateWorldTransform !== "function") pose = renderer._nativeSkeleton;
+  if (pose && typeof pose.updateWorldTransform === "function") pose.updateWorldTransform();
   if(cache)cache.poses.add(renderer);
 }
 function regionVertices(bone, output, offset, stride) {

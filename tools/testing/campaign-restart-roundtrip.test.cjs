@@ -117,6 +117,32 @@ test('later stages default to two Silver per Advisor task and collect it as batt
   }
 });
 
+test('fresh Stage 1 offers and rewards the seven linear Advisor tasks in order', () => {
+  const h = runtime(harness(), authored, 1);
+  const level = h.data.levelCfg, task = h.data.taskInfo;
+  const house = level.HomeLevel1Unlock.find(([kind]) => kind === 4)[1];
+  const barracks = level.HomeLevel1Unlock.find(([kind]) => kind === 3)[1];
+  const tower = level.HomeLevel2Unlock.find(([kind]) => kind === 2)[1];
+  const wall = level.HomeLevel2Unlock.find(([kind]) => kind === 6)[1];
+  const steps = [[2,house,1], [6,house,2], [3,barracks,11], [4,1,2], [1,tower,1], [5,wall,1], [7,tower,2]];
+  assert.deepEqual(clone(task.list), steps.map(([id]) => id));
+  assert.deepEqual(clone(task.reward), steps.map(() => ({id:2003,num:2})));
+  buildings(h, {1:1});
+  for (const [id, point, branch] of steps) {
+    assert.equal(task.list[task.index], id);
+    assert(h.data.canLock(point), 'Task plot is unlocked when needed');
+    assert.equal(h.data.structureTaskReady(task.index), false);
+    h.data.bulidPointMap[point].setLevel(branch);
+    assert.equal(h.data.structureTaskReady(task.index), true);
+    task.stage = 1;
+    const before = h.data.coin;
+    assert.equal(claimTask(h, true), true);
+    assert.equal(h.data.coin, before + 2);
+    h.data.loadMonster(true);
+  }
+  assert.equal(h.data.hasActiveTask(), false);
+});
+
 test('default Advisor missions draw from feasible early, mid and late tasks on every campaign stage', () => {
   const pool = authored.InGameTaskCfg[1];
   const construction = [[2,1,7],[3,3,9],[4,2,6],[5,8,11],[6,5,10]];
