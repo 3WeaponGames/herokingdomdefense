@@ -25907,14 +25907,6 @@
           8
         ],
         [
-          2,
-          2
-        ],
-        [
-          2,
-          5
-        ],
-        [
           4,
           15
         ],
@@ -25950,7 +25942,7 @@
         ],
         [
           6,
-          20
+          19
         ]
       ],
       "HomeLevel3Unlock": [
@@ -25967,8 +25959,16 @@
           17
         ],
         [
+          2,
+          5
+        ],
+        [
+          2,
+          2
+        ],
+        [
           6,
-          19
+          20
         ]
       ],
       "ChallengeReward": [
@@ -26506,7 +26506,7 @@
               "id": "entry-15",
               "unitId": 91062,
               "spawnId": 9,
-              "count": 2,
+              "count": 3,
               "startSeconds": 6,
               "intervalSeconds": 1
             },
@@ -26533,7 +26533,8 @@
               "spawnId": 2,
               "count": 2,
               "startSeconds": 7.5,
-              "intervalSeconds": 1
+              "intervalSeconds": 1,
+              "unitGroupId": "unit-group-2"
             },
             {
               "unitId": 100705,
@@ -26575,6 +26576,15 @@
               "startSeconds": 14.5,
               "intervalSeconds": 1,
               "id": "entry-10"
+            },
+            {
+              "count": 3,
+              "startSeconds": 6.5,
+              "intervalSeconds": 5,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-1",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -26637,7 +26647,7 @@
             {
               "unitId": 91062,
               "spawnId": 9,
-              "count": 3,
+              "count": 4,
               "startSeconds": 7,
               "intervalSeconds": 2,
               "id": "entry-3"
@@ -26662,7 +26672,7 @@
             {
               "unitId": 91062,
               "spawnId": 3,
-              "count": 3,
+              "count": 5,
               "startSeconds": 11,
               "intervalSeconds": 2,
               "id": "entry-5"
@@ -26678,7 +26688,7 @@
             {
               "unitId": 100607,
               "spawnId": 11,
-              "count": 2,
+              "count": 5,
               "startSeconds": 16,
               "intervalSeconds": 2,
               "id": "entry-9"
@@ -26686,7 +26696,7 @@
             {
               "unitId": 100443,
               "spawnId": 1,
-              "count": 1,
+              "count": 2,
               "startSeconds": 20,
               "intervalSeconds": 0.5,
               "id": "entry-10"
@@ -26821,6 +26831,15 @@
               "count": 2,
               "startSeconds": 23.5,
               "intervalSeconds": 1.5
+            },
+            {
+              "count": 10,
+              "startSeconds": 5,
+              "intervalSeconds": 3,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-4",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -26891,7 +26910,7 @@
               "id": "entry-13",
               "unitId": 100607,
               "spawnId": 11,
-              "count": 3,
+              "count": 6,
               "startSeconds": 9.5,
               "intervalSeconds": 1
             },
@@ -26941,7 +26960,7 @@
               "id": "entry-15",
               "unitId": 100607,
               "spawnId": 2,
-              "count": 2,
+              "count": 5,
               "startSeconds": 21.5,
               "intervalSeconds": 1
             },
@@ -26952,6 +26971,15 @@
               "count": 2,
               "startSeconds": 22.5,
               "intervalSeconds": 1
+            },
+            {
+              "count": 8,
+              "startSeconds": 10,
+              "intervalSeconds": 5,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-1",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -27091,6 +27119,15 @@
               "count": 2,
               "startSeconds": 24.5,
               "intervalSeconds": 1
+            },
+            {
+              "count": 14,
+              "startSeconds": 7,
+              "intervalSeconds": 3,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-4",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -27210,10 +27247,11 @@
             {
               "unitId": 100607,
               "spawnId": 1,
-              "count": 3,
-              "startSeconds": 23,
-              "intervalSeconds": 1,
-              "id": "entry-5"
+              "count": 12,
+              "startSeconds": 15,
+              "intervalSeconds": 2,
+              "id": "entry-5",
+              "editorManualTiming": true
             },
             {
               "unitId": 91099,
@@ -27235,9 +27273,10 @@
               "id": "entry-13",
               "unitId": 100607,
               "spawnId": 4,
-              "count": 2,
-              "startSeconds": 25,
-              "intervalSeconds": 1
+              "count": 10,
+              "startSeconds": 10,
+              "intervalSeconds": 2,
+              "editorManualTiming": true
             },
             {
               "id": "entry-14",
@@ -27246,6 +27285,15 @@
               "count": 2,
               "startSeconds": 25.5,
               "intervalSeconds": 1
+            },
+            {
+              "count": 6,
+              "startSeconds": 5,
+              "intervalSeconds": 1,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-2",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -27308,10 +27356,11 @@
             {
               "unitId": 100607,
               "spawnId": 11,
-              "count": 4,
+              "count": 12,
               "startSeconds": 8.5,
-              "intervalSeconds": 1,
-              "id": "entry-5"
+              "intervalSeconds": 1.5,
+              "id": "entry-5",
+              "editorManualTiming": true
             },
             {
               "unitId": 91114,
@@ -27374,7 +27423,7 @@
               "id": "entry-13",
               "unitId": 100607,
               "spawnId": 2,
-              "count": 2,
+              "count": 8,
               "startSeconds": 22.5,
               "intervalSeconds": 1
             },
@@ -27402,6 +27451,15 @@
               "intervalSeconds": 1,
               "id": "entry-4",
               "unitGroupId": "unit-group-0"
+            },
+            {
+              "count": 6,
+              "startSeconds": 14,
+              "intervalSeconds": 1.5,
+              "spawnId": 7,
+              "unitId": 100607,
+              "id": "entry-10",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -27446,7 +27504,7 @@
             {
               "unitId": 100705,
               "spawnId": 12,
-              "count": 9,
+              "count": 4,
               "startSeconds": 0.5,
               "intervalSeconds": 1,
               "id": "entry-5",
@@ -27455,7 +27513,7 @@
             {
               "unitId": 91062,
               "spawnId": 2,
-              "count": 1,
+              "count": 6,
               "startSeconds": 8.5,
               "intervalSeconds": 0.5,
               "id": "entry-2",
@@ -27464,7 +27522,7 @@
             {
               "unitId": 91086,
               "spawnId": 12,
-              "count": 1,
+              "count": 3,
               "startSeconds": 9.5,
               "intervalSeconds": 0.5,
               "id": "entry-6"
@@ -27472,10 +27530,12 @@
             {
               "unitId": 100607,
               "spawnId": 3,
-              "count": 1,
-              "startSeconds": 10,
-              "intervalSeconds": 0.5,
-              "id": "entry-7"
+              "count": 7,
+              "startSeconds": 5,
+              "intervalSeconds": 5,
+              "id": "entry-7",
+              "unitGroupId": "unit-group-1",
+              "editorManualTiming": true
             },
             {
               "id": "entry-1",
@@ -27529,16 +27589,8 @@
             },
             {
               "unitId": 100705,
-              "spawnId": 1,
-              "count": 7,
-              "startSeconds": 16,
-              "intervalSeconds": 1,
-              "id": "entry-14"
-            },
-            {
-              "unitId": 100705,
               "spawnId": 5,
-              "count": 8,
+              "count": 3,
               "startSeconds": 17,
               "intervalSeconds": 1,
               "id": "entry-8",
@@ -27556,9 +27608,11 @@
               "unitId": 100443,
               "spawnId": 2,
               "count": 1,
-              "startSeconds": 24.5,
+              "startSeconds": 26,
               "intervalSeconds": 0.5,
-              "id": "entry-12"
+              "id": "entry-12",
+              "unitGroupId": "unit-group-2",
+              "editorManualTiming": true
             },
             {
               "id": "entry-17",
@@ -27612,18 +27666,69 @@
               "id": "entry-23",
               "unitId": 91062,
               "spawnId": 7,
-              "count": 3,
-              "startSeconds": 34.5,
-              "intervalSeconds": 1
+              "count": 7,
+              "startSeconds": 30,
+              "intervalSeconds": 1,
+              "editorManualTiming": true
             },
             {
               "unitId": 100705,
               "spawnId": 1,
-              "count": 7,
+              "count": 3,
               "startSeconds": 36,
               "intervalSeconds": 1,
               "id": "entry-13",
               "unitGroupId": "unit-group-0"
+            },
+            {
+              "count": 7,
+              "startSeconds": 5,
+              "intervalSeconds": 5,
+              "unitId": 100607,
+              "spawnId": 4,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-10",
+              "editorManualTiming": true
+            },
+            {
+              "count": 7,
+              "startSeconds": 10,
+              "intervalSeconds": 3,
+              "unitId": 100607,
+              "spawnId": 8,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-24",
+              "editorManualTiming": true
+            },
+            {
+              "count": 7,
+              "startSeconds": 15,
+              "intervalSeconds": 3,
+              "unitId": 100607,
+              "spawnId": 11,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-25",
+              "editorManualTiming": true
+            },
+            {
+              "count": 1,
+              "startSeconds": 17.5,
+              "intervalSeconds": 0.5,
+              "unitId": 100443,
+              "spawnId": 9,
+              "unitGroupId": "unit-group-2",
+              "id": "entry-14",
+              "editorManualTiming": true
+            },
+            {
+              "count": 1,
+              "startSeconds": 10,
+              "intervalSeconds": 0.5,
+              "unitId": 100443,
+              "spawnId": 10,
+              "unitGroupId": "unit-group-2",
+              "id": "entry-26",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -27666,7 +27771,13 @@
             "Speed": 250
           }
         }
-      }
+      },
+      "HomeLevel4Unlock": [
+        [
+          2,
+          23
+        ]
+      ]
     },
     {
       "Level": 7,
