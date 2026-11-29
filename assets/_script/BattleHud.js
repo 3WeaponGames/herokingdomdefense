@@ -8,6 +8,7 @@ var TASK_CLOSE_SIZE = 44;
 var TASK_CLOSE_INSET = 6;
 var SPEAKER_FADE_SECONDS = .4;
 var SPEAKER_PROMPT_HEIGHT = 182;
+var ADVISOR_WIDTH = 101, ADVISOR_HEIGHT = 120;
 
 function component(node, Type) { return node && node.getComponent(Type); }
 function disableFit(node) {
@@ -496,9 +497,16 @@ function paintTaskBubble(task, state, opacity, tailOffset) {
     art.stroke();
   }
 }
+function questStatus(state) {
+  if (state.taskCompletion === "shown" || state.taskCompletion === "fading") return "complete";
+  return state.collectButton.active ? "ready" : "pending";
+}
+function drawQuestCheck(art) {
+  art.lineWidth = 4;
+  art.moveTo(-9, 0); art.lineTo(-3, -6); art.lineTo(10, 7); art.stroke();
+}
 function paintQuestMarker(state, opacity) {
-  var complete = state.taskCompletion === "shown" || state.taskCompletion === "fading";
-  var ready = state.collectButton.active;
+  var status = questStatus(state), complete = status === "complete", ready = status === "ready";
   var signature = (complete ? 512 : ready ? 256 : 0) + opacity;
   if (state.markerPaintSignature === signature) return;
   state.markerPaintSignature = signature;
@@ -513,20 +521,65 @@ function paintQuestMarker(state, opacity) {
   art.stroke();
   state.markerGlyph.node.active = !complete;
   if (complete) {
-    art.lineWidth = 4;
-    art.moveTo(-9, 0); art.lineTo(-3, -6); art.lineTo(10, 7); art.stroke();
+    drawQuestCheck(art);
     return;
   }
   state.markerGlyph.string = ready ? "?" : "!";
   state.markerGlyph.node.color = tint;
   state.markerGlyph.node.opacity = opacity;
 }
+function createAdvisorIndicator(ui, data) {
+  var node = cc.instantiate(ui.ndEnemyIcon);
+  node.name = "AdvisorPortraitIndicator";
+  node.active = false;
+  node.parent = ui.ctrUI.node;
+  node.setSiblingIndex(0);
+  node.color = node.getChildByName("ndArr").color = cc.color(70, 195, 114);
+  node.getChildByName("labName").active = false;
+
+  var icon = node.getChildByName("sprIcon"), portrait = new cc.Node("AdvisorPortrait");
+  icon.getComponent(cc.Sprite).enabled = false;
+  portrait.parent = icon;
+  var scale = .48;
+  portrait.setScale(scale);
+  portrait.y = -ADVISOR_HEIGHT * scale / 2;
+  showKing(portrait, data);
+
+  var badge = node.getChildByName("wg_zd_drsl"), check = new cc.Node("QuestComplete");
+  badge.color = cc.color(34, 124, 72);
+  check.parent = badge;
+  check.active = false;
+  return { node: node, glyph: component(node.getChildByName("labNum"), cc.Label), checkArt: check.addComponent(cc.Graphics) };
+}
+function layoutAdvisorIndicator(ui, state, bounds, target) {
+  if (!state.kingData) return;
+  var indicator = state.advisorIndicator || (state.advisorIndicator = createAdvisorIndicator(ui, state.kingData));
+  var status = questStatus(state), opacity = state.king.opacity;
+  if (status !== indicator.status || opacity !== indicator.node.opacity) {
+    var complete = status === "complete", check = indicator.checkArt;
+    indicator.status = status;
+    indicator.node.opacity = opacity;
+    indicator.glyph.node.active = !complete;
+    check.node.active = complete;
+    if (complete) {
+      check.clear();
+      check.strokeColor = cc.color(255, 255, 255, opacity);
+      drawQuestCheck(check);
+    } else indicator.glyph.string = status === "ready" ? "?" : "!";
+  }
+  var left = target.x < (bounds.left + bounds.right) / 2;
+  var viewport = { minX: bounds.left, maxX: bounds.right, minY: bounds.bottom, maxY: bounds.top };
+  var edge = { x: left ? bounds.left : bounds.right, y: target.y };
+  indicator.bounds = ui._placeEnemyIndicator(indicator.node, target, ui._enemyIndicatorObstacles(true), viewport, edge, 2, left ? "left" : "right");
+  indicator.node.active = true;
+}
 function layoutTaskPrompt(ui, bounds) {
   var state = ui._battleHud, task = ui.ndTask, marker = state.questMarker, king = state.king, game = ui.ctrGame;
-  var tap = state.advisorControl.node;
+  var tap = state.advisorControl.node, indicator = state.advisorIndicator;
   var camera = game && (game.camera || cc.Camera && cc.Camera.main);
   if (!king || !king.activeInHierarchy || !king.opacity || !camera) {
     task.active = marker.active = tap.active = false;
+    if (indicator) indicator.node.active = false;
     return;
   }
   var root = ui.ctrUI.node;
@@ -534,18 +587,23 @@ function layoutTaskPrompt(ui, bounds) {
     return root.convertToNodeSpaceAR(camera.getWorldToScreenPoint(king.convertToWorldSpaceAR(cc.v2(0, y))));
   }
   var head = project(SPEAKER_PROMPT_HEIGHT), feet = project(0);
-  var visible = feet.x >= bounds.left - 24 && feet.x <= bounds.right + 24 && head.y >= bounds.bottom && feet.y <= bounds.top;
+  var scale = (head.y - feet.y) / SPEAKER_PROMPT_HEIGHT;
+  var halfWidth = ADVISOR_WIDTH * scale / 2, height = ADVISOR_HEIGHT * scale;
+  var visible = feet.x + halfWidth >= bounds.left && feet.x - halfWidth <= bounds.right &&
+    feet.y + height >= bounds.bottom && feet.y <= bounds.top;
   task.active = visible && !state.popupClosed;
   marker.active = visible && state.popupClosed;
-  var scale = (head.y - feet.y) / SPEAKER_PROMPT_HEIGHT;
   tap.active = visible && state.advisorControl.interactable && !!state.kingData && scale > 0 && Number.isFinite(scale);
   if (tap.active) {
-    // Add a small margin around the advisor's 101 by 120 unit Spine model.
-    var width = 112 * scale, height = 132 * scale, centerY = feet.y + 60 * scale;
-    if (tap.width !== width || tap.height !== height) tap.setContentSize(width, height);
+    var tapWidth = 112 * scale, tapHeight = 132 * scale, centerY = feet.y + height / 2;
+    if (tap.width !== tapWidth || tap.height !== tapHeight) tap.setContentSize(tapWidth, tapHeight);
     if (tap.x !== feet.x || tap.y !== centerY) tap.setPosition(feet.x, centerY);
   }
-  if (!visible) return;
+  if (!visible) {
+    layoutAdvisorIndicator(ui, state, bounds, { x: feet.x, y: feet.y + height / 2 });
+    return;
+  }
+  if (indicator) indicator.node.active = false;
 
   var margin = 16, gap = task.active ? 18 : 8;
   if (task.active) sizeTaskBubble(task, state, Math.min(360, bounds.right - bounds.left - margin * 2));
@@ -625,6 +683,7 @@ function dispose(ui) {
   if (!state) return;
   if (state.king && cc.isValid(state.king, true)) state.king.destroy();
   if (cc.isValid(state.questMarker, true)) state.questMarker.destroy();
+  if (state.advisorIndicator && cc.isValid(state.advisorIndicator.node, true)) state.advisorIndicator.node.destroy();
   if (cc.isValid(state.advisorControl.node, true)) state.advisorControl.node.destroy();
   if (cc.isValid(state.rewardHint, true)) cc.Tween.stopAllByTarget(state.rewardHint);
   if (cc.isValid(ui.ndTask, true)) ui.ndTask.active = false;

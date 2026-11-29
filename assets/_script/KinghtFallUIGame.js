@@ -1186,13 +1186,16 @@ var def_KinghtFallUIGame = function (t) {
       else cc.resources.load(type.icon.slice(6), cc.SpriteFrame, function (error, frame) { if (record._iconRequest !== request) return; if (error || !frame) original(); else done(frame, true); });
     } else this.loadSpriteFrame($z1KinghtFallConfig.KinghtFallBundelName.Enemy, "icon/" + type.icon, function (frame) { if (frame) done(frame, true); else original(); });
   };
-  _ctor.prototype._enemyIndicatorObstacles = function () {
+  _ctor.prototype._enemyIndicatorObstacles = function (placingAdvisor) {
     var ui = this.ctrUI.node;
     var hero = this.ctrGame && this.ctrGame.ctrPlay, skill = hero && hero._skillHUD;
-    return [this.btnBuildInfo, this.ndTask, this.btnSuspend, this.ndCoin, this.ndLevelInfo,
-      this.btnStartFight, this.btnAddCoin, this.btnAgg, this.btnFollow, skill && skill.button].filter(function (node) {
+    var obstacles = [this.btnBuildInfo, this.ndTask, this.btnSuspend, this.ndCoin, this.ndLevelInfo,
+      this.btnStartFight, this.btnAddCoin, this.btnAgg, this.btnFollow, skill && skill.button, placingAdvisor && this.ctrUI.ndRod].filter(function (node) {
       return node && cc.isValid(node) && node.active && node.activeInHierarchy !== false;
     }).map(function (node) { return enemyIndicatorBounds(node, ui); });
+    var advisor = this._battleHud && this._battleHud.advisorIndicator;
+    if (!placingAdvisor && advisor && advisor.node.activeInHierarchy) obstacles.push(advisor.bounds);
+    return obstacles;
   };
   _ctor.prototype._fitBuildingsButton = function () {
     if (this._battleHud) return;
@@ -1220,6 +1223,7 @@ var def_KinghtFallUIGame = function (t) {
     var footprint = enemyIndicatorFootprint(node, this.ctrUI.node);
     var position = reserveEnemyIndicator(placementTarget || target, footprint, obstacles, viewport, gap === undefined ? 12 : gap, edge);
     positionEnemyIndicator(node, target, position.x, position.y);
+    return obstacles[obstacles.length - 1];
   };
   _ctor.prototype._upcomingGroupToggle = function (record) {
     if (record.groupToggle) return record.groupToggle;

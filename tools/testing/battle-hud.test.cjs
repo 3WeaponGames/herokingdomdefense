@@ -7,6 +7,12 @@ const TaskPosition=require('../../assets/_script/StageTaskPosition'),catalog=req
 const KinghtFallEnum=require('../../assets/_script/KinghtFallEnum');
 const translate=key=>catalog.entries[key]?.en||key;
 const GameStage={Prepare:0,Transition:1,Fight:2,FightEnd:3,End:4};
+function indicatorFunction(name,context){
+ const start=uiSource.indexOf('function',uiSource.indexOf(name)),open=uiSource.indexOf('{',start);
+ let depth=1,end=open+1;
+ for(;depth;end++){if(uiSource[end]==='{')depth++;else if(uiSource[end]==='}')depth--;}
+ return vm.runInNewContext('('+uiSource.slice(start,end)+')',context);
+}
 
 function fixture(height=1334,position){
  class Component{constructor(){this.enabled=true;}}
@@ -59,7 +65,7 @@ function fixture(height=1334,position){
   view:{getVisibleOrigin:()=>({x:0,y:0}),getVisibleSize:()=>({width:750,height})},sys:{getSafeAreaRect:()=>safe},Tween:{stopAllByTarget(){}},
   resources:{load(asset,type,callback){assert.equal(asset,'characters/retired-king-portrait');loadKing=()=>callback(null,{type});}}};
  const parent=new Node('ui');parent.setPosition(375,height/2);
- const nodes={};function build(index,p=parent){const s=prefab[index],n=nodes[index]=new Node(s._name),t=s._trs.array;n.parent=p;n.setPosition(t[0],t[1]);n.setContentSize(s._contentSize||{width:100,height:100});Object.assign(n,s._anchorPoint?{anchorX:s._anchorPoint.x,anchorY:s._anchorPoint.y}:{});n.scaleX=t[7];n.scaleY=t[8];n.active=s._active!==false;
+ const nodes={};function build(index,p=parent){const s=prefab[index],n=nodes[index]=new Node(s._name),t=s._trs?.array;n.parent=p;if(t){n.setPosition(t[0],t[1]);n.scaleX=t[7];n.scaleY=t[8];}n.setContentSize(s._contentSize||{width:100,height:100});Object.assign(n,s._anchorPoint?{anchorX:s._anchorPoint.x,anchorY:s._anchorPoint.y}:{});n.active=s._active!==false;
   if(s._color)n.color=cc.color(s._color.r,s._color.g,s._color.b,s._color.a);
   for(const ref of s._children||[])build(ref.__id__,n);
   for(const ref of s._components||[]){const c=prefab[ref.__id__];if(c.__type__==='cc.Sprite')n.addComponent(Sprite).spriteFrame={uuid:c._spriteFrame?.__uuid__};if(c.__type__==='cc.LabelOutline')n.addComponent(LabelOutline).enabled=c._enabled!==false;if(c.__type__==='cc.Label'){const l=n.addComponent(Label);l.fontSize=c._fontSize||40;l.lineHeight=c._lineHeight||40;}}
@@ -84,6 +90,13 @@ function fixture(height=1334,position){
     structureTaskReady:()=>false,
     hasActiveTask(){const task=this.taskInfo;return task.index<task.list.length&&task.claimedRound!==this.round;}}};
  const ui={ctrGame,T:translate,ctrUI:{node:parent},ndCoin:nodes[225],btnSuspend:nodes[184],btnBuildInfo:nodes[189],ndLevelInfo:nodes[236],ndTask:nodes[199],btnAddCoin:nodes[165]};
+ ui.ndEnemyIcon=build(118);ui.ndEnemyIcon.active=false;
+ cc.instantiate=node=>{assert.equal(node,ui.ndEnemyIcon);return build(118,null);};
+ const indicators={cc};
+ for(const name of ['placeEnemyIndicator','enemyIndicatorSpriteRect','enemyIndicatorBounds','enemyIndicatorFootprint','reserveEnemyIndicator','positionEnemyIndicator']){
+  indicators[name]=indicatorFunction('function '+name,indicators);
+ }
+ for(const name of ['_enemyIndicatorObstacles','_placeEnemyIndicator'])ui[name]=indicatorFunction('_ctor.prototype.'+name,indicators);
  ui.loadSpriteFrame=(bundle,icon,callback)=>iconLoads.push({bundle,icon,callback});
  const initStart=uiSource.indexOf('function () {',uiSource.indexOf('_ctor.prototype.initView = '));
  const init=uiSource.slice(initStart,uiSource.lastIndexOf(';',uiSource.indexOf('_ctor.prototype.lateUpdate = ')));
@@ -196,6 +209,42 @@ test('the closed quest popup follows the Advisor and marks pending and ready tas
  assert.equal(info.stage,1);
  close.emit('click');
  assert(marker.active && !task.active);
+});
+test('the green offscreen Advisor portrait points to the world character and follows the quest lifecycle',()=>{
+ const f=fixture(),{ui,cc,camera,hud,Skeleton}=f,state=ui._battleHud,data=ui.ctrGame.gameData;
+ const {king,questMarker}=state;
+ f.setSafe({x:20,y:30,width:710,height:1244});
+ camera.offset.x=670;hud.layout(ui);
+ assert(!state.advisorIndicator && !questMarker.active);
+ f.loadKing();hud.layout(ui);
+ const {node,glyph,checkArt}=state.advisorIndicator;
+ const arrow=node.getChildByName('ndArr'),portrait=node.getChildByName('sprIcon').getChildByName('AdvisorPortrait');
+ assert(node.activeInHierarchy && arrow.active && !ui.ndTask.active && !questMarker.active);
+ assert.equal(portrait.getComponent(Skeleton).skeletonData,king.getComponent(Skeleton).skeletonData);
+ assert.deepEqual(node.color,cc.color(70,195,114));assert.deepEqual(arrow.color,node.color);
+ assert.deepEqual(node.getChildByName('wg_zd_drsl').color,cc.color(34,124,72));
+ assert.equal(glyph.string,'!');assert(!node.getChildByName('labName').active);
+ const target=ui.ctrUI.node.convertToNodeSpaceAR(camera.getWorldToScreenPoint(king.convertToWorldSpaceAR(cc.v2(0,60))));
+ assert.equal(arrow.angle,Math.atan2(target.y-node.y,target.x-node.x)*180/Math.PI-90);
+ const bounds=state.advisorIndicator.bounds,obstacles=ui._enemyIndicatorObstacles();
+ assert(bounds.minX>=-355 && bounds.maxX<=355);
+ assert(obstacles.includes(bounds));assert(!ui._enemyIndicatorObstacles(true).includes(bounds));
+ const next=cc.instantiate(ui.ndEnemyIcon);next.parent=ui.ctrUI.node;
+ const nextBounds=ui._placeEnemyIndicator(next,target,obstacles,{minX:-355,maxX:355,minY:-637,maxY:607},{x:-355,y:target.y},2,'left');
+ assert(nextBounds.minY>=bounds.maxY+2 || nextBounds.maxY<=bounds.minY-2);
+
+ data.structureTaskReady=()=>true;
+ ui.initView();assert.equal(glyph.string,'?');assert(!ui.ndTask.active);
+ camera.offset.x=0;hud.layout(ui);assert(!node.active && ui.ndTask.active);
+ camera.offset.y=king.convertToWorldSpaceAR(cc.v2(0,120)).y-29;
+ hud.layout(ui);assert(node.active && !ui.ndTask.active);
+ data.taskInfo.index++;data.taskInfo.claimedRound=data.round;
+ ui.initView();assert(node.active && !glyph.node.active && checkArt.node.active);
+ assert.equal(checkArt.points.length,3);
+ ui.ctrGame.gameStatus=GameStage.Transition;hud.layout(ui,.2);
+ assert.equal(node.opacity,128);assert.equal(checkArt.strokeColor.a,128);
+ hud.layout(ui,.2);assert(!node.active && !ui._enemyIndicatorObstacles().includes(state.advisorIndicator.bounds));
+ hud.dispose(ui);assert(node.destroyed);
 });
 test('only Collect claims the ready task during planning',()=>{
  const {ui,cc}=fixture(),collect=ui._battleHud.collectButton;

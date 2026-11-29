@@ -57,6 +57,25 @@ test('Display outlines and solid shadows restore original effects on body text, 
   f.manager.catalog.fontRoles.en.a='body';f.manager.refreshLabel(label);assert.equal(outline.width,4);assert.equal(shadow.blur,2);
 });
 
+test('the Battle Pass title matches the displayed stroke and shadow of the Relic Collection title',()=>{
+  const f=fixture(),catalog=require('../../assets/resources/localization/catalog.json');
+  f.cc.LabelOutline=class {};f.cc.LabelShadow=class {};
+  f.cc.Label.Overflow={NONE:0,RESIZE_HEIGHT:3};
+  f.cc.v2=(x,y)=>({x,y});f.cc.color=color=>color;
+  f.manager.setCatalog(catalog);
+  function title(key,scale){
+    const node=new f.Node(),label=node.add(f.Label),outline=node.add(f.cc.LabelOutline),shadow=node.add(f.cc.LabelShadow);
+    Object.assign(outline,{enabled:true,width:4,color:'#000000'});
+    Object.assign(shadow,{enabled:true,offset:{x:0,y:-4},blur:0,color:'#000000'});
+    label.fontSize=catalog.labelStyles[key].en.fontSize;
+    f.manager.bindLabel(label,key);
+    return {font:label.font,stroke:outline.width*scale,depth:shadow.offset.y*scale,blur:shadow.blur};
+  }
+  const pass=title('art.pass.title',1),relics=title('ui.layout.kinghtfallhometreasurectrl.5',.5);
+  assert(pass.font);
+  assert.deepEqual(pass,relics);
+});
+
 test('Scene roots are traversed without reading their unsupported component getter',()=>{
   const f=fixture();let sceneReads=0;
   class Scene extends f.Node {get getComponent(){sceneReads++;throw Error('Scene does not support getComponent');}}
