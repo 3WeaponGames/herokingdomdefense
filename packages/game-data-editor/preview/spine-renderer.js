@@ -4,10 +4,10 @@
 function loadImage(source) {
     return new Promise((resolve, reject) => { const image = new Image(); image.onload = () => resolve(image); image.onerror = () => reject(new Error('Cannot load preview texture: ' + source)); image.src = source; });
 }
-async function createLayers(spine, descriptions) {
+async function createLayers(spine, descriptions, readTexture = loadImage) {
     return Promise.all(descriptions.map(async description => {
         const images = {};
-        await Promise.all(Object.keys(description.pages).map(async name => { images[name] = await loadImage(description.pages[name]); }));
+        await Promise.all(Object.keys(description.pages).map(async name => { images[name] = await readTexture(description.pages[name]); }));
         const atlas = new spine.TextureAtlas(description.atlas, name => new spine.FakeTexture(images[name]));
         const reader = new spine.SkeletonJson(new spine.AtlasAttachmentLoader(atlas));
         if (description.importScale !== undefined) reader.scale = description.importScale;

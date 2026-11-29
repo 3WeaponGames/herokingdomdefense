@@ -5,7 +5,7 @@ const WallGround=require('../../../assets/_script/WallShadowGround');
 const WindowLightMask=require('../../../assets/_script/WindowLightMask');
 const maskBudget=16*1024*1024;
 function create(options){
- const cache=new Map(),shadows=new Map(),alphas=new Map(),drops=new Map();let closed=false,shadowBytes=0;
+ const cache=new Map(),textures=new Map(),shadows=new Map(),alphas=new Map(),drops=new Map();let closed=false,shadowBytes=0;
  const key=(d,runtime)=>JSON.stringify([runtime,d.source,d.uuid,d.revision,d.skin,d.animation,d.poseTime,d.pages]);
  function release(entry){for(const canvas of [entry.canvas,entry.body,...(entry.casters||[]).map(c=>c.canvas)])if(canvas)canvas.width=canvas.height=1;entry.canvas=entry.body=null;entry.casters=[];}
  function recent(entries,key){
@@ -23,12 +23,23 @@ function create(options){
    bytes-=value.bytes;entries.delete(oldest);if(dispose)dispose(value);
   }
  }
+ function texture(source){
+  let loading=textures.get(source);
+  if(!loading){
+   loading=Spine.loadImage(source).catch(error=>{
+    if(textures.get(source)===loading)textures.delete(source);
+    throw error;
+   });
+   textures.set(source,loading);
+  }
+  return loading;
+ }
  function ensure(d,runtime){
   const id=key(d,runtime);if(closed||cache.has(id)||!runtime)return;
   const entry={};cache.set(id,entry);
   (async()=>{
    // Cache the pose in skeleton space. The placement matrix is applied when drawing it.
-   const spine=require(runtime),layers=await Spine.createLayers(spine,[Object.assign({},d,{matrix:undefined,x:0,y:0,scaleX:1,scaleY:1,rotation:0})]);
+   const spine=require(runtime),layers=await Spine.createLayers(spine,[Object.assign({},d,{matrix:undefined,x:0,y:0,scaleX:1,scaleY:1,rotation:0})],texture);
    if(closed||cache.get(id)!==entry)return;
    const animation=d.animation||'idle',clip=layers[0].data.findAnimation(animation),time=d.poseTime==='end'&&clip?clip.duration:0;
    Spine.seek(spine,layers,animation,time,false);
@@ -47,12 +58,24 @@ function create(options){
    if(options&&options.onLoad)options.onLoad();
   })().catch(error=>{if(!closed&&cache.get(id)===entry&&options&&options.onError)options.onError(error);});
  }
- function prepare(records,runtime){const keep=new Set();for(const r of records)for(const d of r.skeletons||[]){keep.add(key(d,runtime));ensure(d,runtime);}for(const [id,e] of cache)if(!keep.has(id)){release(e);cache.delete(id);}}
+ function prepare(records,runtime){
+  const keep=new Set(),usedTextures=new Set();
+  for(const r of records)for(const d of r.skeletons||[]){
+   keep.add(key(d,runtime));
+   for(const source of Object.values(d.pages||{}))usedTextures.add(source);
+   ensure(d,runtime);
+  }
+  for(const [id,e] of cache)if(!keep.has(id)){release(e);cache.delete(id);}
+  for(const source of textures.keys())if(!usedTextures.has(source))textures.delete(source);
+ }
  function parts(building,record){
   if(!record)return [];
   const origin=record.origin||building.origin||{x:0,y:0},matrix=M.buildingMatrix(building),result=[],shadowParts=[];
-  if(record.shadow&&record.shadow.regions.length)shadowParts.push({building,record,shadow:record.shadow,ground:true,y:building.y||0});
-  if(record.dropShadow)shadowParts.push({building,record,dropShadow:record.dropShadow,ground:true,y:building.y||0});
+  // Keep the current ground projection while the editor fits the next draft
+  // pose. Its replacement is rasterized from the acknowledged composition.
+  const shadowSource=record.shadowSource||record;
+  if(shadowSource.shadow&&shadowSource.shadow.regions.length)shadowParts.push({building,record:shadowSource,shadow:shadowSource.shadow,ground:true,y:building.y||0});
+  if(shadowSource.dropShadow)shadowParts.push({building,record:shadowSource,dropShadow:shadowSource.dropShadow,ground:true,y:building.y||0});
   if(!record.shadowAboveGround)result.push(...shadowParts);
   for(const sprite of record.sprites||[])result.push({building,record,sprite,ground:!!sprite.ground,y:M.point(matrix,{x:sprite.matrix[4]-origin.x,y:sprite.matrix[5]-origin.y}).y});
   for(const skeleton of record.skeletons||[])result.push({building,record,skeleton,ground:!!skeleton.ground,y:M.point(matrix,{x:skeleton.matrix[4]-origin.x,y:skeleton.matrix[5]-origin.y}).y});
@@ -102,9 +125,9 @@ function create(options){
  }
  function silhouette(record,images,runtime){
   const source=Object.assign({},record,{shadow:undefined,dropShadow:undefined,sprites:(record.sprites||[]).filter((s,i)=>!(record.purchaseField&&record.purchaseField.sprites[i])&&!s.ground&&!s.shadowExcluded),skeletons:(record.skeletons||[]).filter(s=>!s.ground)});delete source.purchaseField;
-  if(source.skeletons.some(d=>{const e=cache.get(key(d,runtime));return !e||!e.canvas;}))return null;
   const id=JSON.stringify([source.origin,source.sprites.map(s=>[s.frame,images[s.frame]&&(images[s.frame].revision||images[s.frame].url||images[s.frame].sha256),s.matrix,s.width,s.height,s.anchor]),source.skeletons.map(d=>[key(d,runtime),d.matrix])]);
   const cached=recent(alphas,id);if(cached)return cached;
+  if(source.skeletons.some(d=>{const e=cache.get(key(d,runtime));return !e||!e.canvas;}))return null;
   const b=measure(source,runtime);if(!b)return null;const z=Math.min(1,384/Math.max(1,b.maxX-b.minX,b.maxY-b.minY)),w=Math.max(1,Math.ceil((b.maxX-b.minX)*z)),h=Math.max(1,Math.ceil((b.maxY-b.minY)*z)),canvas=Paint.canvas(w,h),g=canvas.getContext('2d');g.setTransform(z,0,0,-z,-b.minX*z,b.maxY*z);
   for(const p of parts({x:0,y:0,scale:1,angle:0},source))draw(g,p,images,runtime);
   const read=()=>{const rgba=g.getImageData(0,0,w,h).data,alpha=new Uint8Array(w*h);for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];return alpha;},alpha=read();
@@ -121,7 +144,7 @@ function create(options){
   result.bytes=alpha.byteLength+(result.layers||[]).reduce((total,layer)=>total+layer.alpha.byteLength,0);
   rememberMask(alphas,id,result);return result;
  }
- function clear(){for(const e of cache.values())release(e);cache.clear();for(const e of shadows.values())release(e);shadows.clear();for(const e of drops.values())release(e);drops.clear();alphas.clear();shadowBytes=0;}
+ function clear(){for(const e of cache.values())release(e);cache.clear();textures.clear();for(const e of shadows.values())release(e);shadows.clear();for(const e of drops.values())release(e);drops.clear();alphas.clear();shadowBytes=0;}
  return {prepare,parts,draw,hit,measure,silhouette,clear,destroy(){closed=true;clear();},stats:()=>({poses:cache.size,ready:Array.from(cache.values()).filter(e=>e.canvas).length,shadowMasks:shadows.size,shadowBytes,dropMasks:drops.size,silhouettes:alphas.size})};
 }
 module.exports={create};

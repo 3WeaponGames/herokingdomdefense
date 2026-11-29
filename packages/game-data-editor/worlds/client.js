@@ -5,6 +5,7 @@ const WallRotationPreview=require('./wall-rotation-preview'),Purchase=require('.
 const UnitPicker=require('./unit-picker'),UnitModels=require('./unit-model-gallery');
 const {style:unitCardStyle}=require('../units/card');
 const ShadowPaint=require('./shadow-paint'),WallLayoutEditor=require('./wall-layout-editor'),AssetMenu=require('./asset-menu');
+const WallRun=require('./wall-run'),WallKit=require('../../../assets/_script/WallKit');
 const LayerOrder=require('./layer-order'),LayerDrag=require('./layer-drag');
 const StageLayoutEdit=require('./stage-layout-edit'),StageRasterCache=require('./stage-raster-cache');
 const ObjectShadowData=require('./object-shadow-data'),ObjectMenu=require('./object-menu');
@@ -18,14 +19,14 @@ const clone=M.clone,el=(tag,text,cls)=>{const n=document.createElement(tag);if(t
 const option=(value,text)=>{const o=el('option',text);o.value=String(value);return o;};
 function mount(container,options){
  const stageMode=options.kind==='stages',stageRasters=stageMode?StageRasterCache.create():null;
- let artworkRevision=0;
+ let artworkRevision=0,buildingArtworkRevision=0;
  const state={closed:false,active:true,catalog:null,snap:null,map:null,tab:stageMode?'Stage':'Ground',tool:'select',selection:[],layerSelection:false,layer:'grass-detail',asset:null,biome:'all',category:'all',query:'',min:.7,max:1.1,randomFlipX:true,size:120,shape:'round',soft:false,hardness:.7,opacity:1,eraseTarget:'layer',ground:'roads',zoom:1,pan:{x:0,y:0},images:{},pending:Promise.resolve(),drag:null,wave:0,spawn:null,graph:null,buildingAsset:null,buildingVariant:null,buildingPlacements:[],showBlockers:true,snapGrid:0,level:1,previewHall:4,previewBuildingLevel:1,gate:'closed',openGatePreviews:new Set(),barracksPreviews:new Map(),radius:18,nav:null,layerSearch:'',expanded:{},layerLimits:{},solo:null,textureScale:1,paintMode:'texture',edgeScale:1,edgeSmoothing:.6,edgeStyle:'textured',roadFamily:null,roadPreferences:{},brushCursor:null,autoBlockerMode:null,autoBlockerLayers:null,autoBlockerBusy:false,autoBlockerPrecision:0,autoBlockerPreview:null,autoBlockerPreviewSignature:null,lassoPoints:[],lassoHover:null,lassoOp:'paint',brushEdgeTolerance:1};
  const root=el('div',undefined,'world-tool'),style=el('style');style.textContent=require('../panel/control-theme')(fs.readFileSync(path.join(__dirname,'style.css'),'utf8')+(stageMode?unitCardStyle:''));root.appendChild(style);const top=el('div',undefined,'world-top'),tabs=el('div',undefined,'world-tabs'),main=el('div',undefined,'world-main'),left=el('aside',undefined,'world-side'),rail=el('nav',undefined,'world-toolrail'),view=el('div',undefined,'world-view'),right=el('aside',undefined,'world-inspector'),dock=el('aside',undefined,'world-dock'),layersPane=el('section',undefined,'world-layers'),bottom=el('div',undefined,'world-timeline'),status=el('div','Loading…','world-status'),canvas=el('canvas'),hint=el('div','Wheel: zoom · Middle/right drag: pan · Shift: multiple selection · Delete: remove','world-hint');canvas.tabIndex=0;view.appendChild(canvas);view.appendChild(hint);main.appendChild(left);main.appendChild(rail);main.appendChild(view);if(stageMode)main.appendChild(right);else{dock.appendChild(right);dock.appendChild(layersPane);main.appendChild(dock);}[top,tabs,main,bottom,status].forEach(n=>root.appendChild(n));container.appendChild(root);bottom.hidden=true;root.classList.toggle('world-stages',stageMode);const ctx=canvas.getContext('2d'),renderer=Renderer.create();let frame=null,animationTimer=null,resizeTimer=null,loadSerial=0,paletteUI=null,orderCache=null,activeDialog=null,dialogSerial=0,pendingShared=false,sharedScheduled=false,frozenBlockers=null,mapRequestSerial=0,changeTimer=null,deferredRender=false,pendingFit=false;const previewOwner='world-panel-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),picking=Picking.create(),pictures=ImageRegistry.create({lookup:id=>state.catalog&&(assetTable()[id]||state.catalog.images[id]||state.extraImages&&state.extraImages[id]),onLoad:()=>{artworkRevision++;state.groupPreview=null;draw();},onError:(id,error)=>message(error.message,true)});state.images=pictures.records;canvas.setAttribute('aria-label','Map canvas');
  const draftEditOrigin=stageMode?require('crypto').randomBytes(12).toString('hex'):null;
  const depthVisibility={ground:true,world:true};
- const pendingLayoutEdits=[];
+ const pendingLayoutEdits=[],pendingWallRuns=new Map();
  let waveStepBatch=null,pendingWaveStepBatches=0;
- let layoutView=null;
+ let layoutView=null,inspectorContext=null;
  const assetMenu=AssetMenu.create(root,{busy:()=>state.closed||state.loading||state.snap&&state.snap.busy,rename:asset=>assetDialog(asset,'rename'),remove:asset=>assetDialog(asset,'delete'),error:error=>message(error.message,true)});
  const objectMenu=ObjectMenu.create(root,{
   busy:()=>state.closed||state.loading||state.snap?.busy||state.drag||activeDialog||layerTreeDrag?.active(),
@@ -109,7 +110,9 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    const points=r=>r&&[r.local,r.spawnLocal,r.matrix];
    if(stage.mapId!==d.before.mapId||!target||signature(target)!==signature(before)||!record||JSON.stringify(points(record.squadSpawn))!==JSON.stringify(points(d.record)))throw Error('This squad destination or barracks changed while you were dragging. Review it and try again.');
    target.spawnPosition=clone(after.spawnPosition);
-   apply(await options.ipc('world-change',{key:d.context.key,version:latest.version,value:stage}));
+   const reply=await options.ipc('world-change',{key:d.context.key,version:latest.version,value:stage,
+    origin:draftEditOrigin,previewRevision:latest.buildingPreview?.revision});
+   apply(withBuildingPreview(reply,latest.buildingPreview));
   }).finally(()=>{if(state.barracksSpawnPreview===d)state.barracksSpawnPreview=null;if(!state.closed){renderRight();draw();}flushShared();});
  }
  function startBarracksSpawnDrag(id,point,pointerId){
@@ -735,14 +738,51 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  const key=currentKey();
  return enqueue(async()=>{
   if(state.closed||currentKey()!==key)throw Error('The document changed before this edit. Select the object again.');
-  const before=values(),value=clone(before);fn(value);if(stageMode){SpawnBounds.edited(value,before,state.map);StageNames.refreshPaths(value);}
+  const previous=state.snap,before=previous.value,value=clone(before);fn(value);if(stageMode){SpawnBounds.edited(value,before,state.map);StageNames.refreshPaths(value);}
   if(JSON.stringify(value)===JSON.stringify(before)){render();return state.snap;}
   // Renames and rendering settings leave legacy collision representation alone.
   const nameOnly=value.name!==before.name&&JSON.stringify(Object.assign({},before,{name:value.name}))===JSON.stringify(value);
   if(!stageMode&&!nameOnly&&!M.hasGlobalBlockers(before)&&!M.hasGlobalBlockers(value)&&!M.sameMapOutsideRendering(before,value))value.blockerMask=clone(M.mapBlockerRegions(before));
-  const snap=await options.ipc('world-change',{key,version:state.snap.version,value});apply(snap);return snap;
+  const request={key,version:previous.version,value};
+  if(stageMode){
+   request.origin=draftEditOrigin;
+   request.previewRevision=previous.buildingPreview?.revision;
+  }
+  const showDraft=stageMode&&!state.drag;
+  try{
+   if(showDraft){
+    state.snap={...previous,value,dirty:true};state.nav=null;
+    refreshSaveButtonState();
+    if(state.tab==='Buildings')prepareImages();
+    draw();
+    if(state.active&&frame!==null)await paintBeforeDraftRequest();
+   }
+   const result=await options.ipc('world-change',request);
+   const snap=withBuildingPreview(result,previous.buildingPreview);
+   apply(snap);return snap;
+  }catch(error){
+   if(showDraft&&!state.closed&&state.snap.value===value){state.snap=previous;render();}
+   throw error;
+  }
  },strict);
 }
+ function paintBeforeDraftRequest(){
+  // Give the visual edit a frame before the main process starts composing the
+  // revisioned reply. A hidden panel can complete the draft without a frame.
+  return new Promise(resolve=>{
+   let animation=requestAnimationFrame(()=>{animation=requestAnimationFrame(done);});
+   const timeout=setTimeout(done,60);
+   function done(){cancelAnimationFrame(animation);clearTimeout(timeout);resolve();}
+  });
+ }
+ function withBuildingPreview(snapshot,previous){
+  if(!snapshot?.buildingPreviewPatch)return snapshot;
+  const {buildingPreviewPatch:patch,...result}=snapshot;
+  if(previous?.revision!==patch.baseRevision)throw Error('The stage preview changed. Refresh and try again.');
+  const buildings={...previous.buildings,...patch.changed};
+  for(const id of patch.removed)delete buildings[id];
+  return {...result,buildingPreview:{...patch.metadata,buildings}};
+ }
  function refreshWaveEdit(index,changed=true,multipliers=false){
   if(state.closed||state.loading)return;
   if(changed&&state.tab==='Waves'){
@@ -844,7 +884,12 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  async function action(name){
  const key=currentKey();return enqueue(async()=>{
   if(state.closed||currentKey()!==key)return;
-  const snap=await options.ipc('world-'+name,{key,version:state.snap.version});
+  const previous=state.snap,request={key,version:previous.version};
+  if(stageMode&&(name==='undo'||name==='redo')){
+   request.origin=draftEditOrigin;
+   request.previewRevision=previous.buildingPreview?.revision;
+  }
+  const snap=withBuildingPreview(await options.ipc('world-'+name,request),previous.buildingPreview);
   if(name==='discard'||name==='recover')syncCatalog(await options.ipc('world-catalog'),true);
   apply(snap,name==='discard');return snap;
  },true);
@@ -1197,7 +1242,62 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  }
  if(tool==='layer'){mapLayerControls(ground);note(right,'Drag in the map to move this whole layer. Its artwork and image masks stay together. Map blockers stay fixed.');return;}
  if(selected)mapImageControls(selected);else mapLayerControls(ground);button(right,'Upload image…',importImage);button(right,'Map settings…',mapSettings);button(right,'Map cost…',showBudget);if(values().id==='Map07'&&!values().sourcePiecesRecovered)button(right,'Recover 95 original Stage 7 props',()=>modal('Recover Stage 7 source pieces',d=>note(d,'Restores separate source props and clean cliff chunks in this draft. Save or discard other map changes first.'),async()=>{const snap=await options.ipc('world-recover-stage07',{key:currentKey(),version:state.snap.version});state.catalog=await options.ipc('world-catalog');apply(snap);},'Recover to draft'));if(state.snap.issues.length){section(right,'Validation');state.snap.issues.slice(0,8).forEach(i=>note(right,i,true));}}
- function renderRight(){if(state.drag&&(state.drag.wallRotation||state.drag.spawnRadiusScrub)){refreshTransformFields();return;}if(changeTimer!==null){deferredRender=true;return;}const savedFocus=captureFocus();try{right.textContent='';if(stageMode)stagePanels.right();else renderMapInspector();}finally{restoreFocus(savedFocus);}}
+ function renderRight(){
+  if(state.drag&&(state.drag.wallRotation||state.drag.spawnRadiusScrub)){refreshTransformFields();return;}
+  if(changeTimer!==null){deferredRender=true;return;}
+  const savedFocus=captureFocus(),context=focusContext(),scroll=right.scrollTop;
+  try{right.textContent='';if(stageMode)stagePanels.right();else renderMapInspector();}
+  finally{
+   restoreFocus(savedFocus);
+   if(stageMode&&context===inspectorContext)right.scrollTop=scroll;
+   inspectorContext=context;
+  }
+ }
+ function wallSectionCount(name,count,min,disabled,change){
+  const row=el('div',undefined,'world-wall-stepper');right.appendChild(row);
+  const input=field(row,name,count,change),max=256;
+  input.min=String(min);input.max=String(max);input.step='1';input.disabled=disabled;
+  if(disabled)row.title='Edit the turns and final stretch in Edit wall layout.';
+  const read=()=>input.value.trim()===''||input.validity?.badInput?NaN:Number(input.value);
+  const valid=value=>Number.isInteger(value)&&value>=min&&value<=max;
+  const decrease=step('−','Decrease',-1),increase=step('+','Increase',1);
+  function step(text,action,delta){
+   const control=button(row,text,()=>{
+    const value=read(),next=value+delta;
+    if(input.disabled||!valid(value)||!valid(next))return;
+    input.value=String(next);
+    return input.onchange();
+   });
+   control.type='button';control.title=action+' '+name.toLowerCase();control.setAttribute('aria-label',control.title);
+   control.onmousedown=event=>{if(event.button===0)event.preventDefault();};
+   return control;
+  }
+  function syncButtons(){
+   const value=read(),canStep=!input.disabled&&valid(value);
+   decrease.disabled=!canStep||value===min;
+   increase.disabled=!canStep||value===max;
+  }
+  input.oninput=syncButtons;
+  input.onchange=()=>{
+   const value=read();
+   try{
+    if(!valid(value))throw Error('Choose a whole number from '+min+' to '+max+'.');
+    if(String(value)===input.dataset.modelValue)return;
+    const edit=change(value);
+    input.dataset.modelValue=String(value);syncButtons();
+    return edit;
+   }catch(error){
+    input.value=input.dataset.modelValue;syncButtons();message(error.message,true);return false;
+   }
+  };
+  input.onfocus=()=>input.select();
+  input.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();input.onchange();input.select();}};
+  syncButtons();
+ }
+ function pendingWallRun(building){
+  const pending=pendingWallRuns.get(building.id);
+  return pending?.key===currentKey()?pending:null;
+ }
  function wallRunControls(building,ids){
   section(right,'Wall run');
   const gatePreview=previewRecords(building)[0];
@@ -1209,10 +1309,41 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   });
 
   const nativeRun=b=>{if(b.wallRun)return WallLayoutEditor.resetPositions(b.wallRun);const record=previewRecords(b)[0],main=record&&record.skeletons.find(s=>s.json.wallKit),layout=main&&main.json.wallKit.layout;if(!layout)throw Error('Wait for the wall preview to load.');const run={nativeVersion:2,left:layout.leftCount,right:layout.rightCount,gate:layout.gate!==false,start:layout.start||'post',end:layout.end||'post',spacing:1};for(const key of ['nativeOrigin','nativeGateSpan','routes'])if(layout[key]!==undefined)run[key]=clone(layout[key]);return run;};
-  const update=patch=>edit(stage=>{for(const id of ids){const b=stage.buildings.find(b=>'building:'+b.id===id&&b.kind===6);if(!b)continue;let run=nativeRun(b);if(b.wallRun&&Object.keys(patch).every(key=>run[key]===patch[key]))continue;for(const side of ['left','right'])if(Object.prototype.hasOwnProperty.call(patch,side))run=WallLayoutEditor.count(run,side,patch[side]);run=Object.assign(run,patch);b.wallRun=WallLayoutEditor.resetPositions(run);}});
+  function update(patch){
+   const key=currentKey(),updates=new Map();
+   const walls=stage=>stage.buildings.filter(b=>b.kind===6&&ids.includes('building:'+b.id));
+   function changedRun(b,saved){
+    let run=saved||nativeRun(b);
+    if((saved||b.wallRun)&&Object.keys(patch).every(key=>run[key]===patch[key]))return null;
+    for(const side of ['left','right'])if(Object.prototype.hasOwnProperty.call(patch,side))run=WallLayoutEditor.count(run,side,patch[side]);
+    const updated=WallLayoutEditor.resetPositions({...run,...patch});
+    if(!WallKit.validRun(updated))throw Error('A solid wall needs at least one section, and its routes must stay connected.');
+    return updated;
+   }
+   for(const b of walls(placementStage())){
+    const run=changedRun(b,pendingWallRun(b)?.run);
+    if(run)updates.set(b.id,{key,run});
+   }
+   if(!updates.size)return;
+   for(const [id,run] of updates)pendingWallRuns.set(id,run);
+   prepareImages();draw();
+   let accepted=false;
+   return edit(stage=>{
+    for(const b of walls(stage)){
+     const run=changedRun(b);
+     if(run)b.wallRun=run;
+    }
+   }).then(snapshot=>{accepted=!!snapshot;return snapshot;}).finally(()=>{
+    let refresh=false;
+    for(const [id,run] of updates)if(pendingWallRuns.get(id)===run){pendingWallRuns.delete(id);refresh=true;}
+    if(refresh&&!state.closed&&currentKey()===key){prepareImages();if(!accepted)renderRight();draw();}
+   });
+  }
   if(!building.wallRun){button(right,'Customize wall length',()=>update({}));note(right,'Keeps the current layout until you choose Customize wall length. Each wall run is purchased and upgraded separately.');return;}
-  const run=nativeRun(building);
-  for(const [label,key]of [['Left wall sections','left'],['Right wall sections','right']]){const input=field(right,label,run[key],value=>{if(!Number.isInteger(value)||value<0||value>256)throw Error('Choose a whole number from 0 to 256.');return update({[key]:value});});input.min='0';input.max='256';input.step='1';input.disabled=WallLayoutEditor.bent(run,key);if(input.disabled)input.title='Edit the turns and final stretch in Edit wall layout.';}
+  const run=pendingWallRun(building)?.run||nativeRun(building);
+  for(const [label,key,other] of [['Left wall sections','left','right'],['Right wall sections','right','left']]){
+   wallSectionCount(label,run[key],!run.gate&&!run[other]?1:0,WallLayoutEditor.bent(run,key),value=>update({[key]:value}));
+  }
   field(right,'Include gate',run.gate,value=>{if(!value&&run.left+run.right===0)throw Error('A solid wall needs at least one section.');return update({gate:value});});
   const starts=[{value:'post',label:'End post'},{value:'shared',label:'Join an existing post'}],ends=[{value:'post',label:'End post'},{value:'corner',label:'Corner connection'}];
   field(right,'Left end join',run.start,value=>update({start:value}),starts);field(right,'Right end join',run.end,value=>update({end:value}),ends);
@@ -1309,22 +1440,42 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   state.selection=[];
  });
 }
- const buildingRenderer=BuildingRenderer.create({onLoad:()=>{artworkRevision++;draw();},onError:error=>message(error.message,true)});
+ const buildingRenderer=BuildingRenderer.create({onLoad:()=>{buildingArtworkRevision++;draw();},onError:error=>message(error.message,true)});
  let profilePopup=null;
  function manageUnitProfiles(id,onSaved,onSelect){if(profilePopup)profilePopup.close();const context=currentContext();profilePopup=require('../units/profile-client').open(root,{id,ipc:options.ipc,onSelect,onSaved:async()=>{if(!isCurrent(context))return;const catalog=await options.ipc('world-catalog');if(!isCurrent(context))return;syncCatalog(catalog);if(onSaved)onSaved(catalog.units);render();},onClose:()=>profilePopup=null});return profilePopup;}
  const stagePanels=stageMode?StagePanels.create({ipc:options.ipc,state,el,button,field,select,note,section,edit,editWave,render,draw,top,tabs,left,right,load,fit,startPreview,closePreview,replaceStage,action,refresh:refreshWorld,discard,save,cancelDrag,prepareImages,buildingPalette,stageLayout:placementStage,editStageCards,refreshPathSelection,editMap:()=>options.ipc('world-focus-map',{id:values().mapId}),jsonField,patchSelected,spawnRadiusScrubber,remove,newPath,insertPathNode,removePathNode,navigation,modal,unitPicker:(dialog,config)=>UnitPicker.mount(dialog,Object.assign({},config,{el,button,field,ipc:options.ipc,manageProfiles:config.manageProfiles===false?null:manageUnitProfiles})),unitField:(parent,units,id,change,switchUnit,profileAction)=>UnitPicker.unitField({el,button,field,manageProfiles:manageUnitProfiles,openUnitEditor:id=>options.ipc('open-unit-editor',{id})},parent,units,id,change,switchUnit,profileAction),buildingInspector:renderBuildingInspector,
   createWaveModelGallery:()=>UnitModels.create(right,id=>options.ipc('world-unit-preview',{id}))}):null;
- function gateRecord(record,kind,id){const open=stageMode?state.openGatePreviews.has(id):state.gate==='open';if(!record||kind!==6||!open)return record;return Object.assign({},record,{blockers:record.openBlockers||record.blockers,skeletons:(record.skeletons||[]).map(d=>Object.assign({},d,{animation:GateFacing.animation(d.json,'open',record.wallOpening),poseTime:'end'}))});}
+ function gateRecord(record,kind,id,opening=record?.wallOpening){
+  const open=stageMode?state.openGatePreviews.has(id):state.gate==='open';
+  if(!record||kind!==6||!open)return record;
+  const skeletons=record.skeletons||[];
+  if(skeletons.some(d=>d.json.wallKit?.layout?.gate===false))return record;
+  const shadowSource=record.shadowSource&&gateRecord(record.shadowSource,kind,id,opening);
+  return {...record,shadowSource,blockers:record.openBlockers||record.blockers,
+   skeletons:skeletons.map(d=>({...d,animation:GateFacing.animation(d.json,'open',opening),poseTime:'end'}))};
+ }
  function buildingLevel(building){return building.kind===1?state.previewHall:state.previewBuildingLevel;}
  function previewEntry(building){
   const snapshot=placementSnapshot(),preview=snapshot&&snapshot.buildingPreview;
   return preview&&preview.buildings[building.id];
  }
+ function previewWallRun(building,record){
+  const draft=pendingWallRun(building);
+  if(!record||!draft)return record;
+  if(draft.record===record)return draft.preview;
+  const preview={...record,skeletons:record.skeletons.slice(),shadowSource:record};
+  WallRun.fitRecord(preview,{wallRun:JSON.stringify(draft.run)},record.wallFacing,{adjustmentRevision:record.wallAdjustmentRevision});
+  draft.record=record;draft.preview=preview;
+  return preview;
+ }
  function previewRecords(building){
   const entry=previewEntry(building);
   if(!entry)return [];
   const level=buildingLevel(building),types=stageMode&&entry.barracksTypes;
-  if(!types||!types.length)return entry.levels[level]?[entry.levels[level]]:[];
+  if(!types||!types.length){
+   const record=entry.levels[level];
+   return record?[building.kind===6?previewWallRun(building,record):record]:[];
+  }
   const selected=types.find(type=>type.id===state.barracksPreviews.get(building.id));
   return (selected?[selected]:types).map(type=>(type.levels||entry.levels)[level]).filter(Boolean);
  }
@@ -1341,7 +1492,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   select.title='Layer the barracks types at this placement or show one type.';
  }
  function artworkRecords(building){return previewRecords(building).map((record,index)=>index?record:stageRecord(building,record));}
- function stageRecord(b,record=previewRecords(b)[0]){const d=state.drag&&state.drag.purchaseField?state.drag:state.purchaseFieldPreview;if(d&&isCurrent(d.context)&&d.purchaseField===b.id&&d.working&&record&&record.purchaseField){const from=record.purchaseField.offset||{x:0,y:0},to=Purchase.offset(d.working.buildings.find(item=>item.id===b.id)),delta=M.toLocal({x:0,y:0,angle:b.angle||0,scale:1},{x:to.x-from.x,y:to.y-from.y});record=PurchasePreview.translate(record,delta);}const gesture=state.wallRotationPreview,target=gesture&&isCurrent(gesture.context)&&gesture.angles.get(b.id);if(Number.isFinite(target)&&record&&record.rotationPreview)record=WallRotationPreview.project(record,target-record.rotationPreview.angle);return gateRecord(record,b.kind,b.id);}
+ function stageRecord(b,record=previewRecords(b)[0]){const d=state.drag&&state.drag.purchaseField?state.drag:state.purchaseFieldPreview;if(d&&isCurrent(d.context)&&d.purchaseField===b.id&&d.working&&record&&record.purchaseField){const from=record.purchaseField.offset||{x:0,y:0},to=Purchase.offset(d.working.buildings.find(item=>item.id===b.id)),delta=M.toLocal({x:0,y:0,angle:b.angle||0,scale:1},{x:to.x-from.x,y:to.y-from.y});record=PurchasePreview.translate(record,delta);}const gesture=state.wallRotationPreview,target=gesture&&isCurrent(gesture.context)&&gesture.angles.get(b.id);if(Number.isFinite(target)&&record&&record.rotationPreview)record=WallRotationPreview.project(record,target-record.rotationPreview.angle);return gateRecord(record,b.kind,b.id,b.wallOpening);}
  function cancelBuildingPlacement(){cancelDrag();state.tool='select';state.buildingAsset=null;state.buildingVariant=null;state.brushCursor=null;state.selection=[];render();}
  function rotateBuildingPlacement(){const card=state.buildingPlacements.find(card=>card.catalogId===state.buildingAsset),choice=buildingChoice();if(!card||!choice||choice.placement.kind!==6)return;const order=['NE','SE','SW','NW'],variants=order.map(id=>card.variants.find(variant=>variant.id===id)).filter(Boolean);if(variants.length<2)return;const at=variants.findIndex(variant=>variant.id===choice.id);state.buildingVariant=variants[(at+1)%variants.length].id;prepareImages();renderRight();draw();}
  function buildingChoice(){const card=(state.buildingPlacements||[]).find(c=>c.catalogId===state.buildingAsset);return card&&(card.variants.find(v=>v.id===state.buildingVariant)||card.variants[0]);}
@@ -1428,7 +1579,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    const animated=preview.layers.some(layer=>!layer.hidden&&layer.objects.some(o=>o.spriteAnimation&&o.opacity!==0));
    const cacheScenery=stageMode;
    const cacheTerrain=cacheScenery&&(!animated||!order.some(item=>item.ground&&item.o.spriteAnimation&&item.o.opacity!==0));
-   if(cacheScenery)stageRasters.prepare(ctx,[state.map,artworkRevision,state.snap.globalShadowSettings]);
+   if(cacheScenery)stageRasters.prepare(ctx,[state.map,artworkRevision,JSON.stringify(state.snap.globalShadowSettings)]);
    const paintTerrain=out=>{
     out.fillStyle='#4d5549';out.fillRect(-map.size.width/2,-map.size.height/2,map.size.width,map.size.height);
     renderer.draw(out,map,state.images,state.drag&&state.drag.stroke&&!state.drag.maskId?{target:state.drag.target}:null,order);
@@ -1440,7 +1591,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    };
    if(cacheScenery&&!animated&&['Paths','Spawns','Waves'].includes(state.tab)){
     const stage=placementStage(),pose=JSON.stringify([state.previewHall,state.previewBuildingLevel,Array.from(state.openGatePreviews),Array.from(state.barracksPreviews)]);
-    stageRasters.draw(ctx,'static-stage-artwork',[stage.buildings,stage.specials,state.snap.buildingPreview,pose],paintStage);
+    stageRasters.draw(ctx,'static-stage-artwork',[stage.buildings,stage.specials,state.snap.buildingPreview,buildingArtworkRevision,pose],paintStage);
    }else paintStage(ctx);
    if(!stageMode)for(const id of state.selection.slice(0,30))drawSelection(preview,id);
    if(state.showBlockers){

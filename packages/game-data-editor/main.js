@@ -7,10 +7,9 @@ function getWorlds(){
     const root=project();
     if(!worlds||worlds.root!==path.resolve(root)){
         const {Service}=require('./worlds/service');
-        worlds=new Service(root,{previewConfig:()=>{
-            const {A,overrides}=getStore().draftState();
-            A.GameTools=overrides;
-            return A;
+        worlds=new Service(root,{previewConfig:readOnly=>{
+            const store=getStore(),{A,overrides}=readOnly?store.currentState():store.draftState();
+            return {...A,GameTools:overrides};
         }});
     }
     return worlds;
@@ -75,12 +74,12 @@ const messages={
     'world-copy-stage'(event,request){reply(event,()=>getWorlds().copyStage(request));},
     'world-paste-stage'(event,request){reply(event,()=>worldBroadcast(getWorlds().pasteStage(request)));},
     'world-replace-stage'(event,request){reply(event,()=>worldBroadcast(getWorlds().replaceStage(request)));},
-    'world-change'(event,request){reply(event,()=>worldBroadcast(getWorlds().change(request)));},
+    'world-change'(event,request){reply(event,()=>worldBroadcast(getWorlds().change(request),request.origin));},
     'world-wave-change'(event,request){reply(event,()=>worldBroadcast(getWorlds().changeWave(request),request.origin));},
     'world-stage-layout-edit'(event,request){reply(event,()=>worldBroadcast(getWorlds().editStageLayout(request),request.origin));},
     'world-create'(event,request){reply(event,()=>worldBroadcast(getWorlds().create(request)));},
-    'world-undo'(event,request){reply(event,()=>worldBroadcast(getWorlds().history(request,false)));},
-    'world-redo'(event,request){reply(event,()=>worldBroadcast(getWorlds().history(request,true)));},
+    'world-undo'(event,request){reply(event,()=>worldBroadcast(getWorlds().history(request,false),request.origin));},
+    'world-redo'(event,request){reply(event,()=>worldBroadcast(getWorlds().history(request,true),request.origin));},
     'world-discard'(event,request){reply(event,()=>worldBroadcast(getWorlds().discard(request)));},
     'world-refresh'(event,request){reply(event,()=>worldBroadcast(getWorlds().refresh(request)));},
     'world-map-inspect'(event,request){reply(event,()=>require('./worlds/map-management').inspect(getWorlds(),request));},

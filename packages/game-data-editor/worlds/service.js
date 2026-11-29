@@ -51,8 +51,8 @@ function localizedStageName(root,name){const key=/^\[\[loc:(.+)\]\]$/.exec(name|
 class Service{
  // Preview saved artwork without replacing an open stage or its gameplay draft.
  // The authoring index can outlive an external visual configuration edit.
- previewConfig(){
-  if(this.options.previewConfig){const draft=this.options.previewConfig();if(draft&&draft.BuildEnum)return draft;}
+ previewConfig(_variant,{readOnly=false}={}){
+  if(this.options.previewConfig){const draft=this.options.previewConfig(readOnly);if(draft&&draft.BuildEnum)return draft;}
   const stat=fs.statSync(path.join(this.root,campaignFile)),revision=stat.mtimeMs+':'+stat.ctimeMs+':'+stat.size,previous=this._previewConfig;
   if(previous&&previous.revision===revision)return previous.value;
   const value=L.read(this.root,campaignFile);this._previewConfig={revision,value};return value;
@@ -85,31 +85,37 @@ class Service{
  }
  unitPreview(request){const id=Number(request&&request.id),config=this.index().documents.A,unit=(config.SoldierCfg||{})[id];if(!Number.isSafeInteger(id)||!unit||!unit.prefab||[90011,90012].includes(id))throw Error('Choose a spawnable unit.');const data=require('../lib/unit-assets').describe(this.root,{type:'enemy',id,documents:{A:{data:config}},noShared:true});data.visual=clone((config.GameTools&&config.GameTools.visuals||{})[data.key]||{});return data;}
  thumbnail(mapId){const file='assets/KinghtFallIconMap/Generated/Maps/'+mapId+'/thumbnail.png';return fs.existsSync(path.join(this.root,file))?url.pathToFileURL(path.join(this.root,file)).href:null;}
- shadowSettings(){const c=this.previewConfig('A');return require('../../../assets/_script/BuildingDropShadow').settings(c.GameTools&&c.GameTools.buildingShadows&&c.GameTools.buildingShadows.global);}
+ shadowSettings(){const c=this.previewConfig('A',{readOnly:true});return require('../../../assets/_script/BuildingDropShadow').settings(c.GameTools&&c.GameTools.buildingShadows&&c.GameTools.buildingShadows.global);}
  loadMap(mapId){this.index();const key='map:'+mapId;if(!this.docs[key]){if(!/^[A-Za-z0-9_-]+$/.test(mapId))throw Error('Invalid map identifier');const file='authoring/worlds/maps/'+mapId+'.json';const saved=fs.existsSync(path.join(this.root,file)),entry=this.indexData.maps.find(m=>m.id===mapId);if(!saved&&!entry)throw Error('This map was deleted or is no longer available. Refresh the map list.');const data=saved?L.read(this.root,file):L.adaptMap(this.root,mapId,entry);data.images=this.images;this.docs[key]={key,file,original:clone(data),data,revision:fingerprint(path.join(this.root,file)),dependencies:data.legacy?{["assets/KinghtFallIconMap/"+data.legacy.prefab+".prefab"]:fingerprint(path.join(this.root,'assets/KinghtFallIconMap/'+data.legacy.prefab+'.prefab'))}:{}};}return this.docs[key];}
  loadStage(stageId){this.index();const key='stage:'+stageId;if(!this.docs[key]){const parts=/^A-(\d+)$/.exec(stageId);if(!parts)throw Error('Invalid stage');const level=Number(parts[1]);if(!Number.isSafeInteger(level)||level<1||stageId!=='A-'+level)throw Error('Choose a canonical stage identifier.');const config=L.read(this.root,campaignFile).LevelCfg.find(s=>s.Level===level);if(!config)throw Error('Stage was removed');const file='authoring/worlds/stages/'+stageId+'.json';const data=fs.existsSync(path.join(this.root,file))?L.read(this.root,file):L.adaptStage(this.root,'A',level,config);data.config=clone(config);data.sourceRevision=L.hash(JSON.stringify(config));StageNames.refreshTowers(StageNames.refreshPaths(data));this.docs[key]={key,file,original:clone(data),data,revision:fingerprint(path.join(this.root,file))};this.loadMap(data.mapId);}return this.docs[key];}
  loadGroups(){return Library.load(this);}
  doc(key){if(key===Library.KEY)return this.loadGroups();return key.startsWith('map:')?this.loadMap(key.slice(4)):this.loadStage(key.slice(6));}
- snapshot(key,detachedValue,{placementPreview=false,waveIndex,layoutOnly=false}={}){
+ snapshot(key,detachedValue,{placementPreview=false,waveIndex,layoutOnly=false,previewRevision,reuseValidation=layoutOnly}={}){
   const doc=this.doc(key),value=detachedValue===undefined?doc.data:detachedValue,stage=key.startsWith('stage:');
-  const issues=key===Library.KEY?Groups.validate(value,this.assetTable()):key.startsWith('map:')?M.validateMap(value,this.assetTable()):this.stageIssues(value,this.loadMap(value.mapId).data,undefined,layoutOnly);
+  const issues=key===Library.KEY?Groups.validate(value,this.assetTable()):key.startsWith('map:')?M.validateMap(value,this.assetTable()):this.stageIssues(value,this.loadMap(value.mapId).data,undefined,reuseValidation);
+  let artwork={};
+  if(stage&&!layoutOnly&&waveIndex===undefined){
+   const preview=require('./building-preview'),previous=previewRevision&&preview.cached(this,previewRevision);
+   const current=preview.describe(this,value,{buildingLevels:true,barracksTypes:!placementPreview});
+   artwork=previous?{buildingPreviewPatch:preview.patch(previous,current)}:{buildingPreview:current};
+  }
   const content=layoutOnly?{}:waveIndex===undefined?{
    value:clone(value),stageName:stage?localizedStageName(this.root,value.config&&value.config.Name):undefined,
    globalShadowSettings:key===Library.KEY?undefined:this.shadowSettings(),
-   buildingPreview:stage?require('./building-preview').describe(this,value,{buildingLevels:true,barracksTypes:!placementPreview}):undefined
+   ...artwork
   }:{waveIndex,wave:clone(value.config.WaveCfg[waveIndex])};
   return {version:this.version,key,...content,unitCatalogRevision:this.unitCatalogRevision||0,
    stageClipboard:this.stageClipboard?clone(this.stageClipboard.metadata):null,dirty:!equal(value,doc.original),
    canUndo:this.undo.some(x=>x.key===key),canRedo:this.redo.some(x=>x.key===key),issues,
-   sharedMapDraft:stage?this.stageSaveContext(value,issues,layoutOnly):null,busy:this.busy,affected:key.startsWith('map:')?this.affected(value.id):[],
+   sharedMapDraft:stage?this.stageSaveContext(value,issues,reuseValidation):null,busy:this.busy,affected:key.startsWith('map:')?this.affected(value.id):[],
    drafts:Object.values(this.docs).filter(d=>!equal(d.data,d.original)).map(d=>d.key),collections:Library.summary(this),recoveryBackup:this.recoveryBackup};
  }
- stageSaveContext(stage,issues,layoutOnly){
+ stageSaveContext(stage,issues,reuseValidation){
   const map=this.loadMap(stage.mapId);if(equal(map.data,map.original))return null;
   const affected=Array.from(new Set(this.affected(stage.mapId).concat(stage.id))),otherDrafts=affected.filter(id=>id!==stage.id&&this.docs['stage:'+id]&&!equal(this.docs['stage:'+id].data,this.docs['stage:'+id].original));
-  return {key:map.key,name:map.data.name||map.data.id,savedMapAvailable:map.original!==null,affected,stageOnlyIssues:map.original===null?['Save the new shared map with this stage.']:this.stageIssues(stage,map.original,undefined,layoutOnly),combinedIssues:Array.from(new Set(issues.concat(M.validateMap(map.data,this.assetTable()),otherDrafts.length?['Other linked stages have unsaved drafts: '+otherDrafts.join(', ')+'. Save those stages first.']:[])))};
+  return {key:map.key,name:map.data.name||map.data.id,savedMapAvailable:map.original!==null,affected,stageOnlyIssues:map.original===null?['Save the new shared map with this stage.']:this.stageIssues(stage,map.original,undefined,reuseValidation),combinedIssues:Array.from(new Set(issues.concat(M.validateMap(map.data,this.assetTable()),otherDrafts.length?['Other linked stages have unsaved drafts: '+otherDrafts.join(', ')+'. Save those stages first.']:[])))};
  }
- stageIssues(stage,map,context,layoutOnly){
+ stageIssues(stage,map,context,reuseValidation=false){
   const index=context?context.index:this.index(),issues=M.validateStage(stage,map,index.documents.A.SoldierCfg),schema=require('../lib/schema'),
    content=context?context.catalogContent:fs.readFileSync(path.join(this.root,'assets/resources/localization/catalog.json')),catalogRevision=L.hash(content),
    signature=i=>JSON.stringify([i.doc,i.path,i.message]);
@@ -118,13 +124,13 @@ class Service{
    const documents={catalog:{data:JSON.parse(content.toString('utf8').replace(/^\uFEFF/,''))},overrides:{data:index.documents.A.GameTools||{}}};
    documents.A={data:index.documents.A};
    // Signatures exclude severity; schema changes only severity for a touched path.
-   baseline={index,catalogRevision,documents,stageConfigs:new WeakMap(),signatures:new Set(schema.validate(documents,[]).map(signature))};
+   baseline={index,catalogRevision,documents,stageConfigs:new Map(),signatures:new Set(schema.validate(documents,[]).map(signature))};
    if(!context)this.stageValidation=baseline;
   }
-  // Coordinate edits share the same configuration and unlocks. Keep checking
-  // map bounds above, and reuse campaign schema validation for that config.
+  // Placement edits can share the same configuration and unlocks across IPC.
+  // Keep checking map bounds above and reuse the campaign schema result.
   const unlocks=P.unlocks(stage),configRevision=JSON.stringify(stage.config);
-  let checked=layoutOnly&&!context&&baseline.stageConfigs.get(stage.config);
+  let checked=reuseValidation&&!context&&baseline.stageConfigs.get(stage.id);
   if(!checked||checked.id!==stage.id||checked.configRevision!==configRevision||!equal(checked.unlocks,unlocks)){
    const base=index.documents[stage.variant],rows=base.LevelCfg.slice(),at=rows.findIndex(s=>s.Level===stage.level);
    if(at<0)throw Error('Stage was removed. Refresh before editing.');
@@ -151,7 +157,7 @@ class Service{
      return M.stageIssue(stage,location+' — '+issue.message);
     });
    checked={id:stage.id,configRevision,unlocks,errors};
-   if(!context)baseline.stageConfigs.set(stage.config,checked);
+   if(!context)baseline.stageConfigs.set(stage.id,checked);
   }
   issues.push(...checked.errors);
   issues.push(...require('./stage-thumbnails').issues(this,stage.config,index.documents.A.SoldierCfg));
@@ -191,12 +197,13 @@ class Service{
  change(request){
   this.expect(request.version);const doc=this.doc(request.key),value=clone(request.value);if(request.key.startsWith('stage:'))StageNames.refreshTowers(StageNames.refreshPaths(value));
   if(value.id!==doc.data.id||request.key.startsWith('stage:')&&(['variant','level'].some(key=>value[key]!==doc.data[key])||!value.config||value.config.Level!==doc.data.config.Level))throw Error('Identifiers cannot be changed');
-  if(equal(value,doc.data))return this.snapshot(request.key);
+  const options={previewRevision:request.previewRevision,reuseValidation:true};
+  if(equal(value,doc.data))return this.snapshot(request.key,undefined,options);
   // Renames and rendering settings leave legacy collision representation alone.
   const nameOnly=value.name!==doc.data.name&&equal(Object.assign({},doc.data,{name:value.name}),value);
   if(request.key.startsWith('map:')&&!nameOnly&&!M.hasGlobalBlockers(value)&&!M.sameMapOutsideRendering(doc.data,value))value.blockerMask=clone(M.mapBlockerRegions(doc.data));
   this.recordChange(doc,value);
-  return this.snapshot(doc.key);
+  return this.snapshot(doc.key,undefined,options);
  }
  changeWave({key,version,waveIndex,wave,intermediateWaves=[]}){
   this.expect(version);
@@ -243,7 +250,19 @@ class Service{
   this.redo=this.redo.filter(item=>item.key!==doc.key);
   doc.data=previous;this.version+=history.length;this.persist();
  }
- history(request,redo){this.expect(request.version);const from=redo?this.redo:this.undo,to=redo?this.undo:this.redo;let at=from.length-1;while(at>=0&&from[at].key!==request.key)at--;if(at<0)return this.snapshot(request.key);const change=from.splice(at,1)[0];const doc=this.doc(request.key),value=clone(doc.data);History.apply(value,change.edits,redo);doc.data=value;to.push(change);this.version++;this.persist();return this.snapshot(request.key);}
+ history(request,redo){
+  this.expect(request.version);
+  const from=redo?this.redo:this.undo,to=redo?this.undo:this.redo;
+  const options={previewRevision:request.previewRevision,reuseValidation:true};
+  let at=from.length-1;
+  while(at>=0&&from[at].key!==request.key)at--;
+  if(at>=0){
+   const change=from.splice(at,1)[0],doc=this.doc(request.key),value=clone(doc.data);
+   History.apply(value,change.edits,redo);
+   doc.data=value;to.push(change);this.version++;this.persist();
+  }
+  return this.snapshot(request.key,undefined,options);
+ }
  refresh(request){this.expect(request.version);L.invalidateScripts(this.root);require('../lib/unit-assets').invalidate();this._previewConfig=null;const removed=new Set();for(const key of Object.keys(this.docs))if(equal(this.docs[key].data,this.docs[key].original)){delete this.docs[key];removed.add(key);}this.undo=this.undo.filter(e=>!removed.has(e.key));this.redo=this.redo.filter(e=>!removed.has(e.key));this.indexData=null;this.palette=null;this.sources={};this.version++;const maps=this.availableMaps(),key=request.key.startsWith('map:')&&!this.docs[request.key]&&!maps.some(m=>'map:'+m.id===request.key)?'map:'+maps[0].id:request.key;return this.snapshot(key);}
  discard(request){this.expect(request.version);const doc=this.doc(request.key);if(doc.original===null){const references=Object.values(this.docs).filter(d=>d.key.startsWith('stage:')&&d.data.mapId===doc.data.id).map(d=>d.key.slice(6));if(references.length)throw Error('This new map is used by stage drafts '+references.join(', ')+'. Choose another map for those stages before discarding it.');delete this.docs[doc.key];this.index().maps=this.index().maps.filter(m=>m.id!==doc.data.id);this.undo=this.undo.filter(x=>x.key!==doc.key);this.redo=this.redo.filter(x=>x.key!==doc.key);this.version++;this.persist();return this.snapshot('map:'+this.availableMaps()[0].id);}doc.data=clone(doc.original);this.undo=this.undo.filter(x=>x.key!==doc.key);this.redo=this.redo.filter(x=>x.key!==doc.key);this.version++;this.persist();return this.snapshot(doc.key);}
  create(request){this.expect(request.version);const mapId=id('map'),data=request.copy?clone(this.loadMap(request.copy).data):M.createMap(mapId,request.name,request.biome);data.id=mapId;data.blockerMask=clone(M.mapBlockerRegions(data));if(request.copy){delete data.legacy;delete data.archived;if(request.biome)data.biome=request.biome;}data.name=request.name||'New map';data.images=this.images;this.docs['map:'+mapId]={key:'map:'+mapId,file:'authoring/worlds/maps/'+mapId+'.json',original:null,data,revision:null};if(!this.index().maps.some(m=>m.id===mapId))this.index().maps.push({id:mapId,name:data.name,biome:data.biome,images:{}});this.version++;this.persist();return this.snapshot('map:'+mapId);}

@@ -28,7 +28,8 @@ function appearanceSprites(root,appearance,owner,images,dependencies,partScale){
  return sprites;
 }
 function describe(service,stage,{buildingLevels=false,barracksTypes=false}={}){
- const index=service.index(),config=service.previewConfig?service.previewConfig():index.documents.A,buildings={},images={},errors=[],sourceModels=new Map(),assetCache=new Map(),sources=new Map(),dependencies=new Map();let assetIndex=null,needsRuntime=false;
+ const index=service.index(),config=service.previewConfig?service.previewConfig('A',{readOnly:true}):index.documents.A,buildings={},allImages={},errors=[],sourceModels=new Map(),assetCache=new Map(),sources=new Map(),entries=new Map();
+ let assetIndex=null,needsRuntime=false,dependencies=new Map();
  const rowForLevel=buildingLevels?Navigation.previewBuildingRow:Navigation.buildingRow;
  const choices=barracksTypes?Navigation.barracksChoices(config):[],catalogFile=path.join(service.root,'assets/resources/localization/catalog.json');
  let wallAdjustments=null;
@@ -38,12 +39,28 @@ function describe(service,stage,{buildingLevels=false,barracksTypes=false}={}){
  // rows. Referenced artwork is checked with cheap file stamps before reuse,
  // so live texture/model replacement does not require editing or saving a draft.
  for(const building of stage.buildings||[]){const id=building.template.prefab;if(!sources.has(id)){try{const data=stage.templates&&stage.templates[id]||service.source(id);sources.set(id,{data,revision:L.hash(JSON.stringify(data))});}catch(error){sources.set(id,{data:null,revision:'missing'});errors.push(error.message);}}}
- const signature=JSON.stringify([buildingLevels,barracksTypes,(stage.buildings||[]).map(b=>[b.id,b.kind,b.previewBranch,b.wallFacing,b.wallRotation,b.wallOpening,b.wallRun,b.purchaseSide,b.purchaseOffset,b.purchaseOverride,b.spawnPosition,b.placementVariant,b.angle,b.template,sources.get(b.template.prefab).revision]),config.BuildEnum,config.GameTools&&config.GameTools.buildingShadows,wallAdjustments&&wallAdjustments.revision]),previous=descriptions.get(service);
- if(previous&&previous.index===index&&previous.signature===signature&&unchanged(previous.dependencies))return previous.value;
+ const settings=JSON.stringify([buildingLevels,barracksTypes,config.BuildEnum,config.GameTools&&config.GameTools.buildingShadows,wallAdjustments&&wallAdjustments.revision]);
+ const keys=new Map((stage.buildings||[]).map(b=>[b.id,JSON.stringify([b.kind,b.previewBranch,b.wallFacing,b.wallRotation,b.wallOpening,b.wallRun,b.purchaseSide,b.purchaseOffset,b.purchaseOverride,b.spawnPosition,b.placementVariant,b.angle,b.template,sources.get(b.template.prefab).revision])]));
+ const signature=JSON.stringify([settings,Array.from(keys)]),previous=descriptions.get(service);
+ const reusable=previous&&previous.index===index&&previous.settings===settings&&unchanged(previous.dependencies);
+ if(reusable&&previous.signature===signature)return previous.value;
+ // A shared asset or configuration change invalidates the composition. A
+ // placement edit alone only recomposes the records whose inputs changed.
+ if(reusable)dependencies=new Map(previous.dependencies);
  const catalog=choices.length>1&&(stage.buildings||[]).some(b=>b.kind===3)&&fs.existsSync(catalogFile)?read(catalogFile,true,dependencies):null;
  for(const authoredBuilding of stage.buildings||[]){
+  const id=authoredBuilding.id,key=keys.get(id),cached=reusable&&previous.entries.get(id);
+  if(cached&&cached.key===key){
+   buildings[id]=cached.building;
+   Object.assign(allImages,cached.images);
+   needsRuntime=needsRuntime||cached.needsRuntime;
+   entries.set(id,cached);
+   continue;
+  }
+  const images={};
+  let hasSkeleton=false;
   const building=Purchase.withDefaults(authoredBuilding,config,1,sources.get(authoredBuilding.template.prefab).data);
-  const result=buildings[building.id]={name:NAMES[building.kind]||'Building',levels:{}},rawSource=sources.get(building.template.prefab).data;if(!rawSource)continue;let source;try{source=GateSource.project(rawSource,building,service.root);try{source=Purchase.project(source,building);}catch(error){errors.push(error.message);}}catch(error){errors.push(error.message);continue;}let info=sourceModels.get(source);if(!info){try{info=Maps.model(source);sourceModels.set(source,info);}catch(error){errors.push(error.message);continue;}}
+  const result=buildings[building.id]={name:NAMES[building.kind]||'Building',levels:{}},rawSource=sources.get(building.template.prefab).data;if(!rawSource)continue;let source,projectedSource;try{source=projectedSource=GateSource.project(rawSource,building,service.root);try{source=Purchase.project(source,building);}catch(error){errors.push(error.message);}}catch(error){errors.push(error.message);continue;}let info=sourceModels.get(source);if(!info){try{info=Maps.model(source);sourceModels.set(source,info);}catch(error){errors.push(error.message);continue;}}
   const owner=info.byId[building.template.node];if(!owner){errors.push('A building source was removed. Refresh its template.');continue;}
   const controller=owner.components.find(c=>c.value.ndAniMain&&Number.isInteger(c.value.ID));if(!controller)errors.push('A building controller is missing from its template.');const component=controller?controller.value:{},effectiveFace=GateFacing.valid(building.wallFacing)?building.wallFacing:component.wallFacing,origin=clone(owner.position),plateId=reference(source,(component.ndLockList||[])[0]),plate=info.byId[plateId],ids=new Set(),excluded=new Set();
   if(building.kind===6)try{result.wallFacing=GateSource.facing(rawSource,building);}catch(error){errors.push(error.message);}
@@ -79,8 +96,8 @@ function describe(service,stage,{buildingLevels=false,barracksTypes=false}={}){
    const row=rowForLevel(view.building,hall,config),look=row&&row.Appearance;
    const branch=(buildingLevels||view.building!==building)&&building.kind!==1&&row?{previewBranch:row.index}:null;
    const posed=Object.assign({},building,branch,{x:0,y:0,scale:1,angle:0,flipX:false});
-   const level={origin:clone(origin),sprites:plateSprites.concat(native),skeletons:[],blockers:Navigation.buildingPolygons(service,stage,posed,hall,'closed',config,sourceModels),step:step&&clone(step)};
-   if(building.kind===6)level.wallOpening=GateFacing.validOpening(component.wallOpening)?component.wallOpening:'outward';
+   const level={origin:clone(origin),sprites:plateSprites.concat(native),skeletons:[],blockers:Navigation.buildingPolygons(service,stage,posed,hall,'closed',config,sourceModels,projectedSource),step:step&&clone(step)};
+   if(building.kind===6){level.wallFacing=effectiveFace;level.wallOpening=GateFacing.validOpening(component.wallOpening)?component.wallOpening:'outward';}
    if(plate)level.purchaseField={angle:Purchase.angle(building.purchaseSide||component.purchaseSide),center:{x:plate.position.x-origin.x,y:plate.position.y-origin.y},offset:clone(Purchase.offset(building.purchaseOffset?building:component)),sprites:plateSprites.map(()=>true).concat(nativeSpecs.map(()=>false))};
    const perLevel=Purchase.withDefaults(branch?Object.assign({},authoredBuilding,branch):authoredBuilding,config,hall,rawSource);
    if(plate&&JSON.stringify([perLevel.purchaseSide,perLevel.purchaseOffset])!==JSON.stringify([building.purchaseSide,building.purchaseOffset])){
@@ -89,11 +106,11 @@ function describe(service,stage,{buildingLevels=false,barracksTypes=false}={}){
     level.step=trigger?trigger.value.points.map(q=>{const v=Maps.point(p.world,{x:q.x/trs[7],y:q.y/trs[8]});return {x:v.x-origin.x,y:v.y-origin.y};}):null;
     level.purchaseField={angle:Purchase.angle(perLevel.purchaseSide),center:{x:p.position.x-origin.x,y:p.position.y-origin.y},offset:clone(Purchase.offset(perLevel)),sprites:plateSprites.map(()=>true).concat(nativeSpecs.map(()=>false))};
    }
-   if(building.kind===6){level.openBlockers=Navigation.buildingPolygons(service,stage,posed,hall,'open',config,sourceModels);const flags=gate=>Navigation.buildingColliderData(service,stage,branch?Object.assign({},building,branch):building,hall,gate,config,sourceModels).colliders.map(c=>moving.has(c.node)||c.node===owner.id&&c.type==='cc.PhysicsPolygonCollider');level.rotationPreview={angle:number(component.wallRotation,0),sprites:plateSprites.map(()=>false).concat(nativeSpecs.map(s=>moving.has(s.node))),skeletons:[],blockers:flags('closed'),openBlockers:flags('open')};}
+   if(building.kind===6){level.openBlockers=Navigation.buildingPolygons(service,stage,posed,hall,'open',config,sourceModels,projectedSource);const flags=gate=>Navigation.buildingColliderData(service,stage,branch?Object.assign({},building,branch):building,hall,gate,config,sourceModels,projectedSource).colliders.map(c=>moving.has(c.node)||c.node===owner.id&&c.type==='cc.PhysicsPolygonCollider');level.rotationPreview={angle:number(component.wallRotation,0),sprites:plateSprites.map(()=>false).concat(nativeSpecs.map(s=>moving.has(s.node))),skeletons:[],blockers:flags('closed'),openBlockers:flags('open')};}
    if(look&&typeof look.sprite==='string'&&look.sprite){try{const renderedOwner=building.kind===6&&component.wallRotation?Object.assign({},owner,{world:Maps.multiply(GateSource.around(origin,component.wallRotation),owner.world)}):owner;const additions=appearanceSprites(service.root,look,renderedOwner,images,dependencies,require('../../../assets/_script/BuildingPartScale').value(row,'weapon'));level.sprites=level.sprites.concat(additions);if(level.rotationPreview)level.rotationPreview.sprites.push(...additions.map(()=>true));if(level.purchaseField)level.purchaseField.sprites.push(...additions.map(()=>false));}catch(error){errors.push(error.message);}}
    else{
     const refs=[{ref:component.ndAniDown,ground:building.kind!==6},{ref:component.ndAniMain,ground:false}].concat((component.ndAniOther||[]).map(ref=>({ref,ground:false})));
-    for(const part of refs){const value=part.ref&&source[part.ref.__id__];if(!value||value.__type__!=='sp.Skeleton')continue;try{if(!assetIndex)assetIndex=Units.index(service.root);let description=skeleton(service.root,value,info,assetIndex,row&&row.Skin,part.ground,assetCache,dependencies);if(building.kind===6&&!description.json.wallKit&&!description.json.wallGate&&GateFacing.valid(effectiveFace)&&GateFacing.reverse(effectiveFace)&&(part.ref===component.ndAniDown||part.ref===component.ndAniMain)){description=Object.assign({},description,{json:GateFacing.mirrorJson(description.json),revision:description.revision+':reverse-gate'});}level.skeletons.push(description);if(level.rotationPreview)level.rotationPreview.skeletons.push(moving.has(reference(source,part.ref)));needsRuntime=true;}catch(error){errors.push(error.message);}}
+    for(const part of refs){const value=part.ref&&source[part.ref.__id__];if(!value||value.__type__!=='sp.Skeleton')continue;try{if(!assetIndex)assetIndex=Units.index(service.root);let description=skeleton(service.root,value,info,assetIndex,row&&row.Skin,part.ground,assetCache,dependencies);if(building.kind===6&&!description.json.wallKit&&!description.json.wallGate&&GateFacing.valid(effectiveFace)&&GateFacing.reverse(effectiveFace)&&(part.ref===component.ndAniDown||part.ref===component.ndAniMain)){description=Object.assign({},description,{json:GateFacing.mirrorJson(description.json),revision:description.revision+':reverse-gate'});}level.skeletons.push(description);if(level.rotationPreview)level.rotationPreview.skeletons.push(moving.has(reference(source,part.ref)));hasSkeleton=true;}catch(error){errors.push(error.message);}}
    }
    if(building.kind===6)try{WallRun.fitRecord(level,component,effectiveFace,{adjustmentsData:wallAdjustments&&wallAdjustments.data,adjustmentRevision:wallAdjustments&&wallAdjustments.revision});}catch(error){errors.push(error.message);}
    if(row)level.shadowAboveGround=require('../../../assets/_script/BuildingShadow').aboveGround(row,building.kind);
@@ -105,8 +122,23 @@ function describe(service,stage,{buildingLevels=false,barracksTypes=false}={}){
    if(firstUpgradeCard)view.levels[hall].firstUpgradeCard=firstUpgradeCard;
    if(building.kind===3)try{const marker=require('./barracks-spawn').describe(Object.assign({},authoredBuilding,branch,{x:0,y:0,scale:1,angle:0,flipX:false}),source,config,hall,info);if(marker)view.levels[hall].squadSpawn=marker;}catch(error){errors.push(error.message);}
   }
+  Object.assign(allImages,images);
+  needsRuntime=needsRuntime||hasSkeleton;
+  entries.set(id,{key,building:result,images,needsRuntime:hasSkeleton});
  }
  let runtimePath=null;if(needsRuntime)try{runtimePath=Units.enginePath();}catch(error){errors.push(error.message);}
- const value={revision:L.hash(JSON.stringify([signature,Array.from(dependencies)])),runtimePath,buildings,images,errors:Array.from(new Set(errors))};if(!errors.length)descriptions.set(service,{index,signature,dependencies,value});return value;
+ const value={revision:L.hash(JSON.stringify([signature,Array.from(dependencies)])),runtimePath,buildings,images:allImages,errors:Array.from(new Set(errors))};
+ if(!errors.length)descriptions.set(service,{index,settings,signature,dependencies,entries,value});
+ return value;
 }
-module.exports={describe};
+function cached(service,revision){
+ const preview=descriptions.get(service)?.value;
+ return preview&&preview.revision===revision?preview:null;
+}
+function patch(before,after){
+ const {buildings,...metadata}=after,changed={};
+ for(const id of Object.keys(buildings))if(buildings[id]!==before.buildings[id])changed[id]=buildings[id];
+ const removed=Object.keys(before.buildings).filter(id=>!Object.prototype.hasOwnProperty.call(buildings,id));
+ return {baseRevision:before.revision,metadata,changed,removed};
+}
+module.exports={describe,cached,patch};

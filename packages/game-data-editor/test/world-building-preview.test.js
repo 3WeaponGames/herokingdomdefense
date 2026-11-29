@@ -9,6 +9,26 @@ function fixture(map){
  return {config,source,stage,service};
 }
 function close(actual,expected){assert.equal(actual.length,expected.length);actual.forEach((v,i)=>assert(Math.abs(v-expected[i])<1e-8,actual+' differs from '+expected));}
+test('editing one wall only replaces its preview, and preview patches remove deleted placements',()=>{
+ const f=fixture(),index=f.service.index();f.service.index=()=>index;
+ const wall=f.stage.buildings.find(b=>b.kind===6),hall=f.stage.buildings.find(b=>b.kind===1);
+ const house=f.stage.buildings.find(b=>b.kind===4);
+ f.stage.buildings=[wall,hall,house];
+ wall.wallRun={nativeVersion:2,left:2,right:2,gate:true,start:'post',end:'post',spacing:1};
+ const before=Preview.describe(f.service,f.stage);
+ assert.equal(Preview.cached(f.service,before.revision),before);
+ assert.deepEqual(before.errors,[]);
+
+ wall.wallRun={...wall.wallRun,left:1};
+ f.stage.buildings=[wall,hall];
+ const after=Preview.describe(f.service,f.stage),patch=Preview.patch(before,after);
+ assert.equal(after.buildings[hall.id],before.buildings[hall.id]);
+ assert.deepEqual(Object.keys(patch.changed),[String(wall.id)]);
+ assert.deepEqual(patch.removed,[String(house.id)]);
+ assert.equal(patch.baseRevision,before.revision);
+ assert.equal(patch.metadata.revision,after.revision);
+ assert.equal(patch.changed[wall.id].levels[1].skeletons.find(part=>part.json.wallKit).json.wallKit.layout.leftCount,1);
+});
 test('real stage preview keeps the first-upgrade name card separate from the model and construction plate',()=>{
  const f=fixture(),before=JSON.stringify({stage:f.stage,source:f.source.data,config:f.config}),result=Preview.describe(f.service,f.stage);
  assert.equal(Object.keys(result.buildings).length,f.stage.buildings.length);assert.match(result.runtimePath,/spine\.js$/);

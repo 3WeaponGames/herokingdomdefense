@@ -171,6 +171,14 @@
 .world-stages .world-wave-count-stepper>button{grid-row:2;min-height:31px;padding:0;font-size:14px}
 .world-stages .world-wave-count-stepper>button:first-of-type{grid-column:1}
 .world-stages .world-wave-count-stepper>button:last-of-type{grid-column:3}
+.world-stages .world-inspector .world-wall-stepper{display:grid;grid-template-columns:minmax(70px,1fr) 25px 42px 25px;gap:4px;align-items:center}
+.world-stages .world-wall-stepper>label{display:contents}
+.world-stages .world-wall-stepper>label>span{grid-column:1;grid-row:1}
+.world-stages .world-inspector .world-wall-stepper input{grid-column:3;grid-row:1;width:100%;min-width:0;text-align:center;appearance:textfield;padding-inline:2px}
+.world-stages .world-wall-stepper input::-webkit-inner-spin-button,.world-stages .world-wall-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.world-stages .world-wall-stepper>button{grid-row:1;min-width:0;padding:0;font-size:14px}
+.world-stages .world-wall-stepper>button:first-of-type{grid-column:2}
+.world-stages .world-wall-stepper>button:last-of-type{grid-column:4}
 .world-stages .world-wave-spawn-actions{display:flex;align-self:end;gap:4px}
 .world-stages .world-wave-spawn-actions>button{width:30px;min-height:31px;padding:0;font-size:16px}
 .world-stages .world-wave-unit-card-multi .world-wave-spawn-actions{min-width:64px}

@@ -43,8 +43,8 @@ function colliderIndex(building,hall,config){
  // enabled); runtime setLevel selects the matching collider tag explicitly.
  return building.kind!==6&&Number.isInteger(override)&&override>0?override:index;
 }
-function buildingColliderData(service,stage,building,hall,gate,config,sourceModels){
- const source=GateSource.project(stage.templates&&stage.templates[building.template.prefab]||service.source(building.template.prefab),building,service.root),ids=new Set();
+function buildingColliderData(service,stage,building,hall,gate,config,sourceModels,projectedSource){
+ const source=projectedSource||GateSource.project(stage.templates&&stage.templates[building.template.prefab]||service.source(building.template.prefab),building,service.root),ids=new Set();
  let info=sourceModels.get(source);if(!info){info=Maps.model(source);sourceModels.set(source,info);}
  building.template.roots.forEach(root=>L.descendants(source,root,ids));
  const owner=info.byId[building.template.node];if(!owner)throw Error('A building source was removed. Refresh its template.');
@@ -77,7 +77,7 @@ function buildingColliderData(service,stage,building,hall,gate,config,sourceMode
  return scaled({colliders,origin,owner:owner.id},row,owner.world);
 }
 function scaled(data,row,matrix){if(row&&row.ModelOffset){const O=require('../../../assets/_script/BuildingModelOffset'),v=O.vector(matrix,O.value(row));data.colliders=data.colliders.map(c=>Object.assign({},c,{points:c.points.map(p=>({x:p.x+v.x,y:p.y+v.y}))}));}const Scale=require('../../../assets/_script/BuildingWorldScale'),factor=Scale.value(row);if(factor!==1)data.colliders=data.colliders.map(c=>Object.assign({},c,{points:Scale.polygons([c.points],data.origin,factor)[0]}));return data;}
-function buildingPolygons(service,stage,building,hall,gate,config,sourceModels){const data=buildingColliderData(service,stage,building,hall,gate,config,sourceModels),matrix=M.buildingMatrix(building);return data.colliders.map(c=>c.points.map(p=>Maps.point(matrix,{x:p.x-data.origin.x,y:p.y-data.origin.y})));}
+function buildingPolygons(service,stage,building,hall,gate,config,sourceModels,projectedSource){const data=buildingColliderData(service,stage,building,hall,gate,config,sourceModels,projectedSource),matrix=M.buildingMatrix(building);return data.colliders.map(c=>c.points.map(p=>Maps.point(matrix,{x:p.x-data.origin.x,y:p.y-data.origin.y})));}
 function preview(service,request){
  const stage=service.doc(request.key).data,map=service.loadMap(stage.mapId).data,spawn=Array.isArray(stage.spawns)&&stage.spawns.find(s=>s&&s.id===request.spawnId&&s.enabled!==false);
  if(!spawn)throw Error(M.stageIssue(stage,'Spawns · Select an enabled spawn.'));
