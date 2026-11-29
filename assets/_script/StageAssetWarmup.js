@@ -235,7 +235,11 @@ function create(view, config, level) {
     },
     prime:function (catalogs,assets) { require("CharacterAppearance").prime(catalogs.characters,catalogs.parts,assets); require("HeroBakedLooks").prime(assets); require("ProjectileLooks").prime(catalogs.projectiles); session.lightMasks=require("WindowLightMaskRuntime").prime(config,buildingKinds(level),assets); },
     shadows:function (prefab,owner,progress) { return require("BuildingShadowPreparation").prepare(prefab,config,level,owner,progress); },
-    release:function (key) { require("ResCacheMgr").ResCacheMgr.getInstance().releaseAssetsFromMap(key); loading.destroy(); }
+    release:function (key) {
+      require("ResCacheMgr").ResCacheMgr.getInstance().releaseAssetsFromMap(key);
+      require("AudioMgr").AudioMgr.getInstance().releaseIdleClips();
+      loading.destroy();
+    }
   });
   session.reveal = function () { loading.reveal(); };
   session.finishReveal = function () { loading.destroy(); };

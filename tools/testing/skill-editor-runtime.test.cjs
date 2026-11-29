@@ -97,7 +97,21 @@ test('a late sound load cannot play after owner recycling or explicit runtime cl
  }
 });
 test('legacy UUID-only authored SFX uses loadAny but obeys the same real AudioMgr owner guards',()=>{
- for(const retired of [false,true]){const audio=audioFixture(),h=scene('guardian',{HeroSkills:{guardian:{audio:{cast:{clip:uuid,volume:.6,delay:0}}}}},audio);h.rt.cast();h.rt.update(.01);assert.equal(audio.uuidLoads.length,1);assert.equal(audio.uuidLoads[0].request.uuid,uuid);assert.equal(audio.pending.length,0);const source=[...audio.manager.audioSourceMap.values()][0];if(retired)h.g._combatEpoch++;audio.uuidLoads[0].callback(null,{name:'uuid skill',loaded:true});assert.equal(source.plays,retired?0:1);if(!retired)close(source.volume,.3);assert.equal(source.mute,true);}
+ for(const retired of [false,true]){
+  const audio=audioFixture(),h=scene('guardian',{HeroSkills:{guardian:{audio:{cast:{clip:uuid,volume:.6,delay:0}}}}},audio);
+  h.rt.cast();h.rt.update(.01);
+  assert.equal(audio.uuidLoads.length,1);assert.equal(audio.uuidLoads[0].request.uuid,uuid);assert.equal(audio.pending.length,0);
+  const source=[...audio.manager.audioSourceMap.values()][0];
+  const clip={name:'uuid skill',loaded:true,refs:0,addRef(){this.refs++;},decRef(){this.refs--;}};
+  if(retired)h.g._combatEpoch++;
+  audio.uuidLoads[0].callback(null,clip);
+  assert.equal(clip.refs,1);assert.equal(source.plays,retired?0:1);
+  if(!retired)close(source.volume,.3);
+  assert.equal(source.mute,true);
+  h.hero.endRoundGame();
+  audio.manager.releaseIdleClips();
+  assert.equal(clip.refs,0);
+ }
 });
 
 test('Vanguard preview and gameplay share post-expiry strike snapshots and zero-damage inheritance',()=>{

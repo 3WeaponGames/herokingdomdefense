@@ -4,7 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = path.resolve(__dirname, '../..'), scripts = path.join(root, 'assets/_script');
 const catalog = require('../../assets/_script/BattleSoundCatalog');
 const movementExpectations = {
-  forest: ['run', .5], 'deep-forest': ['run', .5],
+  forest: ['run', .3], 'deep-forest': ['run', .3],
   autumn: ['sfx/hooves-autumn-loop', .1625], desert: ['sfx/hooves-desert-loop', .1625],
   snow: ['sfx/hooves-snow-loop', .1625], ice: ['sfx/hooves-ice-loop', .1625],
   fire: ['sfx/hooves-fire-loop', .1625], lava: ['sfx/hooves-lava-loop', .1625]
@@ -87,7 +87,7 @@ test('muted setup and biome changes prepare movement clips without playback, inc
   assert.deepEqual(f.writes, []);
 });
 
-test('Forest and Deep Forest restore the unchanged original horse clip at full authored volume through the effects mix', () => {
+test('Forest and Deep Forest use the original horse clip with the 40% volume reduction', () => {
   const crypto = require('node:crypto');
   const file = 'assets/KinghtFallAudio/run.mp3', bytes = fs.readFileSync(path.join(root, file));
   // Keep the production original, including its previously approved audio normalization.
@@ -95,10 +95,10 @@ test('Forest and Deep Forest restore the unchanged original horse clip at full a
   const mix = require('../../assets/_script/AudioMixCatalog'), originalGain = mix.gain({ bundle: 'KinghtFallAudio', path: 'run' });
   for (const biome of ['forest', 'deep-forest']) {
     const f = fixture(biome, { realMix: true }); f.start(); f.hero.node.x++; f.tick();
-    const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .5 * originalGain);
+    const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .3 * originalGain);
     assert.equal(f.played.filter(p => p.path === 'run').length, 1); assert(!f.played.some(p => p.path.startsWith('sfx/hooves-')));
-    f.manager.setEffectVolume(.25); assert.equal(horse.source.volume, .25 * originalGain);
-    f.game._unitVoices = { active: { playing: true } }; f.hero.node.x++; f.tick(); assert.equal(horse.source.volume, .25 * .65 * originalGain);
+    f.manager.setEffectVolume(.25); assert.equal(horse.source.volume, .15 * originalGain);
+    f.game._unitVoices = { active: { playing: true } }; f.hero.node.x++; f.tick(); assert.equal(horse.source.volume, .15 * .65 * originalGain);
     f.manager.setEffectVolume(0); f.tick(); assert.equal(horse.source.state, 3); assert.deepEqual(f.writes.filter(row => row[0] !== 'EFFECTVOLUME'), []);
   }
 });
@@ -108,7 +108,7 @@ test('switching between original forest steps and themed surfaces cancels stale 
   f.hero.node.x++; f.sounds.tick(f.game); assert(f.pending.some(p => p.file === 'sfx/hooves-snow-loop'));
   f.data.levelCfg.EnvironmentBiome = 'forest'; f.hero.node.x++; f.sounds.tick(f.game); f.finishAll();
   assert(!f.played.some(p => p.path === 'sfx/hooves-snow-loop'));
-  const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .5);
+  const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .3);
   f.data.levelCfg.EnvironmentBiome = 'deep-forest'; f.hero.node.x++; f.tick(); assert.equal(f.played.filter(p => p.path === 'run').length, 1);
   f.data.levelCfg.EnvironmentBiome = 'autumn'; f.hero.node.x++; f.tick(); assert.equal(horse.source.clip.path, 'sfx/hooves-autumn-loop'); assert.equal(horse.source.volume, .1625);
   assert.deepEqual(f.writes, []);
@@ -707,14 +707,19 @@ test('Bruiser basic contacts reject a custom layered impact but active attacks r
 
 test('the retired healing sound cannot play on any unit and the desert boss still plays a normal impact',()=>{
  const f=fixture('desert');f.start();
- const cfg=require('../../assets/KinghtFallConfig/GameJsonCfg.json').SoldierCfg[91164];
- const regent=f.actor(cfg.ID,{cfg}), ally=f.actor(90002,{navigationTeam:'friendly'});
- for(const owner of [f.hero,ally,regent]){
+ const data=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+ const profiles=require('../../assets/_script/EnemyStageProfiles');
+ const level=data.LevelCfg.find(level=>level.Level===3);
+ const spawn=level.WaveCfg.flatMap(wave=>wave.SpawnTimeline||[]).find(row=>profiles.configuredClass(row.unitId,data,level)==='boss');
+ assert(spawn,'Stage 3 must have a configured boss');
+ const cfg=profiles.records(level,data.SoldierCfg,data.GameTools)[spawn.unitId];
+ const boss=f.actor(cfg.ID,{cfg}), ally=f.actor(90002,{navigationTeam:'friendly'});
+ for(const owner of [f.hero,ally,boss]){
   assert.equal(f.sounds.effect('healing-receive',owner),false);
  }
  assert.equal(f.pending.length,0);
  assert.equal(f.played.length,0);
- f.sounds.hit(f.hero,regent,10);f.finishAll();
+ f.sounds.hit(f.hero,boss,10);f.finishAll();
  assert.deepEqual(f.played.map(p=>p.path),['sfx/impact-flesh-light']);
 });
 

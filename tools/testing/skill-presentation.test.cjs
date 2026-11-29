@@ -11,7 +11,13 @@ function fixture(audioManager){
   loadAny(request,callback){loads.push({request,callback});}
  }};
  const sp={Skeleton:class{setAnimation(track,name,loop){return this.animation={track,name,loop,trackTime:0,timeScale:1};}update(){this.appliedTime=this.animation.trackTime;}},SkeletonData:class{}};
- const exports={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../assets/_script/HeroSkillPresentation.js'),'utf8'),{exports,cc,sp,require:name=>name==='./MysticTrail'?require('../../assets/_script/MysticTrail'):name==='UnitHitFeedback'?{play:actor=>hitReactions.push(actor)}:/^\.\/HeroSkill(VFXState|VFXLayout|Pose|Projectile)$/.test(name)?require('../../assets/_script/'+name.slice(2)):name==='AudioMgr'?{AudioMgr:{getInstance:()=>manager}}:name==='BattleSounds'?{attack:(hero,side)=>defaults.push({hero,side}),effect:(id,hero)=>defaults.push({id,hero})}:Settings});
+ const exports={};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../assets/_script/HeroSkillPresentation.js'),'utf8'),{exports,cc,sp,require(name){
+  if(name.startsWith('./'))return require('../../assets/_script/'+name.slice(2));
+  if(name==='UnitHitFeedback')return {play:actor=>hitReactions.push(actor)};
+  if(name==='AudioMgr')return {AudioMgr:{getInstance:()=>manager}};
+  if(name==='BattleSounds')return {attack:(hero,side)=>defaults.push({hero,side}),effect:(id,hero)=>defaults.push({id,hero})};
+  throw Error('Unexpected presentation dependency: '+name);
+ }});
  Node.prototype.convertToWorldSpaceAR=function(p){return{x:p.x+this.x,y:p.y+this.y};};const target={hp:10,node:new Node('target')},root=new Node('VFX');target.node.setPosition({x:100,y:20});
  const rt={heroGeneration:3,hero:{node:new Node('hero'),hp:100,hpMax:100},state:{style:'mystic',time:0},settings:Settings.defaults('mystic'),game:{_combatEpoch:7,ndMain:{convertToWorldSpaceAR:p=>({x:p.x*2,y:p.y*2}),convertToNodeSpaceAR:p=>({x:p.x/2,y:p.y/2})}},ui:{speed:1},projectiles:[],effects:[],available:()=>true};
  Settings.resourcePrefixes.slice(2).forEach(prefix=>{rt.settings.visual[prefix]='';});
@@ -239,7 +245,7 @@ function realAudio(){
  const pending=[],preferences={effects:true};
  class Source{constructor(){this.volume=1;this.loop=false;this.plays=0;this.audio={destroy(){}};}play(){this.plays++;this.isPlaying=true;}stop(){this.isPlaying=false;}pause(){this.isPlaying=false;}resume(){this.isPlaying=true;}}
  const cc={AudioSource:Source,AudioClip:class{},isValid:value=>!!value&&!value.destroyed};
- const modules={BaseMgr:{default:function(){}},CacheUtils:{CacheUtils:{getData(){return null;},saveData(){},canPlayEffect:()=>preferences.effects,canPlayMusin:()=>true}},ResourceMgr:{ResourceMgr:{getInstance:()=>({loadRes(bundle,path,type,callback,options){pending.push({bundle,path,callback,options});}})}},LogMgr:{LogMgr:{getInstance:()=>({error(){}})}}};
+ const modules={BaseMgr:{default:function(){}},CacheUtils:{CacheUtils:{getData(){return null;},saveData(){},canPlayEffect:()=>preferences.effects,canPlayMusin:()=>true}},ResourceMgr:{ResourceMgr:{getInstance:()=>({loadRes(bundle,path,type,callback,_autoRelease,_cacheTime,_ownerKey,options){pending.push({bundle,path,callback,options});}})}},LogMgr:{LogMgr:{getInstance:()=>({error(){}})}}};
  const context={exports:{},cc,setTimeout,clearTimeout,require:name=>modules[name],__extends(ctor,base){ctor.prototype=Object.create(base.prototype);ctor.prototype.constructor=ctor;}};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../assets/_script/AudioMgr.js'),'utf8'),context);
  const manager=context.exports.AudioMgr.getInstance();manager.init({});

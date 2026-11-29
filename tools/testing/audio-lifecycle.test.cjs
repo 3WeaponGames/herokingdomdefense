@@ -18,12 +18,18 @@ function fixture(options = {}) {
     stop() { this.state = states.STOPPED; }
     destroy() { this.stop(); }
   }
-  const native = [], timers = new Map();let timerId=0;
+  const native = [], timers = new Map(), owners = new Map();let timerId=0;
   const preferences = { music: true, effects: true }, writes = [], pending = [], events = new Map(), errors = [];
   const cache = { getData() { return null; }, saveData(...args) { writes.push(args); }, canPlayMusin: () => preferences.music, canPlayEffect: () => preferences.effects };
-  const resource = { loadRes(bundle, file, type, callback, options) { pending.push({ bundle, file, callback, options }); } };
+  const resource = { loadRes(bundle, file, type, callback, autoRelease, cacheTime, ownerKey, options) {
+    pending.push({ bundle, file, ownerKey, options, callback(clip) {
+      if (clip) owners.set(ownerKey, clip);
+      callback(clip);
+    } });
+  } };
   const game = { EVENT_HIDE: 'hide', EVENT_SHOW: 'show', on(name, fn, target) { const list = events.get(name) || []; list.push(() => fn.call(target)); events.set(name, list); }, off() {} };
   const modules = { BaseMgr: { default: function () {} }, CacheUtils: { CacheUtils: cache }, ResourceMgr: { ResourceMgr: { getInstance: () => resource } }, LogMgr: { LogMgr: { getInstance: () => ({ error(...args) { errors.push(args); } }) } } };
+  modules.ResCacheMgr = { ResCacheMgr: { getInstance: () => ({ releaseAssetsFromMap: key => owners.delete(key) }) } };
   const cc = { assetManager: { postLoadNative(clip, done) { native.push({clip,done}); } }, AudioSource: Source, AudioClip: function () {}, _Audio: { State: states }, game, isValid: value => !!value && !value.destroyed };
   function load(name) {
     const context = { document: options.document, setTimeout(fn,ms){const id=++timerId;timers.set(id,{fn,ms});return id;}, clearTimeout(id){timers.delete(id);}, exports: {}, require: dep => modules[dep] || { default: function () {} }, cc,
@@ -36,7 +42,7 @@ function fixture(options = {}) {
   const manager = modules.AudioMgr.AudioMgr.getInstance();
   manager.init({ ready: { bundle: 'audio', path: 'ready' }, fight: { bundle: 'audio', path: 'fight' }, hit: { bundle: 'audio', path: 'hit' } });
   const named = load('KinghtFallAudioMgr').KinghtFallAudioMgr.getInstance();
-  return { manager, named, preferences, pending, writes, errors, states, modules, cc, load, native, timers,
+  return { manager, named, preferences, pending, writes, errors, states, modules, cc, load, native, timers, owners,
     finishNative(index,error){const request=native[index];if(!error)request.clip.loaded=true;request.done(error);},
     emit(name) { for (const callback of events.get(name) || []) callback(); },
     finish(index, clip = { name: pending[index].file }) { pending[index].callback(clip); return clip; } };
@@ -89,6 +95,56 @@ test('restarting stops managed and engine audio and suppresses late playback fro
   audio.playMusic('ready', 'bg');
   assert.equal(music.plays, 2);
   assert.equal(engineStops, 1);
+});
+
+test('stage retirement releases unused audio and preserves a paused lobby track', () => {
+  const f = fixture(), audio = f.manager;
+  audio.playMusic('ready', 'bg');
+  const lobbyClip = f.finish(0);
+  audio.pauseMusic('bg');
+  audio.playNamedEffect('fight', 'stage');
+  f.finish(1);
+  audio.playNamedEffect('hit', 'stage');
+  const loadingClip = f.finish(2, { name: 'hit', loaded: false });
+  const stage = audio.getAudioSource('stage');
+  audio.releaseAudioSource('stage', stage);
+  audio.releaseIdleClips();
+  assert.deepEqual([...f.owners.values()], [lobbyClip, loadingClip]);
+
+  f.finishNative(0);
+  assert.deepEqual([...f.owners.values()], [lobbyClip], 'late audio should not rebuild the retired stage cache');
+  assert.equal(stage.plays, 1);
+  audio.resumeMusic('bg');
+  assert.equal(audio.getAudioSource('bg').isPlaying, true);
+});
+
+test('a new stage can use a clip already loading at the time of the previous stage teardown', () => {
+  const f = fixture(), audio = f.manager;
+  audio.playNamedEffect('hit', 'old');
+  audio.releaseAudioSource('old');
+  audio.releaseIdleClips();
+  audio.playNamedEffect('hit', 'new');
+  assert.equal(f.pending.length, 1);
+  const clip = f.finish(0);
+  assert.equal(audio.getAudioSource('new').clip, clip);
+  assert.deepEqual([...f.owners.values()], [clip]);
+});
+
+test('native profile restart stops active audio before purging the backend cache', () => {
+  const f = fixture(), audio = f.manager;
+  audio.playMusic('ready', 'bg');
+  f.finish(0);
+  const music = audio.getAudioSource('bg');
+  audio.playMusic('fight', 'bg');
+  let purges = 0;
+  f.cc.sys = { isNative: true };
+  f.cc.audioEngine = { uncacheAll() { assert.equal(music.isPlaying, false); purges++; } };
+  audio.setRestarting(true);
+  f.finish(1);
+  assert.equal(purges, 1);
+  assert.equal(music.plays, 1);
+  assert.equal(f.owners.size, 1);
+  assert.deepEqual(f.writes, []);
 });
 
 test('Pause/resume while music loads starts once after resume and never during pause', () => {

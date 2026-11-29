@@ -8,7 +8,12 @@ var $z1BaseMgr = require("BaseMgr");
 var $z1CacheUtils = require("CacheUtils");
 var $z1LogMgr = require("LogMgr");
 var $z1ResourceMgr = require("ResourceMgr");
+var $z1ResCacheMgr = require("ResCacheMgr");
 var AudioMix = require("AudioMixCatalog");
+function releaseClip(entry) {
+  if (entry.ownerKey) $z1ResCacheMgr.ResCacheMgr.getInstance().releaseAssetsFromMap(entry.ownerKey);
+  else entry.clip.decRef();
+}
 function sourceLevel(state) { return state.volume() * state.gain * (state.loudness === undefined ? 1 : state.loudness); }
 function audioVolume(value) {
   var number = Number(value);
@@ -99,6 +104,8 @@ var exp_AudioMgr = function (t) {
     e.channelStates = new Map();
     e.releasedSources = new WeakSet();
     e.pendingClips = new Map();
+    e.clipRequestId = 0;
+    e.clipReleaseEpoch = 0;
     e.allMusicPaused = false;
     e.musicPauseOwners = new Set();
     e.appHidden = false;
@@ -252,30 +259,62 @@ var exp_AudioMgr = function (t) {
     }
     return state;
   };
+  _ctor.prototype.releaseIdleClips = function () {
+    // Let in-flight requests finish. Only their current consumers may keep
+    // a clip that arrives after the stage which requested it has closed.
+    this.clipReleaseEpoch++;
+    var inUse = new Set(), manager = this;
+    this.channelStates.forEach(function (state, source) {
+      if (state.active && state.ready) inUse.add(source.clip);
+    });
+    this.audioClipMap.forEach(function (entry, key) {
+      if (!inUse.has(entry.clip)) {
+        manager.audioClipMap.delete(key);
+        releaseClip(entry);
+      }
+    });
+  };
   _ctor.prototype.loadClip = function (bundle, path, cacheKey, complete) {
+    if (this._restarting) return complete(null);
     var manager = this;
     // Asset identity is independent of channel names and legacy cache aliases.
     cacheKey = JSON.stringify([bundle, String(path)]);
     var cached = this.audioClipMap.get(cacheKey);
-    if (cached && cached.loaded !== false && (!cc.isValid || cc.isValid(cached))) return complete(cached);
-    this.audioClipMap.delete(cacheKey);
+    if (cached) {
+      if (cached.clip.loaded !== false && (!cc.isValid || cc.isValid(cached.clip))) return complete(cached.clip);
+      this.audioClipMap.delete(cacheKey);
+      releaseClip(cached);
+    }
     var key = cacheKey;
     var callbacks = this.pendingClips.get(key);
-    if (callbacks) { callbacks.push({ key: cacheKey, complete: complete }); return; }
-    callbacks = [{ key: cacheKey, complete: complete }];
+    if (callbacks) { callbacks.push(complete); return; }
+    callbacks = [complete];
     this.pendingClips.set(key, callbacks);
-    var nativePending = false, nativeTimer;
+    var nativePending = false, nativeTimer, entry;
+    var releaseEpoch = this.clipReleaseEpoch;
+    var ownerKey = "AudioClip:" + (++this.clipRequestId);
     var publish = function (clip) {
       if (manager.pendingClips.get(key) !== callbacks) return;
       if (nativeTimer !== undefined) clearTimeout(nativeTimer);
       manager.pendingClips.delete(key);
-      if (clip && cc.isValid && !cc.isValid(clip)) clip = null;
+      if (manager._restarting || clip && cc.isValid && !cc.isValid(clip)) clip = null;
+      if (clip) manager.audioClipMap.set(key, entry);
+      else if (entry) releaseClip(entry);
       var failure, failed = false;
-      callbacks.forEach(function (entry) {
-        clip && manager.audioClipMap.set(entry.key, clip);
-        try { entry.complete(clip); }
+      callbacks.forEach(function (done) {
+        try { done(clip); }
         catch (error) { if (!failed) { failed = true; failure = error; } }
       });
+      if (clip && releaseEpoch !== manager.clipReleaseEpoch && manager.audioClipMap.get(key) === entry) {
+        var inUse = false;
+        manager.channelStates.forEach(function (state, source) {
+          if (state.active && state.ready && source.clip === clip) inUse = true;
+        });
+        if (!inUse) {
+          manager.audioClipMap.delete(key);
+          releaseClip(entry);
+        }
+      }
       if (failed) throw failure;
     };
     var finish = function (clip) {
@@ -300,10 +339,19 @@ var exp_AudioMgr = function (t) {
     try {
       if (bundle === "__skill_uuid__") {
         if (!cc.assetManager || !cc.assetManager.loadAny) return finish(null);
-        cc.assetManager.loadAny({ uuid: path, type: cc.AudioClip }, function (error, clip) { finish(error ? null : clip); });
+        cc.assetManager.loadAny({ uuid: path, type: cc.AudioClip }, function (error, clip) {
+          if (manager.pendingClips.get(key) !== callbacks) return;
+          if (error || !clip) return finish(null);
+          clip.addRef();
+          entry = { clip: clip };
+          finish(clip);
+        });
         return;
       }
-      $z1ResourceMgr.ResourceMgr.getInstance().loadRes(bundle, path, cc.AudioClip, finish, {
+      $z1ResourceMgr.ResourceMgr.getInstance().loadRes(bundle, path, cc.AudioClip, function (clip) {
+        if (clip) entry = { clip: clip, ownerKey: ownerKey };
+        finish(clip);
+      }, false, 0, ownerKey, {
         onError: function (error, retry, cancel) {
           // Audio is optional: keep the previous track instead of blocking gameplay.
           cancel && cancel();
@@ -501,8 +549,11 @@ var exp_AudioMgr = function (t) {
     try {
       this.stopAll();
     } finally {
-      // JSB restarts the game VM while the native audio engine can retain handles.
-      if (cc.audioEngine) cc.audioEngine.stopAll();
+      // A JSB VM restart leaves the native audio engine and its decoded buffers alive.
+      if (cc.audioEngine) {
+        if (cc.sys && cc.sys.isNative && cc.audioEngine.uncacheAll) cc.audioEngine.uncacheAll();
+        else cc.audioEngine.stopAll();
+      }
     }
   };
   _ctor.prototype.playEffect = function (id, volume, options) {
