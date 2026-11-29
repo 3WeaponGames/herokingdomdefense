@@ -148,11 +148,11 @@ test('the actual Spine parser receives visible FX attachments and animated slot 
     f.restore();
 });
 
-test('package load and unload install in memory without saving or refreshing project assets', () => {
+for(const fail of [false,true])test(fail?'a failed reset cleanup cannot strand the other editor sessions':'package load and unload install in memory without saving or refreshing project assets', () => {
     const f = fixture(); f.restore();
-    let shutdowns = 0, metadataRestores = 0;
+    let shutdowns = 0, metadataRestores = 0;const warnings=[];
     const editor = {Project: {path: path.resolve('fixture-project')}, versions: {CocosCreator: '2.4.13'},
-        assetdb: f.db, require: () => ({}), warn() {}};
+        assetdb: f.db, require: () => ({}), warn(message) {warnings.push(message);}};
     const context = {module: {exports: {}}, Editor: editor, process: {platform: 'win32'},
         cc: {js: {getClassByName(name) { assert.equal(name, 'sp.SkeletonData'); return f.SkeletonData; }}},
         require(id) {
@@ -160,6 +160,7 @@ test('package load and unload install in memory without saving or refreshing pro
             if (id === './lib/store') return {Store: class {}};
             if (id === './lib/spine-library-save') return {install};
             if (id === './lib/metadata-save') return {install() { return () => metadataRestores++; }};
+            if (id === './progress-reset/service') return {shutdown() { shutdowns++; if(fail)throw Error('reset cleanup failed'); }};
             if (id === './worlds/preview' || id === './testing/session') return {shutdown() { shutdowns++; }};
             throw Error('Package lifecycle must not open or save data: ' + id);
         }};
@@ -169,5 +170,6 @@ test('package load and unload install in memory without saving or refreshing pro
     f.db.saveAssetToLibrary('loaded-spine', f.asset);
     assert.deepEqual(JSON.parse(f.calls[0].bytes)._skeletonJson, f.raw); assert.equal(f.asset.serializations, 1);
     plugin.unload(); assert.equal(f.db.saveAssetToLibrary, f.original);
-    assert.equal(metadataRestores, 2); assert.equal(shutdowns, 2);
+    assert.equal(metadataRestores, 2); assert.equal(shutdowns, 3);
+    assert.deepEqual(warnings,fail?['[Game Tools] reset cleanup failed']:[]);
 });

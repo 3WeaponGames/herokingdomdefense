@@ -11,7 +11,6 @@ function hierarchyChanging(node) {
 var exp_PoolNode = function () {
   function _ctor() {
     this._isReady = false;
-    this._createCount = 0;
     this._warterMark = 50;
     this._node = null;
     this._ownsTemplate = false;
@@ -25,7 +24,6 @@ var exp_PoolNode = function () {
     this._isReady = true;
     for (var n = 0; n < e; n++) {
       var i = cc.instantiate(t);
-      this._createCount++;
       this._nodes.put(i);
       this._returned.add(i);
     }
@@ -37,10 +35,9 @@ var exp_PoolNode = function () {
       var node = this._nodes.get();
       if (node) this._returned.delete(node);
       if (node && cc.isValid(node, true)) return node;
-      if (node) this._createCount--;
     }
     if (this._node && cc.isValid(this._node, true)) {
-      return this._createCount++, cc.instantiate(this._node);
+      return cc.instantiate(this._node);
     }
     return null;
   };
@@ -62,25 +59,20 @@ var exp_PoolNode = function () {
         return;
       }
       if (this._nodes.size() >= this._warterMark || !this._isReady) {
-        this._createCount--;
         t.destroy();
       } else {
         t.removeFromParent();
         this._nodes.put(t);
         this._returned.add(t);
       }
-    } else {
-      this._createCount--;
     }
   };
   _ctor.prototype.setWaterMark = function (t) {
     this._warterMark = t;
   };
   _ctor.prototype.destory = function () {
-    this._createCount -= this._pendingReturns.size;
     this._pendingReturns.forEach(function (_request, node) { if (cc.isValid(node, true)) node.destroy(); });
     this._pendingReturns.clear();
-    this._createCount -= this._nodes.size();
     this._nodes.clear();
     if (this._ownsTemplate && cc.isValid(this._node)) this._node.destroy();
     this._node = null;
@@ -103,7 +95,6 @@ var exp_PoolMgr = function () {
     if (this.poolMap.has(t)) {
       var a = this.poolMap.get(t);
       a.destory();
-      a = null;
     }
     var o = new exp_PoolNode();
     e && o.init(e, n, ownsTemplate);

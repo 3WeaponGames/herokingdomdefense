@@ -10,15 +10,40 @@ const parse=file=>JSON.parse(fs.readFileSync(file,'utf8').replace(/^\uFEFF/,''))
 function sourceKey(root,file){const absolute=path.resolve(root,file);return (fs.existsSync(absolute)?fs.realpathSync(absolute):absolute).toLowerCase();}
 function listJSON(root,folder){const directory=safe(root,folder);return fs.existsSync(directory)?fs.readdirSync(directory).filter(file=>file.endsWith('.json')&&fs.statSync(path.join(directory,file)).isFile()).sort().map(file=>folder+'/'+file):[];}
 function cleanMap(value,id){
- const map=clone(value),stats={placements:0,strokes:0,foundation:false};
+ const sourceGround=value.ground,withoutStrokes=layer=>layer&&Array.isArray(layer.strokes)?{...layer,strokes:[]}:layer;
+ let source=value;
+ // Clone ground recipes separately. JSON serialization can overflow on a
+ // deeply nested paint group before the iterative cleanup reaches it.
+ if(sourceGround){
+  const ground={...sourceGround};
+  for(const key of M.fixedGround)ground[key]=withoutStrokes(ground[key]);
+  if(Array.isArray(ground.custom))ground.custom=ground.custom.map(withoutStrokes);
+  source={...value,ground};
+ }
+ const map=clone(source),stats={placements:0,strokes:0,foundation:false};
  const objects=list=>(list||[]).filter(object=>{if(object.assetId===id){stats.placements++;return false;}return true;});
  function strokes(list){
-  const result=[],stack=[{source:list||[],output:result,at:0}];
+  const result=[],active=new Set(),stack=[{source:list,output:result,at:0}];
   while(stack.length){
    const frame=stack[stack.length-1];
-   if(frame.at===frame.source.length){stack.pop();if(frame.group&&frame.output.length)stack[stack.length-1].output.push(frame.group);continue;}
-   const stroke=frame.source[frame.at++];
-   if(stroke.mode==='merged'&&Array.isArray(stroke.strokes)){const source=stroke.strokes;stroke.strokes=[];stack.push({source,output:stroke.strokes,at:0,group:stroke});continue;}
+   if(frame.at===frame.source.length){
+    stack.pop();
+    if(frame.group){
+     active.delete(frame.original);
+     if(frame.output.length)stack[stack.length-1].output.push(frame.group);
+    }
+    continue;
+   }
+   const current=frame.source[frame.at++];
+   if(current&&current.mode==='merged'&&Array.isArray(current.strokes)){
+    if(active.has(current))throw Error('Merged paint groups cannot contain cycles.');
+    active.add(current);
+    const group=clone({...current,strokes:[]});
+    stack.push({source:current.strokes,output:group.strokes,at:0,group,original:current});
+    continue;
+   }
+   const stroke=current==null?null:clone(current);
+   if(!stroke){frame.output.push(stroke);continue;}
    if(stroke.op==='erase'){if(stroke.assetId===id)delete stroke.assetId;if(stroke.edgeAssetId===id)delete stroke.edgeAssetId;}
    else if(stroke.assetId===id||stroke.edgeAssetId===id){stats.strokes++;continue;}
    frame.output.push(stroke);
@@ -26,11 +51,15 @@ function cleanMap(value,id){
   return result;
  }
  for(const layer of map.layers||[])layer.objects=objects(layer.objects);
- const layers=M.fixedGround.map(key=>map.ground&&map.ground[key]).concat(map.ground&&map.ground.custom||[]).filter(Boolean);
- for(const layer of layers){
+ function cleanLayer(layer,original){
+  if(!layer)return;
   if(layer.baseAsset===id){layer.baseAsset=null;stats.foundation=true;}
   for(const key of ['images','tiles'])if(layer[key])layer[key]=objects(layer[key]);
-  if(layer.strokes)layer.strokes=strokes(layer.strokes);
+  if(Array.isArray(original.strokes))layer.strokes=strokes(original.strokes);
+ }
+ if(map.ground){
+  for(const key of M.fixedGround)cleanLayer(map.ground[key],sourceGround[key]);
+  if(Array.isArray(map.ground.custom))map.ground.custom.forEach((layer,index)=>cleanLayer(layer,sourceGround.custom[index]));
  }
  if(map.images)delete map.images[id];
  return {value:map,stats};

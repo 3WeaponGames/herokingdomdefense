@@ -16,7 +16,7 @@ for(const name of mapNames){
  maps.set(name,{name,data,model,terrain,grid:new NavigationGrid(terrain,model.bounds,16)});
 }
 const bodies=new Map([90001,90002,90003,90004].map(id=>{
- const file=path.join(root,'assets/KinghtFallEnemy/Play'+config.SoldierCfg[id].prefab+'.prefab');
+ const file=path.join(root,'assets/KinghtFallEnemy/Play'+config.AllyCfg[id].prefab+'.prefab');
  return[id,JSON.parse(fs.readFileSync(file)).find(row=>row.__type__==='cc.PhysicsPolygonCollider').points];
 }));
 const transform=(matrix,p)=>({x:matrix[0]*p.x+matrix[2]*p.y+matrix[4],y:matrix[1]*p.x+matrix[3]*p.y+matrix[5]});
@@ -42,7 +42,7 @@ function fixture(map,owner,row,single=false){
  let created=0,clock=0;
  game.addSoldier=(id,done)=>{
   const unit=e.actor('KinghtFallSoldierItem'+String(id-90000).padStart(2,'0'),0,0);delete unit.isDead;
-  unit.cfg=clone(config.SoldierCfg[id]);unit.uuid='authored-egress-'+(++created);unit.node.addComponent(PhysicsPolygonCollider).points=clone(bodies.get(id));
+  unit.cfg=clone(config.AllyCfg[id]);unit.uuid='authored-egress-'+(++created);unit.node.addComponent(PhysicsPolygonCollider).points=clone(bodies.get(id));
   unit._refreshLevelStats=()=>false;unit.getBuffList=()=>[];unit.debuffInfo=[];
   unit.initBuffData=function(){this.hpMax=this.cfg.Health;this.hp=this.hpMax;};
   unit.state=4;unit.hp=0;unit.node.active=false;unit.rigidBody.active=false;
@@ -70,7 +70,10 @@ function walkClear(f,label){
  assert.equal(f.created(),count);assert.equal(game.gameData.soldiers.length,count);assert.equal(b.waitEnemy.length,0);assert.equal(new Set(b.enemyList).size,count);
  const identities=b.enemyList.slice();b.initSoldier();assert.equal(f.created(),count);assert.deepEqual(b.enemyList,identities,label+' roster refresh retains the same actors');
 }
-const first=maps.get('Generated/Stages/A-1'),firstBarracks=first.model.owners.find(owner=>owner.name==='Barracks 8');
+const first=maps.get('Generated/Stages/A-1'),firstBarracks=first.model.owners.find(owner=>{
+ const component=first.data[owner.ownerComponent];
+ return component.ID===8&&component.ndBotnNodeList;
+});
 assert(firstBarracks,'The current first-stage second barracks must be exercised');
 for(const row of config.BuildEnum[3].levelList.filter(row=>[90001,90003,90004].includes(row.Data[1])))test('real first-stage barracks branch '+row.index+' keeps its full squad visible and walks off blocked terrain',()=>{
  const f=fixture(first,firstBarracks,row),before=JSON.stringify(row);f.b.initSoldier();walkClear(f,'A-1 '+row.index);assert.equal(JSON.stringify(row),before);unchanged();

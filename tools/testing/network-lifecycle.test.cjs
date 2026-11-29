@@ -63,14 +63,23 @@ test('close callbacks and obsolete reconnect timers cannot reopen an intentional
 
 function resetFixture(adapter) {
   const q = queueFixture(), requests = q.requests, events = [], remote = new Map(), local = new Map([['user', 'local-progress']]);
-  let modal, restarts = 0;
-  const host = { showModal(options) { modal = options; }, restartMiniProgram() { restarts++; }, restartMiniProgramSync() { restarts++; } };
+  let modal, restarts = 0, nativeBytes = JSON.stringify({ user: 'native-progress' });
+  const host = {
+    env: { USER_DATA_PATH: '/mock' }, sffile: JSON.parse(nativeBytes),
+    getFileSystemManager: () => ({ writeFileSync(_file, bytes) { nativeBytes = bytes; } }),
+    showModal(options) { modal = options; }, restartMiniProgram(options) { restarts++; options.success(); }, restartMiniProgramSync() { restarts++; }
+  };
+  const localStorage = {
+    getItem: key => local.get(key) ?? null, setItem: (key, value) => local.set(key, String(value)),
+    get length() { return local.size; }, key: index => [...local.keys()][index] ?? null, clear: () => local.clear()
+  };
   q.api.SfTrackHttp.httpGet = (url, data, callback) => requests.push({ url, data, callback, remove: true });
   const deps = { Config: { GameConfig: { AppCacheName: 'app:' } }, Appcfg: {},
     SfSendQueue: q.api, EventMgr: { EventMgr: { getInstance: () => ({ emit: (...args) => events.push(args) }) } },
     BasePlatform: { Platform: { WECHAT: 1, BYTEDANCE: 2 } }, PlatformConfig: {}, PlatformSetting: {},
     PlatformManager: { PlatformManager: { currentPlatform: adapter === 'WeachatServerMgr' ? 1 : 2 } },
-    CacheUtils: { CacheUtils: { clearAll() { local.clear(); return true; } } }, ByteDanceServerMgr: {}, WeachatServerMgr: {} };
+    ByteDanceServerMgr: {}, WeachatServerMgr: {}, ServerDataMgr: {}, Utils: {} };
+  deps.CacheUtils = load('CacheUtils', { wx: host, tt: host, localStorage }, deps);
   const Server = load(adapter, { wx: host, tt: host }, deps)[adapter], server = new Server('/fake', 'app', true);
   Object.assign(server, { canUpdate: true, openId: 'identity', userId: 'identity' });
   const manager = load('ServerDataMgr', { ...q.time, wx: host, tt: host }, deps).ServerdataMgr; manager.curServer = server;
@@ -78,7 +87,7 @@ function resetFixture(adapter) {
     if (code === 0) { if (request.remove) remote.clear(); else remote.set(request.data.key, request.data.value); }
     request.callback({ code, data: true });
   }
-  return { ...q, manager, server, host, events, remote, local, complete, confirm: () => modal.success({ confirm: true }), restarts: () => restarts };
+  return { ...q, manager, server, host, events, remote, local, cache: deps.CacheUtils.CacheUtils, complete, confirm: () => modal.success({ confirm: true }), restarts: () => restarts, native: () => JSON.parse(nativeBytes) };
 }
 
 test('cloud reset waits for in-flight, queued, coalesced, and login-pending saves before removal on both adapters', () => {
@@ -116,6 +125,42 @@ test('failed or uncertain cloud saves cancel reset without deleting data and per
     assert.equal(f.requests.some(request => request.remove), false, 'late acknowledgement cannot revive cancelled reset');
     f.manager.saveData('app:user', 'retry', () => {}); f.api.SendQueue._runNext(); assert.equal(f.requests.length, 1);
     assert.equal(f.requests[0].remove, undefined);
+  }
+});
+
+test('a rejected cloud reset restores native and local progress before resuming', () => {
+  for (const adapter of ['WeachatServerMgr', 'ByteDanceServerMgr']) {
+    const f = resetFixture(adapter), results = [];
+    f.local.set('unrelated', 'before');
+    f.local.set('previous-local-only', 'kept');
+    f.manager.clearAllData((success) => results.push(success));
+    f.confirm();
+    assert.equal(f.native().user, '');
+    assert.equal(f.local.get('user'), undefined);
+    assert.equal(f.cache.saveData('unrelated', 'newer'), true);
+    f.complete(f.requests.shift(), -2);
+    assert.deepEqual(results, [false]);
+    assert.equal(f.local.get('user'), 'local-progress');
+    assert.equal(f.local.get('unrelated'), 'newer');
+    assert.equal(f.native().user, 'native-progress');
+    assert.equal(f.native().unrelated, 'newer');
+    assert.equal(f.cache.getData('previous-local-only'), 'kept');
+    assert.equal(f.host.sffile.user, 'native-progress');
+    assert.equal(f.manager.isPause, false);
+    assert.equal(f.restarts(), 0);
+  }
+});
+
+test('a local-only mini-app reset does not send a cloud removal', () => {
+  for (const adapter of ['WeachatServerMgr', 'ByteDanceServerMgr']) {
+    const f = resetFixture(adapter), results = [];
+    f.server.isOpened = false;
+    f.manager.clearAllData((success) => results.push(success));
+    f.confirm();
+    assert.deepEqual(results, [true]);
+    assert.equal(f.requests.length, 0);
+    assert.equal(f.cache.getData('user'), null);
+    assert.equal(f.restarts(), 1);
   }
 });
 

@@ -93,6 +93,16 @@ class BridgeLifecycleTests(unittest.IsolatedAsyncioTestCase):
         new.reply({"owner": "new"})
         self.assertEqual(await request, {"owner": "new"})
 
+    async def test_invalid_response_ids_do_not_interrupt_an_active_request(self):
+        client = Client()
+        await self.connect(client)
+        request = await self.request()
+        for value in ({"id": {}}, {"id": [1]}, {"id": 1}, {"id": ""}):
+            client.queue.put_nowait(json.dumps(value))
+        client.reply("valid reply")
+        self.assertEqual(await request, "valid reply")
+        self.assertIs(self.bridge._client, client)
+
     async def test_replacement_retires_old_requests_and_cannot_accept_an_old_client_reply(self):
         old, new = Client(), Client()
         old_reader = await self.connect(old)

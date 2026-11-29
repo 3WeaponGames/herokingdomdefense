@@ -290,6 +290,19 @@ test('an expired stage owner retires a scheduled asset retry', () => {
   assert.equal(h.timers.size, 0);
 });
 
+test('successful resource loads also respect retirement before acquiring cache references', () => {
+  const h = harness();
+  let current = true, retained = 0;
+  const options = { isCurrent: () => current };
+  h.resources.loadRes('battle', 'map', h.Prefab, () => assert.fail('retired stage loaded'), options);
+  current = false;
+  h.requests[0].done(null, { addRef() { retained++; } });
+  assert.equal(retained, 0);
+  assert.equal(h.timers.size, 0);
+  h.resources.loadRes('battle', 'map', h.Prefab, () => assert.fail('retired stage loaded'), options);
+  assert.equal(h.requests.length, 1);
+});
+
 test('construction preparation can delegate watchdogs without masking a failed step', () => {
   const h = harness();
   let done, failure;

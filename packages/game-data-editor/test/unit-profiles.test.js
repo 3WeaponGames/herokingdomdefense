@@ -50,6 +50,35 @@ test('profile metadata cannot mutate prototypes and unrelated malformed waves re
 test('external stage references introduced during a removal transaction cancel Save and retain both the saved record and the draft',t=>{
  const f=fixture(t),id=f.act(1,'add',{name:'Concurrent'}).id;f.store.save({version:f.store.version});const file=path.join(f.root,'assets/KinghtFallConfig/GameJsonCfg.json'),before=fs.readFileSync(file);f.act(id,'remove');let changed=false;f.store.options.beforeCommit=()=>{if(changed)return;changed=true;const folder=path.join(f.root,'authoring/worlds/stages');fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(path.join(folder,'A-9.json'),JSON.stringify({id:'A-9',config:{WaveCfg:[{SpawnTimeline:[{unitId:id}]}]}}));};assert.throws(()=>f.store.save({version:f.store.version}),/Stage references changed/);assert(changed);assert(fs.readFileSync(file).equals(before));assert(f.store.changes().length);
 });
+test('shared profiles used as the base of stage-local profiles are protected before removal',t=>{
+ const f=fixture(t),id=f.act(1,'add',{name:'Shared base'}).id;
+ const config={EnemyProfiles:{1000000000:{baseId:id,name:'Stage variant',stats:{Health:90}}},WaveCfg:[{SpawnTimeline:[{unitId:1000000000}]}]};
+ const draft={key:'stage:A-9',data:{id:'A-9',config}};
+ assert.throws(()=>API.change(f.store,{version:f.store.version,id,action:'remove'},{stage:draft}),/A-9 \(draft\).*1000000000/);
+ const stagePath=path.join(f.root,'authoring/worlds/stages/A-9.json');
+ fs.mkdirSync(path.dirname(stagePath),{recursive:true});
+ fs.writeFileSync(stagePath,JSON.stringify(draft.data));
+ assert.throws(()=>f.act(id,'remove'),/A-9.*1000000000/);
+ assert(f.store.documents.A.data.SoldierCfg[id]);
+});
+test('a stage reference created during the final write rolls back a shared profile removal',t=>{
+ const f=fixture(t),id=f.act(1,'add',{name:'Late reference'}).id;
+ f.store.save({version:f.store.version});
+ const campaign=path.join(f.root,'assets/KinghtFallConfig/GameJsonCfg.json'),before=fs.readFileSync(campaign);
+ const stagePath=path.join(f.root,'authoring/worlds/stages/A-9.json');
+ const stageBytes=JSON.stringify({id:'A-9',config:{EnemyProfiles:{1000000000:{baseId:id,name:'Stage variant',stats:{Health:90}}}}});
+ fs.mkdirSync(path.dirname(stagePath),{recursive:true});
+ f.act(id,'remove');
+ const rename=fs.renameSync;
+ t.mock.method(fs,'renameSync',(source,target)=>{
+  rename(source,target);
+  if(target===campaign&&!fs.existsSync(stagePath))fs.writeFileSync(stagePath,stageBytes);
+ });
+ assert.throws(()=>f.store.save({version:f.store.version}),/Stage references changed/);
+ assert.deepEqual(fs.readFileSync(campaign),before);
+ assert.equal(fs.readFileSync(stagePath,'utf8'),stageBytes);
+ assert(f.store.changes().length);
+});
 test('every imported model exposes its standard profiles and any Wrecker without rewriting saved data on read',()=>{
  const root=path.resolve(__dirname,'../../..'),file=path.join(root,'assets/KinghtFallConfig/GameJsonCfg.json'),bytes=fs.readFileSync(file),A=JSON.parse(bytes),read=file=>JSON.parse(fs.readFileSync(path.join(root,file))),state={A,overrides:clone(A.GameTools),catalog:read('assets/resources/localization/catalog.json')},before=clone(state),FP=require('../lib/fighting-profiles');
  for(const unit of Object.values(A.SoldierCfg).filter(unit=>unit.MonsterSource)){

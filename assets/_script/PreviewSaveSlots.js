@@ -58,6 +58,7 @@ function create(storage, prefixes) {
 
   function replace(expected, raw) {
     if (read().revision !== expected) throw Error("The save slots changed in another preview. Refresh the list and try again.");
+    if (expected === raw) return;
     if (raw === null) storage.removeItem(KEY);
     else storage.setItem(KEY, raw);
     if (read().revision !== raw) throw Error("The save slot list could not be saved.");
@@ -65,11 +66,14 @@ function create(storage, prefixes) {
 
   function commit(view, state) {
     var raw = JSON.stringify(state);
+    if (typeof raw !== "string") throw Error("The save slot list could not be saved.");
+    decode(raw);
     replace(view.revision, raw);
     return function () { replace(raw, view.revision); };
   }
 
   function add(state) {
+    if (state.nextNumber >= Number.MAX_SAFE_INTEGER) throw Error("No more save slot numbers are available.");
     var slot = { id: state.nextNumber.toString(36) + "-" + Math.floor(Math.random() * 0x100000000).toString(36), number: state.nextNumber };
     state.nextNumber++;
     state.slots.push(slot);

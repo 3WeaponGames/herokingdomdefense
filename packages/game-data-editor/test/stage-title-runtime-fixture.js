@@ -27,12 +27,12 @@ function renderTitles(level,catalog,languageCode='en'){
   setContentSize(width,height){this.width=width;this.height=height;}
   destroy(){this.destroyed=true;for(const child of this.children)child.destroy();}
  }
- const listeners=new Map(),resizes=new Set(),events={BEFORE:'before',AFTER:'after'};
+ const listeners=new Map(),resizes=new Map(),events={BEFORE:'before',AFTER:'after'};
  const cc={Node,Label,BlockInputEvents:class{},Graphics:class{},Sprite:class{},LabelOutline:class{},
   winSize:{width:750,height:1334},macro:{MAX_ZINDEX:32767},color:(...channels)=>channels,isValid:node=>!!node&&!node.destroyed,
   Director:{EVENT_BEFORE_DRAW:events.BEFORE,EVENT_AFTER_DRAW:events.AFTER},
   director:{on(name,fn){if(!listeners.has(name))listeners.set(name,new Set());listeners.get(name).add(fn);},once(name,fn){this.on(name,fn);},off(name,fn){listeners.get(name)?.delete(fn);}},
-  view:{on(name,fn){assert.equal(name,'canvas-resize');resizes.add(fn);},off(name,fn){assert.equal(name,'canvas-resize');resizes.delete(fn);}},
+  view:{on(name,fn){assert(['canvas-resize','design-resolution-changed'].includes(name));resizes.set(name,fn);},off(name,fn){assert.equal(resizes.get(name),fn);resizes.delete(name);}},
   resources:{load(){throw Error('Stage-title fixture cannot load game assets.');}}
  };
  cc.Sprite.Type={SIMPLE:0};cc.Sprite.SizeMode={CUSTOM:0};
@@ -44,7 +44,7 @@ function renderTitles(level,catalog,languageCode='en'){
   $z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData:()=>user})}},$z1Utils:utils,$z1KinghtFallTextConfig:text,
   $z1KinghtFallConfig:{KinghtFallBundelName:{IconMap:'maps'}},$z1KinghtFallEnum:{KinghtFallEnumLevelChalType:{Pass:1,NoDie:2,NoAttack:3}}
  }).call(home);
- const game={ctrGame:{gameStatus:0,gameData:{levelCfg:level,coin:0,round:0,taskInfo:{index:0,list:[]}}},ndCoin:new Node('Coin'),ndLevelInfo:new Node('Level info'),ndTask:new Node('Tasks'),T:translate};
+ const game={ctrGame:{gameStatus:0,gameData:{levelCfg:level,coin:0,round:0,taskInfo:{index:0,list:[]},hasActiveTask:method('KinghtFallGameCtrlData','hasActiveTask',{})}},ndCoin:new Node('Coin'),ndLevelInfo:new Node('Level info'),ndTask:new Node('Tasks'),T:translate};
  method('KinghtFallUIGame','initView',{cc,$z1Utils:utils,$z1KinghtFallTextConfig:text,$z1KinghtFallModle:{KinghtFallGameStage:{Fight:1}}}).call(game);
  let loading,barDestroyed=false;
  const output={};vm.runInNewContext(fs.readFileSync(path.join(scripts,'StageLoading.js'),'utf8'),{exports:output,Date,Promise,setTimeout,clearTimeout,

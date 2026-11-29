@@ -45,6 +45,17 @@ test('a changed Browser save cancels before any deletion and an interrupted dele
   const current=reset.snapshot(store),remove=store.removeItem;store.removeItem=key=>{if(key.endsWith('user'))throw Error('storage blocked');return remove(key);};
   assert.throws(()=>reset.clear(store,current,['KinghtFall:'],'new'),/storage blocked/);assert.equal(store.getItem('KinghtFall:user'),'changed');assert.equal(store.getItem('KinghtFall:guide'),'step');
 });
+test('a failed reset leaves newer progress written by another storage owner intact',()=>{
+ const store=storage([['game:first','old first'],['game:second','old second']]);
+ const remove=store.removeItem;
+ store.removeItem=key=>{
+  if(key==='game:second'){store.setItem('game:first','new first');throw Error('storage blocked');}
+  return remove(key);
+ };
+ assert.throws(()=>reset.clear(store,reset.snapshot(store),['game:'],'new fence'),/storage blocked/);
+ assert.equal(store.getItem('game:first'),'new first');
+ assert.equal(store.getItem('game:second'),'old second');
+});
 test('opening normal games, release builds, the editor and native games never opens a reset page or mutates progress',()=>{
   const source=fs.readFileSync(path.join(__dirname,'../../assets/_script/ProgressReset.js'),'utf8');
   for(const flags of [{},{CC_DEBUG:true,CC_EDITOR:true},{CC_DEBUG:true,native:true},{CC_PREVIEW:true}]){

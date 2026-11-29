@@ -122,6 +122,13 @@ var def_KinghtFallEnemyItem10 = function (t) {
     if (!skillCurrent(this, scope, false)) return;
     var source = this.getSpAni(), transition = this.spAniUp;
     if (!cc.isValid(source, true) || !cc.isValid(source.node, true) || !cc.isValid(transition, true) || !cc.isValid(transition.node, true)) return;
+    var next = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getSoldierCfgById(t);
+    if (!next || !Array.isArray(next.Data) || this.spIdx >= 2) {
+      // Keep fighting in the current form if an old or edited record points
+      // at an unavailable phase. Do not hide its only active renderer.
+      this.time[r.SpellMax] = Infinity;
+      return;
+    }
     var boss = this, transform = this._transform = { source: source, renderer: transition };
     if (BattleSounds.effect) BattleSounds.effect("boss-transformation", this);
     if (!transformCurrent(this, scope, transform)) return;
@@ -138,8 +145,7 @@ var def_KinghtFallEnemyItem10 = function (t) {
     transition.node.active = true;
     var entry = transition.setAnimation(0, transition.defaultAnimation, false);
     if (!transformCurrent(this, scope, transform)) return;
-    this.cfg = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getSoldierCfgById(t);
-    if (this.cfg.UnitAttack) this.cfg = require("UnitAttackRules").runtimeCfg(this.cfg);
+    this.cfg = next.UnitAttack ? require("UnitAttackRules").runtimeCfg(next) : next;
     this.setLeft(this._visualLeft);
     if (!transformCurrent(this, scope, transform)) return;
     if (!this._unitTestActor && this.cfg.BuildingCross !== undefined) this.rigidBody.active = !!this.cfg.BuildingCross;

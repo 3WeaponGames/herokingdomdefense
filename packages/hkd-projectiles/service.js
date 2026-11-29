@@ -208,9 +208,8 @@ class ProjectilesService {
       const delay=this.timings[who.key];
       if(['hero','enemy','ally'].includes(who.type)){
         data.GameTools=data.GameTools||{version:1};data.GameTools.timings=data.GameTools.timings||{};
-        const key=timingKey(who),timing=object(data.GameTools.timings[key])?Object.assign({},data.GameTools.timings[key]):{};
-        if(delay===undefined){delete timing.attack;if(Object.keys(timing).length)timing.inherit=true;}else{timing.attack=delay;delete timing.inherit;}
-        if(Object.keys(timing).length)data.GameTools.timings[key]=timing;else delete data.GameTools.timings[key];
+        const key=timingKey(who),timing=Records.withAttackTime(data.GameTools.timings[key],delay);
+        if(timing)data.GameTools.timings[key]=timing;else delete data.GameTools.timings[key];
         // Profiles materialize their resolved timing on later Units edits. Keep
         // this explicit edit in that same metadata so it cannot be reverted.
         const profile=who.type==='enemy'&&data.GameTools.unitProfiles&&data.GameTools.unitProfiles.entries&&data.GameTools.unitProfiles.entries[who.id];

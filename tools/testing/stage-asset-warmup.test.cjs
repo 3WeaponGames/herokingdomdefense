@@ -75,6 +75,18 @@ test('custom skill UUIDs, paths and phase groups are mandatory stage resources',
  const level=config.LevelCfg[0],base=Warm.plan(config,level,names),options={names,style:'fighter',skills:{visual:{resource:'custom-spine',resourceKind:'spine',impactResource:'custom-sprite',impactResourceBundle:'effects',impactResourcePath:'impact'},audio:{cast:{clip:'custom-audio'}}}},items=Warm.presentationPlan(config,level,base,catalogs,options);
  assert(items.some(i=>i.uuid&&i.path==='custom-spine'&&i.type==='spine'));assert(items.some(i=>!i.uuid&&i.bundle==='effects'&&i.path==='impact'&&i.type==='frame'));assert(items.some(i=>i.uuid&&i.path==='custom-audio'&&i.type==='audio'));
 });
+test('stage preparation loads only the current planning theme and keeps all battle cues',()=>{
+ const options={names,style:'fighter',audio:output.KinghtFallAudioCF,audioIds:output.KinghtFallAudioId};
+ const Music=require('../../assets/_script/BattleMusic');
+ const cases=[...config.LevelCfg,{prefab:'Map03'}];
+ const planning=Object.entries(options.audioIds).filter(([key])=>/(?:^|_)ready_bgm$/.test(key));
+ for(const level of cases){
+  const items=Warm.presentationPlan(config,level,{enemies:[],allies:[]},catalogs,options);
+  const warmed=id=>items.some(item=>item.type==='audio'&&item.path===options.audio[id].path);
+  for(const [key,id]of planning)assert.equal(warmed(id),key===Music.planning(level),key);
+  for(const key of ['fight_bgm','fight_bgm_2','fight_bgm_3','boss_fight_bgm','final_wave_bgm'])assert(warmed(options.audioIds[key]),key);
+ }
+});
 test('a stage cannot become ready until resources, priming and prepared shadows have completed',async()=>{
  const level=config.LevelCfg[0],pending=[],steps=[],session=new Warm.Session({config,level,names,style:'fighter',load(item,done){pending.push({item,done});},prime(){steps.push('prime');},shadows(){steps.push('shadows');return new Promise(resolve=>{session.finishShadows=resolve;});}});
  const promise=session.run();for(let round=0;round<1000&&!session.finishShadows;round++){for(const p of pending.splice(0)){const kind=p.item.path,asset=kind==='characters/catalog'?{json:catalogs.characters}:kind==='character-parts/catalog'?{json:catalogs.parts}:kind==='projectiles/catalog'?{json:catalogs.projectiles}:{};p.done(null,asset);}await new Promise(resolve=>setImmediate(resolve));}

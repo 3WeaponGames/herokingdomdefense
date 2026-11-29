@@ -13,7 +13,7 @@ function fixture(owned={},style='skirmisher'){
 }
 function method(file,name,globals){const text=source(file),start=text.indexOf('_ctor.prototype.'+name+' = function'),end=text.indexOf('\n  };',start);assert(start>=0&&end>start);const body=text.slice(text.indexOf('function',start),end+4),helpers=file==='KinghtFallSoldierBase'?text.slice(0,text.indexOf('var BattleSounds')):'';return vm.runInNewContext(helpers+'('+body+')',{BattleSounds:{},...globals});}
 function actor(hp=50){return {hp,hpMax:100,node:new Node(),isDead(){return this.hp<=0;},ctrHp:{setHp(){}},cfg:{}};}
-function castle(hp=100){return {buildInfo:{BuildID:1,hp,hpMax:100},buildCfg:{enumValue:1},ctrHp:{setHp(){}},deaths:0,onDead(){this.deaths++;this.isDestroyed=true;}};}
+function castle(hp=100){return {buildInfo:{BuildID:1,hp,hpMax:100},buildCfg:{enumValue:1},ctrHp:{setHp(){}},deaths:0,_applyBuildingDamage:method('KinghtFallBuildBase','_applyBuildingDamage',{}),onDead(){this.deaths++;this.isDestroyed=true;}};}
 function building(id,kind,hp=100){return {ID:id,buildInfo:{BuildID:kind,cfg:{Hp:100},hp,hpMax:100},getIsWork(){return !this.isDestroyed&&this.buildInfo.hp>0;},upHpView(){}};}
 
 test('Royal Crown adds its stronger Epic HP bonus from the base on every buff rebuild',()=>{
@@ -72,7 +72,11 @@ test('a full battle restart discards a prior tower pulse cooldown even when its 
 
 test('Spirit Bell rebuilds replacement delay from the authored timer rather than compounding',()=>{
   const f=fixture({120038:[.07]}),b={buildInfo:{cfg:{Data:[1,90001,10]}},ndPro:{},time:{},initSoldier(){}};
-  const set=method('KinghtFallBuildBarracks','setLevel',{t:{prototype:{setLevel(){}}},r:{Reborn:'Reborn',RebornMax:'RebornMax'},RelicBattle:f.Battle,RelicRuntime:f.Runtime});
+  const game={gameData:f.data};
+  const set=method('KinghtFallBuildBarracks','setLevel',{
+    t:{prototype:{setLevel(){}}},r:{Reborn:'Reborn',RebornMax:'RebornMax'},RelicBattle:f.Battle,RelicRuntime:f.Runtime,
+    Navigation:{invalidate(owner){assert.equal(owner,game);}},$z1KinghtFallUIGame:{default:{instance:{ctrGame:game}}}
+  });
   set.call(b,1);assert(Math.abs(b.time.RebornMax-9.3)<1e-9);set.call(b,1);assert(Math.abs(b.time.RebornMax-9.3)<1e-9);
 });
 
@@ -146,7 +150,7 @@ test('repurposed hero relics no longer change soldier stats or melee haste, whil
   const refresh=method('KinghtFallSoldierBase','initBuffData',globals),speed=method('KinghtFallSoldierBase','getAttSpeed',globals);
   const awareness=require('../../assets/_script/AllyAwareness'),getSightRange=method('KinghtFallSoldierBase','getSightRange',{AllyAwareness:awareness}),getAcquireRange=method('KinghtFallSoldierBase','getAcquireRange',{});
   for(const id of [90001,90002,90003,90004]){
-    const soldier={cfg:{ID:id,Health:100,AttackDamage:10,AttackRange:20,SearchRange:10,AttackType:id===90003?2:1},_refreshLevelStats(){},node:{getComponents:()=>[{},{}]},attSpeed:1,getBuffList:()=>[],getSightRange,getAcquireRange};
+    const soldier={cfg:{ID:id,Health:100,AttackDamage:10,AttackRange:20,SearchRange:10,AttackType:id===90003?2:1},_refreshLevelStats(){},node:{getComponents:()=>[{},{}]},attSpeed:1,getBuffList:()=>[],getSightRange,getAcquireRange,slowMultiplier:()=>1};
     refresh.call(soldier);assert.equal(soldier.hpMax,100);assert.equal(soldier.attack,10);assert.equal(speed.call(soldier),id===90003?1.3:1);
   }
 });
@@ -165,7 +169,8 @@ test('real melee and ranged soldier hit callbacks pass their original life as th
   };
   const soldier={node:new Node(),time:{},hp:100,isDead:()=>false,vec2_1:new Vec2(),vec2_2:new Vec2(),attackRange:30,getAttack:()=>10,setLeft(){}};soldier.node._combatGeneration=1;target.node._combatGeneration=1;game._combatEpoch=1;
   // Exercise the real release fence before checking the original projectile-life credit.
-  const releaseGlobals={...globals,AllyAwareness:require('../../assets/_script/AllyAwareness'),Navigation:{positionOf:node=>node.getPosition()}};
+  const releaseGlobals={...globals,AllyAwareness:require('../../assets/_script/AllyAwareness'),
+    FlightTargeting:require('../../assets/_script/FlightTargeting'),Navigation:{positionOf:node=>node.getPosition()}};
   soldier.releaseAttackTarget=method('KinghtFallSoldierBase','releaseAttackTarget',releaseGlobals);
   const acquire=()=>{soldier._attackIntent={target,targetGeneration:1,ownerGeneration:soldier.node._combatGeneration,game,data:game.gameData,epoch:game._combatEpoch};};acquire();
   method('KinghtFallSoldierBase','doAttack',{...globals,l:{Attack:'Attack'}}).call(soldier);assert.equal(hits[0].owner,soldier);assert.equal(hits[0].damage,10);

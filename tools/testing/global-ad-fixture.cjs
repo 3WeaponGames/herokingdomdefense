@@ -31,6 +31,8 @@ function fixture(kind,options={}){
  }else if(kind==='talent'){
   ui.cfg={...config.TalentLevelCfg.find(x=>x.vedioCount)};proto.onVideoBtnClick=method('KinghtFallUITalentInfo','onVideoBtnClick',scope);trigger=()=>ui.onVideoBtnClick();expected=1;const id=ui.cfg.ID;amount=()=>Number(!!h.player.udata.getTalentLevel(id)?.isLock);
  }else if(kind==='sign'){
+  const calendar=/^function calendarDay\(daily\) \{[\s\S]*?^}/m.exec(read('KinghtFallUISignIn'))[0];
+  scope.calendarDay=vm.runInNewContext('('+calendar+')',scope);
   ui.cfgList=config.SignCfg;ui.ndDayList=config.SignCfg.map((_,i)=>node('day'+i));proto.canClaim=method('KinghtFallUISignIn','canClaim',scope);method('KinghtFallUISignIn','initBtnListener',scope).call(ui);trigger=()=>ui.btnDouble.events.touch();const claim=config.SignCfg[h.player.dailyData.getSignDay()];expected=claim.Item[1]*2;amount=()=>claim.Item[0]===2001?h.player.udata.getGoldNum():h.player.udata.getDiamondNum();
  }else if(kind==='treasure'||kind==='treasure-result'){
   const file=kind==='treasure'?'KinghtFallHomeTreasureCtrl':'KinghtFallUITreasureReward';ui.cfgBox={...Object.values(config.ShopCfg)[0]};ui.labTime={};proto.getReward=method(file,'getReward',scope);proto.showDrawResult=method(file,'showDrawResult',scope);proto.upView=method(file,'upView',scope);scope.$z1UIMgr={UIMgr:singleton({openUI:()=>paint.push('rewards')})};scope.$z1Config={UIID:{UINONE:0}};proto.closeRelicDetails=noop;ui.ndCtr={init:noop,node:{destroyAllChildren:noop,removeAllChildren:noop}};ui.scheduleOnce=noop;ui._rewardGeneration=0;method(file,'initBtnListener',scope).call(ui);trigger=()=>ui.btnVideo.events.touch();expected=1;amount=()=>h.player.udata.data.treasureInfo.length;

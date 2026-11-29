@@ -24,4 +24,14 @@ function levels(base, side, id) {
     return result.length ? result : [1];
 }
 function behavior(unit, id) { return unit && unit.BehaviorTemplate !== undefined ? Number(unit.BehaviorTemplate) : Number(id); }
-module.exports = { BOSS_IDS, BEHAVIOR_TEMPLATES, boss, form, record, reachable, levels, behavior };
+function withAttackTime(record, seconds) {
+    const timing = record && typeof record === 'object' && !Array.isArray(record) ? { ...record } : {};
+    delete timing.inherit;
+    if (seconds === undefined) {
+        delete timing.attack;
+        if (!Object.keys(timing).length) return undefined;
+        timing.inherit = true;
+    } else timing.attack = seconds;
+    return timing;
+}
+module.exports = { BOSS_IDS, BEHAVIOR_TEMPLATES, boss, form, record, reachable, levels, behavior, withAttackTime };

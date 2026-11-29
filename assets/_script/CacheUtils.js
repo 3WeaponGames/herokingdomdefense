@@ -11,6 +11,7 @@ var $z1BasePlatform = require("BasePlatform");
 var $z1PlatformManager = require("PlatformManager");
 var $z1ServerDataMgr = require("ServerDataMgr");
 var $z1Utils = require("Utils");
+var PROGRESS_GENERATION_KEY = "project-cocos.progress-generation";
 var progressGeneration, generationRead = false;
 var previewSaves, previewPrefixes, previewStartsEmpty, previewSlot;
 function temporaryProgress(key) {
@@ -18,7 +19,7 @@ function temporaryProgress(key) {
 }
 function currentProgressGeneration() {
   try {
-    var value = localStorage.getItem("project-cocos.progress-generation");
+    var value = localStorage.getItem(PROGRESS_GENERATION_KEY);
     if (!generationRead) { progressGeneration = value; generationRead = true; }
     return value === progressGeneration;
   } catch (error) { return true; }
@@ -82,7 +83,7 @@ var exp_CacheUtils = function () {
       return nativeFile;
     }
   };
-  _ctor.clearAll = function (t) {
+  _ctor.clearAll = function (t, captureRollback) {
     if (previewSaves || !currentProgressGeneration()) return false;
     try {
       // Clearing a platform account must not clear the F4 slot list or other saves.
@@ -90,19 +91,56 @@ var exp_CacheUtils = function () {
       var platform = $z1PlatformManager.PlatformManager.currentPlatform;
       var native = platform === $z1BasePlatform.Platform.BYTEDANCE ? tt : platform === $z1BasePlatform.Platform.WECHAT ? wx : null;
       var kept = Object.create(null), cleared = Object.create(null), self = this;
-      ["um_od", "igame_openId", "igame_openId2"].concat(t || []).forEach(function (key) {
+      var nativeCleared = false;
+      var file = native && (platform === $z1BasePlatform.Platform.BYTEDANCE ? "ttfile://user/data.json" : wx.env.USER_DATA_PATH + "/data.json");
+      ["um_od", "igame_openId", "igame_openId2", PROGRESS_GENERATION_KEY].concat(t || []).forEach(function (key) {
         var value = self.getData(key);
         if (value !== null && value !== undefined) kept[key] = value;
       });
+      if (typeof captureRollback === "function") {
+        var previousNative = native && native.sffile;
+        var previousStorage = new Map();
+        for (var i = 0; i < localStorage.length; i++) {
+          var key = localStorage.key(i), value = key !== null && localStorage.getItem(key);
+          if (key != null && value != null) previousStorage.set(key, value);
+        }
+        captureRollback(function () {
+          if (!currentProgressGeneration()) return false;
+          var restored = true;
+          if (nativeCleared) {
+            try {
+              var current = native.sffile, next = Object.assign(Object.create(null), current), changed = false;
+              Object.keys(cleared).forEach(function (key) {
+                if (current[key] !== cleared[key]) return;
+                if (previousNative && Object.prototype.hasOwnProperty.call(previousNative, key)) next[key] = previousNative[key];
+                else delete next[key];
+                if (next[key] !== current[key]) changed = true;
+              });
+              if (changed) {
+                native.getFileSystemManager().writeFileSync(file, JSON.stringify(next), "utf8");
+                native.sffile = next;
+              }
+            } catch (error) { restored = false; }
+          }
+          previousStorage.forEach(function (value, key) {
+            try {
+              if (localStorage.getItem(key) !== null) return;
+              localStorage.setItem(key, value);
+              if (localStorage.getItem(key) !== value) restored = false;
+            } catch (error) { restored = false; }
+          });
+          return restored;
+        });
+      }
       if (native) {
         // Tombstones also cover an old local mirror if its clear subsequently
         // fails. An unrelated save must never serialize the removed values again.
         Object.keys(native.sffile || {}).forEach(function (key) { cleared[key] = ""; });
         for (var index = 0; index < localStorage.length; index++) cleared[localStorage.key(index)] = "";
         Object.keys(kept).forEach(function (key) { cleared[key] = kept[key]; });
-        var file = platform === $z1BasePlatform.Platform.BYTEDANCE ? "ttfile://user/data.json" : wx.env.USER_DATA_PATH + "/data.json";
         native.getFileSystemManager().writeFileSync(file, JSON.stringify(cleared), "utf8");
         native.sffile = cleared;
+        nativeCleared = true;
       }
       localStorage.clear();
       Object.keys(kept).forEach(function (key) { localStorage.setItem(key, kept[key]); });

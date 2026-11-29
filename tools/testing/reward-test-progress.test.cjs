@@ -114,6 +114,24 @@ function preview(isNative) {
   return { boot, events };
 }
 
+test('invalid save slot changes and exhausted slot numbers leave stored metadata readable', () => {
+  const data = new Map(), api = require('../../assets/_script/PreviewSaveSlots').create({
+    getItem: key => data.get(key) ?? null,
+    setItem(key, value) { data.set(key, value); },
+    removeItem(key) { data.delete(key); }
+  }, ['game:']);
+  const initial = api.read();
+  api.commit(initial, initial.state);
+  const invalid = api.read(), original = invalid.revision;
+  invalid.state.active = 'missing-id';
+  assert.throws(() => api.commit(invalid, invalid.state), /could not be read/);
+  assert.equal(api.read().revision, original);
+  const exhausted = api.read();
+  exhausted.state.nextNumber = Number.MAX_SAFE_INTEGER;
+  assert.throws(() => api.add(exhausted.state), /No more save slot numbers/);
+  assert.equal(api.read().revision, original);
+});
+
 for (const isNative of [false, true]) {
   test('new saves survive restart and load independently (' + (isNative ? 'native' : 'browser') + ')', () => {
     const { boot, events } = preview(isNative), before = boot();

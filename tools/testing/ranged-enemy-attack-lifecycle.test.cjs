@@ -7,13 +7,14 @@ const fireLizard = authored.SoldierCfg[authored.GameTools.unitProfiles.aliases[9
 const timingKey = `enemy:${fireLizard.ID}:default`;
 
 const families = ['KinghtFallEnemyLong', 'KinghtFallEnemyItem03', 'KinghtFallEnemyItem05', 'KinghtFallEnemyItem08'];
-function fixture(kind = 'KinghtFallEnemyItem03', settings) {
+function fixture(kind = 'KinghtFallEnemyItem03', settings, configured = false) {
   const e = environment(), unit = e.actor(kind, 0, 0);
   e.game.mapSize = { width: 1000, height: 1000 };
   e.game._combatEpoch = 1; e.game.gameStatus = 1;
   e.stubs.KinghtFallModle.KinghtFallSoldierAniEnum.Attack = 'attack';
   e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data = settings ? { GameTools: settings } : {};
   unit.cfg = { ...fireLizard };
+  if (!configured) delete unit.cfg.UnitAttack;
   unit.node._combatGeneration = 1;
   unit.time.Attack = 1;
   unit.bornInfo = { nodeIndex: 0, pathList: [new Node('objective', e.game.ndMain, 300, 0)] };
@@ -26,6 +27,10 @@ function fixture(kind = 'KinghtFallEnemyItem03', settings) {
   unit.onLoad();
   const releases = [];
   unit.doAttack = function () { releases.push(this.time.Attack); };
+  e.stubs.UnitAttackCombat = { releaseEnemy() {
+    assert(configured, 'legacy attack unexpectedly routed to the custom resolver');
+    releases.push(this.time.Attack);
+  } };
   return { e, unit, renderer, releases, overrides: e.load('GameToolsOverrides') };
 }
 
@@ -129,4 +134,16 @@ test('shared melee attacks retain their release sentinel and existing completion
   const f = fixture('KinghtFallEnemyItem02');
   f.unit.doAttackStart(); assert.deepEqual(f.releases, [-1]);
   f.renderer.complete(f.renderer.entry); assert.equal(f.unit.state, 0);
+});
+
+test('authored custom ranged delivery preserves cooldown and track completion on another controller', () => {
+  assert.equal(fireLizard.UnitAttack.delivery, 'ranged');
+  const f = fixture('KinghtFallEnemyItem02', { timings: { [timingKey]: { attack: .4 } } }, true);
+  f.unit.doAttackStart();
+  assert.equal(f.unit.time.Attack, 0);
+  assert.equal(f.overrides.isPending(f.unit), true);
+  f.overrides.tick(.4, true);
+  assert.deepEqual(f.releases, [0]);
+  f.renderer.complete(f.renderer.entry);
+  assert.equal(f.unit.state, 0);
 });

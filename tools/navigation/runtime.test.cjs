@@ -557,7 +557,9 @@ test('Game controller invalidates snapshots per update without accumulating hist
 });
 
 test('Map initialization discards the previous map navigation instance', () => {
-  const e = environment(), ctrl = new (e.load('KinghtFallGameCtrl').default)(), map = new Node('map');
+  const e = environment();
+  e.stubs.KinghtFallDepthView = { DepthView: class { destroy() {} } };
+  const ctrl = new (e.load('KinghtFallGameCtrl').default)(), map = new Node('map');
   for (const name of ['ndBg', 'ndDown', 'ndPath', 'ndTrack', 'ndMain', 'ndUI']) new Node(name, map);
   new Node('ndStar', map.getChildByName('ndPath'), 10, 20);
   Object.assign(ctrl, e.game); ctrl.gameData.initMap = () => {}; e.nav.get(ctrl);

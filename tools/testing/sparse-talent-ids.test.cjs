@@ -20,6 +20,7 @@ test('the actual config getter resolves every authored talent by stable ID, incl
 test('battle data initializes owned sparse talents and skips unknown ownership IDs without repairing progress or granting a different hero style',()=>{
  const f=fixture(),before=JSON.stringify(f.data),scope={...f.scope,$z1KinghtFallModle:{default:{getInstance:()=>({randomArray:(rows,count)=>rows.slice(0,count)})}},$z1KinghtFallConfig:{KinghtFallParameter:{InitGold:0}},i:{MonsterGenerate:'monster'}};
  const init=method('KinghtFallGameCtrlData','initData',scope),owner={levelCfg:{Level:1,HomeLevel1Unlock:[],HomeLevel2Unlock:[],HomeLevel3Unlock:[]},talentAdd:{},treasureAdd:{},treasureAddTime:{},loadMonster(){this.loaded=true;}};
+ owner.createTaskInfo=method('KinghtFallGameCtrlData','createTaskInfo',scope);
  init.call(owner);assert(owner.loaded);for(const kind of [101003,101009,101015])assert.equal(owner.talentAdd[kind][0][0],.05);assert.equal(owner.talentAdd.undefined,undefined);assert.equal(JSON.stringify(f.data),before);
  // The legacy stat mapping remains supported when a configuration has no
  // HeroEquipment override. Its original damage assertions are still meaningful.

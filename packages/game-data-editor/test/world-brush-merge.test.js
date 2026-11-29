@@ -51,6 +51,8 @@ test('malformed groups and cycles are rejected without hangs while a shared nonc
 test('iterative group expansion and source traversal retain order in deeply nested valid recipes',()=>{
  let value=brush('leaf');for(let i=0;i<2000;i++)value={mode:'merged',strokes:[value]};assert.equal(Paint.expandStrokes([value])[0].id,'leaf');assert.deepEqual(Terrain.strokeAssets(value),['field']);
  const map=M.createMap('deep','Deep','forest');map.ground.grass.strokes=[value];assert.deepEqual(M.validateMap(map,assets),[]);const deleted=Assets.cleanMap(map,'field');assert.equal(deleted.stats.strokes,1);assert.deepEqual(deleted.value.ground.grass.strokes,[]);
+ const untouched=Assets.cleanMap(map,'other');assert.equal(untouched.stats.strokes,0);
+ const retained=Paint.expandStrokes(untouched.value.ground.grass.strokes)[0];assert.deepEqual(retained,brush('leaf'));assert.notEqual(retained,Paint.expandStrokes(map.ground.grass.strokes)[0]);
 });
 
 test('explicit asset deletion cleans nested references by leaf and preserves unrelated grouped recipes',()=>{

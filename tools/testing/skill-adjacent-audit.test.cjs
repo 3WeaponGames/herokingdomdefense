@@ -1,9 +1,12 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {createRequire}=require('node:module');
 const Runtime=require('../../assets/_script/RelicRuntime'),Eligibility=require('../../assets/_script/RelicEligibility');
 const root=path.resolve(__dirname,'../..');
 function moduleValue(name,deps={},globals={}){
- const m={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script',name+'.js'),'utf8'),{module:m,exports:m.exports,require:id=>deps[id]||require(id),cc:{isValid:value=>!!value&&!value.destroyed},Math,Number,Set,...globals},{filename:name+'.js'});return m.exports;
+ const filename=path.join(root,'assets/_script',name+'.js'),load=createRequire(filename),m={exports:{}};
+ vm.runInNewContext(fs.readFileSync(filename,'utf8'),{module:m,exports:m.exports,require:id=>deps[id]||load(id),cc:{isValid:value=>!!value&&!value.destroyed},Math,Number,Set,...globals},{filename});
+ return m.exports;
 }
 const Tower=moduleValue('TowerCombat'),Battle=moduleValue('RelicBattle',{RelicRuntime:Runtime,TowerCombat:Tower});
 function actor(){return {hp:50,hpMax:100,node:{_combatGeneration:1,activeInHierarchy:true,parent:null,getPosition(){return{x:0,y:0};}},isDead(){return this.hp<=0;},ctrHp:{setHp(){}}};}
@@ -85,7 +88,7 @@ test('healing feedback stays in the original actor lifetime while preserving com
   const a=actor();let views=0;sounds=0;a.ctrHp.setHp=()=>change(a);a.upHpView=()=>views++;assert.equal(Heal.heal(a,.05),5,name);assert.equal(a.hp,55,name);assert.equal(views,0,name);assert.equal(sounds,0,name);
   const b=actor();sounds=0;b.upHpView=()=>change(b);assert.equal(Heal.heal(b,.05),5,name);assert.equal(b.hp,55,name);assert.equal(sounds,0,name+' after view');
  }
- for(const a of [actor(),{hp:95,hpMax:100}]){let views=0;sounds=0;a.upHpView=()=>views++;assert.equal(Heal.heal(a,.05),5);assert.equal(views,1);assert.equal(sounds,1);}
+ for(const a of [actor(),{hp:95,hpMax:100}]){let views=0;sounds=0;a.upHpView=()=>views++;assert.equal(Heal.heal(a,.05),5);assert.equal(views,1);assert.equal(sounds,0);}
 });
 
 test('healing feedback stops after its battle retires even when actor node identity is unchanged',()=>{

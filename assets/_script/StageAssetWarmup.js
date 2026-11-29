@@ -95,7 +95,7 @@ function plan(config, level, names, endless) {
 function presentationPlan(config, level, base, catalogs, options, loadedAssets) {
   var out = collector(), add = out.add, profiles = catalogs.characters, parts = {}, selected = [], projectiles = catalogs.projectiles;
   var stageProfiles=require("./EnemyStageProfiles"),stageUnits=stageProfiles.records(level,config.SoldierCfg||{},config.GameTools),enemyIds={};
-  function includeEnemy(id){if(enemyIds[id])return;enemyIds[id]=true;var unit=stageUnits[id];if(!unit)return;stageProfiles.referenceIds(unit,config.GameTools).forEach(function(id){enemyIds[id]=true;});if((unit.BehaviorTemplate||unit.ID)===90010||(unit.BehaviorTemplate||unit.ID)===90011)includeEnemy(unit.Data[2]);}
+  function includeEnemy(id){if(enemyIds[id])return;enemyIds[id]=true;var unit=stageUnits[id];if(!unit)return;stageProfiles.referenceIds(unit,config.GameTools).forEach(function(id){enemyIds[id]=true;});var behavior=unit.BehaviorTemplate||unit.ID;if((behavior===90010||behavior===90011)&&Array.isArray(unit.Data)&&unit.Data[0]==1)includeEnemy(unit.Data[2]);}
   base.enemies.forEach(includeEnemy);
   (catalogs.parts.parts || []).forEach(function (part) { parts[part.id] = part; });
   Object.keys(profiles.assignments || {}).forEach(function (key) {
@@ -148,7 +148,14 @@ function presentationPlan(config, level, base, catalogs, options, loadedAssets) 
   resources(options.skills);
   Object.keys(options.effects || {}).forEach(function (key) { add(options.names.Audio, options.effects[key].path, "audio"); });
   Object.keys(options.prefabs || {}).forEach(function (key) { if (/^Effect/.test(key) && key !== "EffectSoldier9Buff") add(options.names.Effect, options.prefabs[key], "prefab"); });
-  Object.keys(options.audio || {}).forEach(function (key) { var entry = options.audio[key]; if (entry.path && entry.bundle) add(entry.bundle, entry.path, "audio"); });
+  var audioIds = options.audioIds || {}, planningCue = require("./BattleMusic").planning(level);
+  var unusedPlanning = new Set(Object.keys(audioIds).filter(function (cue) {
+    return cue !== planningCue && /(?:^|_)ready_bgm$/.test(cue);
+  }).map(function (cue) { return audioIds[cue]; }));
+  Object.keys(options.audio || {}).forEach(function (key) {
+    var entry = options.audio[key];
+    if (!unusedPlanning.has(key) && entry.path && entry.bundle) add(entry.bundle, entry.path, "audio");
+  });
   var voices={90001:"royal-knight",90002:"heavy-infantry",90003:"crossbowman",90004:"cavalry"};
   base.allies.forEach(function(id){var name=voices[id];if(!name)return;var path="voices/units/"+name+"/"+name;[1,2,3].forEach(function(tier){[1,2].forEach(function(variant){add(options.names.Audio,path+"-level-"+tier+"-variant-"+variant,"audio");});});["rally","follow"].forEach(function(kind){[1,2,3].forEach(function(variant){add(options.names.Audio,path+"-"+kind+"-variant-"+variant,"audio");});});if(level.EnvironmentBiome)["build","rally","follow"].forEach(function(kind){add(options.names.Audio,path+"-biome-"+level.EnvironmentBiome+"-"+kind,"audio");});});
   return out.items;
@@ -221,7 +228,7 @@ function create(view, config, level) {
     if(type==='prefab'){if(asset.compileCreateFunction)asset.compileCreateFunction();if(asset.data&&asset.data.getComponentsInChildren)asset.data.getComponentsInChildren(sp.Skeleton).forEach(function(r){if(r.skeletonData&&r.skeletonData.getRuntimeData)r.skeletonData.getRuntimeData();});}
     else if(type==='spine'&&asset.getRuntimeData)asset.getRuntimeData();
   }
-  var session = new Session({config:config,level:level,names:Config.KinghtFallBundelName,endless:view._endless,style:style,skills:require("HeroSkillSettings").effective(style,config),skillClips:require("HeroSkillVFXCatalog").clips,effects:require("BattleSoundCatalog").effects,prefabs:Config.KinghtFallPrefabName,audio:Config.KinghtFallAudioCF,
+  var session = new Session({config:config,level:level,names:Config.KinghtFallBundelName,endless:view._endless,style:style,skills:require("HeroSkillSettings").effective(style,config),skillClips:require("HeroSkillVFXCatalog").clips,effects:require("BattleSoundCatalog").effects,prefabs:Config.KinghtFallPrefabName,audio:Config.KinghtFallAudioCF,audioIds:Config.KinghtFallAudioId,
     current:function () { return !view.isclose && cc.isValid(view.node,true); },
     beforePrepare:function () { return loading.waitForArtwork().then(function () { return loading.waitForDraw(); }); },
     yieldProgress:function () { return loading.yieldProgress(); },

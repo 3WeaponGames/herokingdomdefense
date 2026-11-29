@@ -59,6 +59,21 @@ test('world transactions: an external edit while writing the staged replacement 
  assert.equal(f.service.recoveries().length,0);
 });
 
+test('world transactions roll back if a read dependency changes during publication',t=>{
+ const f=fixture(t),file='assets/generated/ground.png',source='authoring/map.json';
+ const target=f.write(file,'old bake'),dependency=f.write(source,'source layout');
+ const originals={[file]:fingerprint(target),[source]:fingerprint(dependency)},rename=fs.renameSync;
+ t.mock.method(fs,'renameSync',function (from,to){
+  const result=rename.call(this,from,to);
+  if(to===target&&String(from).startsWith(target+'.hkd-save-'))fs.writeFileSync(dependency,'concurrent layout');
+  return result;
+ });
+ assert.throws(()=>f.service.commit([{file,bytes:Buffer.from('new bake')}],originals),/Concurrent change in authoring\/map.json/);
+ assert.equal(fs.readFileSync(target,'utf8'),'old bake');
+ assert.equal(fs.readFileSync(dependency,'utf8'),'concurrent layout');
+ assert.equal(f.service.recoveries().length,0);
+});
+
 test('world transactions: a concurrent recreation during rollback is retained and requires explicit recovery',t=>{
  const f=fixture(t),image='authoring/image.png',output='assets/generated/ground.png',a=f.write(image,'original'),b=f.write(output,'before'),originals={[image]:fingerprint(a),[output]:fingerprint(b)},move=fs.renameSync;
  fs.renameSync=function(from,to){if(to===b){fs.writeFileSync(a,'concurrent recreation');throw Error('runtime update failed');}return move.apply(this,arguments);};

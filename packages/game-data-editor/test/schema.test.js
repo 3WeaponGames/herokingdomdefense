@@ -7,7 +7,9 @@ const original={};
 original.catalog={data:JSON.parse(fs.readFileSync(path.join(root,'assets/resources/localization/catalog.json'),'utf8'))};
 original.overrides={data:Schema.clone(original.A.data.GameTools||{version:1,timings:{},parameters:{},perks:{}})};
 const legacyOriginal=Schema.clone(original);
-for(const key of ['A'])for(const stage of legacyOriginal[key].data.LevelCfg)for(const wave of stage.WaveCfg)delete wave.SpawnTimeline;
+for(const key of ['A'])for(const stage of legacyOriginal[key].data.LevelCfg)for(const wave of stage.WaveCfg){
+    if(wave.RefreshSoldierKind.some(Boolean))delete wave.SpawnTimeline;
+}
 const baseline=Schema.validate(original),legacyBaseline=Schema.validate(legacyOriginal),fingerprint=i=>i.doc+':'+JSON.stringify(i.path)+':'+i.message,known=new Set(baseline.concat(legacyBaseline).map(fingerprint));
 const fixture=()=>Schema.clone(original);
 const legacyFixture=()=>Schema.clone(legacyOriginal);
@@ -16,6 +18,17 @@ let passed=0;function test(name,fn){fn();passed++;console.log('✓ '+name);}
 test('validation leaves every source field unchanged',()=>{const before=JSON.stringify(original);Schema.validate(original);assert.strictEqual(JSON.stringify(original),before);});
 test('all campaign spawn strings round trip including waits without normalization',()=>{let waits=0;['A'].forEach(variant=>original[variant].data.LevelCfg.forEach(stage=>stage.WaveCfg.forEach(wave=>wave.RefreshSoldierKind.forEach(text=>{const row=Schema.parseSpawn(text);assert.strictEqual(Schema.encodeSpawn(row),text);waits+=row.groups.filter(g=>g.unit===-1).length;}))));assert(waits>0);});
 test('converted schedules validate cleanly while legacy diagnostics still identify original duplicate lanes',()=>{assert.deepStrictEqual(baseline,[]);assert(legacyBaseline.length>0);assert(legacyBaseline.every(i=>i.message.indexOf('Duplicate spawn lane')===0));});
+test('implemented controllers can use a valid custom delivery but still reject an unsupported controller or delivery',()=>{
+    const d=fixture(),units=d.A.data.SoldierCfg,unit=units[91034];
+    unit.UnitAttack={delivery:'melee',pattern:'single'};
+    unit.AttackType=1;
+    assert(!introduced(d).some(i=>i.path[1]==='91034'));
+    unit.BehaviorTemplate=999999;
+    assert(introduced(d).some(i=>i.path.join('/')==='SoldierCfg/91034/BehaviorTemplate'));
+    unit.BehaviorTemplate=90006;
+    unit.UnitAttack.pattern='invalid';
+    assert(introduced(d).some(i=>i.path.join('/')==='SoldierCfg/91034/BehaviorTemplate'));
+});
 test('changing one legacy wave count remains valid',()=>{const d=legacyFixture();d.A.data.LevelCfg[0].WaveCfg[0].RefreshSoldierKind[0]='1#90001,10';assert.deepStrictEqual(introduced(d),[]);});
 test('a legacy wait consumes spawn ticks and may precede a real unit',()=>{const d=legacyFixture();d.A.data.LevelCfg[0].WaveCfg[0].RefreshSoldierKind[0]='1#-1,10;90001,5';assert.deepStrictEqual(introduced(d),[]);});
 test('duplicate legacy lanes cannot be introduced silently',()=>{const d=legacyFixture();d.A.data.LevelCfg[0].WaveCfg[0].RefreshSoldierKind.push('1#90002,1');assert(introduced(d).some(i=>/Duplicate spawn lane/.test(i.message)));});

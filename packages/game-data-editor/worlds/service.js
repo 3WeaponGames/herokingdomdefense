@@ -242,7 +242,7 @@ class Service{
   doc.data=previous;this.version+=history.length;this.persist();
  }
  history(request,redo){this.expect(request.version);const from=redo?this.redo:this.undo,to=redo?this.undo:this.redo;let at=from.length-1;while(at>=0&&from[at].key!==request.key)at--;if(at<0)return this.snapshot(request.key);const change=from.splice(at,1)[0];const doc=this.doc(request.key),value=clone(doc.data);History.apply(value,change.edits,redo);doc.data=value;to.push(change);this.version++;this.persist();return this.snapshot(request.key);}
- refresh(request){this.expect(request.version);L.invalidateScripts(this.root);require('../lib/unit-assets').invalidate();this._previewConfigs=null;const removed=new Set();for(const key of Object.keys(this.docs))if(equal(this.docs[key].data,this.docs[key].original)){delete this.docs[key];removed.add(key);}this.undo=this.undo.filter(e=>!removed.has(e.key));this.redo=this.redo.filter(e=>!removed.has(e.key));this.indexData=null;this.palette=null;this.sources={};this.version++;const maps=this.availableMaps(),key=request.key.startsWith('map:')&&!this.docs[request.key]&&!maps.some(m=>'map:'+m.id===request.key)?'map:'+maps[0].id:request.key;return this.snapshot(key);}
+ refresh(request){this.expect(request.version);L.invalidateScripts(this.root);require('../lib/unit-assets').invalidate();this._previewConfig=null;const removed=new Set();for(const key of Object.keys(this.docs))if(equal(this.docs[key].data,this.docs[key].original)){delete this.docs[key];removed.add(key);}this.undo=this.undo.filter(e=>!removed.has(e.key));this.redo=this.redo.filter(e=>!removed.has(e.key));this.indexData=null;this.palette=null;this.sources={};this.version++;const maps=this.availableMaps(),key=request.key.startsWith('map:')&&!this.docs[request.key]&&!maps.some(m=>'map:'+m.id===request.key)?'map:'+maps[0].id:request.key;return this.snapshot(key);}
  discard(request){this.expect(request.version);const doc=this.doc(request.key);if(doc.original===null){const references=Object.values(this.docs).filter(d=>d.key.startsWith('stage:')&&d.data.mapId===doc.data.id).map(d=>d.key.slice(6));if(references.length)throw Error('This new map is used by stage drafts '+references.join(', ')+'. Choose another map for those stages before discarding it.');delete this.docs[doc.key];this.index().maps=this.index().maps.filter(m=>m.id!==doc.data.id);this.undo=this.undo.filter(x=>x.key!==doc.key);this.redo=this.redo.filter(x=>x.key!==doc.key);this.version++;this.persist();return this.snapshot('map:'+this.availableMaps()[0].id);}doc.data=clone(doc.original);this.undo=this.undo.filter(x=>x.key!==doc.key);this.redo=this.redo.filter(x=>x.key!==doc.key);this.version++;this.persist();return this.snapshot(doc.key);}
  create(request){this.expect(request.version);const mapId=id('map'),data=request.copy?clone(this.loadMap(request.copy).data):M.createMap(mapId,request.name,request.biome);data.id=mapId;data.blockerMask=clone(M.mapBlockerRegions(data));if(request.copy){delete data.legacy;delete data.archived;if(request.biome)data.biome=request.biome;}data.name=request.name||'New map';data.images=this.images;this.docs['map:'+mapId]={key:'map:'+mapId,file:'authoring/worlds/maps/'+mapId+'.json',original:null,data,revision:null};if(!this.index().maps.some(m=>m.id===mapId))this.index().maps.push({id:mapId,name:data.name,biome:data.biome,images:{}});this.version++;this.persist();return this.snapshot('map:'+mapId);}
  affected(mapId){return L.read(this.root,campaignFile).LevelCfg.filter(stage=>(stage.EnvironmentMapId||stage.prefab)===mapId).map(stage=>'A-'+stage.Level);}
@@ -459,12 +459,15 @@ class Service{
   const journalFile=path.join(folder,'journal.json'),applied=[];
   atomicWrite(journalFile,bytes(journal));
   try{
+   const revisions=new Map(Object.entries(originals));
    for(const [index,write] of changed.entries()){
     const target=safe(this.root,write.file),entry=journal.files[index],verify=()=>check(entry.file,entry.before);
     if(write.bytes===null){verify();fs.unlinkSync(target);}
     else atomicWrite(target,write.bytes,verify,'save');
     applied.push(entry);
+    revisions.set(entry.file,entry.after);
    }
+   for(const [file,revision] of revisions)check(file,revision);
    journal.status='committed';
    atomicWrite(journalFile,bytes(journal));
    return {saved:true,files:changed.map(write=>write.file),backup:folder};

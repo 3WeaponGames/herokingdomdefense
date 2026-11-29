@@ -26,7 +26,21 @@ test('explicit assignment save preserves unknown fields and all balance/timing d
   draft.assignments['ally:90003']={flight:catalog.assets.find(a=>a.sourcePart).id,launch:'toon:flash-5',impact:'toon:hit-14',size:66};f.service.change({version:f.service.version,data:draft});assert.deepEqual(fs.readFileSync(f.file),before);
   const saved=f.service.save({version:f.service.version});assert.equal(saved.result.saved,true);assert.equal(f.service.data.future.retain,true);assert.deepEqual(fs.readFileSync(path.join(f.dir,'assets/KinghtFallConfig/GameJsonCfg.json')),config);assert(saved.result.transaction&&!saved.result.transaction.startsWith(f.dir));
 });
-test('revision and invalid-assignment guards retain drafts without overwriting external edits',t=>{const f=fixture(t),draft=f.service.snapshot().data;draft.assignments.hero={flight:'missing'};assert.throws(()=>f.service.change({version:f.service.version,data:draft}),/Missing projectile/);draft.assignments.hero={flight:catalog.assets[0].id};f.service.change({version:f.service.version,data:draft});fs.appendFileSync(f.file,'\n');assert.throws(()=>f.service.save({version:f.service.version}),/outside this draft/);assert.equal(f.service.snapshot().dirty,true);assert.throws(()=>f.service.change({version:f.service.version-1,data:draft}),/Another panel/);});
+test('overlapping revisions and invalid assignments retain the draft and the published assignment',t=>{
+ const f=fixture(t),draft=f.service.snapshot().data;
+ draft.assignments.hero={flight:'missing'};
+ assert.throws(()=>f.service.change({version:f.service.version,data:draft}),/Missing projectile/);
+ draft.assignments.hero={flight:catalog.assets[0].id};
+ f.service.change({version:f.service.version,data:draft});
+ const published=JSON.parse(fs.readFileSync(f.file));
+ published.assignments.hero={...published.assignments.hero,size:77};
+ const external=JSON.stringify(published);
+ fs.writeFileSync(f.file,external);
+ assert.throws(()=>f.service.save({version:f.service.version}),/outside this draft/);
+ assert.equal(fs.readFileSync(f.file,'utf8'),external);
+ assert.equal(f.service.snapshot().dirty,true);
+ assert.throws(()=>f.service.change({version:f.service.version-1,data:draft}),/Another panel/);
+});
 test('Reload adopts external clean changes, retains shared drafts and previews every authored Arrow tier',t=>{const f=fixture(t),data=JSON.parse(fs.readFileSync(f.file,'utf8'));data.future='external';fs.writeFileSync(f.file,JSON.stringify(data));assert.equal(f.service.load().data.future,'external');const draft=f.service.snapshot().data;draft.assignments.hero={flight:catalog.assets[0].id};f.service.change({version:f.service.version,data:draft});assert.equal(f.service.load().dirty,true);const expected=f.service.config().EquipCfg.find(e=>e.id===3).levelInfo.length;assert.equal(f.service.units().find(u=>u.key==='hero').previewTiers.length,expected);});
 test('Cannon/Sniper level speeds are shared with Buildings, stay drafts until Save, and preserve every unrelated setting',t=>{
  const f=fixture(t),snapshot=f.service.snapshot(),typed=snapshot.units.filter(u=>u.speedEditable);assert.equal(typed.length,8);assert.deepEqual(typed.map(u=>u.key),[4,5,6,7,8,9,11,12].map(i=>'tower:2:'+i));
@@ -38,7 +52,11 @@ test('Cannon/Sniper level speeds are shared with Buildings, stay drafts until Sa
 });
 test('cross-tool config conflicts retain speed and artwork drafts without partially publishing either file',t=>{
  const f=fixture(t),snapshot=f.service.snapshot(),speeds=structuredClone(snapshot.speeds);speeds['tower:2:4']=600;snapshot.data.assignments['tower:2:4']={flight:catalog.assets[0].id};
- f.service.change({version:f.service.version,data:snapshot.data,speeds});const original=fs.readFileSync(f.file),configFile=path.join(f.dir,'assets/KinghtFallConfig/GameJsonCfg.json');fs.appendFileSync(configFile,'\n');const external=fs.readFileSync(configFile);
+ f.service.change({version:f.service.version,data:snapshot.data,speeds});const original=fs.readFileSync(f.file),configFile=path.join(f.dir,'assets/KinghtFallConfig/GameJsonCfg.json');
+ const config=JSON.parse(fs.readFileSync(configFile));
+ config.BuildEnum[2].levelList[3].Tower.projectileSpeed=725;
+ const external=Buffer.from(JSON.stringify(config));
+ fs.writeFileSync(configFile,external);
  assert.throws(()=>f.service.save({version:f.service.version}),/outside this draft/);assert.deepEqual(fs.readFileSync(f.file),original);assert.deepEqual(fs.readFileSync(configFile),external);assert(f.service.snapshot().dirty);
 });
 test('missing saved speeds retain scripted defaults without normalization and malformed speed edits are rejected',t=>{

@@ -18,18 +18,25 @@ function clear(storage, before, prefixes, generation) {
   if (JSON.stringify(snapshot(storage)) !== JSON.stringify(before)) throw Error("The save changed. Close other game tabs, then reopen this reset page.");
   var removed = before.filter(function (row) { return isProgress(row[0], prefixes); });
   if (!removed.length) return 0;
+  var attempted = [];
   try {
     // Old browser tabs must not restore their in-memory save after this reset.
     storage.setItem(EPOCH_KEY, generation);
     if (storage.getItem(EPOCH_KEY) !== generation) throw Error("Cannot protect the new save from an older game tab.");
     removed.forEach(function (row) {
+      if (storage.getItem(EPOCH_KEY) !== generation || storage.getItem(row[0]) !== row[1]) throw Error("The save changed during reset.");
+      attempted.push(row);
       storage.removeItem(row[0]);
       if (storage.getItem(row[0]) !== null) throw Error("A saved record could not be removed.");
     });
     return removed.length;
   } catch (error) {
     // Retain the generation fence even on rollback. Old tabs must reload.
-    removed.forEach(function (row) { storage.setItem(row[0], row[1]); });
+    attempted.forEach(function (row) {
+      try {
+        if (storage.getItem(EPOCH_KEY) === generation && storage.getItem(row[0]) === null) storage.setItem(row[0], row[1]);
+      } catch (issue) { console.error("Could not restore a cleared save record", issue); }
+    });
     throw error;
   }
 }

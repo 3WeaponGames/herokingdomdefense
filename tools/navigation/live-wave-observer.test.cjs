@@ -34,7 +34,7 @@ function resources(h) {
   h.e.stubs.KinghtFallConfig.KinghtFallBundelName.Enemy = 'enemies';
   cc.Prefab = function Prefab() {};
   cc.js = { getClassName: type => 'cc.' + type.name };
-  cc.assetManager = { getBundle: () => ({ load(name, type, done) { requests.push({ name, done }); } }) };
+  cc.assetManager = { getBundle: () => ({ load(name, type, progress, done) { requests.push({ name, done }); } }) };
   Object.assign(modules, {
     BasePlatform: {}, PlatformManager: {}, PoolMgr: {},
     LogMgr: { LogMgr: { getInstance: () => ({ error() {} }) } },

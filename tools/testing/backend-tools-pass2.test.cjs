@@ -114,7 +114,7 @@ test('malformed diagnostic URLs return 400 while the following asset request rem
 
 test('recovery conflicts preserve concurrent bytes and leave a retryable journal, including partial recovery',t=>{
   const api=require('../../packages/game-data-editor/lib/store'),dir=temp(t);for(const name of Object.values(api.files))write(dir,name,'{"value":1}');
-  const names=[api.files.A,api.files.B],id='interrupted',folder='local/game-data-editor/backups/'+id;
+  const names=[api.files.A,api.files.catalog],id='interrupted',folder='local/game-data-editor/backups/'+id;
   for(const name of names){write(dir,name,'{"value":2}');write(dir,folder+'/'+name,'{"value":1}');}
   const journalFile=write(dir,folder+'/transaction.json',JSON.stringify({status:'prepared',files:names.map(name=>({path:name,before:api.hash('{"value":1}'),after:api.hash('{"value":2}')}))}));
   let race=true;const wrapped=Object.assign({},fs,{writeFileSync(file,...args){fs.writeFileSync(file,...args);if(race&&String(file).startsWith(path.join(dir,names[1])+'.game-tools-recover-')){race=false;fs.writeFileSync(path.join(dir,names[1]),'{"value":3}');}}});

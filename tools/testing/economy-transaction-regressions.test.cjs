@@ -165,12 +165,14 @@ function taskScreen(h, restoring = false) {
   const source = fs.readFileSync(path.join(root, 'assets/_script/KinghtFallGameCtrl.js'), 'utf8');
   const checkpointTasks = /^function checkpointTasks\([^)]*\) \{[\s\S]*?^}/m.exec(source)[0];
   ctx.checkpointTasks = vm.runInNewContext('(' + checkpointTasks + ')');
-  const data = { levelCfg: config.LevelCfg[1], round: 1, coin: 10, buffList: [], businessAdd: {}, getBulidList: () => [], taskInfo: { index: 0, list: [1], stage: 1, reward: [{ id: 2001, num: 50 }] } };
+  const data = { levelCfg: config.LevelCfg[1], round: 1, coin: 10, buffList: [], businessAdd: {}, getBulidList: () => [], taskInfo: { index: 0, list: [1], stage: 1, reward: [{ id: 2001, num: 50 }] },
+    hasActiveTask: method('KinghtFallGameCtrlData', 'hasActiveTask', ctx), structureTaskReady: () => false };
   if (restoring && savedTask) Object.assign(data.taskInfo, clone(savedTask));
   const ctrl = { gameData: data };
   ctrl.getCheckpoint = method('KinghtFallGameCtrl', 'getCheckpoint', ctx);
   ctrl.saveGame = method('KinghtFallGameCtrl', 'saveGame', ctx);
-  return { screen: ui({ ctrGame: ctrl, ndTask: node() }), claim: method('KinghtFallUIGame', 'getTask', ctx) };
+  const getTask = method('KinghtFallUIGame', 'getTask', ctx);
+  return { screen: ui({ ctrGame: ctrl, ndTask: node() }), claim() { return getTask.call(this, true); } };
 }
 test('permanent game mission reward and checkpoint recover together, including startup preload', () => {
   function fresh() { const h = prepare(), t = taskScreen(h); h.player.gameData.setCheckpoint(t.screen.ctrGame.getCheckpoint()); h.state.writes = 0; return { h, t }; }

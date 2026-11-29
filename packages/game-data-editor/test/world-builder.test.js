@@ -24,6 +24,7 @@ async function fixtureBake({map}){const assets={};for(const layer of map.layers)
 function fixture({legacyLink=false}={}){const directory=temp('hkd-world-project-'),artifacts=temp('hkd-world-artifacts-'),files=['assets/KinghtFallConfig/GameJsonCfg.json','assets/resources/localization/catalog.json','authoring/worlds/library/manifest.json'].concat(fixtureStagePrefabs());for(const file of files){fs.mkdirSync(path.dirname(path.join(directory,file)),{recursive:true});fs.copyFileSync(path.join(root,file),path.join(directory,file));}fs.mkdirSync(path.join(directory,'assets/_script'),{recursive:true});for(const name of fs.readdirSync(path.join(root,'assets/_script')).filter(n=>n.endsWith('.meta')))fs.copyFileSync(path.join(root,'assets/_script',name),path.join(directory,'assets/_script',name));copyFixtureImageMetadata(directory);
  if(legacyLink){
   const configFile=L.configFile('A'),config=L.read(directory,configFile),layoutFile='authoring/worlds/stages/A-17.json',layout=L.read(directory,layoutFile);
+  delete config.GameTools.campaignStageLimit;
   config.LevelCfg.find(stage=>stage.Level===17).EnvironmentMapId='Map01';
   layout.mapId='Map01';layout.config.EnvironmentMapId='Map01';
   fs.writeFileSync(path.join(directory,configFile),JSON.stringify(config));

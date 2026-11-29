@@ -85,8 +85,8 @@ var exp_ResourceMgr = function () {
         settled = true;
         active = false;
         clearTimeout(timer);
+        if (isCurrent && !isCurrent()) { cancel(); return; }
         if (error || !asset) {
-          if (isCurrent && !isCurrent()) { cancel(); return; }
           error = error || new Error("Asset request returned no asset: " + name);
           var detail = error.stack || error.message || String(error);
           if (retryOnce) {
@@ -114,6 +114,7 @@ var exp_ResourceMgr = function () {
     return { retry: retry, cancel: cancel };
   };
   t.prototype.loadBundle = function (t, e, onError, isCurrent, options) {
+    if (isCurrent && !isCurrent()) return;
     var n = cc.assetManager.getBundle(t);
     if (null == n) {
       return this.loadWithRecovery(t, function (done) { cc.assetManager.loadBundle(t, done); }, e, onError, isCurrent, options);
@@ -313,6 +314,7 @@ var exp_ResourceMgr = function () {
     if (e) this.loadRes(e.bundle, e.path, cc.SpriteFrame, e.callback, e.autoRelese, e.cacheTme, e.saveKey, options || {});
   };
   t.prototype.loadRemoteSpriteFrame = function (t, e, n, a, options) {
+    if (options && options.isCurrent && !options.isCurrent()) return;
     undefined === n && (n = false);
     undefined === a && (a = 10);
     var r = $z1TimeUtils.TimeUtils.GetTimeBySecond();
@@ -352,6 +354,7 @@ var exp_ResourceMgr = function () {
     // Optional trailing options preserve all existing positional callers.
     var onError = options && typeof options === "object" && options.onError;
     var isCurrent = options && options.isCurrent;
+    if (isCurrent && !isCurrent()) return;
     var n = e.bundle;
     var i = e.path;
     var s = e.type;

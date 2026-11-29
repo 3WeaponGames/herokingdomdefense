@@ -9,6 +9,7 @@ function fixture(){
   {id:'A-2',variant:'A',level:2,mapId:'Map02',prefab:'Generated/Stages/A-2',name:'Silent Forest',waves:12},
   {id:'A-3',variant:'A',level:3,mapId:'Map03',prefab:'Map03',name:'Arid Desert',waves:14}
  ]};
+ service.indexData.documents={A:{LevelCfg:service.indexData.stages.map(stage=>({Level:stage.level}))}};
  return{root,artifacts,service};
 }
 function saved(root,id,value){const file=path.join(root,'authoring/worlds/stages',id+'.json');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));}

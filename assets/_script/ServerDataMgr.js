@@ -144,9 +144,11 @@ var g = function () {
       if (request.timer !== null) clearTimeout(request.timer);
       if (e._clearRequest === request) { e._clearRequest = null; e._flushCloudReset = null; }
       if (!success && request.started) {
+        if (request.rollback && request.rollback() === false) error = error || new Error("Local progress could not be fully restored.");
         e.isPause = false;
         $z1EventMgr.EventMgr.getInstance().emit("CLEARDATA", false);
       }
+      request.rollback = null;
       t && t(success, error);
     }
     var n = function () {
@@ -163,11 +165,12 @@ var g = function () {
         e._flushCloudReset = null;
         if (request.timer !== null) { clearTimeout(request.timer); request.timer = null; }
         try {
-          if ($z1CacheUtils.CacheUtils.clearAll() === false) {
+          if ($z1CacheUtils.CacheUtils.clearAll(undefined, function (rollback) { request.rollback = rollback; }) === false) {
             finish(false, new Error("Local saved data could not be cleared.")); return;
           }
-          if (e.curServer) {
-            e.curServer.clearAllData(function (success) { finish(!!success); });
+          var server = e.curServer;
+          if (server && (typeof server.getNeedSaveServer !== "function" || server.getNeedSaveServer())) {
+            server.clearAllData(function (success) { finish(!!success); });
           } else if ($z1PlatformManager.PlatformManager.currentPlatform == $z1BasePlatform.Platform.WECHAT) {
             wx.restartMiniProgram({ success: function () { finish(true); }, fail: function (error) { finish(false, error); } });
           } else if ($z1PlatformManager.PlatformManager.currentPlatform == $z1BasePlatform.Platform.BYTEDANCE) {

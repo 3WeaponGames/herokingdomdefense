@@ -49,19 +49,42 @@ function isLegacyBoss(id, config, level, seen, actorCfg) {
     !unit && profiles.aliases && isLegacyBoss(profiles.aliases[id], config, level, seen));
 }
 
+function validLocalId(id, units) {
+  var number = Number(id);
+  return Number.isSafeInteger(number) && String(number) === id && number >= 1000000000 &&
+    number <= Number.MAX_SAFE_INTEGER - 2 && (number - 1000000000) % 3 === 0 &&
+    !units[number] && !units[number + 1] && !units[number + 2];
+}
+function linkedForms(source, units) {
+  var forms = [], base = source;
+  while (forms.length < 2 && Array.isArray(base.Data) && base.Data[0] == 1) {
+    var next = units[base.Data[2]];
+    if (!next || next === source || forms.indexOf(next) >= 0) return null;
+    forms.push(next);
+    base = next;
+  }
+  return Array.isArray(base.Data) && base.Data[0] != 1 ? forms : null;
+}
 function validate(stage, units) {
   var table=stage&&stage.EnemyProfiles,issues=[];if(table===undefined)return issues;
   if(!table||typeof table!=='object'||Array.isArray(table))return ['Stage enemy profiles must be a table.'];
-  Object.keys(table).forEach(function(id){var item=table[id],number=Number(id);if(!Number.isSafeInteger(number)||number<1000000000||(number-1000000000)%3!==0||units[number]){issues.push('Custom stage profile IDs must use their own stage namespace.');return;}
+  Object.keys(table).forEach(function(id){var item=table[id];if(!validLocalId(id,units)){issues.push('Custom stage profile IDs must use their own stage namespace.');return;}
     if(!item||typeof item!=='object'||!units[item.baseId]||!units[item.baseId].prefab||!item.name||typeof item.name!=='string'||item.name.length>80||!item.stats||typeof item.stats!=='object'||Array.isArray(item.stats)){issues.push('Choose a shared enemy profile and a name for the Custom profile.');return;}
+    var source=units[item.baseId];
+    if((source.BehaviorTemplate||source.ID)===90010&&!linkedForms(source,units))issues.push('Custom boss profiles require valid linked transformation forms for unit '+item.baseId+'.');
     Object.keys(item.stats).forEach(function(field){var value=item.stats[field];if(fields.indexOf(field)<0||typeof value!=='number'||!isFinite(value)||value<(['Health','AttackInterval'].indexOf(field)>=0?Number.MIN_VALUE:0))issues.push('Custom enemy stats must be supported, finite, nonnegative values.');});
   });return issues;
 }
 function records(stage,units,settings){
   if(!stage||!stage.EnemyProfiles)return units;var result=Object.create(units);
-  Object.keys(stage.EnemyProfiles).forEach(function(id){var spec=stage.EnemyProfiles[id],source=spec&&units[spec.baseId];if(!source)return;var row=clone(source),number=Number(id),form=spec.baseId>=90010&&spec.baseId<=90012?spec.baseId-90009:'default',role=settings&&settings.unitTypeAssignments&&settings.unitTypeAssignments['enemy:'+spec.baseId+':'+form];
+  Object.keys(stage.EnemyProfiles).forEach(function(id){var spec=stage.EnemyProfiles[id],source=spec&&Object.prototype.hasOwnProperty.call(units,spec.baseId)&&units[spec.baseId];if(!source||!source.prefab||!validLocalId(id,units))return;
+    var forms=(source.BehaviorTemplate||source.ID)===90010?linkedForms(source,units):[];
+    if(!forms)return;
+    var row=clone(source),number=Number(id),form=spec.baseId>=90010&&spec.baseId<=90012?spec.baseId-90009:'default',role=settings&&settings.unitTypeAssignments&&settings.unitTypeAssignments['enemy:'+spec.baseId+':'+form];
     function put(target,base,local){target.ID=local;target.ProfileBaseID=base.ID;target.FightingType=role;Object.keys(spec.stats||{}).forEach(function(field){if(fields.indexOf(field)>=0)target[field]=spec.stats[field];});result[local]=target;}
-    put(row,source,number);if((source.BehaviorTemplate||source.ID)===90010){var previous=row,base=source;for(var phase=1;phase<=2;phase++){base=units[base.Data[2]];if(!base)break;var next=clone(base);put(next,base,number+phase);previous.Data=previous.Data.slice();previous.Data[2]=number+phase;previous=next;}}
+    put(row,source,number);
+    var previous=row;
+    forms.forEach(function(base,index){var local=number+index+1,next=clone(base);put(next,base,local);previous.Data[2]=local;previous=next;});
   });return result;
 }
 function activate(stage){active=stage;cachedData=null;cached=null;}

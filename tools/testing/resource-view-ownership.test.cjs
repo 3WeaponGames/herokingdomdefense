@@ -101,7 +101,7 @@ test('shared prefab pool checkouts retain each live resource owner and release l
  h.requests[0].done(null, prefab); h.requests[1].done(null, prefab);
  h.requests[2].done(null, prefab); h.requests[3].done(Error('offline'));
  assert.equal(new Set(received).size, 2); assert.equal(h.prompts.length, 0);
- assert.equal(h.allocations.length, 12); assert.equal(prefab.refCount, 3);
+ assert.equal(h.allocations.length, 12); assert.equal(prefab.refCount, 2);
  const template = pool.poolMap.get('reward')._node;
  h.expire(); assert.equal(prefab.refCount, 2);
  owners[0].onDestroy(); h.expire(); assert.equal(prefab.refCount, 1);

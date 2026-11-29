@@ -3,7 +3,18 @@ const path=require('path');
 const Store=require('./lib/store').Store;
 const panels={stages:'Stages & Waves',perks:'Battle Perks',buildings:'Buildings','wall-adjustments':'Wall adjustments',equipment:'Equipment',relics:'Relics',talents:'Talents',units:'Units','unit-types':'Fighting Types',maps:'Maps',settings:'Battle Settings',testing:'Testing','progress-reset':'Reset All Progress'};
 let store=null,assets=null,restoreMetadataSave=null,restoreSpineLibrarySave=null,restoreSpineAtlasRefresh=null,worlds=null;
-function getWorlds(){const root=project();if(!worlds||worlds.root!==path.resolve(root))worlds=new(require('./worlds/service').Service)(root,{previewConfig:()=>{const docs=getStore().snapshot().documents;return Object.assign({},docs.A.data,{GameTools:docs.overrides?docs.overrides.data:docs.A.data.GameTools});}});return worlds;}
+function getWorlds(){
+    const root=project();
+    if(!worlds||worlds.root!==path.resolve(root)){
+        const {Service}=require('./worlds/service');
+        worlds=new Service(root,{previewConfig:()=>{
+            const {A,overrides}=getStore().draftState();
+            A.GameTools=overrides;
+            return A;
+        }});
+    }
+    return worlds;
+}
 function worldBroadcast(snapshot,origin){
     Editor.Ipc.sendToAll('game-data-editor:world-changed',{version:snapshot.version,...(origin?{origin}:{})});
     if(snapshot.result&&snapshot.result.saved)Editor.Ipc.sendToAll('game-data-editor:changed');
@@ -171,4 +182,16 @@ module.exports={load(){
         restoreMetadataSave=require('./lib/metadata-save').install(Editor.require('app://asset-db/lib/meta'),path.join(project(),'assets'));
     }
     if(Editor.versions&&/^2\.4\./.test(Editor.versions.CocosCreator)&&Editor.assetdb&&typeof Editor.assetdb.refresh==='function'&&typeof Editor.assetdb.clearImports==='function')restoreSpineAtlasRefresh=require('./lib/spine-atlas-refresh').install(Editor,project());
-},unload(){if(restoreMetadataSave){restoreMetadataSave();restoreMetadataSave=null;}if(restoreSpineLibrarySave){restoreSpineLibrarySave();restoreSpineLibrarySave=null;}if(restoreSpineAtlasRefresh){restoreSpineAtlasRefresh();restoreSpineAtlasRefresh=null;}if(store&&store.changes().length)Editor.warn('[Game Tools] Unsaved drafts were not applied to the game. Keep the panels open until Save or Discard.');try{require('./progress-reset/service').shutdown();require('./worlds/preview').shutdown();require('./testing/session').shutdown();}catch(e){if(e.code!=='MODULE_NOT_FOUND')Editor.warn('[Game Tools] '+e.message);}store=null;assets=null;worlds=null;},messages,_getStore:getStore,_getWorlds:getWorlds};
+},unload(){
+    const cleanups=[restoreMetadataSave,restoreSpineLibrarySave,restoreSpineAtlasRefresh,
+        ()=>require('./progress-reset/service').shutdown(),
+        ()=>require('./worlds/preview').shutdown(),
+        ()=>require('./testing/session').shutdown()];
+    restoreMetadataSave=restoreSpineLibrarySave=restoreSpineAtlasRefresh=null;
+    for(const cleanup of cleanups){
+        if(!cleanup)continue;
+        try{cleanup();}catch(error){if(error.code!=='MODULE_NOT_FOUND')Editor.warn('[Game Tools] '+error.message);}
+    }
+    if(store&&store.changes().length)Editor.warn('[Game Tools] Unsaved drafts were not applied to the game. Keep the panels open until Save or Discard.');
+    store=null;assets=null;worlds=null;
+},messages,_getStore:getStore,_getWorlds:getWorlds};

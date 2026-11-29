@@ -58,3 +58,27 @@ test('the Browser bridge validates origin/token, verifies backups before complet
     assert.equal((await send(request)).status,400);
   }finally{service.shutdown();}
 });
+test('an obsolete Browser reset startup cannot close or replace a newer request', {timeout:5000}, async()=>{
+  const file=path.join(__dirname,'../progress-reset/service.js'),unit={exports:{}},opened=[];
+  let rejectOld,notifyOpen;
+  const oldWindow=new Promise((_resolve,reject)=>{rejectOld=reject;});
+  const waiting=new Promise(resolve=>{notifyOpen=resolve;});
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{module:unit,__dirname:path.dirname(file),Buffer,process,setTimeout,clearTimeout,require:name=>name==='electron'?{shell:{openExternal(url){
+    opened.push(url);
+    if(opened.length===1){notifyOpen();return oldWindow;}
+  }}}:require(name)});
+  const service=unit.exports,editor={PreviewServer:{_previewPort:7456}},start=()=>service.handle(editor,project,{action:'open-browser'});
+  try {
+    const obsolete=assert.rejects(start(),/old browser request failed/);
+    await waiting;
+    const current=await start(),active=service._bridges.get(project);
+    rejectOld(Error('old browser request failed'));
+    await obsolete;
+    assert.equal(service._bridges.get(project),active);
+    assert.equal(opened[1],current.url);
+    const early=assert.rejects(start(),/cancelled|replaced/);
+    await start();
+    await early;
+    assert.equal(opened.length,3);
+  }finally{service.shutdown();}
+});

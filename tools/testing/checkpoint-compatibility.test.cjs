@@ -30,8 +30,9 @@ test('unavailable perks never enter the active buff list or replay acquisition e
   assert.deepEqual(clone(g.d.buffList), before);
 });
 test('compatibility checks retain incompatible checkpoints, unknown fields and exact persisted bytes', () => {
+  const legacyAwards = config.InGameTaskCfg.find(row => row.ID === 1).Award.length;
   for (const extra of [{ roundNum: 999 }, { buffList: [999999] }, { taskList: { index: 0, list: [999999], stage: 0 } },
-    { taskList: { index: 7, list: [1], stage: 1 } }, { taskList: { index: 0, list: [1, 2, 3, 4, 5, 6, 7], stage: 0 } }]) {
+    { taskList: { index: 7, list: [1], stage: 1 } }, { taskList: { index: 0, list: Array(legacyAwards + 1).fill(1), stage: 0 } }]) {
     const h = harness(), record = h.player.gameData;
     record.setCheckpoint(checkpoint({ ...extra, futureCheckpointField: { retained: true } }));
     record.data.stageCheckpoints[1].futureCheckpointField = { retained: true };

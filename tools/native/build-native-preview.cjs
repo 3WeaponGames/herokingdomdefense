@@ -126,7 +126,11 @@ function verifySourcePatchArtifacts(output, patches, diff) {
 }
 function expectedImplementation(entries, patches) {
   const expected=new Map(entries.filter(entry=>isImplementation(entry.file)).map(entry=>[entry.file,{...entry}]));
+  const overrides=new Set();
   for(const patch of patches){
+    const key=JSON.stringify([patch.file,patch.feature||'spineInlineColorCleanup']);
+    requireThat(!overrides.has(key),'Duplicate copied source override: '+patch.file);
+    overrides.add(key);
     const current=expected.get(patch.file);
     requireThat(current&&current.sha256===patch.beforeSha256,'Unknown copied source override: '+patch.file);
     current.sha256=patch.afterSha256;

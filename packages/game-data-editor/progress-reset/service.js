@@ -31,7 +31,14 @@ function candidates(root) {
   const resources = process.resourcesPath || '';
   return [...new Set([path.join(root,'jsb.sqlite'),path.join(root,'simulator/win32/jsb.sqlite'),path.join(root,'temp/jsb.sqlite'),path.join(process.env.LOCALAPPDATA || os.homedir(),'Simulator/jsb.sqlite'),resources && path.join(resources,'cocos2d-x/simulator/win32/jsb.sqlite')].filter(file => file && fs.existsSync(file)))];
 }
-function close(root) {const entry = bridges.get(root);if(entry){clearTimeout(entry.timer);entry.server.close();bridges.delete(root);}}
+function close(root, owner) {
+  const entry = bridges.get(root);
+  if (entry && (!owner || entry === owner)) {
+    bridges.delete(root);
+    clearTimeout(entry.timer);
+    entry.server.close();
+  }
+}
 function browserStatus(root) {const entry = bridges.get(root);return entry ? {pending:!entry.complete,backup:entry.backup || null,removed:entry.removed,message:entry.complete?'Browser progress reset. Close the reset page and press Play.':'A Browser reset page is open. Confirm the reset there.'} : null;}
 async function browser(Editor,root,request) {
   const port = Number(Editor.PreviewServer && Editor.PreviewServer._previewPort);
@@ -72,12 +79,26 @@ async function browser(Editor,root,request) {
     }catch(error){reply(400,{error:error.message});}});
   });
   bridges.set(root,entry);
-  try {await new Promise((resolve,reject)=>{entry.server.once('error',reject);entry.server.listen(0,'127.0.0.1',resolve);});}
-  catch(error){if(bridges.get(root)===entry)close(root);throw error;}
+  try {
+    await new Promise((resolve,reject)=>{
+      const server=entry.server;
+      function finish(error) {
+        server.removeListener('error',finish);
+        server.removeListener('close',cancel);
+        server.removeListener('listening',finish);
+        if(error)reject(error);else resolve();
+      }
+      function cancel() {finish(Error('The Browser reset page was cancelled before opening.'));}
+      server.once('error',finish);
+      server.once('close',cancel);
+      server.listen(0,'127.0.0.1',finish);
+    });
+  } catch(error){close(root,entry);throw error;}
   if(bridges.get(root)!==entry){entry.server.close();throw Error('A newer Browser reset page replaced this request.');}
-  entry.timer=setTimeout(()=>close(root),10*60*1000);if(entry.timer.unref)entry.timer.unref();
+  entry.timer=setTimeout(()=>close(root,entry),10*60*1000);if(entry.timer.unref)entry.timer.unref();
   const url = origin+'/?hkd-reset-progress='+entry.token+'&hkd-reset-bridge='+encodeURIComponent('http://127.0.0.1:'+entry.server.address().port+'/reset');
-  try {await Promise.resolve(require('electron').shell.openExternal(url));}catch(error){close(root);throw error;}
+  try {await Promise.resolve(require('electron').shell.openExternal(url));}catch(error){close(root,entry);throw error;}
+  if(bridges.get(root)!==entry)throw Error('A newer Browser reset page replaced this request.');
   return {message:'Confirm the reset in the Browser page. This panel has not cleared any progress.',url};
 }
 async function handle(Editor,root,request) {

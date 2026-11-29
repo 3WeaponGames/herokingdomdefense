@@ -176,5 +176,25 @@ test('rollback of a failed mixed-file save preserves a concurrent edit after pub
   const rename=fs.renameSync;fs.renameSync=function(from,to){if(to===f.config){fs.writeFileSync(f.catalog,external);throw Error('Audit fixture concurrent publication failure');}return rename.call(this,from,to);};
   try{assert.throws(()=>f.service.save({version:f.service.version}),/publication failure/);}finally{fs.renameSync=rename;}
   assert.deepEqual(fs.readFileSync(f.catalog),external);assert.deepEqual(fs.readFileSync(f.config),config);assert.equal(f.service.dirty(),true);
-  assert.throws(()=>f.service.save({version:f.service.version}),/outside this draft/);
+  assert.equal(f.service.save({version:f.service.version}).result.saved,true);
+  assert.equal(JSON.parse(fs.readFileSync(f.catalog)).externalEdit,'retain');
+  assert.equal(f.service.dirty(),false);
+});
+test('catalog save rolls back if a read-only game-data dependency changes during publication',t=>{
+  const f=fixture(t),s=f.service.load(),catalog=fs.readFileSync(f.catalog),config=fs.readFileSync(f.config);
+  const external=Buffer.concat([config,Buffer.from('\n')]);
+  s.data.assignments.hero={flight:s.data.assets[0].id};
+  f.service.change({version:s.version,data:s.data,timings:s.timings});
+  const rename=fs.renameSync;
+  let changed=false;
+  fs.renameSync=function(from,to){
+    rename.call(this,from,to);
+    if(to===f.catalog&&!changed){changed=true;fs.writeFileSync(f.config,external);}
+  };
+  try{assert.throws(()=>f.service.save({version:f.service.version}),/Another editor changed/);}
+  finally{fs.renameSync=rename;}
+  assert(changed);
+  assert.deepEqual(fs.readFileSync(f.catalog),catalog);
+  assert.deepEqual(fs.readFileSync(f.config),external);
+  assert(f.service.dirty());
 });

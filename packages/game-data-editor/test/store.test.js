@@ -20,6 +20,45 @@ test('install/open/no-op save does not create overrides or rewrite bytes',()=>{c
 test('one wave edit preserves all other bytes and creates verified backup',()=>{const f=fixture(),s=f.store,p=Object.keys(f.docs)[0];edit(s,'A',['LevelCfg',0,'WaveCfg',0,'count'],10);assert.equal(f.read(p),f.docs[p]);const result=s.save({version:s.version}).result;assert.equal(f.read(p),f.docs[p].replace('"count":5','"count":10'));assert.equal(fs.readFileSync(path.join(result.backup,p),'utf8'),f.docs[p]);});
 test('drafts undo/redo/discard never write game files',()=>{const f=fixture(),s=f.store;edit(s,'A',['unknown','keep'],false);s.undo({version:s.version});assert(!s.snapshot().dirty);s.redo({version:s.version});assert(s.snapshot().dirty);s.discard({version:s.version});assert(!s.snapshot().dirty);Object.keys(f.docs).forEach(p=>assert.equal(f.read(p),f.docs[p]));});
 test('stale panel mutations are rejected',()=>{const f=fixture(),s=f.store,v=s.version;edit(s,'A',['unknown','keep'],false);assert.throws(()=>s.change({version:v,edits:[{doc:'A',path:['unknown','keep'],value:true}]}),/Another panel/);});
+test('ordinary drafts retain authored profile values while changes to inherited fields still propagate',()=>{
+    const f=fixture(),p=Object.keys(f.docs)[0],config=JSON.parse(f.docs[p]);
+    config.SoldierCfg={1:{ID:1,Health:30,AttackDamage:5},2:{ID:2,Health:30,AttackDamage:91}};
+    config.GameTools={unitProfiles:{version:1,nextId:100000,entries:{2:{baseId:1,name:'Variant',stats:{AttackDamage:10}}}}};
+    fs.writeFileSync(path.join(f.root,p),JSON.stringify(config));
+    const s=f.store;
+    s.refresh();
+    const ordinary=edit(s,'A',['unknown','keep'],false);
+    assert.deepEqual(ordinary.changes.map(change=>change.path),[['unknown','keep']]);
+    const inherited=edit(s,'A',['SoldierCfg','1','Health'],40);
+    assert.deepEqual(inherited.documents.A.data.SoldierCfg[2],{ID:2,Health:40,AttackDamage:91});
+    assert.equal(ordinary.documents.A.data.SoldierCfg[2].Health,30);
+    inherited.documents.A.data.SoldierCfg[2].AttackDamage=999;
+    assert.equal(s.undo({version:s.version}).documents.A.data.SoldierCfg[2].Health,30);
+    assert.equal(s.redo({version:s.version}).documents.A.data.SoldierCfg[2].AttackDamage,91);
+    assert.deepEqual(JSON.parse(f.read(p)),config);
+    s.save({version:s.version});
+    assert.deepEqual(JSON.parse(f.read(p)).SoldierCfg[2],{ID:2,Health:40,AttackDamage:91});
+});
+test('array index aliases cannot create unsavable draft properties',()=>{
+    const {store}=fixture(),version=store.version;
+    for(const key of ['', '00', '01', '1.0', '1e0', ' 1', '-0', 2]){
+        assert.throws(()=>edit(store,'A',['LevelCfg',key],{}),/Invalid array index/);
+    }
+    assert.equal(store.version,version);
+    assert.equal(store.snapshot().dirty,false);
+    assert.deepEqual(edit(store,'A',['LevelCfg','1'],{Level:2}).documents.A.data.LevelCfg[1],{Level:2});
+});
+test('attack timing edits and resets preserve extension data and the saved timing default',()=>{
+    const {store}=fixture(),key='enemy:90001:default';
+    edit(store,'overrides',['timingDefaults'],{[key]:{attack:.4}});
+    edit(store,'overrides',['timings',key],{attack:.6,future:{retained:true}});
+    edit(store,'overrides',['timings',key],{attack:.8});
+    assert.deepEqual(store.draftState().overrides.timings[key],{attack:.8,future:{retained:true}});
+    store.change({version:store.version,edits:[{doc:'overrides',path:['timings',key],remove:true}]});
+    const {overrides}=store.draftState();
+    assert.deepEqual(overrides.timings[key],{future:{retained:true},inherit:true});
+    assert.deepEqual(overrides.timingDefaults[key],{attack:.4});
+});
 test('formatting-only external revisions are preserved when saving a draft',()=>{
     const f=fixture(),s=f.store,p=Object.keys(f.docs)[0];
     edit(s,'A',['unknown','keep'],false);
@@ -187,6 +226,19 @@ test('interrupted transactions are surfaced but only explicitly recovered',()=>{
     const s=new Store(f.root);assert.equal(s.snapshot().recoveries.length,1);assert.equal(f.read(p),after,'opening does not recover automatically');s.recover({version:s.version,id});assert.equal(f.read(p),f.docs[p]);assert.equal(s.snapshot().recoveries.length,0);
 });
 test('prototype paths and undefined values cannot be authored',()=>{const s=fixture().store;assert.throws(()=>edit(s,'A',['__proto__','x'],1),/Invalid field/);assert.throws(()=>edit(s,'A',['unknown','keep'],undefined),/value is required/);});
+test('an unreadable interrupted journal remains visible and blocks later publications',()=>{
+    const f=fixture(),s=f.store,id='incomplete',folder=path.join(s.backupFolder(),id),file=path.join(folder,'transaction.json');
+    const partial='{"status":"prepared","files":';
+    fs.mkdirSync(folder,{recursive:true});fs.writeFileSync(file,partial);
+    assert.deepEqual(s.snapshot().recoveries,[{id,location:folder,status:'invalid',files:[]}]);
+    assert(s.save({version:s.version}).result.noChanges);
+    assert.throws(()=>s.recover({version:s.version,id}),/journal could not be read/);
+    edit(s,'A',['unknown','keep'],false);
+    assert.throws(()=>s.save({version:s.version}),/Recover the interrupted save/);
+    assert(s.snapshot().dirty);
+    assert.equal(fs.readFileSync(file,'utf8'),partial);
+    Object.keys(f.docs).forEach(path=>assert.equal(f.read(path),f.docs[path]));
+});
 test('JSON structural writes retain untouched value tokens',()=>{const input='{\n  "a": 1e2,\n  "b": {"x":1,"y":2}\n}\n',before=JSON.parse(input),after=JSON.parse(input);after.c={attack:.125};const output=Json.patch(input,before,after);assert(output.includes('"a": 1e2'));assert(output.includes('"b": {"x":1,"y":2}'));assert.deepStrictEqual(JSON.parse(output),after);assert.equal(Json.patch(input,before,before),input);});
 test('attack playback stays in a draft until Save and preserves defaults, unknown fields and independent sides',()=>{
  const f=fixture(),s=f.store,p=Object.keys(f.docs)[0],before=fs.readFileSync(path.join(f.root,p));

@@ -36,8 +36,15 @@ test('legacy tier trail identity survives an spread edit save without becoming a
  const trail=JSON.parse(fs.readFileSync(path.join(root,'assets/resources/projectiles/catalog.json'))).trails.find(trail=>trail.id==='trail:hero-arrow-lv4'),visual={projectile:arrow.id,projectileAsset:{...arrow,trail}},f=fixture(t,{skirmisher:{visual}}),before=f.bytes();f.service.change(f.request({style:'skirmisher',path:'visual.arcDegrees',value:24}));assert.deepEqual(f.bytes(),before);assert.equal(f.service.save(f.request()).result.saved,true);for(const text of f.bytes()){const saved=JSON.parse(text).HeroSkills.skirmisher.visual;assert.deepEqual(saved.projectileAsset.trail,trail);assert.equal(saved.arcDegrees,24);}assert(!f.service.snapshot().fields.skirmisher.visual.some(field=>field.type==='projectile'));
 });
 
-test('removed projectile selectors reject all asset IDs and saved arc edits still honor external revision checks',t=>{
- const f=fixture(t),before=f.bytes(),version=f.service.version;for(const id of ['impact:not-a-flight',arrow.id,book.id])assert.throws(()=>f.change(id),/field|editable|supported/i);assert.equal(f.service.version,version);assert.deepEqual(f.bytes(),before);f.service.change(f.request({style:'skirmisher',path:'volleyRange',value:320}));fs.appendFileSync(path.join(f.directory,FILES[1]),' ');const external=f.bytes();assert.throws(()=>f.service.save(f.request()),/outside this draft/);assert.deepEqual(f.bytes(),external);assert(f.service.dirty());
+test('removed projectile selectors reject all asset IDs and arc edits preserve a concurrent change to the same field',t=>{
+ const f=fixture(t),before=f.bytes(),version=f.service.version;
+ for(const id of ['impact:not-a-flight',arrow.id,book.id])assert.throws(()=>f.change(id),/field|editable|supported/i);
+ assert.equal(f.service.version,version);assert.deepEqual(f.bytes(),before);
+ f.service.change(f.request({style:'skirmisher',path:'volleyRange',value:320}));
+ const mirror=JSON.parse(before[1]);mirror.HeroSkills.skirmisher={volleyRange:360};
+ fs.writeFileSync(path.join(f.directory,FILES[1]),JSON.stringify(mirror));
+ const external=f.bytes();assert.throws(()=>f.service.save(f.request()),/outside this draft/);
+ assert.deepEqual(f.bytes(),external);assert(f.service.dirty());
 });
 
 test('resetting one supported fan field preserves asymmetric obsolete projectile metadata in each mirror',t=>{

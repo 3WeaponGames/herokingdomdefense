@@ -117,7 +117,7 @@ for (const kind of ['ally', 'enemy', 'effect']) {
 }
 
 test('enemy first use stays demand-driven through burst growth and repeated recycling', () => {
-  const f = fixture(), id = 92039, key = 'enemy_' + id;
+  const f = fixture(), id = authored.GameTools.unitProfiles.aliases[92039], key = 'enemy_' + id;
   f.ctrl.addEnemy(id, 1);
   assert.equal(f.pending.length, 1);
   assert.equal(f.actors.length, 0);

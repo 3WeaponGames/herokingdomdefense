@@ -5,6 +5,7 @@ class Element{
  constructor(tag,text,cls){this.tagName=tag;this.className=cls||'';this.children=[];this.dataset={};this.value='';this._text=text||'';this.classList={add:(...names)=>{this.className=Array.from(new Set(this.className.split(/\s+/).filter(Boolean).concat(names))).join(' ');},remove:(...names)=>{this.className=this.className.split(/\s+/).filter(name=>!names.includes(name)).join(' ');},contains:name=>this.className.split(/\s+/).includes(name)};}
  appendChild(child){this.children.push(child);child.parentNode=this;return child;}
  setAttribute(name,value){if(!this.attributes)this.attributes={};this.attributes[name]=String(value);}
+ removeAttribute(name){if(this.attributes)delete this.attributes[name];}
  set textContent(value){this._text=value;this.children=[];}
  get textContent(){return this._text+this.children.map(child=>child.textContent).join('');}
  getBoundingClientRect(){return {top:0,height:100};}
@@ -116,7 +117,7 @@ test('wave timing balance requires a fresh preview and applies one full-wave dra
  };
  const before=clone(stage);
  f.panels.right();
- await descendants(f.context.right).find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+ await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  const dialog=()=>descendants(modal.dialog),field=name=>dialog().find(node=>node.tagName==='label'&&node.children[0].textContent===name).children[1];
  const cap=field('Max enemies alive'),deadline=field('Last spawn by (s)'),pushes=field('Push count');
  const preview=dialog().find(node=>node.textContent==='Preview changes');
@@ -151,7 +152,7 @@ test('wave timing balance requires a fresh preview and applies one full-wave dra
  assert(measured.peaks.units.value<=2);assert(measured.duration<=11);
 
  f.context.right.textContent='';f.panels.right();
- await descendants(f.context.right).find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+ await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  const savedCap=field('Max enemies alive'),suggested=dialog().find(node=>node.textContent==='Use suggested cap (5)');
  assert.equal(savedCap.value,'2');assert.equal(suggested.disabled,false);
  assert.equal(field('Push count').value,'2');
@@ -180,7 +181,7 @@ test('pins group starts and applies hand-edited proposal values as Manual timing
  };
  const reopen=async()=>{
   f.context.right.textContent='';f.panels.right();
-  await descendants(f.context.right).find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+  await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  };
  const nodes=()=>descendants(modal.dialog);
  const field=name=>nodes().find(node=>node.tagName==='label'&&node.children[0].textContent===name).children[1];
@@ -235,7 +236,7 @@ test('Balance wave defaults to the current count and applies an edited count and
  };
  async function reopen(){
   f.context.right.textContent='';f.panels.right();
-  await descendants(f.context.right).find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+  await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  }
  const nodes=()=>descendants(modal.dialog);
  const select=name=>nodes().find(node=>node.tagName==='label'&&node.children[0].textContent===name).children[1];
@@ -405,7 +406,7 @@ test('balance waits for a queued timing edit and rejects a stale unit catalog re
  f.panels.right();
  const nodes=descendants(f.context.right);
  f.state.pending=nodes.find(node=>node.fieldName==='Starts at (s)').change(9);
- const opening=nodes.find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+ const opening=nodes.find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  await Promise.resolve();assert.equal(review,undefined);
  release();await opening;
  const elements=descendants(review.dialog);
@@ -447,7 +448,7 @@ test('balance plans with the enemy mix below the count cap and previews the unit
   body(modal.dialog);commit=apply;return modal;
  };
  f.panels.right();
- await descendants(f.context.right).find(node=>node.classList.contains('world-wave-balance-button')).onclick();
+ await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Balance wave…').onclick();
  const nodes=descendants(modal.dialog);
  nodes.find(node=>node.tagName==='label'&&node.children[0].textContent==='Last spawn by (s)').children[1].value='6';
  await nodes.find(node=>node.textContent==='Preview changes').onclick();
@@ -1284,7 +1285,7 @@ test('malformed catalog names remain searchable and selectable without editing t
 });
 
 test('numeric wave settings explicitly repair imported strings without rewriting other values',()=>{
- const f=fixture();f.state.tab='Waves';Object.assign(f.state.snap.value.config.WaveCfg[0],{HealthCoefficient:'1.2',StartSliver:'0'});const before=JSON.stringify(f.state.snap.value);f.panels.right();assert.equal(JSON.stringify(f.state.snap.value),before);descendants(f.context.right).find(e=>e.fieldName==='Enemy health ×').change('2');assert.equal(f.state.snap.value.config.WaveCfg[0].HealthCoefficient,2);assert.equal(f.state.snap.value.config.WaveCfg[0].StartSliver,'0');
+ const f=fixture();f.state.tab='Waves';Object.assign(f.state.snap.value.config.WaveCfg[0],{HealthCoefficient:'1.2',StartSliver:'0'});const before=JSON.stringify(f.state.snap.value);f.panels.right();assert.equal(JSON.stringify(f.state.snap.value),before);const health=descendants(f.context.right).find(e=>e.fieldName==='Enemy health ×');health.value='2';health.onchange();assert.equal(f.state.snap.value.config.WaveCfg[0].HealthCoefficient,2);assert.equal(f.state.snap.value.config.WaveCfg[0].StartSliver,'0');
 });
 
 test('path numeric inputs explicitly repair string coordinates and weights without normalizing their source on read',()=>{
@@ -1335,8 +1336,8 @@ test('wave cards recalculate per-unit HP and rounded damage after unit or multip
  descendants(card()).find(element=>element.fieldName==='Count').change(7);redraw();assert.deepEqual(effective(),['36','8'],'quantity never multiplies a single unit’s stats');
  descendants(card()).find(element=>element.fieldName==='Unit').change(4);redraw();assert.deepEqual(effective(),['54','11'],'switching units uses that profile’s base stats');
  const scaling=descendants(f.context.right).find(element=>element.className==='world-wave-scaling');assert(scaling,'multipliers are visible above the groups');assert(scaling.textContent.toLowerCase().includes('before battle buffs'));
- descendants(scaling).find(element=>element.fieldName==='Enemy health ×').change(2.5);redraw();assert.deepEqual(effective(),['150','11']);
- const damage=descendants(f.context.right).find(element=>element.fieldName==='Enemy attack ×');damage.change(1.5);redraw();assert.deepEqual(effective(),['150','23']);
+ const health=descendants(scaling).find(element=>element.fieldName==='Enemy health ×');health.value='2.5';health.onchange();redraw();assert.deepEqual(effective(),['150','11']);
+ const damage=descendants(f.context.right).find(element=>element.fieldName==='Enemy attack ×');damage.value='1.5';damage.onchange();redraw();assert.deepEqual(effective(),['150','23']);
  assert.equal(f.state.snap.value.config.WaveCfg[0].SpawnTimeline[0].count,7);assert.deepEqual(f.state.snap.value.config.WaveCfg[0].SpawnTimeline[0].future,{keep:1});assert.equal(f.state.catalog.units[0].health,40);assert.equal(f.edits(),4);
 });
 

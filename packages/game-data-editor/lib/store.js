@@ -2,18 +2,39 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const JSONDocument=require('./json-document');
 const MapCatalog=require('./map-catalog');
+const {withAttackTime}=require('./unit-records');
 const clone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const hash=text=>crypto.createHash('sha256').update(text).digest('hex');
 const defaults=()=>({version:1,timings:{},parameters:{},perks:{}});
 const files={A:'assets/KinghtFallConfig/GameJsonCfg.json',catalog:'assets/resources/localization/catalog.json'};
 const reserved=['__proto__','prototype','constructor'];
+function readJournal(file) {
+    const journal=JSON.parse(fs.readFileSync(file,'utf8'));
+    const revision=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
+    if(!journal||!['prepared','recovery-required','complete','rolled-back','recovered'].includes(journal.status)||
+        !Array.isArray(journal.files)||!journal.files.length||
+        !journal.files.every(entry=>entry&&typeof entry.path==='string'&&entry.path&&revision(entry.before)&&revision(entry.after))||
+        new Set(journal.files.map(entry=>entry.path)).size!==journal.files.length) {
+        throw Error('Invalid transaction journal: '+file);
+    }
+    return journal;
+}
+function writeJournal(file,journal) {
+    const temporary=file+'.'+crypto.randomBytes(8).toString('hex')+'.tmp';
+    try {
+        fs.writeFileSync(temporary,JSON.stringify(journal,null,2),{encoding:'utf8',flag:'wx'});
+        fs.renameSync(temporary,file);
+    } finally {
+        if(fs.existsSync(temporary))fs.unlinkSync(temporary);
+    }
+}
 function safePath(parts) {if(!Array.isArray(parts)||!parts.length||parts.some(k=>(typeof k!=='number'&&typeof k!=='string')||reserved.indexOf(String(k))>=0))throw Error('Invalid field path');}
 function setAt(data,parts,value,remove) {
     safePath(parts);let target=data;
     for(let i=0;i<parts.length-1;i++){const key=parts[i];if(!target||typeof target!=='object'||!own(target,key))throw Error('The field no longer exists. Reload before editing.');target=target[key];}
     const key=parts[parts.length-1];if(!target||typeof target!=='object')throw Error('Invalid field parent');
-    if(Array.isArray(target)&&(!Number.isInteger(Number(key))||Number(key)<0||Number(key)>target.length))throw Error('Invalid array index');
+    if(Array.isArray(target)&&(!/^(0|[1-9]\d*)$/.test(String(key))||Number(key)>target.length))throw Error('Invalid array index');
     if(remove){if(Array.isArray(target))throw Error('Change the complete row list to remove array items');delete target[key];}
     else {if(value===undefined)throw Error('A value is required');target[key]=clone(value);}
 }
@@ -81,31 +102,40 @@ class Store {
         return this.snapshot();
     }
     changes(){const result=[];Object.keys(this.documents).forEach(id=>JSONDocument.diff(this.documents[id].original,this.documents[id].data).forEach(change=>result.push(Object.assign({doc:id},change))));return result;}
-    draftState(){const state={};Object.keys(this.documents).forEach(id=>{state[id]=clone(this.documents[id].data);});return state;}
-    restore(state){Object.keys(state).forEach(id=>{if(this.documents[id])this.documents[id].data=clone(state[id]);});this.version++;}
+    currentState(){return Object.fromEntries(Object.entries(this.documents).map(([id,doc])=>[id,doc.data]));}
+    draftState(){return clone(this.currentState());}
+    // Only the store owns these states. A change clones a document before
+    // editing it, so both undo history and unchanged documents can share it.
+    restore(state){Object.keys(state).forEach(id=>{if(this.documents[id])this.documents[id].data=state[id];});this.version++;}
     change(request){
         this.checkVersion(request);if(!Array.isArray(request.edits)||!request.edits.length) return this.snapshot();
-        const next=this.draftState();
+        const before=this.currentState(),next={...before};
+        const writable=id=>{
+            if(next[id]===before[id])next[id]=clone(before[id]);
+            return next[id];
+        };
         request.edits.forEach(edit=>{
             if(!own(next,edit.doc))throw Error('Unknown document');
             if(edit.doc==='A'&&edit.path&&edit.path[0]==='GameTools')throw Error('Edit runtime overrides through the overrides document');
-            if(Array.isArray(edit.path)&&!edit.path.length&&edit.doc.indexOf('map:')===0){if(!Array.isArray(edit.value)||edit.remove)throw Error('A complete serialized map is required');next[edit.doc]=clone(edit.value);}
-            else setAt(next[edit.doc],edit.path,edit.value,edit.remove);
+            if(Array.isArray(edit.path)&&!edit.path.length&&edit.doc.indexOf('map:')===0){if(!Array.isArray(edit.value)||edit.remove)throw Error('A complete serialized map is required');next[edit.doc]=clone(edit.value);return;}
+            const doc=writable(edit.doc);
+            const attackTime=edit.doc==='overrides'&&Array.isArray(edit.path)&&edit.path.length===2&&edit.path[0]==='timings'&&
+                (edit.remove||edit.value&&own(edit.value,'attack')&&Object.keys(edit.value).length===1&&edit.value.attack!==undefined);
+            if(attackTime){
+                const timing=withAttackTime(doc.timings&&doc.timings[edit.path[1]],edit.remove?undefined:edit.value.attack);
+                setAt(doc,edit.path,timing,timing===undefined);
+            }else setAt(doc,edit.path,edit.value,edit.remove);
         });
-        const profileEdit=request.edits.some(edit=>{
-            if(edit.doc.startsWith('map:'))return false;
-            if(edit.doc==='overrides'&&['projectileSpeeds','unitKingdoms'].includes(edit.path[0]))return false;
-            if(edit.doc==='overrides'&&edit.path.length===4&&edit.path[0]==='unitProfiles'&&edit.path[1]==='families'&&edit.path[3]==='defaultProfileId')return false;
-            if(edit.doc==='A'&&['SoldierCfg','AllyCfg'].includes(edit.path[0])&&edit.path[2]==='UnitAttack')return false;
-            if(edit.doc==='A'&&edit.path[0]==='SoldierCfg'&&['TransformSkill','EnemySkills'].includes(edit.path[2]))return false;
-            return true;
-        });
-        if(profileEdit)require('./unit-profiles').reconcile(this.draftState(),next);
-        if(JSONDocument.equal(next,this.draftState()))return this.snapshot();
-        this.undoStack.push(this.draftState());if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.restore(next);return this.snapshot();
+        const profiles=require('./unit-profiles');
+        if(request.edits.some(profiles.affectsResolution)){
+            writable('A');writable('overrides');
+            profiles.reconcile(before,next);
+        }
+        if(JSONDocument.equal(next,before))return this.snapshot();
+        this.undoStack.push(before);if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.restore(next);return this.snapshot();
     }
-    undo(request){this.checkVersion(request);if(this.undoStack.length){this.redoStack.push(this.draftState());this.restore(this.undoStack.pop());}return this.snapshot();}
-    redo(request){this.checkVersion(request);if(this.redoStack.length){this.undoStack.push(this.draftState());this.restore(this.redoStack.pop());}return this.snapshot();}
+    undo(request){this.checkVersion(request);if(this.undoStack.length){this.redoStack.push(this.currentState());this.restore(this.undoStack.pop());}return this.snapshot();}
+    redo(request){this.checkVersion(request);if(this.redoStack.length){this.undoStack.push(this.currentState());this.restore(this.redoStack.pop());}return this.snapshot();}
     discard(request){this.checkVersion(request);Object.keys(this.documents).forEach(id=>{this.documents[id].data=clone(this.documents[id].original);});this.undoStack=[];this.redoStack=[];this.version++;return this.snapshot();}
     refresh(){if(this.changes().length)throw Error('Save or discard drafts before reloading files');return this.load();}
     sync(){
@@ -117,7 +147,13 @@ class Store {
         return [...new Set([primary,legacy])].flatMap(folder=>{
             if(!fs.existsSync(folder))return [];
             return fs.readdirSync(folder,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>{
-                try{const location=path.join(folder,d.name),j=JSON.parse(fs.readFileSync(path.join(location,'transaction.json'),'utf8'));return ['prepared','recovery-required'].indexOf(j.status)>=0?{id:(folder===primary?'':'legacy:')+d.name,location,status:j.status,files:j.files.map(f=>f.path)}:null;}catch(e){return null;}
+                const location=path.join(folder,d.name),id=(folder===primary?'':'legacy:')+d.name;
+                try {
+                    const journal=readJournal(path.join(location,'transaction.json'));
+                    return ['prepared','recovery-required'].includes(journal.status)?{id,location,status:journal.status,files:journal.files.map(file=>file.path)}:null;
+                } catch(error) {
+                    return error.code==='ENOENT'?null:{id,location,status:'invalid',files:[]};
+                }
             }).filter(Boolean);
         });
     }
@@ -125,16 +161,18 @@ class Store {
     recover(request){
         this.checkVersion(request);if(this.changes().length)throw Error('Discard drafts before recovering an interrupted save');
         const recovery=this.recoveries().find(r=>r.id===request.id);if(!recovery)throw Error('Unknown recovery transaction');
-        const folder=recovery.location,journalFile=path.join(folder,'transaction.json'),journal=JSON.parse(fs.readFileSync(journalFile,'utf8'));
+        if(recovery.status==='invalid')throw Error('The interrupted save journal could not be read. The backup is retained at '+recovery.location);
+        const folder=recovery.location,journalFile=path.join(folder,'transaction.json'),journal=readJournal(journalFile);
+        if(!['prepared','recovery-required'].includes(journal.status))throw Error('Another editor resolved this interrupted save. Refresh the recovery list.');
         const files=journal.files.map(f=>{const file=this.absolute(f.path),backup=path.resolve(folder,f.path);if(!backup.startsWith(folder+path.sep))throw Error('Invalid recovery path');const before=fs.readFileSync(backup,'utf8'),current=fs.readFileSync(file,'utf8');if(hash(before)!==f.before)throw Error('Recovery backup failed verification: '+f.path);if(hash(current)!==f.before&&hash(current)!==f.after)throw Error('External changes prevent automatic recovery: '+f.path);return{file,before,revision:hash(current),changed:hash(current)!==f.before};});
         // Recovery is an explicit UI action. Opening an editor never runs this.
         files.forEach(f=>{let temp;try{if(f.changed){temp=f.file+'.game-tools-recover-'+crypto.randomBytes(8).toString('hex')+'.tmp';fs.writeFileSync(temp,f.before,{encoding:'utf8',flag:'wx'});}if(hash(fs.readFileSync(f.file,'utf8'))!==f.revision)throw Error('File changed during recovery: '+f.file);if(temp)fs.renameSync(temp,f.file);}finally{if(temp&&fs.existsSync(temp))fs.unlinkSync(temp);}});
-        journal.status='recovered';fs.writeFileSync(journalFile,JSON.stringify(journal,null,2));this.load();return Object.assign(this.snapshot(),{result:{recovered:true,files:journal.files.map(f=>f.path)}});
+        journal.status='recovered';writeJournal(journalFile,journal);return Object.assign(this.load(),{result:{recovered:true,files:journal.files.map(f=>f.path)}});
     }
-    validate(originalDocuments){
+    validate(originalDocuments,changes=this.changes()){
         const validators=this.options.validators||[], docs={}, baseline={};
         Object.keys(this.documents).forEach(id=>{docs[id]={data:this.documents[id].data};baseline[id]={data:(originalDocuments||this.documents)[id].original};});
-        const changes=this.changes(), all=[];
+        const all=[];
         validators.forEach(validate=>{
             const previous=new Set(validate(baseline,[]).map(issueKey));
             validate(docs,changes).forEach(issue=>{const item=Object.assign({},issue);if(previous.has(issueKey(issue))&&item.severity==='error'&&JSONDocument.equal(issueValue(baseline,issue),issueValue(docs,issue))){item.severity='warning';item.existing=true;}all.push(item);});
@@ -164,7 +202,7 @@ class Store {
         });
         return Object.assign(Object.create(Object.getPrototypeOf(this)),this,{documents});
     }
-    snapshot(){const documents={};Object.keys(this.documents).forEach(id=>{const d=this.documents[id];documents[id]={path:d.path,data:clone(d.data),revision:d.revision,virtual:!!d.virtual};});const changes=this.changes();return{version:this.version,documents,dirty:changes.length>0,changes,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,issues:this.validate(),recoveries:this.recoveries(),root:this.root};}
+    snapshot(){const documents={};Object.keys(this.documents).forEach(id=>{const d=this.documents[id];documents[id]={path:d.path,data:clone(d.data),revision:d.revision,virtual:!!d.virtual};});const changes=this.changes();return{version:this.version,documents,dirty:changes.length>0,changes,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,issues:this.validate(undefined,changes),recoveries:this.recoveries(),root:this.root};}
     save(request){
         this.checkVersion(request);if(!this.changes().length)return Object.assign(this.snapshot(),{result:{saved:false,noChanges:true}});
         if(this.recoveries().length)throw Error('Recover the interrupted save before saving further edits');
@@ -185,7 +223,7 @@ class Store {
             if(hash(current)!==d.revision)throw Error(d.path+' changed outside these panels. Save cancelled; your drafts are retained.');
             const text=JSONDocument.patch(d.text,d.original,values[id]);prepared.push({id,path:d.path,file,before:d.text,after:text});
         });
-        if(!prepared.length){this.load();return Object.assign(this.snapshot(),{result:{saved:false,noChanges:true}});}
+        if(!prepared.length)return Object.assign(this.load(),{result:{saved:false,noChanges:true}});
         // Check all read dependencies too: a referenced unit/map/translation could
         // have changed even when its own document has no draft edit.
         const physical=Object.values(candidate.documents).filter(d=>!d.virtual);
@@ -200,11 +238,12 @@ class Store {
         const committed=[];
         try {
             prepared.forEach(p=>{const backup=path.join(backupDir,p.path);fs.mkdirSync(path.dirname(backup),{recursive:true});fs.writeFileSync(backup,p.before,'utf8');p.temp=p.file+'.game-tools-'+stamp+'.tmp';fs.writeFileSync(p.temp,p.after,'utf8');});
-            fs.writeFileSync(journalFile,JSON.stringify(journal,null,2));
+            writeJournal(journalFile,journal);
             prepared.forEach((p,index)=>{if(this.options.beforeCommit)this.options.beforeCommit(index,p);checkProfileReferences();if(hash(fs.readFileSync(p.file,'utf8'))!==hash(p.before))throw Error('File changed during save: '+p.path);fs.renameSync(p.temp,p.file);committed.push(p);});
             const written=new Map(prepared.map(p=>[p.id,hash(p.after)]));
             physical.forEach(d=>checkRevision(this.absolute(d.path),d.path,written.get(d.id)||d.revision));
-            journal.status='complete';fs.writeFileSync(journalFile,JSON.stringify(journal,null,2));
+            checkProfileReferences();
+            journal.status='complete';writeJournal(journalFile,journal);
         } catch(error) {
             const recovery=[];
             committed.reverse().forEach(p=>{try{
@@ -215,10 +254,10 @@ class Store {
             }catch(e){recovery.push(p.path);}});
             prepared.forEach(p=>{if(p.temp&&fs.existsSync(p.temp))fs.unlinkSync(p.temp);});
             journal.status=recovery.length?'recovery-required':'rolled-back';journal.error=error.message;journal.recovery=recovery;
-            fs.writeFileSync(journalFile,JSON.stringify(journal,null,2));
+            writeJournal(journalFile,journal);
             throw Error(error.message+' Drafts retained. Backup: '+backupDir+(recovery.length?' Manual recovery required for '+recovery.join(', '):''));
         }
-        this.load();return Object.assign(this.snapshot(),{result:{saved:true,files:prepared.map(p=>p.path),backup:backupDir,reloadRequired:true}});
+        return Object.assign(this.load(),{result:{saved:true,files:prepared.map(p=>p.path),backup:backupDir,reloadRequired:true}});
     }
 }
 module.exports={Store,files,defaults,hash,setAt};

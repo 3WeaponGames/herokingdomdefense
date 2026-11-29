@@ -36,12 +36,12 @@ test('schema-authorable wall ColliderIndex keeps friendly passage and hostile bl
   assert.equal(JSON.stringify(source),before,'the authored configuration is read only');
 });
 
-test('opening and closing an overridden wall select the same authored fixture and keep the close tween duration',()=>{
+test('opening and closing an overridden wall retain the full-size hostile fixture',()=>{
   const f=fixture(1,2),points=JSON.stringify(f.main.map(c=>c.points));
   f.wall._openGateCollider();assert.deepEqual(enabled(f.main),[2]);
   f.wall.isOpen=true;f.wall.doTime();
   assert.equal(f.wall.isOpen,false);assert.deepEqual(enabled(f.main),[2]);
-  assert.equal(f.tweens.length,1);assert.equal(f.tweens[0].collider,f.main[1]);assert.equal(f.tweens[0].duration,.1);
+  assert.equal(f.tweens.length,0);
   assert.equal(JSON.stringify(f.main.map(c=>c.points)),points);
   assert.deepEqual(f.calls.map(call=>call[1]),['shut','shut']);
 });

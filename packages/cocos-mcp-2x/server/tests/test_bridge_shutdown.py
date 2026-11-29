@@ -135,6 +135,48 @@ class BridgeShutdownTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.closes[0]["code"], 1001)
         self.assertIsNone(other._client)
 
+    async def test_repeated_start_keeps_the_original_worker(self):
+        worker = self.bridge.worker
+        server = self.bridge.inert_server
+        await asyncio.to_thread(self.bridge.start_in_thread, 1)
+        self.assertIs(self.bridge.worker, worker)
+        self.assertIs(self.bridge.inert_server, server)
+
+    async def test_failed_start_closes_the_worker_loop(self):
+        class FailingBridge(CocosBridge):
+            async def _serve(self):
+                raise OSError("cannot listen")
+
+        bridge = FailingBridge("127.0.0.1", 0, "/failed")
+        with self.assertRaisesRegex(OSError, "cannot listen"):
+            await asyncio.to_thread(bridge.start_in_thread, 1)
+        self.assertTrue(bridge._loop.is_closed())
+        await bridge.close()
+
+    async def test_close_during_startup_closes_the_published_server(self):
+        started, ready = threading.Event(), threading.Event()
+
+        class StartingBridge(ThreadBridge):
+            async def _serve(self):
+                started.set()
+                while not ready.is_set():
+                    await asyncio.sleep(.001)
+                return await super()._serve()
+
+        bridge = StartingBridge("127.0.0.1", 0, "/starting")
+        self.addCleanup(ready.set)
+        starting = asyncio.create_task(asyncio.to_thread(bridge.start_in_thread, 1))
+        self.assertTrue(await asyncio.to_thread(started.wait, 1))
+        closing = asyncio.create_task(bridge.close())
+        await asyncio.sleep(0)
+        ready.set()
+        with self.assertRaisesRegex(BridgeUnavailable, "shutting down"):
+            await starting
+        await closing
+        await asyncio.to_thread(bridge.worker.join, 1)
+        self.assertTrue(bridge._loop.is_closed())
+        self.assertEqual(bridge.inert_server.waits, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

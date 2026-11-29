@@ -1,4 +1,3 @@
-var i;
 var cc__extends = __extends;
 Object.defineProperty(exports, "__esModule", {
   value: true
@@ -14,9 +13,7 @@ var exp_ResCacheMgr = function (t) {
     e.temporaryCache = [];
     e.permanentCache = [];
     e.isStartDecRef = false;
-    e.assetsLifeTime = 5;
     e.permanentCacheKeyMap = new Map();
-    e.depsdeps = [];
     return e;
   }
   cc__extends(_ctor, t);

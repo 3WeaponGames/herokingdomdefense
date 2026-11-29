@@ -78,7 +78,10 @@ test('a failed wave-end checkpoint holds progression and retries without duplica
  const hero={hp:50,hpMax:100,isDead(){return this.hp<=0;}},soldier={hp:50,hpMax:100,isDead(){return this.hp<=0;}},house={ID:2,buildInfo:{BuildID:4,cfg:{Hp:100},hp:50,hpMax:100},getIsWork:()=>true},events=[],achievements=[],passes=[];
  let attempts=0;
  const data={treasureAdd:{120004:[2],120023:[3],120047:[.04]},round:3,coin:10,enemyList:[],enemyQueue:{},soldierList:[soldier],bulidPointMap:{2:house},getBaseLevel:()=>1,pendingEnemySpawns:0,levelCfg:{Level:1,WaveCfg:Array(20).fill({})},getSoldierList(){return this.soldierList;},ctrPar:{ctrPlay:hero,saveGame(){attempts++;return record.setCheckpoint({levelNum:1,roundNum:data.round,coin:data.coin,relicState:Runtime.snapshot(data)});}}};
+ const battleObjective=()=>null;
+ data.finishBattleTaskWave=runtimeMethod('KinghtFallGameCtrlData','finishBattleTaskWave',{battleObjective});
  const finish=runtimeMethod('KinghtFallGameCtrlData','tryEndGame',{
+  battleObjective,
   require:name=>name==='RelicRuntime'?Runtime:Battle,
   $z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getMissionData:()=>({addAchNum:(...args)=>achievements.push(args)}),getUserData:()=>({passOrder:(...args)=>passes.push(args)})})}},
   $z1KinghtFallEnum:{KinghtFallEnumAchiEnum:{GetSliver:11}},

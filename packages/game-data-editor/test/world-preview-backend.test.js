@@ -41,6 +41,38 @@ test('world preview backend: owner close preserves another active preview while 
 test('world preview backend: malformed ownership cannot take over an existing panel preview',async()=>{
  const f=fixture();try{await f.start('stages-panel');await assert.rejects(f.start({invalid:true}),/owner/);assert.equal(f.preview._sessions.size,1);assert.equal(f.windows[0].destroyed,false);}finally{f.preview.shutdown();}
 });
+test('draft preview preflights stage-only profiles against their shared model assets',async()=>{
+ const checked=[],f=fixture({sync:async(_editor,_root,units,icons)=>checked.push({units,icons}),icon:(_root,bundle,key,kind)=>{
+  assert.equal(bundle,'KinghtFallEnemy');assert.equal(key,'icon/@icon/portraits/slime');assert.equal(kind,'sprite');
+  return {file:'slime.png'};
+ }});
+ const id=1000000000;
+ f.documents.A.SoldierCfg[17]={ID:17,prefab:'Slime',loadIcon:'@icon/portraits/slime'};
+ Object.assign(f.stage.config,{Level:1,EnemyProfiles:{[id]:{baseId:17,name:'Local slime',stats:{Health:123}}},WaveCfg:[
+  {SpawnTimeline:[{unitId:id}]},{RefreshSoldierKind:['','1#-1,1;17,1']}
+ ]});
+ const before=JSON.stringify([f.stage,f.documents]);
+ try {
+  assert((await f.start('stages-panel')).started);
+  assert.deepEqual(checked,[{units:['Slime'],icons:['slime.png','slime.png']}]);
+  assert.equal(JSON.stringify([f.stage,f.documents]),before);
+ }finally{f.preview.shutdown();}
+});
+test('a failing draft window cannot retain its preview server and can close on retry',async()=>{
+ const f=fixture();
+ await f.start('stages-panel');
+ const entry=Array.from(f.preview._sessions)[0],window=f.windows[0],destroy=window.destroy;
+ window.destroy=()=>{throw Error('window close failed');};
+ try{
+  assert.throws(()=>f.preview.shutdown('stages-panel'),/window close failed/);
+  assert.equal(entry.server,null);
+  assert.equal(f.preview._sessions.size,1);
+ }finally{
+  window.destroy=destroy;
+  assert.equal(f.preview.shutdown('stages-panel'),true);
+ }
+ assert.equal(f.preview._sessions.size,0);
+});
 test('world preview main process forwards panel ownership without changing legacy global close',()=>{
  const file=path.resolve(__dirname,'../main.js'),unit=new Module(file,module),calls=[];unit.filename=file;unit.paths=Module._nodeModulePaths(path.dirname(file));unit.require=name=>name==='./worlds/preview'?{shutdown(owner){calls.push(owner);return owner===undefined||owner==='maps-panel';}}:Module.prototype.require.call(unit,name);
  unit._compile(fs.readFileSync(file,'utf8'),file);const handler=unit.exports.messages['world-preview-close'],replies=[],event={reply(error,value){assert.equal(error,null);replies.push(value);}};
@@ -67,14 +99,15 @@ function fixture(options={}){
   if(name==='./model')return {clone:v=>JSON.parse(JSON.stringify(v)),validateMap:()=>[],validateStage:()=>[]};
   if(name==='./prefab')return {compose:()=>[],compact:v=>v,unlocks:()=>({})};
   if(name==='./baker')return {bake:options.bake||(async()=>baked)};
-  if(name==='./runtime-assets')return {sync:async()=>{}};
+  if(name==='./runtime-assets')return {sync:options.sync||(async()=>{})};
+  if(name==='../lib/asset-validation'&&options.icon)return {imported:options.icon};
   if(name==='./preview-runtime')return {source:()=>'"test runtime install"'};
   if(name==='electron')return {BrowserWindow:Window};
   return Module.prototype.require.call(unit,name);
  };
  unit._compile(fs.readFileSync(filename,'utf8'),filename);
  const preview=unit.exports,service={root:'unused',options:{},artifacts:'unused',doc:()=>({data:map}),loadStage:()=>({data:stages}),assetTable:()=>({}),index:()=>({documents,library:[],stages:options.catalog||[{id:'A-1',variant:'A',level:1,mapId:'test'}]})},Editor={PreviewServer:{_previewPort:7456}},start=owner=>preview.start(Editor,service,Object.assign({key:'map:test'},owner===undefined?{}:{owner}));
- return {preview,service,Editor,start,windows,baked};
+ return {preview,service,Editor,start,windows,baked,stage:stages,documents};
 }
 test('world preview backend: closing while a bake is pending cancels the later window',async()=>{
  const gate=deferred(),f=fixture({bake:()=>gate.promise});const work=f.start(),rejected=assert.rejects(work,/cancelled/);f.preview.shutdown();gate.resolve(f.baked);await rejected;assert.equal(f.windows.length,0);assert.equal(f.preview._sessions.size,0);

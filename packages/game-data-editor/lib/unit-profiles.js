@@ -8,7 +8,16 @@ const own=(value,key)=>Object.prototype.hasOwnProperty.call(value||{},key);
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const STATS={Health:'Health',HealthRegenPercent:'HP regeneration per second',AttackDamage:'Damage',AttackInterval:'Attack rate',AttackRange:'Attack range',SearchRange:'Search range',Speed:'Movement speed',CounterType:'Countered type',BuildingCross:'Ground or flight unit',DeathAni:'Death animation duration',Data:'Behavior parameters',EnemyTargeting:'Target priority'};
 const VISUAL={x:0,y:0,scaleX:1,scaleY:1,rotation:0,tint:'#ffffff',mirrorX:false};
+const SETTINGS={role:'unitTypeAssignments',speed:'animationSpeeds',enemyClass:'enemyClasses',hitTime:'timings'};
+const RESOLVED_TABLES=new Set([...Object.values(SETTINGS),'timingDefaults','visuals']);
 const key=id=>'enemy:'+id+':'+Records.form('enemy',id);
+function affectsResolution(edit){
+ const [table,id,field,...rest]=edit.path;
+ if(edit.doc==='A')return table==='SoldierCfg'&&(field===undefined||own(STATS,field)||field==='prefab'||field==='loadIcon');
+ if(edit.doc!=='overrides')return false;
+ if(table==='unitProfiles')return !(id==='families'&&rest.length===1&&rest[0]==='defaultProfileId');
+ return RESOLVED_TABLES.has(table)&&(id===undefined||String(id).startsWith('enemy:'));
+}
 function characters(root){const file=path.join(root,'assets/resources/characters/catalog.json');return fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null;}
 function config(state){return Object.assign({},state.A,{GameTools:state.overrides});}
 function metadata(state){return state.overrides.unitProfiles||{version:1,nextId:100000,entries:{}};}
@@ -37,7 +46,8 @@ function assign(settings,table,id,value){
 }
 function allocateProfile(table,units){
  let id=Math.max(100000,Number(table.nextId)||100000);
- while(own(units,id)||own(table.entries,id)||own(table.aliases,id))id++;
+ while(Number.isSafeInteger(id)&&id<Number.MAX_SAFE_INTEGER&&(own(units,id)||own(table.entries,id)||own(table.aliases,id)))id++;
+ if(!Number.isSafeInteger(id)||id>=Number.MAX_SAFE_INTEGER)throw Error('No more enemy profile IDs are available.');
  table.nextId=id+1;
  return id;
 }
@@ -72,37 +82,62 @@ function addWrecker(state,sourceId){
  Fighting.familyFor(tools,baseId).profiles.wrecker=id;
  return id;
 }
-function materialize(state){
+function profileValues(tools,base,id,profile){
+ const record={},visual={},settings={},baseKey=key(profile.baseId);
+ if(profile.created){record.prefab=profile.modelPrefab||base.prefab;record.loadIcon=own(profile,'battleIcon')?profile.battleIcon:base.loadIcon;}
+ const family=profile.fightingProfile&&Fighting.familyFor(tools,id);
+ for(const field of Object.keys(STATS)){
+  const factorIndex=Fighting.FIELDS.indexOf(field);
+  if((profile.omitted||[]).includes(field))record[field]=undefined;
+  else if(own(profile.stats,field))record[field]=profile.stats[field];
+  else if(family&&factorIndex>=0&&own(family.baseline,field))record[field]=Number((family.baseline[field]*Fighting.factors(tools,profile.role)[factorIndex]).toFixed(8));
+  else record[field]=own(base,field)?base[field]:undefined;
+ }
+ const source=(tools.visuals||{})[baseKey]||{};
+ for(const field of Object.keys(VISUAL)){
+  if((profile.omittedVisual||[]).includes(field))visual[field]=undefined;
+  else visual[field]=own(profile.visual,field)?profile.visual[field]:source[field];
+ }
+ settings.unitTypeAssignments=own(profile,'role')?profile.role||null:(tools.unitTypeAssignments||{})[baseKey];
+ settings.enemyClasses=own(profile,'enemyClass')?profile.enemyClass:(tools.enemyClasses||{})[baseKey];
+ // Fighting profiles receive their own clocks in the explicit migration.
+ if(!profile.fightingProfile||own(profile,'speed'))settings.animationSpeeds=own(profile,'speed')?profile.speed:(tools.animationSpeeds||{})[baseKey];
+ if(!profile.fightingProfile||own(profile,'timing')){
+  const hit=own(profile,'timing')?profile.timing:timing(tools,profile.baseId);
+  if(hit&&typeof hit==='object'&&!Array.isArray(hit)){
+   settings.timingDefaults=hit.saved;settings.timings=hit.custom;
+  }
+ }
+ return {record,visual,settings};
+}
+function materialize(state,before,explicit){
  const tools=state.overrides,entries=metadata(state).entries||{},units=state.A.SoldierCfg||{};
+ const oldEntries=before&&metadata(before).entries||{},oldUnits=before&&before.A.SoldierCfg||{};
  if(typeof entries!=='object'||Array.isArray(entries))throw Error('Invalid profile table.');
  for(const [id,profile]of Object.entries(entries)){
   if(!/^[1-9]\d*$/.test(id)||!profile||typeof profile!=='object'||Array.isArray(profile)||!Number.isSafeInteger(profile.baseId)||!own(units,id)||!own(units,profile.baseId))throw Error('Invalid profile identifier or default unit.');
   const row=units[id],base=units[profile.baseId];if(!row||!base)throw Error('A profile references a missing default unit.');
   if(entries[profile.baseId]||Number(id)===Number(profile.baseId))throw Error('Profiles must inherit directly from a model default.');
-  if(profile.created){row.prefab=profile.modelPrefab||base.prefab;row.loadIcon=own(profile,'battleIcon')?profile.battleIcon:base.loadIcon;}
-  const fightingFamily=profile.fightingProfile&&Fighting.familyFor(tools,id);
-  for(const field of Object.keys(STATS)){
-   const factorIndex=Fighting.FIELDS.indexOf(field);
-   if((profile.omitted||[]).includes(field))delete row[field];
-   else if(own(profile.stats,field))row[field]=clone(profile.stats[field]);
-   else if(fightingFamily&&factorIndex>=0&&own(fightingFamily.baseline,field))row[field]=Number((fightingFamily.baseline[field]*Fighting.factors(tools,profile.role)[factorIndex]).toFixed(8));
-   else if(own(base,field))row[field]=clone(base[field]);else delete row[field];
+  const values=profileValues(tools,base,id,profile),old=oldEntries[id],oldRow=oldUnits[id];
+  const previous=old&&oldRow&&oldUnits[old.baseId]&&profileValues(before.overrides,oldUnits[old.baseId],id,old);
+  const explicitField=explicit&&explicit.id===Number(id)?explicit.field:null;
+  // Compare both projections. A live value can legitimately differ from old
+  // metadata after an external balance edit. Only resolve changed fields.
+  for(const [field,value]of Object.entries(values.record)){
+   if(previous&&field!==explicitField&&equal(previous.record[field],value)&&equal(oldRow[field],row[field]))continue;
+   if(value===undefined)delete row[field];else row[field]=clone(value);
   }
-  const current=clone((tools.visuals||{})[key(id)]||{}),source=(tools.visuals||{})[key(profile.baseId)]||{};
-  for(const field of Object.keys(VISUAL)){if((profile.omittedVisual||[]).includes(field))delete current[field];else if(own(profile.visual,field))current[field]=profile.visual[field];else if(own(source,field))current[field]=source[field];else delete current[field];}
-  assign(tools,'visuals',id,Object.keys(current).length?current:null);
-  assign(tools,'unitTypeAssignments',id,own(profile,'role')?profile.role||null:(tools.unitTypeAssignments||{})[key(profile.baseId)]);
-  // Missing assignments remain virtual defaults; unrelated edits never seed them.
-  if(own(profile,'enemyClass'))assign(tools,'enemyClasses',id,profile.enemyClass);
-  else if(own(tools.enemyClasses,key(profile.baseId)))assign(tools,'enemyClasses',id,tools.enemyClasses[key(profile.baseId)]);
-  else assign(tools,'enemyClasses',id,null);
-  // Fighting profiles receive their own saved animation clocks in the explicit
-  // migration. Keep those approved values independent of later model edits.
-  // In particular, an unrelated draft must not reseed missing timing tables.
-  if(!profile.fightingProfile||own(profile,'speed'))assign(tools,'animationSpeeds',id,own(profile,'speed')?profile.speed:(tools.animationSpeeds||{})[key(profile.baseId)]);
-  if(!profile.fightingProfile||own(profile,'timing')){
-   const hit=own(profile,'timing')?profile.timing:timing(tools,profile.baseId);
-   assign(tools,'timingDefaults',id,hit.saved);assign(tools,'timings',id,hit.custom);
+  const idKey=key(id),live=(tools.visuals||{})[idKey]||{},visual={...live};
+  const oldVisual=before&&(before.overrides.visuals||{})[idKey]||{};
+  for(const [field,value]of Object.entries(values.visual)){
+   if(previous&&field!==explicitField&&equal(previous.visual[field],value)&&equal(oldVisual[field],live[field]))continue;
+   if(value===undefined)delete visual[field];else visual[field]=value;
+  }
+  if(!equal(visual,live))assign(tools,'visuals',id,Object.keys(visual).length?visual:null);
+  const explicitTable=SETTINGS[explicitField];
+  for(const [table,value]of Object.entries(values.settings)){
+   if(previous&&table!==explicitTable&&equal(previous.settings[table],value)&&equal((before.overrides[table]||{})[idKey],(tools[table]||{})[idKey]))continue;
+   assign(tools,table,id,value);
   }
  }
  return state;
@@ -120,19 +155,33 @@ function reconcile(before,next){
   for(const field of Object.keys(STATS))if(!equal(old[field],row[field])){entry.stats=entry.stats||{};entry.omitted=(entry.omitted||[]).filter(value=>value!==field);if(own(row,field))entry.stats[field]=clone(row[field]);else entry.omitted.push(field);}
   const previous=(before.overrides.visuals||{})[key(id)]||{},current=(next.overrides.visuals||{})[key(id)]||{};
   for(const field of Object.keys(VISUAL))if(!equal(previous[field],current[field])){entry.visual=entry.visual||{};entry.omittedVisual=(entry.omittedVisual||[]).filter(item=>item!==field);if(own(current,field))entry.visual[field]=current[field];else delete entry.visual[field];}
-  for(const [field,table]of [['role','unitTypeAssignments'],['speed','animationSpeeds'],['enemyClass','enemyClasses']])if(!equal((before.overrides[table]||{})[key(id)],(next.overrides[table]||{})[key(id)])){if(own(next.overrides[table],key(id)))entry[field]=next.overrides[table][key(id)];else delete entry[field];}
-  if(!equal(timing(before.overrides,id),timing(next.overrides,id)))entry.timing=timing(next.overrides,id);
+  for(const field of ['role','speed','enemyClass']){
+   const table=SETTINGS[field],idKey=key(id);
+   if(equal((before.overrides[table]||{})[idKey],(next.overrides[table]||{})[idKey]))continue;
+   if(own(next.overrides[table],idKey))entry[field]=next.overrides[table][idKey];else delete entry[field];
+  }
+  if(!equal(timing(before.overrides,id),timing(next.overrides,id)))entry.timing={...entry.timing,...timing(next.overrides,id)};
  }
- Fighting.applyBalance(before,next);return materialize(next);
+ Fighting.applyBalance(before,next);return materialize(next,before);
 }
 function usages(root,state,id,drafts){
  const result=[],seen=new Set();
- function inspect(stage,label){const waves=stage.WaveCfg||stage.config&&stage.config.WaveCfg;if(!Array.isArray(waves))return;for(const [index,wave]of waves.entries()){
-  if(!wave||typeof wave!=='object')continue;
-  const used=Array.isArray(wave.SpawnTimeline)&&wave.SpawnTimeline.some(row=>row&&Number(row.unitId)===Number(id))||(Array.isArray(wave.RefreshSoldierKind)?wave.RefreshSoldierKind:[]).some(line=>String(line).split('#').slice(1).join('#').split(';').some(pair=>Number(pair.split(',')[0])===Number(id)));
-  if(used){const text=label+' · Wave '+(index+1);if(!seen.has(text)){seen.add(text);result.push(text);}}
- }}
- for(const variant of ['A','B','D'])for(const stage of state[variant]?.LevelCfg||[])inspect(stage,variant+'-'+stage.Level);
+ function recordUsage(text){if(!seen.has(text)){seen.add(text);result.push(text);}}
+ function inspect(stage,label){
+  if(!stage||typeof stage!=='object')return;
+  const profiles=stage.EnemyProfiles||stage.config?.EnemyProfiles;
+  for(const [profileId,profile]of Object.entries(profiles||{})){
+   if(profile&&Number(profile.baseId)===Number(id))recordUsage(label+' · Custom profile '+profileId);
+  }
+  const waves=stage.WaveCfg||stage.config?.WaveCfg;
+  if(!Array.isArray(waves))return;
+  for(const [index,wave]of waves.entries()){
+   if(!wave||typeof wave!=='object')continue;
+   const used=Array.isArray(wave.SpawnTimeline)&&wave.SpawnTimeline.some(row=>row&&Number(row.unitId)===Number(id))||(Array.isArray(wave.RefreshSoldierKind)?wave.RefreshSoldierKind:[]).some(line=>String(line).split('#').slice(1).join('#').split(';').some(pair=>Number(pair.split(',')[0])===Number(id)));
+   if(used)recordUsage(label+' · Wave '+(index+1));
+  }
+ }
+ for(const variant of ['A','B','D'])for(const stage of state[variant]?.LevelCfg||[])inspect(stage,variant+'-'+stage?.Level);
  const folder=path.join(root,'authoring/worlds/stages');if(fs.existsSync(folder))for(const file of fs.readdirSync(folder).filter(file=>file.endsWith('.json'))){try{const stage=JSON.parse(fs.readFileSync(path.join(folder,file),'utf8'));inspect(stage,stage.id||file);}catch(_){result.push('Unverified stage file: '+file);}}
  for(const doc of Object.values(drafts||{}))if(doc.key&&doc.key.startsWith('stage:'))inspect(doc.data,doc.data.id+' (draft)');
  for(const unit of Object.values(state.A.SoldierCfg||{}))if(unit.ID!==Number(id)&&Array.isArray(unit.Data)&&[90010,90011].includes(unit.ID)&&Number(unit.Data[2])===Number(id))result.push('Boss transformation '+unit.ID);
@@ -205,15 +254,21 @@ function operation(root,state,request,drafts){
     if(entry){if(reset){delete entry.enemyClass;assign(next.overrides,'enemyClasses',id,null);}else entry.enemyClass=value;}
     else assign(next.overrides,'enemyClasses',id,value);
    }else if(field==='hitTime'){
-    if(entry){if(reset){delete entry.timing;if(entry.fightingProfile)assign(next.overrides,'timings',id,null);}else entry.timing=Object.assign(timing(next.overrides,id),{custom:{attack:validValue(field,value)}});}
-    else assign(next.overrides,'timings',id,{attack:validValue(field,value)});
+    const selected=timing(next.overrides,id),custom=Records.withAttackTime(selected.custom,reset?undefined:validValue(field,value));
+    if(entry){
+     const extensions=Object.keys(entry.timing||{}).some(field=>field!=='saved'&&field!=='custom');
+     if(reset&&!custom&&!extensions){
+      delete entry.timing;
+      if(entry.fightingProfile)assign(next.overrides,'timings',id,null);
+     }else entry.timing={...entry.timing,...selected,custom:custom||null};
+    }else assign(next.overrides,'timings',id,custom);
    }else if(field==='speed'){
     if(entry){if(reset){delete entry.speed;if(entry.fightingProfile)assign(next.overrides,'animationSpeeds',id,null);}else entry.speed=validValue(field,value);}else assign(next.overrides,'animationSpeeds',id,validValue(field,value));
    }else throw Error('Unsupported profile field.');
   }else throw Error('Unknown profile action.');
  }
  if(['add','duplicate','rename','restore'].includes(action)){const named=metadata(next).entries[selectedId];if(named.name.toLowerCase()==='default'||Object.entries(metadata(next).entries).some(([other,item])=>Number(other)!==selectedId&&item.baseId===baseId&&!item.archived&&item.name.toLowerCase()===named.name.toLowerCase()))throw Error('Choose a unique profile name for this model.');}
- materialize(next);return {state:next,selectedId};
+ materialize(next,state,action==='set'||action==='reset'?{id,field:request.field}:null);return {state:next,selectedId};
 }
 function validName(value){if(typeof value!=='string'||!value.trim()||value.trim().length>80)throw Error('Give the profile a name of 1–80 characters.');return value.trim();}
 function validValue(field,value){
@@ -263,4 +318,4 @@ function checkRemovals(root,before,state,drafts){
  return ()=>{if(!equal(files,names())||files.some(file=>!fs.readFileSync(path.join(folder,file)).equals(original.get(file))))throw Error('Stage references changed during profile removal. Drafts retained; review the profile usage again.');};
 }
 function edits(before,after){const result=[];for(const id of new Set(Object.keys(before.A.SoldierCfg).concat(Object.keys(after.A.SoldierCfg))))if(!equal(before.A.SoldierCfg[id],after.A.SoldierCfg[id]))result.push({doc:'A',path:['SoldierCfg',id],...(after.A.SoldierCfg[id]?{value:after.A.SoldierCfg[id]}:{remove:true})});for(const table of new Set(Object.keys(before.overrides).concat(Object.keys(after.overrides))))if(!equal(before.overrides[table],after.overrides[table]))result.push({doc:'overrides',path:[table],value:after.overrides[table]});return result;}
-module.exports={STATS,VISUAL,key,groups,family,metadata,characters,describe,operation,addWrecker,reconcile,materialize,edits,usages,validate,checkRemovals};
+module.exports={STATS,VISUAL,key,groups,family,metadata,characters,describe,operation,addWrecker,affectsResolution,reconcile,materialize,edits,usages,validate,checkRemovals};

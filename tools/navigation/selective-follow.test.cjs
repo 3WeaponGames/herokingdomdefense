@@ -27,8 +27,10 @@ test('independent Rally leaves followers active and releasing them sends them to
  followers[0].node.setPosition(130,90);game.ctrPlay.node.setPosition(195,40);game.followCommand();assert(!game.isAgg);near(followers[0].rallyPoint.pos.x,195);assert(game.ndAggFlag.active,'releasing Follow removed the independent rally flag');
  game.ctrPlay.node.setPosition(-220,-100);game.followCommand();assert(!followers[0].isAgg);near(followers[0].rallyPoint.pos.x,195);assert(others.every(u=>u.rallyPoint.pos.x===70));
 });
-test('released troops walk toward the captured hero position and accept a newer Rally or Follow command',()=>{
+test('released troops walk toward the captured hero position and accept a newer Rally or Follow command',t=>{
  const e=setup(),game=e.game;game._separateArmyCommands=true;
+ // The grid's wall-clock budget should use the same clock as the simulated frames.
+ t.mock.method(Date,'now',()=>e.now||0);
  const unit=e.soldier(-35);
  game.followCommand();assert(unit.isAgg);
  const release={x:240,y:15};game.ctrPlay.node.setPosition(release.x,release.y);game.followCommand();

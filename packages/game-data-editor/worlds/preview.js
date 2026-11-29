@@ -1,12 +1,16 @@
 'use strict';
 const path=require('path'),http=require('http'),crypto=require('crypto');
 const M=require('./model'),P=require('./prefab'),B=require('./baker'),Runtime=require('./preview-runtime');
+const StageProfiles=require('../../../assets/_script/EnemyStageProfiles'),{legacyQueue}=require('../../../assets/_script/AuthoredSpawnPlan');
 const sessions=new Set(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let generation=0,currentOwner=null;
-async function close(entry){
- if(entry.window&&!entry.window.isDestroyed())entry.window.destroy();
- if(entry.server){entry.server.close();entry.server=null;}
- sessions.delete(entry);
+function close(entry){
+ try{
+  if(entry.window&&!entry.window.isDestroyed())entry.window.destroy();
+ }finally{
+  if(entry.server){entry.server.close();entry.server=null;}
+  if(!entry.window||entry.window.isDestroyed())sessions.delete(entry);
+ }
 }
 function bounded(promise,milliseconds,message){
  let timer;return Promise.race([promise,new Promise((resolve,reject)=>{timer=setTimeout(()=>reject(Error(message)),milliseconds);})]).finally(()=>clearTimeout(timer));
@@ -29,19 +33,27 @@ async function start(Editor,service,request){
  if(!port)throw Error('Creator preview server is unavailable.');
  const ticket=++generation,current=()=>{if(ticket!==generation)throw Error('Draft preview was cancelled.');};
  currentOwner=request.owner===undefined?null:request.owner;
- for(const entry of Array.from(sessions))await close(entry);
+ for(const entry of Array.from(sessions))close(entry);
  current();
- const baked=await B.bake(service.root,map,service.index().library,{artifacts:service.artifacts,render:service.options.render});
+ const index=service.index(),sharedConfig=index.documents.A;
+ const baked=await B.bake(service.root,map,index.library,{artifacts:service.artifacts,render:service.options.render});
  current();
  const sources=stage.templates||{};
  stage.buildings.concat(stage.specials).forEach(b=>{if(!sources[b.template.prefab])sources[b.template.prefab]=service.source(b.template.prefab);});
  const prefab=P.compact(P.compose(service.root,map,stage,baked,sources)),files=Object.create(null),textures=[],units=new Set();
  for(const wave of stage.config.WaveCfg){
   if(Array.isArray(wave.SpawnTimeline))wave.SpawnTimeline.forEach(e=>units.add(e.unitId));
-  else for(const line of wave.RefreshSoldierKind||[])for(const pair of line.split('#')[1].split(';')){const unit=Number(pair.split(',')[0]);if(unit!==-1)units.add(unit);}
+  else for(const rows of Object.values(legacyQueue(wave.RefreshSoldierKind||[])))for(const row of rows)if(row.id!==-1)units.add(row.id);
  }
- const neededPrefabs=Array.from(new Set(Array.from(units).map(id=>service.index().documents.A.SoldierCfg[id].prefab))),icons=[];
- for(const id of units){const cfg=service.index().documents.A.SoldierCfg[id];if(cfg.loadIcon)try{icons.push(require('../lib/asset-validation').imported(service.root,'KinghtFallIconEnemy',cfg.loadIcon,'sprite').file);}catch(_){}}
+ const records=StageProfiles.records(stage.config,sharedConfig.SoldierCfg,sharedConfig.GameTools);
+ const prefabs=new Set(),icons=[];
+ for(const id of units){
+  const cfg=records[id];
+  if(!cfg||!cfg.prefab)throw Error('Stage '+stage.config.Level+' references an unavailable enemy '+id+'.');
+  prefabs.add(cfg.prefab);
+  if(cfg.loadIcon)try{icons.push(require('../lib/asset-validation').imported(service.root,'KinghtFallEnemy','icon/'+cfg.loadIcon,'sprite').file);}catch(_){}
+ }
+ const neededPrefabs=Array.from(prefabs);
  await require('./runtime-assets').sync(Editor,service.root,neededPrefabs,icons);
  current();
  for(const write of baked.writes)if(write.file.endsWith('.png')){
@@ -80,7 +92,7 @@ async function start(Editor,service,request){
   }
   if(!ready)throw Error('Game preview did not finish loading.');
  const config=Object.assign(M.clone(stage.config),P.unlocks(stage),{prefab:'__world_draft__',EnvironmentMapId:map.id,EnvironmentBiome:require('./stage-biome').value(stage.config,map),SpawnGroups:require('./spawn-groups').runtimeGroups(stage)});
-  await execute(Runtime.source({prefab,config,textures,neededPrefabs,sourcePrefabs:Object.keys(sources),sharedConfig:service.index().documents.A}));
+  await execute(Runtime.source({prefab,config,textures,neededPrefabs,sourcePrefabs:Object.keys(sources),sharedConfig}));
   current();
   for(let i=0;i<80;i++){
    current();if(entry.window.isDestroyed())throw Error('Preview was closed');
@@ -90,7 +102,17 @@ async function start(Editor,service,request){
    await sleep(250);
   }
   throw Error('Draft assets did not finish loading.');
- }catch(error){await close(entry);throw error;}
+ }catch(error){close(entry);throw error;}
 }
-function shutdown(owner){if(owner!==undefined&&owner!==currentOwner)return false;generation++;currentOwner=null;for(const entry of Array.from(sessions))close(entry);return true;}
+function shutdown(owner){
+ if(owner!==undefined&&owner!==currentOwner)return false;
+ const ticket=++generation;
+ let failure;
+ for(const entry of Array.from(sessions)){
+  try{close(entry);}catch(error){if(!failure)failure=error;}
+ }
+ if(failure)throw failure;
+ if(ticket===generation)currentOwner=null;
+ return true;
+}
 module.exports={start,shutdown,_sessions:sessions};

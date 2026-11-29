@@ -27,17 +27,22 @@ test('the six selected roles cover every independent ally and enemy with individ
 });
 
 test('campaign waves use canonical fighting profiles and retain valid spawn counts',()=>{
+ const StageProfiles=require('../../assets/_script/EnemyStageProfiles');
  const canonical=new Set(Object.values(cfg.GameTools.unitProfiles.families).flatMap(f=>Object.values(f.profiles)));let waves=0,groups=0;
- for(const stage of Object.values(cfg.LevelCfg))for(const wave of stage.WaveCfg){
-  waves++;
-  for(const group of wave.RefreshSoldierKind){
-   if(!group)continue;
-   const [lane,units]=group.split('#');assert(Number(lane)>0);assert(units);
-   for(const entry of units.split(';')){
-    const [id,count]=entry.split(',').map(Number);groups++;
-    // -1 is the authored pause entry consumed by the wave queue.
-    assert(id===-1||canonical.has(id),'Stage '+stage.Level+' wave '+wave.Wave+' lost its fighting profile '+id);
-    if(id!==-1)assert(cfg.SoldierCfg[id]);assert(Number.isFinite(count)&&count>0);
+ for(const stage of Object.values(cfg.LevelCfg)){
+  const records=StageProfiles.records(stage,cfg.SoldierCfg,cfg.GameTools);
+  for(const wave of stage.WaveCfg){
+   waves++;
+   for(const group of wave.RefreshSoldierKind){
+    if(!group)continue;
+    const [lane,units]=group.split('#');assert(Number(lane)>0);assert(units);
+    for(const entry of units.split(';')){
+     const [id,count]=entry.split(',').map(Number);groups++;
+     // -1 is the authored pause entry consumed by the wave queue.
+     const record=records[id];
+     assert(id===-1||record&&canonical.has(record.ProfileBaseID||id),'Stage '+stage.Level+' wave '+wave.Wave+' lost its fighting profile '+id);
+     assert(Number.isFinite(count)&&count>0);
+    }
    }
   }
  }

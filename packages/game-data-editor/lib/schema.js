@@ -246,7 +246,16 @@ function validate(documents, changes) {
     if(unit.ID!==Number(id))issue('A',p.concat('ID'),'Unit ID must match its table key.');
     if(own(unit,'MonsterSource')&&!UnitPacks.isMonsterSource(unit.MonsterSource))issue('A',p.concat('MonsterSource'),'Choose a source from an imported monster pack.');
     if(own(unit,'MonsterPack')&&!UnitPacks.packs.some(pack=>pack.id===unit.MonsterPack&&pack.id!=='character-maker'))issue('A',p.concat('MonsterPack'),'Choose an imported monster pack.');
-    if(own(unit,'BehaviorTemplate')){const template=units[unit.BehaviorTemplate],profiles=(docs.overrides||base.GameTools||{}).unitProfiles||{},bossProfile=unit.BehaviorTemplate===90010&&profiles.entries&&profiles.entries[id]&&profiles.entries[id].baseId===90010,bossForm=profiles.bossForms&&profiles.bossForms[id]&&profiles.bossForms[id].source===unit.BehaviorTemplate;if((!UnitRecords.BEHAVIOR_TEMPLATES.includes(unit.BehaviorTemplate)&&!bossProfile&&!bossForm)||!template||unit.AttackType!==template.AttackType)issue('A',p.concat('BehaviorTemplate'),'Imported monster behavior must match an existing implemented controller template.');}
+    if(own(unit,'BehaviorTemplate')){
+      const template=units[unit.BehaviorTemplate],profiles=(docs.overrides||base.GameTools||{}).unitProfiles||{};
+      const bossProfile=unit.BehaviorTemplate===90010&&profiles.entries?.[id]?.baseId===90010;
+      const bossForm=profiles.bossForms?.[id]?.source===unit.BehaviorTemplate;
+      const supported=UnitRecords.BEHAVIOR_TEMPLATES.includes(unit.BehaviorTemplate)||bossProfile||bossForm;
+      const custom=UnitAttack.active(unit),customType=custom&&(custom.delivery==='melee'?1:2);
+      if(!supported||!template||unit.AttackType!==template.AttackType&&(!custom||unit.AttackType!==customType)){
+        issue('A',p.concat('BehaviorTemplate'),'Imported monster behavior must match an existing implemented controller template.');
+      }
+    }
     if(own(unit,'CampaignBaseUnit')&&(!Number.isInteger(unit.CampaignBaseUnit)||unit.CampaignBaseUnit<90001||unit.CampaignBaseUnit>90009||!units[unit.CampaignBaseUnit]||unit.BehaviorTemplate!==unit.CampaignBaseUnit))issue('A',p.concat('CampaignBaseUnit'),'Campaign profile must reference its implemented legacy enemy controller.');
     if(own(unit,'AppearanceSourceUnit')&&(!Number.isInteger(unit.AppearanceSourceUnit)||!units[unit.AppearanceSourceUnit]||!units[unit.AppearanceSourceUnit].MonsterSource))issue('A',p.concat('AppearanceSourceUnit'),'Campaign appearance must reference an imported source-roster monster.');
     if(own(unit,'CampaignBaseUnit')!==own(unit,'AppearanceSourceUnit'))issue('A',p.concat('CampaignBaseUnit'),'Campaign profiles require both controller and appearance source references.');

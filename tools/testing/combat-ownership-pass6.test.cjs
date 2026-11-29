@@ -45,6 +45,21 @@ test('obsolete or pooled transformation completions cannot reveal or move a diff
   boss.state = state.Wait; boss.node.destroyed = true; current(); assert.equal(boss.state, state.Wait);
 });
 
+test('an unavailable boss phase leaves the current fighter alive and visible', () => {
+  const { boss, state } = bossFixture(150);
+  boss.spAniUp.entry.complete();
+  const previous = boss.cfg, previousHealth = boss.hp;
+  boss.upData(999999999);
+  assert.equal(boss.cfg, previous);
+  assert.equal(boss.hp, previousHealth);
+  assert.equal(boss.spIdx, 1);
+  assert.equal(boss.state, state.Move);
+  assert.equal(boss._transform, null);
+  assert.equal(boss.spAni2.node.active, true);
+  assert.equal(boss.spAniUp.node.active, false);
+  assert.equal(boss.time.SpellMax, Infinity);
+});
+
 const engine = process.env.COCOS_ENGINE_ROOT || 'C:/ProgramData/cocos/editors/Creator/2.4.13/resources/engine';
 const poolSource = path.join(engine, 'extensions/ccpool/CCNodePool.js');
 const optionalEngine = { skip: !process.env.COCOS_ENGINE_ROOT && !fs.existsSync(poolSource) ? 'Install Creator 2.4.13 for actual NodePool integration' : false };

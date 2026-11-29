@@ -2,6 +2,23 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const temporary=require('./owned-temp'),Service=require('../worlds/service').Service;
 
+test('building previews read isolated editor drafts without rebuilding a validation snapshot',t=>{
+ const previous=global.Editor,root=path.resolve(__dirname,'../../..');
+ global.Editor={projectPath:root};
+ t.after(()=>{if(previous===undefined)delete global.Editor;else global.Editor=previous;});
+ const entry=require('../main'),store=entry._getStore(),service=entry._getWorlds();
+ const file=path.join(root,store.documents.A.path),before=fs.readFileSync(file);
+ const current=store.documents.A.data.BuildEnum[1].levelList[0].Hp;
+ store.change({version:store.version,edits:[{doc:'A',path:['BuildEnum',1,'levelList',0,'Hp'],value:current+1}]});
+ t.mock.method(store,'snapshot',()=>assert.fail('A building preview must not request full validation and history'));
+ const preview=service.previewConfig();
+ assert.equal(preview.BuildEnum[1].levelList[0].Hp,current+1);
+ assert.deepEqual(preview.GameTools,store.documents.overrides.data);
+ preview.BuildEnum[1].levelList[0].Hp=0;
+ assert.equal(service.previewConfig().BuildEnum[1].levelList[0].Hp,current+1);
+ assert.deepEqual(fs.readFileSync(file),before);
+});
+
 test('saved building skin changes refresh previews without replacing cached authoring data or unsaved drafts',()=>{
  const folder=temporary('hkd-building-source-refresh-'),root=path.join(folder,'project');
  const write=(variant,value)=>{const file=path.join(root,'assets/KinghtFallConfig'+(variant==='A'?'':variant)+'/GameJsonCfg.json');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value));return file;};
