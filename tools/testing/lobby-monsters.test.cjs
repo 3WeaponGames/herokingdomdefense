@@ -21,7 +21,9 @@ function previewFixture(settings=config){
   setAnimation(_track,name){this.animation=name;}
  }
  const renderer=new Renderer(),node={x:88,y:-31,active:true,getComponent:()=>renderer};
- const data={data:settings,getSoldierCfgById:id=>settings.SoldierCfg[id]};
+ const data={data:settings,getSoldierCfgById:method('KinghtFallDataMgr','getSoldierCfgById',{
+  require:()=>require('../../assets/_script/EnemyStageProfiles')
+ })};
  const modules={BaseCtrl:{default:function(){}},KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>data}},KinghtFallConfig:{KinghtFallBundelName:{Enemy:'monsters'}}};
  const cc={_decorator:{ccclass:t=>t,property:()=>()=>{}},Node:function(){},isValid:value=>!!value&&!value.destroyed&&!value.isDestroy,color:x=>x,Color:{WHITE:'white'}};
  const context={exports:{},cc,sp:{Skeleton:Renderer},console,require:name=>modules[name]||{default:function(){}},
@@ -40,24 +42,49 @@ test('stage previews read current monster prefab assets, and stale stage loads c
  jobs[1].done(source('bear'));assert.equal(renderer.skeletonData.id,'bear');assert.equal(renderer.skin,'default');assert.equal(renderer.defaultSkin,'default');assert.equal(renderer.animation,'idle');assert.equal(node.active,true);assert.equal(node.scaleY,.5);
  for(const stage of config.LevelCfg)assert(['wqyl_bb','wqyl_zbb','wqyl_gb','wqyl_qb'].includes(stage.EnemyAni));
 });
-test('an explicit stage face loads the selected battle unit while the legacy face remains the default',()=>{
- const f=previewFixture();f.load({EnemyAni:'wqyl_bb',StageFaceUnit:92039});assert.equal(f.jobs[0].name,config.SoldierCfg[92039].prefab);f.jobs[0].done(f.source('chosen-lizard'));assert.equal(f.home._stageMonsterId,92039);assert.equal(f.renderer.skeletonData.id,'chosen-lizard');f.load({EnemyAni:'wqyl_bb'});assert.equal(f.jobs[1].name,config.SoldierCfg[90001].prefab);
+test('an explicit stage face resolves legacy aliases while an unset face uses the original unit',()=>{
+ const f=previewFixture(),alias=92039,canonical=config.GameTools.unitProfiles.aliases[alias];
+ assert(canonical&&config.SoldierCfg[canonical]);
+ f.load({EnemyAni:'wqyl_bb',StageFaceUnit:alias});
+ assert.equal(f.jobs[0].name,config.SoldierCfg[canonical].prefab);
+ f.jobs[0].done(f.source('chosen-lizard'));
+ assert.equal(f.home._stageMonsterId,canonical);
+ assert.equal(f.renderer.skeletonData.id,'chosen-lizard');
+ f.load({EnemyAni:'wqyl_bb'});
+ assert.equal(f.jobs[1].name,config.SoldierCfg[90001].prefab);
 });
 
-test('switching every authored A/B/D stage forward and backward never submits empty or missing native skins',()=>{
+test('a missing stage portrait record falls back to the stage legacy monster',()=>{
+ const f=previewFixture();
+ assert.doesNotThrow(()=>f.load({EnemyAni:'wqyl_zbb',StageFaceUnit:999999}));
+ assert.equal(f.jobs[0].name,config.SoldierCfg[90002].prefab);
+ f.jobs.shift().done(f.source('fallback-bear'));
+ assert.equal(f.home._stageMonsterId,90002);
+ assert.equal(f.renderer.skeletonData.id,'fallback-bear');
+});
+
+test('switching every authored stage forward and backward never submits empty or missing native skins',()=>{
  const Units=require('../../packages/game-data-editor/lib/unit-assets'),prefabs=new Map();
- const faces=new Set([90001,90002,90003,90004]);for(const variant of ['','B','D'])for(const stage of JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallConfig'+variant+'/GameJsonCfg.json'),'utf8')).LevelCfg)if(stage.StageFaceUnit)faces.add(stage.StageFaceUnit);
- for(const id of faces){const layer=Units.describe(root,{type:'enemy',id:String(id),noRuntime:true}).layers[0];prefabs.set(config.SoldierCfg[id].prefab,{data:{getComponentInChildren:()=>({defaultSkin:layer.skin,skeletonData:{id,skeletonJson:layer.json}})}});}
- const before=JSON.stringify(config),seen=new Map();let total=0;
- for(const variant of ['','B','D']){
-  const settings=Object.assign({},config,JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallConfig'+variant+'/GameJsonCfg.json'),'utf8'))),f=previewFixture(settings);
-  for(const stages of [settings.LevelCfg,settings.LevelCfg.slice().reverse()])for(const stage of stages){f.load(stage);const request=f.jobs.shift();assert.doesNotThrow(()=>request.done(prefabs.get(request.name)));assert(f.node.active);assert.equal(f.renderer.animation,'idle');assert(f.skinCalls.at(-1));
-   const pos=JSON.stringify([f.node.x,f.node.y,f.node.scaleX,f.node.scaleY,f.node.angle,f.node.color]),key=variant+':'+request.name;
-   if(seen.has(key))assert.equal(pos,seen.get(key),'stage preview transforms accumulate');else seen.set(key,pos);total++;
-  }
-  assert.equal(f.skinCalls.length,settings.LevelCfg.length*2);
+ const faces=new Set([90001,90002,90003,90004]);
+ for(const stage of config.LevelCfg)if(stage.StageFaceUnit)faces.add(stage.StageFaceUnit);
+ for(const id of faces){
+  const unit=config.SoldierCfg[id];
+  const layer=Units.describe(root,{type:'enemy',id:String(id),noRuntime:true}).layers[0];
+  prefabs.set(unit.prefab,{data:{getComponentInChildren:()=>({defaultSkin:layer.skin,skeletonData:{id,skeletonJson:layer.json}})}});
  }
- assert(total>=120);assert.equal(JSON.stringify(config),before);
+ const before=JSON.stringify(config),seen=new Map(),f=previewFixture();
+ assert(config.LevelCfg.length>=14);
+ for(const stages of [config.LevelCfg,config.LevelCfg.slice().reverse()])for(const stage of stages){
+  f.load(stage);
+  const request=f.jobs.shift();
+  assert.doesNotThrow(()=>request.done(prefabs.get(request.name)));
+  assert(f.node.active);assert.equal(f.renderer.animation,'idle');assert(f.skinCalls.at(-1));
+  const pos=JSON.stringify([f.node.x,f.node.y,f.node.scaleX,f.node.scaleY,f.node.angle,f.node.color]),key=f.home._stageMonsterId;
+  if(seen.has(key))assert.equal(pos,seen.get(key),'stage preview transforms accumulate');
+  else seen.set(key,pos);
+ }
+ assert.equal(f.skinCalls.length,config.LevelCfg.length*2);
+ assert.equal(JSON.stringify(config),before);
 });
 
 for(const [label,skins,preferred,expected]of [

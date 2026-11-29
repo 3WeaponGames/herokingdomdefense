@@ -3,7 +3,7 @@
 // Existing registered records and their authoring overrides are left intact.
 const fs=require('node:fs'),path=require('node:path');
 const Definitions=require('./monster-roster-definitions.json');
-const Portrait=require('./export-head-icons.cjs');
+const Portrait=require('./render-model-portrait.cjs'),Library=require('../../packages/hkd-characters/lib/unit-library');
 const PNG=require('../../packages/hkd-characters/lib/png-atlas');
 const Bake=require('../../packages/hkd-characters/lib/native-bake');
 const Document=require('../../packages/game-data-editor/lib/json-document');
@@ -21,7 +21,7 @@ function chinese(source,fallback){
   return families[family]&&variants[variant]?variants[variant]+families[family]:fallback;
 }
 function plan(root,definitions=Definitions){
-  root=path.resolve(root);const files=new Map(),reads=new Map(),decoded=new Map();
+  root=path.resolve(root);const files=new Map(),reads=new Map();
   const read=file=>{file=path.resolve(file);if(!reads.has(file))reads.set(file,fs.existsSync(file)?fs.readFileSync(file):null);const value=reads.get(file);if(value===null)throw Error('Required source is missing: '+file);return value;};
   const cfgFile=path.join(root,'assets/KinghtFallConfig/GameJsonCfg.json'),cfgText=read(cfgFile).toString('utf8'),before=JSON.parse(cfgText),cfg=structuredClone(before);
   const catFile=path.join(root,'assets/resources/localization/catalog.json'),catText=read(catFile).toString('utf8'),oldCatalog=JSON.parse(catText),catalog=structuredClone(oldCatalog);
@@ -47,8 +47,9 @@ function plan(root,definitions=Definitions){
     const renderer=skeletons[0];renderer._N$skeletonData={__uuid__:rigMeta.uuid};renderer.defaultSkin='default';renderer.defaultAnimation='idle';renderer._animationName='idle';renderer._preCacheMode=0;
     const modelNode=prefab[renderer.node.__id__];if(modelNode._contentSize){modelNode._contentSize.width=rig.skeleton.width;modelNode._contentSize.height=rig.skeleton.height;}
     stageNew(prefabFile,JSON.stringify(prefab,null,2)+'\n');stageNew(prefabFile+'.meta',JSON.stringify({ver:'1.3.2',uuid,importer:'prefab',optimizationPolicy:'AUTO',asyncLoadAssets:false,readonly:false,subMetas:{}},null,2)+'\n');
-    const portrait=definition.portrait,selection=[source.id,new RegExp(portrait.pattern),portrait.cropHeight,portrait.cropWidth];
-    const picture=Portrait.portrait(root,selection,read,decoded);if(!picture.rgba.some((value,index)=>index%4===3&&value>0))throw Error('Empty portrait '+source.id);
+    const description=Library.describe(root,source.id,true);
+    for(const layer of description.layers)layer.scaleX=-layer.scaleX;
+    const picture=Portrait.render(description,read);if(!picture.rgba.some((value,index)=>index%4===3&&value>0))throw Error('Empty portrait '+source.id);
     const icon=iconPath(source.id),iconFile='assets/resources/'+icon+'.png';folder('assets/resources/icons/monster-roster');folder('assets/resources/icons/monster-roster/'+source.pack);
     stageNew(iconFile,PNG.encode(picture));stageNew(iconFile+'.meta',JSON.stringify(Bake.textureMeta(iconFile,128,128),null,2)+'\n');
     const record=structuredClone(template),key='data.monster-roster.'+definition.id+'.name';record.ID=definition.id;record.Name='[[loc:'+key+']]';record.prefab=name;record.loadIcon='@icon/'+icon;record.MonsterSource=source.id;record.MonsterPack=source.pack;record.BehaviorTemplate=definition.behaviorTemplate;

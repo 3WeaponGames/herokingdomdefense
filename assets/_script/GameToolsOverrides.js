@@ -380,7 +380,7 @@ function enemyScale(owner, data) {
   var stage = owner._combatData && owner._combatData.levelCfg;
   var rank = profiles.configuredClass(cfg.ID, data, stage, cfg);
   if (!rank && profiles.isLegacyBoss(cfg.ID, data, stage, null, cfg)) rank = "boss";
-  var scale = rank === "boss" ? 2 : rank === "elite" ? 1.5 : 1;
+  var scale = rank === "boss" ? 1.5 : rank === "elite" ? 1.25 : 1;
   enemyScales.set(cfg, scale);
   return scale;
 }

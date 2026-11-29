@@ -530,6 +530,42 @@ test('wave count and timing fields select all on click and commit once on Enter'
   {id:'a',unitId:3,spawnId:1,count:7,startSeconds:8.5,intervalSeconds:1,routeGraphId:'one',future:{keep:1},editorManualTiming:true});
 });
 
+test('wave count step buttons update only their own spawn row and use the fast numeric edit path',()=>{
+ const f=fixture(),field=f.context.field,options=[];
+ f.state.tab='Waves';
+ f.context.field=(parent,label,value,change,choices)=>{
+  const input=field(parent,label,value,change,choices);
+  if(!choices&&typeof value==='number'){
+   input.value=input.dataset.modelValue=String(value);
+   input.onchange=()=>change(Number(input.value));
+  }
+  return input;
+ };
+ f.context.editWave=(index,change,_strict,mode)=>{
+  options.push(mode);
+  const next=clone(f.state.snap.value);
+  change(next);f.state.snap.value=next;panels.refreshWave(index);
+ };
+ const panels=Panels.create(f.context);
+ panels.right();
+ const card=descendants(f.context.right).find(node=>node.dataset.entryId==='a');
+ const inputs=descendants(card);
+ const count=inputs.find(node=>node.fieldName==='Count');
+ const plus=inputs.find(node=>node.attributes?.['aria-label']==='Increase count by 1');
+ const minus=inputs.find(node=>node.attributes?.['aria-label']==='Decrease count by 1');
+ assert(minus.disabled);
+ plus.onclick();plus.onclick();minus.onclick();
+ assert.equal(count.value,'2');
+ assert(!minus.disabled);
+ const wave=()=>f.state.snap.value.config.WaveCfg[0];
+ assert.deepEqual(wave().SpawnTimeline.map(row=>row.count),[2,1,1,1]);
+ assert.deepEqual(options,[{step:true,multipliers:false},{step:true,multipliers:false},{step:true,multipliers:false}]);
+ count.value='6';count.oninput();count.onchange();
+ assert.deepEqual(wave().SpawnTimeline.map(row=>row.count),[6,1,1,1]);
+ assert.equal(wave().SpawnTimeline[0].routeGraphId,'one');
+ assert.deepEqual(options.at(-1),{step:false,multipliers:false});
+});
+
 test('spawn and wave timing fields set presets or step by half a second and wave overrides lock their row',()=>{
  const f=fixture(),stage=f.state.snap.value,spawn=stage.spawns[0],wave=stage.config.WaveCfg[0];
  spawn.defaultTiming={startSeconds:1.25,intervalSeconds:.75};
@@ -1114,7 +1150,8 @@ test('the spawn plus adds an independently editable count to the same unit card'
  const cards=()=>descendants(f.context.right).filter(node=>node.classList.contains('world-wave-unit-card'));
  const card=()=>cards().find(node=>node.dataset.entryId==='a');
  const inputs=name=>descendants(card()).filter(node=>node.fieldName===name);
- const action=(text,root=card())=>descendants(root).find(node=>node.tagName==='button'&&node.textContent===text);
+ const action=(text,root=card())=>descendants(root).filter(node=>node.classList.contains('world-wave-spawn-actions'))
+  .flatMap(node=>node.children).find(node=>node.tagName==='button'&&node.textContent===text);
 
  redraw();assert.equal(cards().length,1);assert.equal(f.edits(),0);
  action('+').onclick();redraw();

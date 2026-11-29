@@ -498,6 +498,38 @@ function create(c){
   }
   return {submit,sync};
  }
+ function countEntry(parent,value,change){
+  const row=el('div',undefined,'world-wave-count-stepper');
+  parent.appendChild(row);
+  const input=numericEntry(row,'Count',value,next=>change(next),true);
+  input.max=String(Number.MAX_SAFE_INTEGER);
+  const numeric=waveNumber(input);
+  const current=()=>numericValue(input.value);
+  const valid=()=>Number.isSafeInteger(current())&&current()>=1&&!input.validity?.badInput;
+  const decrease=stepButton('−','Decrease count by 1',-1);
+  const increase=stepButton('+','Increase count by 1',1);
+  function stepButton(caption,label,delta){
+   const control=button(row,caption,()=>{
+    const next=current()+delta;
+    if(!valid()||!Number.isSafeInteger(next)||next<1)return;
+    input.value=String(next);
+    refresh();
+    return numeric.submit(()=>change(next,true));
+   });
+   control.type='button';control.title=label;control.setAttribute('aria-label',label);
+   control.onmousedown=event=>{if(event.button===0)event.preventDefault();};
+   return control;
+  }
+  function refresh(){
+   const invalid=!valid(),count=current();
+   decrease.disabled=invalid||count===1;
+   increase.disabled=invalid||count===Number.MAX_SAFE_INTEGER;
+  }
+  const oninput=input.oninput;
+  input.oninput=()=>{oninput?.();refresh();};
+  refresh();
+  return next=>{numeric.sync(next);refresh();};
+ }
  function multiplierEntry(parent,label,name,value,change,preview){
   const row=el('div',undefined,'world-multiplier-entry');
   const input=field(row,label,numericValue(value),()=>{});
@@ -766,7 +798,7 @@ function create(c){
   for(const row of visible){
    const counts=el('div',undefined,'world-wave-counts');card.appendChild(counts);
    if(row!==entry)counts.dataset.entryId=row.id;
-   refreshRows.set(row.id,{count:waveNumber(numericEntry(counts,'Count',row.count,value=>change(row,'count',value),true)).sync});
+   refreshRows.set(row.id,{count:countEntry(counts,row.count,(value,step)=>change(row,'count',value,step))});
    const spawnId=String(row.spawnId),choices=spawns.filter(spawn=>String(spawn.id)===spawnId||free.has(String(spawn.id)))
     .map(spawn=>({value:spawn.id,label:spawn.name+(spawn.enabled===false?' (disabled)':'')}));
    if(!choices.some(choice=>String(choice.value)===spawnId))choices.unshift({value:row.spawnId,label:'Unavailable spawn: '+row.spawnId});

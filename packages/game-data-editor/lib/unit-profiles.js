@@ -164,41 +164,67 @@ function reconcile(before,next){
  }
  Fighting.applyBalance(before,next);return materialize(next,before);
 }
-function usages(root,state,id,drafts){
- const result=[],seen=new Set();
- function recordUsage(text){if(!seen.has(text)){seen.add(text);result.push(text);}}
+function profileUsages(root,state,ids,drafts){
+ const references=new Map(ids.map(id=>[Number(id),new Set()]));
+ const units=state.A.SoldierCfg||{},aliases=metadata(state).aliases||{};
+ function recordUsage(value,text){
+  const id=Number(value);
+  const uses=references.get(id)||(!units[id]&&references.get(Number(aliases[id])));
+  if(uses)uses.add(text);
+ }
  function inspect(stage,label){
   if(!stage||typeof stage!=='object')return;
+  recordUsage(stage.StageFaceUnit??stage.config?.StageFaceUnit,label+' · Stage face');
   const profiles=stage.EnemyProfiles||stage.config?.EnemyProfiles;
   for(const [profileId,profile]of Object.entries(profiles||{})){
-   if(profile&&Number(profile.baseId)===Number(id))recordUsage(label+' · Custom profile '+profileId);
+   if(profile)recordUsage(profile.baseId,label+' · Custom profile '+profileId);
   }
   const waves=stage.WaveCfg||stage.config?.WaveCfg;
   if(!Array.isArray(waves))return;
   for(const [index,wave]of waves.entries()){
    if(!wave||typeof wave!=='object')continue;
-   const used=Array.isArray(wave.SpawnTimeline)&&wave.SpawnTimeline.some(row=>row&&Number(row.unitId)===Number(id))||(Array.isArray(wave.RefreshSoldierKind)?wave.RefreshSoldierKind:[]).some(line=>String(line).split('#').slice(1).join('#').split(';').some(pair=>Number(pair.split(',')[0])===Number(id)));
-   if(used)recordUsage(label+' · Wave '+(index+1));
+   const usage=label+' · Wave '+(index+1);
+   if(Array.isArray(wave.SpawnTimeline))for(const row of wave.SpawnTimeline){
+    if(row)recordUsage(row.unitId,usage);
+   }
+   if(Array.isArray(wave.RefreshSoldierKind))for(const row of wave.RefreshSoldierKind){
+    const line=String(row),split=line.indexOf('#');
+    if(split<0)continue;
+    for(const pair of line.slice(split+1).split(';'))recordUsage(pair.split(',')[0],usage);
+   }
   }
  }
  for(const variant of ['A','B','D'])for(const stage of state[variant]?.LevelCfg||[])inspect(stage,variant+'-'+stage?.Level);
- const folder=path.join(root,'authoring/worlds/stages');if(fs.existsSync(folder))for(const file of fs.readdirSync(folder).filter(file=>file.endsWith('.json'))){try{const stage=JSON.parse(fs.readFileSync(path.join(folder,file),'utf8'));inspect(stage,stage.id||file);}catch(_){result.push('Unverified stage file: '+file);}}
- for(const doc of Object.values(drafts||{}))if(doc.key&&doc.key.startsWith('stage:'))inspect(doc.data,doc.data.id+' (draft)');
- for(const unit of Object.values(state.A.SoldierCfg||{}))if(unit.ID!==Number(id)&&Array.isArray(unit.Data)&&[90010,90011].includes(unit.ID)&&Number(unit.Data[2])===Number(id))result.push('Boss transformation '+unit.ID);
- for(const unit of Object.values(state.A.SoldierCfg||{}))if(unit.TransformSkill?.unitId===Number(id))result.push('Transform on '+unit.ID);
- for(const unit of Object.values(state.A.SoldierCfg||{}))if(unit.EnemySkills?.polymorph?.unitId===Number(id))result.push('Transform opponents on '+unit.ID);
- return result;
+ const folder=path.join(root,'authoring/worlds/stages');
+ if(fs.existsSync(folder))for(const file of fs.readdirSync(folder).filter(file=>file.endsWith('.json'))){
+  try{
+   const stage=JSON.parse(fs.readFileSync(path.join(folder,file),'utf8'));
+   inspect(stage,stage.id||file);
+  }catch(_){
+   for(const uses of references.values())uses.add('Unverified stage file: '+file);
+  }
+ }
+ for(const doc of Object.values(drafts||{}))if(doc.key?.startsWith('stage:')&&doc.data)inspect(doc.data,doc.data.id+' (draft)');
+ const records=Object.values(units).filter(Boolean);
+ for(const unit of records)if(Array.isArray(unit.Data)&&[90010,90011].includes(unit.ID)&&Number(unit.Data[2])!==unit.ID)recordUsage(unit.Data[2],'Boss transformation '+unit.ID);
+ for(const unit of records)if(unit.TransformSkill)recordUsage(unit.TransformSkill.unitId,'Transform on '+unit.ID);
+ for(const unit of records)if(unit.EnemySkills?.polymorph)recordUsage(unit.EnemySkills.polymorph.unitId,'Transform opponents on '+unit.ID);
+ return references;
+}
+function usages(root,state,id,drafts){
+ return [...profileUsages(root,state,[id],drafts).get(Number(id))];
 }
 function describe(root,state,id,drafts){
  const looks=characters(root),{group,baseId}=family(state,id,looks),entries=metadata(state).entries||{},tools=state.overrides;
  const fixed=Fighting.familyFor(tools,baseId),members=fixed?Fighting.rolesFor(fixed).map(role=>group.units.find(unit=>unit.id===fixed.profiles[role])):group.units;
  const selectedId=Fighting.canonicalId(tools,id);
+ const references=profileUsages(root,state,members.map(unit=>unit.id),drafts);
  const profiles=members.map(unit=>({
   id:unit.id,name:fixed?Catalog.profileLabel(unit):unit.id===baseId?'Default':entries[unit.id]&&entries[unit.id].name||Catalog.profileLabel(unit),
   archived:!!entries[unit.id]?.archived,managed:!!entries[unit.id],default:unit.id===baseId,canAddWrecker:canAddWrecker(state,unit.id),
   record:clone(state.A.SoldierCfg[unit.id]),visual:clone((tools.visuals||{})[key(unit.id)]||{}),role:(tools.unitTypeAssignments||{})[key(unit.id)]||'',
   enemyClass:EnemyClasses.resolve(tools,unit.id),timing:timing(tools,unit.id),speed:(tools.animationSpeeds||{})[key(unit.id)],
-  overrides:clone(entries[unit.id]||null),uses:usages(root,state,unit.id,drafts)
+  overrides:clone(entries[unit.id]||null),uses:[...references.get(unit.id)]
  }));
  return {model:group.units.find(unit=>unit.id===baseId).name,baseId,fightingProfiles:!!fixed,selectedId,profiles,types:clone(tools.unitTypes||{})};
 }
@@ -233,7 +259,10 @@ function operation(root,state,request,drafts){
   if(id!==baseId)entry=adopt(next,id,baseId);
   if(action==='rename')entry.name=validName(request.name);
   else if(action==='archive'||action==='remove'){
-   const used=usages(root,state,id,drafts);if(action==='remove'&&used.length)throw Error('This profile is used by '+used.join(', ')+'. Replace those references or archive the profile.');
+   if(action==='remove'){
+    const used=usages(root,state,id,drafts);
+    if(used.length)throw Error('This profile is used by '+used.join(', ')+'. Replace those references or archive the profile.');
+   }
    if(action==='remove'&&entry.created){delete units[id];delete next.overrides.unitProfiles.entries[id];for(const table of ['visuals','unitTypeAssignments','enemyClasses','timings','timingDefaults','animationSpeeds','projectileSpeeds'])if(next.overrides[table])delete next.overrides[table][key(id)];}
    else entry.archived=true;selectedId=baseId;
   }else if(action==='restore')delete entry.archived;
@@ -314,7 +343,8 @@ function validate(state){
 function checkRemovals(root,before,state,drafts){
  const removed=Object.keys(before.SoldierCfg||{}).filter(id=>!(state.A.SoldierCfg||{})[id]);if(!removed.length)return ()=>{};
  const folder=path.join(root,'authoring/worlds/stages'),names=()=>fs.existsSync(folder)?fs.readdirSync(folder).filter(file=>file.endsWith('.json')).sort():[],files=names(),original=new Map(files.map(file=>[file,fs.readFileSync(path.join(folder,file))]));
- for(const id of removed){const used=usages(root,state,id,drafts);if(used.length)throw Error('Unit profile '+id+' is now used by '+used.join(', ')+'. Restore or archive it before saving.');}
+ const references=profileUsages(root,state,removed,drafts);
+ for(const id of removed){const used=references.get(Number(id));if(used.size)throw Error('Unit profile '+id+' is now used by '+[...used].join(', ')+'. Restore or archive it before saving.');}
  return ()=>{if(!equal(files,names())||files.some(file=>!fs.readFileSync(path.join(folder,file)).equals(original.get(file))))throw Error('Stage references changed during profile removal. Drafts retained; review the profile usage again.');};
 }
 function edits(before,after){const result=[];for(const id of new Set(Object.keys(before.A.SoldierCfg).concat(Object.keys(after.A.SoldierCfg))))if(!equal(before.A.SoldierCfg[id],after.A.SoldierCfg[id]))result.push({doc:'A',path:['SoldierCfg',id],...(after.A.SoldierCfg[id]?{value:after.A.SoldierCfg[id]}:{remove:true})});for(const table of new Set(Object.keys(before.overrides).concat(Object.keys(after.overrides))))if(!equal(before.overrides[table],after.overrides[table]))result.push({doc:'overrides',path:[table],value:after.overrides[table]});return result;}

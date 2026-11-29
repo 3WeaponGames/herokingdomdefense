@@ -332,11 +332,20 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
   };
   _ctor.prototype.loadStageMonster = function (stage) {
     var self = this, request = this._stageMonsterRequest = (this._stageMonsterRequest || 0) + 1;
-    var unitId = stage.StageFaceUnit || ({ wqyl_bb: 90001, wqyl_zbb: 90002, wqyl_gb: 90003, wqyl_qb: 90004 }[stage.EnemyAni] || 90001);
-    var cfg = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getSoldierCfgById(unitId);
-    var node = (this._lobby && this._lobby.stagePreview || this.ndLevelInfo).getChildByName("spAni"), renderer = node.getComponent(sp.Skeleton);
+    var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
+    var legacyId = { wqyl_bb: 90001, wqyl_zbb: 90002, wqyl_gb: 90003, wqyl_qb: 90004 }[stage.EnemyAni] || 90001;
+    var unitId = stage.StageFaceUnit || legacyId, cfg = manager.getSoldierCfgById(unitId);
+    if ((!cfg || !cfg.prefab) && unitId !== legacyId) {
+      unitId = legacyId;
+      cfg = manager.getSoldierCfgById(unitId);
+    }
+    var holder = this._lobby && this._lobby.stagePreview || this.ndLevelInfo;
+    var node = holder && holder.getChildByName("spAni"), renderer = node && node.getComponent(sp.Skeleton);
+    if (!node) return;
     if (!this._stageModelOrigin) this._stageModelOrigin = { x: node.x, y: node.y };
     node.active = false;
+    if (!renderer || !cfg || !cfg.prefab) return;
+    unitId = cfg.ID || unitId;
     // Read the renderer from the same prefab used by battle. Loading its asset
     // never instantiates an actor or starts gameplay in the lobby.
     this.loadPrefab($z1KinghtFallConfig.KinghtFallBundelName.Enemy, cfg.prefab, function (prefab) {
@@ -361,7 +370,7 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
       if (skin) renderer.setSkin(skin);
       var metadata = source.skeletonData.skeletonJson && source.skeletonData.skeletonJson.skeleton;
       var scale = 90 / Math.max(1, metadata && metadata.height || 120);
-      var data = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data;
+      var data = manager.data;
       var visual = data.GameTools && data.GameTools.visuals && data.GameTools.visuals["enemy:" + unitId + ":default"] || {};
       node.x = self._stageModelOrigin.x + (visual.x || 0); node.y = self._stageModelOrigin.y + (visual.y || 0);
       node.scaleX = scale * (visual.scaleX === undefined ? 1 : visual.scaleX) * (visual.mirrorX ? 1 : -1);

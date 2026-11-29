@@ -160,9 +160,17 @@
 .world-stages .world-wave-unit-heading>.world-wave-drag-handle{width:24px;padding:0;background:#303b44;border-color:#54616c;color:#c1ced8;font-size:16px;letter-spacing:-2px;line-height:1;cursor:grab}
 .world-stages .world-wave-unit-heading>.world-wave-drag-handle:hover,.world-stages .world-wave-unit-heading>.world-wave-drag-handle:focus-visible{background:#3b5568;border-color:#9dd5ff}
 .world-stages .world-wave-unit-heading>.world-wave-drag-handle:active{cursor:grabbing}
-.world-stages .world-wave-counts{display:grid;grid-template-columns:minmax(60px,.7fr) minmax(0,1.3fr) auto;gap:9px;min-width:0}
+.world-stages .world-wave-counts{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,1.2fr) auto;gap:9px;min-width:0}
 .world-stages .world-wave-counts>label{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:11px;min-width:0}
-.world-stages .world-wave-counts>label>input,.world-stages .world-wave-counts>label>select{min-height:31px;width:100%}
+.world-stages .world-wave-counts>label>select{min-height:31px;width:100%}
+.world-stages .world-wave-count-stepper{display:grid;grid-template-columns:23px minmax(0,1fr) 23px;gap:4px;min-width:0;font-size:11px}
+.world-stages .world-wave-count-stepper>label{display:contents}
+.world-stages .world-wave-count-stepper>label>span{grid-column:1/-1;grid-row:1}
+.world-stages .world-wave-count-stepper input{grid-column:2;grid-row:2;min-width:0;width:100%;min-height:31px;text-align:center;appearance:textfield}
+.world-stages .world-wave-count-stepper input::-webkit-inner-spin-button,.world-stages .world-wave-count-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.world-stages .world-wave-count-stepper>button{grid-row:2;min-height:31px;padding:0;font-size:14px}
+.world-stages .world-wave-count-stepper>button:first-of-type{grid-column:1}
+.world-stages .world-wave-count-stepper>button:last-of-type{grid-column:3}
 .world-stages .world-wave-spawn-actions{display:flex;align-self:end;gap:4px}
 .world-stages .world-wave-spawn-actions>button{width:30px;min-height:31px;padding:0;font-size:16px}
 .world-stages .world-wave-unit-card-multi .world-wave-spawn-actions{min-width:64px}
@@ -175,7 +183,7 @@
 .world-stages .world-wave-list .world-wave-multipliers{color:#c7e1f3;font-variant-numeric:tabular-nums}
 .world-stages .world-wave-scaling{display:flex;flex-direction:column;gap:9px;padding:11px;border:1px solid #6888a0;border-radius:5px;background:#2b3c49}
 .world-stages .world-wave-scaling>.world-note{margin:0;font-size:11px;color:#c0ced9}
-.world-stages .world-multiplier-entry{display:grid;grid-template-columns:minmax(0,1fr) 29px minmax(54px,100px) 29px;align-items:center;gap:5px}
+.world-stages .world-multiplier-entry{display:grid;grid-template-columns:minmax(90px,max-content) 29px minmax(54px,100px) 29px;justify-content:start;align-items:center;gap:5px}
 .world-stages .world-multiplier-entry>label{display:contents}
 .world-stages .world-multiplier-entry>label>span{grid-column:1;min-width:0}
 .world-stages .world-multiplier-entry input{grid-column:3;grid-row:1;width:100%;min-width:0;text-align:center;appearance:textfield}

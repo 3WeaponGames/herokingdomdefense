@@ -12,6 +12,23 @@ function fixture(t){
 test('opening profiles is read-only and existing profiles retain independent combat settings',t=>{
  const f=fixture(t),before=f.store.draftState(),view=API.read(f.store,{id:2});assert.equal(view.baseId,1);assert.equal(view.profiles.length,2);assert.equal(view.profiles[1].record.Health,60);assert.deepEqual(view.profiles[1].uses,['A-1 · Wave 1']);assert.deepEqual(f.store.draftState(),before);assert.equal(f.store.changes().length,0);
 });
+test('a profile view reads each authored stage once and reports every kind of reference',t=>{
+ const f=fixture(t),state=f.store.draftState(),file=path.join(f.root,'authoring/worlds/stages/A-9.json');
+ const stage={id:'A-9',config:{StageFaceUnit:2,EnemyProfiles:{1000000000:{baseId:1}},WaveCfg:[{RefreshSoldierKind:['1#1,2;2,3']}]}};
+ fs.mkdirSync(path.dirname(file),{recursive:true});
+ fs.writeFileSync(file,JSON.stringify(stage));
+ const read=fs.readFileSync;
+ let reads=0;
+ t.mock.method(fs,'readFileSync',(candidate,...args)=>{
+  if(candidate===file)reads++;
+  return read(candidate,...args);
+ });
+ const view=Profiles.describe(f.root,state,2);
+ assert.equal(reads,1);
+ assert.deepEqual(view.profiles.find(row=>row.id===1).uses,['A-9 · Custom profile 1000000000','A-9 · Wave 1']);
+ assert.deepEqual(view.profiles.find(row=>row.id===2).uses,['A-1 · Wave 1','A-9 · Stage face','A-9 · Wave 1']);
+ assert.equal(f.store.changes().length,0);
+});
 test('new profiles inherit defaults, explicit overrides survive default edits, and reset resumes inheritance',t=>{
  const f=fixture(t),saved=fs.readFileSync(path.join(f.root,'assets/KinghtFallConfig/GameJsonCfg.json')),view=f.act(1,'add',{name:'Fast Fighter'}),id=view.id;assert.equal(id,100000);assert.equal(f.store.documents.A.data.SoldierCfg[id].prefab,'shared');assert(!f.store.documents.A.data.SoldierCfg[id].MonsterSource);
  assert.deepEqual(Profiles.validate(f.store.draftState()),[]);f.act(id,'set',{field:'Health',value:40});f.act(id,'set',{field:'scaleX',value:1.4});f.act(1,'set',{field:'Health',value:200});f.act(1,'set',{field:'AttackDamage',value:50});f.act(1,'set',{field:'scaleX',value:2});let state=f.store.draftState();assert.equal(state.A.SoldierCfg[id].Health,40);assert.equal(state.A.SoldierCfg[id].AttackDamage,50);assert.equal(state.overrides.visuals[Profiles.key(id)].scaleX,1.4);assert.equal(state.A.SoldierCfg[2].Health,60);

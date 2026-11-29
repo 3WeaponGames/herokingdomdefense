@@ -6,7 +6,8 @@ function values(cfg,level=1){return Object.fromEntries(cfg.EquipCfg.map(gear=>[g
 function user(style,cloak=1){const secondary=Config.EquipCfg.find(gear=>gear.id===3).levelInfo.length;return{personLevel:[1,1,secondary,50,cloak,1],heroEquipmentVersion:1,heroWeapon:{selected:style,levels:{[style]:{3:secondary,4:50}}}};}
 
 test('missing style rates preserve the exact existing Cloak arithmetic at every level and never seed defaults',()=>{
- const cfg=clone(Config),before=clone(cfg);delete cfg.HeroEquipment.baseAttackRates;
+ const cfg=clone(Config);delete cfg.HeroEquipment.baseAttackRates;
+ const before=clone(cfg);
  for(const {id}of Weapons.styles)for(let level=1;level<=25;level++){const gear=values(cfg,level),secondary=Stats.secondary(cfg,id,50);assert.equal(Stats.hasBaseAttackRate(cfg,id),false);assert.equal(Stats.baseAttackRate(cfg,id),cfg.EquipCfg.find(g=>g.id===5).levelInfo[0].Parameters);assert.equal(Stats.raw(cfg,id,gear,50).attackRate,gear[5]*(1+(secondary.attackRate||0)));}
  assert.deepEqual(cfg,before);assert.equal(Object.hasOwn(cfg.HeroEquipment,'baseAttackRates'),false);
 });
@@ -30,7 +31,8 @@ test('zero or invalid legacy Cloak baselines and overflowing overrides cannot in
 });
 
 test('shared loadout, equipped preview and CP consume the same style base before their existing upgrade policies',()=>{
- const cfg=clone(Config),legacy=clone(Config);cfg.HeroEquipment.baseAttackRates=Object.fromEntries(Weapons.styles.map(({id},i)=>[id,1.2+i*.2]));
+ const cfg=clone(Config),legacy=clone(Config);delete legacy.HeroEquipment.baseAttackRates;
+ cfg.HeroEquipment.baseAttackRates=Object.fromEntries(Weapons.styles.map(({id},i)=>[id,1.2+i*.2]));
  for(const {id}of Weapons.styles){const data=user(id,25);data.talentInfo=cfg.TalentLevelCfg.filter(t=>t.HeroStyle).map(t=>({id:t.ID,isLock:true}));const before=clone(data),statsBefore=clone(cfg),snap=Loadout.snapshot(cfg,data),old=Loadout.snapshot(legacy,data),power=Loadout.calculate(cfg,data),oldPower=Loadout.calculate(legacy,data);near(snap.attackRate/old.attackRate,cfg.HeroEquipment.baseAttackRates[id]);near(power.attackRate/oldPower.attackRate,cfg.HeroEquipment.baseAttackRates[id]);assert.equal(snap.damage,old.damage);assert.equal(snap.health,old.health);assert(power.cp>oldPower.cp);assert(power.effectiveAttackRate>oldPower.effectiveAttackRate);assert.deepEqual(data,before);assert.deepEqual(cfg,statsBefore);assert.deepEqual(cfg.GameTools,legacy.GameTools);}
 });
 
@@ -44,7 +46,8 @@ function battle(cfg,style){
 }
 
 test('real combat initialization composes all six style defaults with talents, temporary buffs, relics and passives once',()=>{
- const cfg=clone(Config);cfg.HeroEquipment.baseAttackRates=Object.fromEntries(Weapons.styles.map(({id})=>[id,2.5]));const timings=clone(cfg.GameTools),before=clone(cfg);
- for(const {id}of Weapons.styles){const original=battle(clone(Config),id),changed=battle(cfg,id),snap=Loadout.snapshot(cfg,changed.player);near(changed.p.attackSpeed,snap.attackRate);near(changed.p.attackSpeed/original.p.attackSpeed,2.5);near(changed.p.getAttSpeed()/original.p.getAttSpeed(),2.5);assert(changed.p.getAttSpeed()>changed.p.attackSpeed);const current=changed.p.getAttSpeed();changed.p.initData();near(changed.p.attackSpeed,snap.attackRate);assert(changed.p.getAttSpeed()<=current,'reinitializing never compounds the previously applied style default');}
+ const cfg=clone(Config),legacy=clone(Config);delete legacy.HeroEquipment.baseAttackRates;
+ cfg.HeroEquipment.baseAttackRates=Object.fromEntries(Weapons.styles.map(({id})=>[id,2.5]));const timings=clone(cfg.GameTools),before=clone(cfg);
+ for(const {id}of Weapons.styles){const original=battle(legacy,id),changed=battle(cfg,id),snap=Loadout.snapshot(cfg,changed.player);near(changed.p.attackSpeed,snap.attackRate);near(changed.p.attackSpeed/original.p.attackSpeed,2.5);near(changed.p.getAttSpeed()/original.p.getAttSpeed(),2.5);assert(changed.p.getAttSpeed()>changed.p.attackSpeed);const current=changed.p.getAttSpeed();changed.p.initData();near(changed.p.attackSpeed,snap.attackRate);assert(changed.p.getAttSpeed()<=current,'reinitializing never compounds the previously applied style default');}
  assert.deepEqual(cfg,before);assert.deepEqual(cfg.GameTools,timings);
 });

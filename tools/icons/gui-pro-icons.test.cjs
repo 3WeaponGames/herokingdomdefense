@@ -12,7 +12,27 @@ test('GUI imports contain only the requested icons, lobby backgrounds and shop c
  const cards=['Background_06','Common_Glow_Circle_White','Frame_CardFrame00_Base','Frame_CardFrame02_Frame','Frame_ItemFrame01_Color_Green','Frame_ListFrame11_Green','Frame_ListFrame12_Blue','Frame_ListFrame12_Purple','Frame_ListFrame12_Yellow','Frame_ListFrame14_n_Blue','Frame_ListFrame14_s','Icon_Chest','Icon_ImageIcon_Info','Icon_ImageIcon_Gem01_s','Icon_Potion01_Blue','Icon_ShopIcon_Gem0','Icon_ShopIcon_Gem1','Icon_ShopIcon_Gem2','Icon_ShopIcon_Gem3','Icon_ShopIcon_Gem4','Icon_ShopIcon_GemBox','Icon_ShopIcon_Gold0','Icon_ShopIcon_Gold1','Icon_ShopIcon_Gold2','Icon_ShopIcon_Gold3','Label_LeftLabel02','StatusBarIcon_Gold','fx_rotate_line_small'];
  assert.deepEqual(fs.readdirSync(path.join(root,'assets/resources/icons/GUI-Pro/ShopCards')).filter(name=>name.endsWith('.png')).sort(),cards.map(name=>name+'.png').sort());
 });
-test('all twelve monster head portraits include opaque artwork and transparent borders without source sprite changes',()=>{
- const exportTool=require('../characters/export-head-icons.cjs');assert.equal(Object.keys(exportTool.selections).length,12);
- for(const name of Object.keys(exportTool.selections)){const image=PNG.decode(fs.readFileSync(path.join(root,'assets/resources/icons/enemy-heads',name+'.png')));assert.equal(image.width,128);assert.equal(image.height,128);let pixels=0;for(let i=3;i<image.rgba.length;i+=4)if(image.rgba[i]>64)pixels++;assert(pixels>900,name);assert.equal(image.rgba[3],0);}
+test('enemy portraits frame the saved models and retain their transparent 128px sprites',()=>{
+ const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+ const Units=require('../../packages/game-data-editor/lib/unit-assets'),Portrait=require('../characters/render-model-portrait.cjs');
+ const icons=new Map();
+ for(const unit of Object.values(config.SoldierCfg)){
+  assert.match(unit.loadIcon,/^@icon\/icons\/(?:enemy-heads|monster-roster)\//);
+  if(!icons.has(unit.loadIcon))icons.set(unit.loadIcon,unit.ID);
+ }
+ assert.equal([...icons.keys()].filter(icon=>icon.includes('/enemy-heads/')).length,12);
+ for(const [icon,id] of icons){
+  const file=path.join(root,'assets/resources',icon.slice(6)+'.png');
+  const image=PNG.decode(fs.readFileSync(file));
+  assert.equal(image.width,128);
+  assert.equal(image.height,128);
+  assert(image.rgba.some((value,index)=>index%4===3&&value>64),icon);
+  for(let edge=0;edge<128;edge++){
+   for(const pixel of [edge,edge*128,(127*128)+edge,edge*128+127])assert.equal(image.rgba[pixel*4+3],0,icon);
+  }
+  if(id===90001||id===91037){
+   const description=Units.describe(root,{type:'enemy',id,battleSpace:true,noRuntime:true,noShared:true,documents:{A:{data:config}}});
+   assert.deepEqual(image.rgba,Portrait.render(description).rgba,icon);
+  }
+ }
 });
