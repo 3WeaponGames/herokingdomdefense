@@ -23,6 +23,11 @@ async function verify(){
  fixture.ground.order=M.fixedGround.concat(fixture.ground.custom.map(layer=>layer.id));
  fixture.blockerMask=[[[[-240,-320],[-200,-320],[-200,-280],[-240,-280],[-240,-320]]]];
  const baseline=clone(fixture),docs={'map:drag-map':fixture,'map:other-map':Object.assign(clone(fixture),{id:'other-map',name:'Other map'})};
+ const deepId='tree-outside-first-page',otherDeepId='another-tree-outside-first-page';
+ const longLayer=layer('long-layer',[deepId,otherDeepId,...Array.from({length:135},(_,i)=>'entry-'+i)],transform());
+ for(const item of longLayer.objects)Object.assign(item,{x:260,y:230,angle:0,scale:1,opacity:1,mask:[]});
+ Object.assign(longLayer.objects[0],{x:-200,y:-250});Object.assign(longLayer.objects[1],{x:80,y:-180});
+ docs['map:other-map'].layers.unshift(longLayer);
  const originals=clone(docs),histories={};let version=1,changes=0,saves=0,previews=0;const calls=[];
  const collections={groups:[],favorites:[],dirty:false,canUndo:false,canRedo:false};
  const history=key=>histories[key]||(histories[key]={undo:[],redo:[]});
@@ -126,7 +131,7 @@ async function verify(){
    const external=new DataTransfer();external.setData(payload,JSON.stringify({id:'a1',ground:false,token:'untrusted'}));over(child('b1'),external,.05);await drop(child('b1'),external,.05);
    assert(same()&&changes===cancelChanges&&markers().length===0,'external '+payload+' data cannot masquerade as an internal row drag');
   }
-  const control=row('a').querySelector('[aria-label="Rename layer"]'),controlData=begin(control);
+  const control=row('a').querySelector('button.world-layer-depth'),controlData=begin(control);
   assert(!controlData.types.includes('application/x-hkd-layer-tree'),'row action controls cannot start a layer drag');await end(control,controlData);
   const input=document.createElement('input');input.value='Inline editable text';row('a').appendChild(input);const textData=begin(input);
   assert(!textData.types.includes('application/x-hkd-layer-tree'),'typing inputs inside a row are never draggable sources');await end(input,textData);input.remove();
@@ -155,6 +160,35 @@ async function verify(){
   assert(paletteScroll>0&&layerScroll>0,'the fixture provides independently scrollable asset and layer lists');
   await gesture(child('a1'),child('b1'),.05,'world-layer-drop-before');
   assert(root.querySelector('#world-palette').scrollTop===paletteScroll&&list.scrollTop===layerScroll,'a row drop preserves both asset palette and layer-list scroll positions');await undo();
+
+  await client.focusMap('other-map');await settle();
+  for(let i=0;i<60&&!state.images.tree?.image?.complete;i++)await pause(10);
+  const expanded=()=>row(longLayer.id).querySelector('.world-expander');
+  const selectedRow=id=>child(id)?.querySelector('.world-object-name')?.getAttribute('aria-pressed')==='true';
+  const visible=id=>{const item=child(id)?.getBoundingClientRect(),viewport=list.getBoundingClientRect();return !!item&&item.top>=viewport.top-1&&item.bottom<=viewport.bottom+1;};
+  const pointer=(type,id,shiftKey=false)=>{
+   const o=longLayer.objects.find(item=>item.id===id),rect=canvas.getBoundingClientRect(),view=canvas.parentNode;
+   const x=view.clientWidth/2+state.pan.x+o.x*state.zoom,y=view.clientHeight/2+state.pan.y-(o.y+20)*state.zoom;
+   canvas.dispatchEvent(new PointerEvent(type,{clientX:rect.left+x*rect.width/view.clientWidth,clientY:rect.top+y*rect.height/view.clientHeight,
+    button:0,pointerId:78,isPrimary:true,shiftKey,bubbles:true,cancelable:true,composed:true}));
+  };
+  await expand(longLayer.id);
+  assert(!child(deepId),'The preview target starts outside the initial layer page');
+  await expanded().onclick();await settle();list.scrollTop=0;
+  const beforePicking=changes;
+  pointer('pointerdown',deepId);
+  assert(expanded().getAttribute('aria-expanded')==='true'&&selectedRow(deepId)&&visible(deepId)&&list.scrollTop>0,'Picking from the preview instantly reveals a deep row in its previously collapsed layer');
+  pointer('pointerup',deepId);await settle();
+  assert(visible(deepId)&&document.activeElement===canvas,'The revealed object stays in view and the canvas keeps keyboard focus');
+  list.scrollTop=0;pointer('pointerdown',otherDeepId,true);pointer('pointerup',otherDeepId,true);await settle();
+  assert(selectedRow(deepId)&&selectedRow(otherDeepId)&&visible(otherDeepId),'Shift-picking reveals the latest object and keeps the earlier object selected');
+  await selectLayer(longLayer.id);list.scrollTop=0;
+  pointer('pointerdown',deepId);pointer('pointerup',deepId);await settle();
+  assert(!state.layerSelection&&state.selection.length===1&&selectedRow(deepId)&&visible(deepId),'Clicking an object in an already selected layer reveals its individual row');
+  const search=pane.querySelector('input[type="search"]');search.value='unrelated layer';search.dispatchEvent(new Event('input',{bubbles:true}));
+  pointer('pointerdown',otherDeepId);pointer('pointerup',otherDeepId);await settle();
+  assert(search.value==='unrelated layer'&&selectedRow(otherDeepId)&&visible(otherDeepId),'Preview selection reveals the selected row through an active layer search');
+  assert(changes===beforePicking&&JSON.stringify(docs['map:other-map'])===JSON.stringify(originals['map:other-map']),'Revealing rows from the preview makes no draft edit');
   assert(saves===0&&previews===0&&!calls.includes('world-preview')&&same(),'all drag regressions finish as the exact clean RAM fixture without saves, gameplay previews or filesystem writes');
   return {checks,changes,saves,previews,ownedDocumentWrites:0};
  }finally{client.destroy();host.remove();}

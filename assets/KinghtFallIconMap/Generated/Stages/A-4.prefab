@@ -5105,6 +5105,9 @@
     ],
     "_components": [
       {
+        "__id__": 4111
+      },
+      {
         "__id__": 90
       }
     ],
@@ -5267,8 +5270,6 @@
     },
     "frontOfBuildings": false,
     "objectLayerOrder": 3,
-    "groundOnly": true,
-    "orderedGround": true,
     "node": {
       "__id__": 87
     }
@@ -5615,6 +5616,9 @@
     ],
     "_components": [
       {
+        "__id__": 4112
+      },
+      {
         "__id__": 102
       }
     ],
@@ -5777,8 +5781,6 @@
     },
     "frontOfBuildings": false,
     "objectLayerOrder": 3,
-    "groundOnly": true,
-    "orderedGround": true,
     "node": {
       "__id__": 99
     }
@@ -6635,6 +6637,9 @@
     ],
     "_components": [
       {
+        "__id__": 4113
+      },
+      {
         "__id__": 126
       }
     ],
@@ -6797,8 +6802,6 @@
     },
     "frontOfBuildings": false,
     "objectLayerOrder": 3,
-    "groundOnly": true,
-    "orderedGround": true,
     "node": {
       "__id__": 123
     }
@@ -161153,5 +161156,26 @@
     },
     "_groupIndex": 1,
     "groupIndex": 1
+  },
+  {
+    "__type__": "18fdaVPwQRBIrhl5kY8QMeg",
+    "ndMove": [],
+    "node": {
+      "__id__": 87
+    }
+  },
+  {
+    "__type__": "18fdaVPwQRBIrhl5kY8QMeg",
+    "ndMove": [],
+    "node": {
+      "__id__": 99
+    }
+  },
+  {
+    "__type__": "18fdaVPwQRBIrhl5kY8QMeg",
+    "ndMove": [],
+    "node": {
+      "__id__": 123
+    }
   }
 ]

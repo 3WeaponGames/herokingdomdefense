@@ -2,6 +2,7 @@
 // Run in an isolated, muted Electron renderer. The in-memory backend deliberately
 // refuses saves so this authoring audit cannot modify project maps or progress.
 const M=require('../worlds/model'),Client=require('../worlds/client'),Paint=require('../worlds/paint');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(){
  const checks=[],assert=(ok,name)=>{if(!ok)throw Error(name);checks.push(name);},clone=M.clone,pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r));
  function source(id,name,category,width,height,color,biomes){const c=Paint.canvas(width,height),g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,width,height);return {id,name,category,width,height,biomes:biomes||['forest'],anchor:{x:.5,y:0},depth:'ground',url:c.toDataURL()};}
@@ -53,7 +54,7 @@ async function verify(){
   assert(map.ground.roads.strokes[3].roadCutout===true,'a new Field gesture records its same-layer road-cutout intent');
   const fieldPainted=clone(map);await click('Undo');assert(map.ground.roads.strokes.length===3,'undo removes one complete Field-cut gesture');await click('Redo');assert(JSON.stringify(map)===JSON.stringify(fieldPainted),'redo restores Field-cut geometry, opacity and its source settings exactly');
   await click('Fill selected layer');const fill=map.ground.roads.strokes.at(-1);assert(fill.assetId==='field'&&fill.shape==='square'&&fill.roadCutout===true&&fill.hardness===1,'Fill selected layer preserves Field-cut intent in one editable stroke');await click('Undo');assert(JSON.stringify(map)===JSON.stringify(fieldPainted),'undoing a Field fill restores the entire previous map without saving');
-  await roadRow().querySelector('[aria-label="Lock layer"]').onclick();await settle();assert(!mergeButton()||mergeButton().disabled,'Merge cannot run on a locked paint layer');await click('Undo');assert(JSON.stringify(map)===JSON.stringify(fieldPainted),'undoing the lock restores all paint recipes and unknown map fields');
+  await chooseLayerAction(roadRow(),'Lock layer');await settle();assert(!mergeButton()||mergeButton().disabled,'Merge cannot run on a locked paint layer');await click('Undo');assert(JSON.stringify(map)===JSON.stringify(fieldPainted),'undoing the lock restores all paint recipes and unknown map fields');
   await roadRow().querySelector('[aria-label="Hide layer"]').onclick();await settle();assert(!mergeButton()||mergeButton().disabled,'Merge cannot run on a hidden paint layer');await click('Undo');
   assert(mergeButton()&&!mergeButton().disabled,'Merge is enabled for multiple recipes in the visible unlocked selected layer');
   const mergeUndo=undo.length;await click('Merge brush strokes');const mergedPainted=clone(map),count=roadRow().querySelector('.world-count');

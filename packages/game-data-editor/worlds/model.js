@@ -22,7 +22,22 @@ const finite=n=>typeof n==='number'&&Number.isFinite(n);
 // their exact geometry when a library asset receives a new size calibration.
 function assetSize(asset,placement){const scale=placement.nativeSize===true&&finite(asset.nativeScale)&&asset.nativeScale>0?asset.nativeScale:1;return {width:asset.width*scale,height:asset.height*scale};}
 function transform(){return {x:0,y:0,scale:1,angle:0};}
-function isGroundObject(layer,object){return object.buildingOverlap!=='front'&&(layer.depth==='ground'||object.depth==='ground');}
+function layerRenderDepth(layer){return layer.renderDepth||layer.depth||'auto';}
+function isGroundObject(layer,object){
+ if(object.renderDepth==='ground'||object.renderDepth==='world')return object.renderDepth==='ground';
+ if(object.buildingOverlap==='front'||layerRenderDepth(layer)==='world')return false;
+ if(object.legacy&&!object.animationPreset)return layer.renderDepth==='ground';
+ return layerRenderDepth(layer)==='ground'||object.depth==='ground';
+}
+function sameMapOutsideRendering(before,after){
+ const withoutRendering=({renderDepth,globalShadow,...record})=>record;
+ const visualOnly=map=>Object.assign({},map,{layers:map.layers.map(source=>{
+  const layer=withoutRendering(source);
+  if(Array.isArray(layer.objects))layer.objects=layer.objects.map(withoutRendering);
+  return layer;
+ })});
+ return require('../lib/json-document').equal(visualOnly(before),visualOnly(after));
+}
 function createMap(id,name,biome,asset){return {version:1,id,name:name||'New map',biome:biome||'forest',size:{width:1860,height:3028},playable:{width:1500,height:2668},ground:{foundation:{baseAsset:asset||null,nativeSize:true,strokes:[]},roads:{strokes:[]},grass:{strokes:[]}},layers:[{id:'grass-detail',name:'Grass detail',depth:'ground',pinned:true,transform:transform(),objects:[],blockers:[]}],nextObject:1,nextLayer:1};}
 function createLayer(map,name){const next=clone(map),number=next.nextLayer++,id='layer-'+number;next.layers.push({id,name:name||'Decoration '+number,depth:'auto',transform:transform(),objects:[],blockers:[]});return next;}
 function layerOf(map,id){const layer=map.layers.find(l=>l.id===id);if(!layer)throw Error('Select a decoration layer first.');return layer;}
@@ -332,6 +347,6 @@ function validateStage(stage,map,units){
  issues.unshift(...placements.outsideMap,...placements.invalidCoordinates);
  return Array.from(new Set(issues),issue=>stageIssue(stage,issue));
 }
-module.exports={assetSize,isGroundObject,polygonBlockers,MAP_BLOCKERS,hasGlobalBlockers,mapBlockerRegions,duplicateObjects,assertEditable,convertLayerBlockers,pointInPolygon,groundLayers,groundLayer,mergeGroundStrokes,createGroundLayer,removeGroundLayer,placeGroundImage,groundImage,clone,BIOMES,fixedGround,createMap,createLayer,layerOf,place,matrix,flipPoint,point,toWorld,toLocal,moveObjectToLayer,removeLayer,removeObjects,sampleStroke,blockerCells,mergeCells,blockerRegions,blockerPolygons,blockerFixtures,previewBlockerStroke,stroke,newSpawn,removeSpawn,legacyTimeline,graphIdentifierIssues,legacyUnavailable,graphIssues,stageIssue,pathIssue,validateMap,stagePlacementIssues,validateStage};
+module.exports={assetSize,layerRenderDepth,isGroundObject,sameMapOutsideRendering,polygonBlockers,MAP_BLOCKERS,hasGlobalBlockers,mapBlockerRegions,duplicateObjects,assertEditable,convertLayerBlockers,pointInPolygon,groundLayers,groundLayer,mergeGroundStrokes,createGroundLayer,removeGroundLayer,placeGroundImage,groundImage,clone,BIOMES,fixedGround,createMap,createLayer,layerOf,place,matrix,flipPoint,point,toWorld,toLocal,moveObjectToLayer,removeLayer,removeObjects,sampleStroke,blockerCells,mergeCells,blockerRegions,blockerPolygons,blockerFixtures,previewBlockerStroke,stroke,newSpawn,removeSpawn,legacyTimeline,graphIdentifierIssues,legacyUnavailable,graphIssues,stageIssue,pathIssue,validateMap,stagePlacementIssues,validateStage};
 module.exports.buildingMatrix=buildingMatrix;
 module.exports.toBuildingLocal=toBuildingLocal;

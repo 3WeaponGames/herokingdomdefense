@@ -1,6 +1,7 @@
 'use strict';
 // Full gestures against an in-memory backend; no project/game/player writes.
 const M=require('../worlds/model'),Paint=require('../worlds/paint'),Client=require('../worlds/client');
+const chooseLayerAction=require('./fixtures/layer-menu');
 const pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),clone=M.clone;
 async function fixture(prepare){
  const library=[];for(const [id,color]of [['red','#ff0000'],['blue','#0000ff']]){const c=Paint.canvas(40,40),g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,40,40);library.push({id,name:id,width:40,height:40,anchor:{x:.5,y:.5},category:'rocks',biomes:M.BIOMES.slice(),depth:'world',url:c.toDataURL()});}
@@ -16,8 +17,9 @@ async function fixture(prepare){
  const point=(x,y,extra={})=>{const r=canvas.getBoundingClientRect();return Object.assign({clientX:r.left+canvas.width/2+state.pan.x+x*state.zoom,clientY:r.top+canvas.height/2+state.pan.y-y*state.zoom,button:pointer.button,pointerId:41,isPrimary:true,buttons:pressed?(pointer.button===2?2:pointer.button===1?4:1):0},extra);};
  const down=(x,y,extra={})=>{pointer={x,y,button:extra.button===undefined?0:extra.button};pressed=true;canvas.onpointerdown(point(x,y,extra));},move=(x,y,extra={})=>{pointer.x=x;pointer.y=y;canvas.onpointermove(point(x,y,Object.assign({button:-1},extra)));},up=async()=>{pressed=false;canvas.onpointerup(point(pointer.x,pointer.y));await settle();},key=(key,extra={})=>canvas.dispatchEvent(new KeyboardEvent('keydown',Object.assign({key,bubbles:true,cancelable:true},extra)));
  const pixel=(x,y)=>Array.from(canvas.getContext('2d').getImageData(Math.round(canvas.width/2+state.pan.x+x*state.zoom),Math.round(canvas.height/2+state.pan.y-y*state.zoom),1,1).data);
+ const solo=async id=>{await chooseLayerAction(root.querySelector('[data-layer="'+id+'"]'),'Solo this layer');await settle();};
  await click('Objects');state.showBlockers=false;await tool('Select / move (V)');
- return {client,state,root,host,canvas,library,settle,click,tool,point,down,move,up,key,pixel,map:()=>map,changes:()=>changes,undo:()=>undo.length,close(){client.destroy();host.remove();}};
+ return {client,state,root,host,canvas,library,settle,click,tool,point,down,move,up,key,pixel,solo,map:()=>map,changes:()=>changes,undo:()=>undo.length,close(){client.destroy();host.remove();}};
 }
 async function interactions(){
  const checks=[],assert=(ok,name)=>{if(!ok)throw Error(name);checks.push(name);};
@@ -31,10 +33,10 @@ async function interactions(){
   const f=await fixture(map=>{map.layers[1].locked=true;return map;});try{const locked=f.map().layers[1].objects[0],open=f.map().layers[2].objects[0];f.state.selection=[locked.id,open.id];f.down(0,10);f.move(30,40);await f.up();const after=f.map().layers[1].objects[0];assert(after.x===locked.x&&after.y===locked.y,'mixed locked selections cannot move a protected object');}finally{f.close();}
  }
  {
-  const f=await fixture();try{const pane=f.root.querySelector('.world-layers'),solo=f.map().layers[2].id;await pane.querySelector('[data-layer="'+solo+'"] [aria-label="Solo Back"]').onclick();await f.settle();f.down(0,0);assert(f.state.selection[0]===f.map().layers[2].objects[0].id,'Solo picking ignores non-solo objects covering the same point');await f.up();}finally{f.close();}
+  const f=await fixture();try{await f.solo(f.map().layers[2].id);f.down(0,0);assert(f.state.selection[0]===f.map().layers[2].objects[0].id,'Solo picking ignores non-solo objects covering the same point');await f.up();}finally{f.close();}
  }
  {
-  const f=await fixture(map=>{map.layers[1].objects[0].x=-100;map.layers[2].objects[0].x=100;return map;});try{const pane=f.root.querySelector('.world-layers'),solo=f.map().layers[2].id;await pane.querySelector('[data-layer="'+solo+'"] [aria-label="Solo Back"]').onclick();await f.settle();f.down(-130,-30);f.move(-70,30);await f.up();assert(!f.state.selection.length,'Solo marquee selection ignores hidden non-solo objects');}finally{f.close();}
+  const f=await fixture(map=>{map.layers[1].objects[0].x=-100;map.layers[2].objects[0].x=100;return map;});try{await f.solo(f.map().layers[2].id);f.down(-130,-30);f.move(-70,30);await f.up();assert(!f.state.selection.length,'Solo marquee selection ignores hidden non-solo objects');}finally{f.close();}
  }
  {
   const f=await fixture(map=>{map.layers[1].hidden=true;map.layers[2].objects=[];return map;});try{f.state.selection=[f.map().layers[1].objects[0].id];await f.tool('Soft Eraser');f.down(0,0);await f.up();assert(f.changes()===0&&!f.map().layers[1].objects[0].mask,'hidden image masks cannot be edited through a stale selection');}finally{f.close();}
@@ -101,7 +103,7 @@ async function placeDelete(){
   const f=await fixture((map,library)=>{spaced(map,library);map.layers[2].objects.push(map.layers[1].objects.splice(1,1)[0]);map.layers[2].locked=true;map=M.createLayer(map,'Hidden');map.layers[3].hidden=true;map.layers[3].objects.push({id:'hidden',assetId:'blue',x:80,y:0,scale:1,angle:0});return map;});try{f.state.asset='red';f.key('t');await f.settle();f.down(-160,0,{button:2});f.move(160,0);await f.up();assert(f.map().layers[1].objects.length===0&&f.map().layers[2].objects.length===1&&f.map().layers[3].objects.length===1,'right-delete sweeps preserve locked and hidden scenery');}finally{f.close();}
  }
  {
-  const f=await fixture((map,library)=>{spaced(map,library);map.layers[2].objects.push(map.layers[1].objects.splice(1,1)[0]);return map;});try{const id=f.map().layers[1].id;await f.root.querySelector('[data-layer="'+id+'"] [aria-label="Solo Front"]').onclick();await f.settle();f.state.asset='red';f.key('t');await f.settle();f.down(-160,0,{button:2});f.move(160,0);await f.up();assert(f.map().layers[1].objects.length===0&&f.map().layers[2].objects.length===1,'right-delete sweeps preserve non-solo layers');}finally{f.close();}
+  const f=await fixture((map,library)=>{spaced(map,library);map.layers[2].objects.push(map.layers[1].objects.splice(1,1)[0]);return map;});try{await f.solo(f.map().layers[1].id);f.state.asset='red';f.key('t');await f.settle();f.down(-160,0,{button:2});f.move(160,0);await f.up();assert(f.map().layers[1].objects.length===0&&f.map().layers[2].objects.length===1,'right-delete sweeps preserve non-solo layers');}finally{f.close();}
  }
  return {checks};
 }
@@ -164,14 +166,14 @@ async function roadErasePreview(){
 async function soloSelection(){
  const checks=[],assert=(ok,name)=>{if(!ok)throw Error(name);checks.push(name);};
  for(const action of ['Delete','Ctrl+D']){
-  const f=await fixture();try{f.down(0,-8);await f.up();const id=f.map().layers[1].objects[0].id,pane=f.root.querySelector('.world-layers');assert(f.state.selection.includes(id),'fixture selects visible Front artwork before '+action);await pane.querySelector('[data-layer="'+f.map().layers[2].id+'"] [aria-label="Solo Back"]').onclick();await f.settle();
+  const f=await fixture();try{f.down(0,-8);await f.up();const id=f.map().layers[1].objects[0].id;assert(f.state.selection.includes(id),'fixture selects visible Front artwork before '+action);await f.solo(f.map().layers[2].id);
    if(action==='Delete')f.key('Delete');else f.key('d',{ctrlKey:true});await f.settle();
    assert(f.changes()===0&&f.map().layers[1].objects.length===1,'Solo '+action+' cannot modify a selection hidden by entering Solo');
   }finally{f.close();}
  }
 
  {
-  const f=await fixture();try{const front=f.map().layers[1].id,back=f.map().layers[2].id,pane=f.root.querySelector('.world-layers');await pane.querySelector('[data-layer="'+back+'"] [aria-label="Solo Back"]').onclick();await f.settle();
+  const f=await fixture();try{const front=f.map().layers[1].id,back=f.map().layers[2].id,pane=f.root.querySelector('.world-layers');await f.solo(back);
    assert(f.state.layer===back,'entering Solo makes its visible object layer the active placement target');f.state.asset='red';f.key('t');await f.settle();f.down(120,60);await f.up();assert(f.map().layers[2].objects.length===2&&f.map().layers[1].objects.length===1,'placing in Solo adds artwork to the visible solo layer');
    await pane.querySelector('[data-layer="'+front+'"] [aria-label="Expand Front"]').onclick();const id=f.map().layers[1].objects[0].id;await pane.querySelector('[data-object="'+id+'"] .world-object-name').onclick({});await f.settle();assert(f.state.solo&&f.state.solo.id===front&&f.state.layer===front&&f.state.selection.includes(id),'selecting another layer object in Solo shows its layer before editing');
   }finally{f.close();}
@@ -179,7 +181,7 @@ async function soloSelection(){
 
 
  {
-  const f=await fixture();try{const back=f.map().layers[2].id,pane=f.root.querySelector('.world-layers');await pane.querySelector('[data-layer="'+back+'"] [aria-label="Solo Back"]').onclick();await f.settle();await f.click('+ Layer',pane);const id=f.state.layer;
+  const f=await fixture();try{const back=f.map().layers[2].id,pane=f.root.querySelector('.world-layers');await f.solo(back);await f.click('+ Layer',pane);const id=f.state.layer;
    assert(f.state.solo&&f.state.solo.id===id,'creating a layer while in Solo makes the new active layer visible');f.state.asset='red';f.key('t');await f.settle();f.down(120,60);await f.up();assert(f.map().layers.find(l=>l.id===id).objects.length===1&&f.pixel(120,60)[0]>240,'placement in a newly created Solo layer remains visible');
   }finally{f.close();}
  }

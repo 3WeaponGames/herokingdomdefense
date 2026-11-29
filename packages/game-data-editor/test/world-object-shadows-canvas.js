@@ -1,13 +1,17 @@
 'use strict';
 // Real DOM and Canvas checks with an in-memory map backend. Save is refused.
 const M=require('../worlds/model'),Client=require('../worlds/client'),Paint=require('../worlds/paint'),Shadows=require('../worlds/object-shadows'),Data=require('../worlds/object-shadow-data'),Renderer=require('../worlds/renderer'),Baker=require('../worlds/baker');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(options={}){
  const checks=[],check=(ok,label)=>{if(!ok)throw Error(label);checks.push(label);},clone=M.clone,pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r));
  const picture=Paint.canvas(32,64),g=picture.getContext('2d');g.fillStyle='#623e24';g.fillRect(13,24,6,40);g.fillStyle='#437144';g.beginPath();g.moveTo(16,0);g.lineTo(31,47);g.lineTo(1,47);g.closePath();g.fill();
  const tree=options.asset||{id:'tree',name:'Pine tree',width:32,height:64,anchor:{x:.5,y:0},depth:'world',category:'trees',biomes:['forest'],url:picture.toDataURL()};
  const ground=Paint.canvas(16,16);ground.getContext('2d').fillStyle='#8fa45f';ground.getContext('2d').fillRect(0,0,16,16);const field={id:'field',name:'Field Forest',width:16,height:16,anchor:{x:.5,y:.5},depth:'ground',category:'field',biomes:['forest'],url:ground.toDataURL()},library=[tree,field];
  let map=M.createMap('map-shadow-ui','Map shadow UI','forest','field');map.size=map.playable={width:600,height:500};map.layers[0].depth='world';map.layers[0].name='Forest';map=M.place(map,map.layers[0].id,tree,{x:-100,y:-55},.75,.75,0).map;map=M.place(map,map.layers[0].id,tree,{x:110,y:25},1,1,0).map;map.layers[0].objects.forEach((o,i)=>o.name='Pine '+(i+1));map=M.createLayer(map,'Locked rocks');map.layers[1].locked=true;
- const layerId=map.layers[0].id,objectId=map.layers[0].objects[0].id,original=clone(map),undo=[],redo=[],collections={groups:[],favorites:[],dirty:false};let version=1,changes=0,saves=0;
+ map=M.createLayer(map,'Second grove');
+ const grove=map.layers[2];grove.renderDepth='ground';grove.transform={x:12,y:25,scale:1.25,angle:15};
+ map=M.place(map,grove.id,tree,{x:115,y:-134},1,1,0).map;
+ const layerId=map.layers[0].id,objectId=map.layers[0].objects[0].id,otherId=map.layers[2].objects[0].id,original=clone(map),undo=[],redo=[],collections={groups:[],favorites:[],dirty:false};let version=1,changes=0,saves=0;
  const settings={angle:-74,length:.89,flatten:.82,straighten:.57,opacity:.203},snapshot=()=>({key:'map:'+map.id,version,value:clone(map),globalShadowSettings:settings,collections,dirty:JSON.stringify(map)!==JSON.stringify(original),canUndo:!!undo.length,canRedo:!!redo.length,issues:[],affected:[]});
  async function ipc(name,q){if(name==='world-catalog')return{version,maps:[{id:map.id,name:map.name,biome:map.biome}],stages:[],library,images:{},collections,recovery:false,interval:.5};if(name==='world-load')return snapshot();if(name==='world-save'){saves++;throw Error('No saves in shadow UI checks.');}if(q.version!==version)throw Error('Stale test revision');if(name==='world-change'){undo.push(clone(map));redo.length=0;map=clone(q.value);changes++;}else if(name==='world-undo'){redo.push(clone(map));map=undo.pop();}else if(name==='world-redo'){undo.push(clone(map));map=redo.pop();}else throw Error('Unexpected test IPC '+name);version++;return snapshot();}
  const panel=document.createElement('section');document.body.appendChild(panel);const panelRoot=panel.attachShadow({mode:'open'}),host=document.createElement('main');host.style.cssText='position:fixed;inset:0;display:flex';panelRoot.appendChild(host);const client=Client.mount(host,{kind:'maps',mapId:map.id,ipc,preferenceKey:'map-object-shadow-qa'}),state=client._state;
@@ -26,6 +30,95 @@ async function verify(options={}){
   host.dispatchEvent(new PointerEvent('pointerdown',{button:0,bubbles:true,composed:true}));await settle();check(!menu(),'Clicking elsewhere closes the menu');await open(layer());await click('✓ Use global shadow',menu());check(Data.casters(map).length===1&&Data.casters(map)[0].source==='object','Turning off the layer restores the individual choice');
   await click('Undo');check(Data.casters(map).length===2,'Undo restores inherited shadows');await click('Redo');check(Data.casters(map).length===1,'Redo restores object-only shadows');
   const locked=pane.querySelector('[data-layer="'+map.layers[1].id+'"]');item=await open(locked);check(item.disabled,'Locked layer prevents shadow edits');host.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true}));await settle();
+  const entry=id=>map.layers.map(layer=>({layer,object:layer.objects.find(o=>o.id===id)})).find(found=>found.object);
+  const child=id=>pane.querySelector('[data-object="'+id+'"]');
+  const position=(id,height=0)=>{const {layer,object}=entry(id);return M.toWorld(layer.transform,{x:object.x,y:object.y+height});};
+  const pointer=(type,point,options={})=>{
+   const rect=canvas.getBoundingClientRect(),view=canvas.parentNode;
+   canvas.dispatchEvent(new PointerEvent(type,{clientX:rect.left+(view.clientWidth/2+state.pan.x+point.x*state.zoom)*rect.width/view.clientWidth,
+    clientY:rect.top+(view.clientHeight/2+state.pan.y-point.y*state.zoom)*rect.height/view.clientHeight,
+    pointerId:3,button:0,isPrimary:true,bubbles:true,cancelable:true,composed:true,...options}));
+  };
+  const selectOnMap=(id,opts)=>{const point=position(id,24);pointer('pointerdown',point,opts);pointer('pointerup',point,opts);};
+  const unchanged=changes;
+  selectOnMap(objectId);selectOnMap(otherId,{shiftKey:true});await settle();
+  check(changes===unchanged&&state.selection.length===2,'Shift-selecting objects on transformed layers makes no draft edit');
+  check([objectId,otherId].every(id=>child(id)?.querySelector('.world-object-name').getAttribute('aria-pressed')==='true'),'The map selection opens both owning layers and highlights both rows');
+
+  selectOnMap(otherId,{button:2});await settle();
+  check(menu()?.getAttribute('aria-label')==='Actions for 2 selected objects','Right-clicking a selected object on the map opens the shared actions');
+  await click('Depth',menu());
+  check(changes===unchanged+1&&[objectId,otherId].every(id=>entry(id).object.renderDepth==='world'&&!M.isGroundObject(entry(id).layer,entry(id).object)),'One Depth action overrides both objects, including the Grounded grove');
+  await open(child(otherId));await click('Use global shadow',menu());
+  check([objectId,otherId].every(id=>entry(id).object.globalShadow===true)&&!M.hasGlobalBlockers(map),'The shared shadow action updates both selected objects as a rendering-only draft');
+  await open(child(otherId));await click('Grounded',menu());
+  check([objectId,otherId].every(id=>M.isGroundObject(entry(id).layer,entry(id).object)),'Both objects can be grounded across layers');
+  await open(child(otherId));await click('Use layer setting',menu());
+  check([objectId,otherId].every(id=>entry(id).object.renderDepth===undefined)&&M.isGroundObject(entry(otherId).layer,entry(otherId).object),'Restoring inheritance removes both overrides and resolves against each layer');
+
+  const secondPine=map.layers[0].objects[1].id,depthBadge=id=>child(id).querySelector('.world-object-depth').textContent;
+  check(depthBadge(objectId)==='D'&&depthBadge(otherId)==='G','Object rows show a compact indicator for their effective inherited depth');
+  await open(child(secondPine));await click('Grounded',menu());
+  check(depthBadge(secondPine)==='G'&&depthBadge(objectId)==='D'&&state.selection.length===2,'A mixed layer shows each object’s effective depth and an unselected row acts on its own');
+  const visibility=label=>Array.from(tool.querySelectorAll('.world-depth-visibility label')).find(row=>row.textContent===label).querySelector('input');
+  const show=async(label,value)=>{const input=visibility(label);if(input.checked!==value)input.click();await settle();};
+  const pixel=id=>{
+   const p=position(id,24),view=canvas.parentNode;
+   const x=Math.floor((view.clientWidth/2+state.pan.x+p.x*state.zoom)*canvas.width/view.clientWidth);
+   const y=Math.floor((view.clientHeight/2+state.pan.y-p.y*state.zoom)*canvas.height/view.clientHeight);
+   return Array.from(canvas.getContext('2d').getImageData(x,y,1,1).data).join(',');
+  };
+  const previewIds=[objectId,secondPine,otherId],baselinePixels=previewIds.map(pixel),beforeFilter=changes;
+  check(visibility('Show Grounded').checked&&visibility('Show Depth').checked&&baselinePixels.every(v=>v==='67,113,68,255'),'Both types of scenery start visible');
+  await show('Show Grounded',false);
+  check(pixel(objectId)===baselinePixels[0]&&[secondPine,otherId].every((id,i)=>pixel(id)!==baselinePixels[i+1]),'Hiding Grounded hides both an override and an inherited object');
+  selectOnMap(secondPine,{button:2});await settle();check(!menu(),'Hidden artwork cannot be picked by right-clicking the map');
+  await show('Show Depth',false);check(pixel(objectId)!==baselinePixels[0],'Both scenery types can be hidden together');
+  await show('Show Grounded',true);
+  check(pixel(objectId)!==baselinePixels[0]&&[secondPine,otherId].every((id,i)=>pixel(id)===baselinePixels[i+1]),'Grounded objects can be isolated on the same layer as Depth objects');
+  await show('Show Depth',true);
+  check(changes===beforeFilter&&previewIds.every((id,i)=>pixel(id)===baselinePixels[i])&&state.selection.length===2,'Preview filters leave settings and selection intact');
+
+  const origins=[objectId,otherId].map(id=>position(id)),start=position(otherId,24),end={x:start.x+25,y:start.y+15};
+  const beforeMove=changes;pointer('pointerdown',start);pointer('pointermove',end);pointer('pointerup',end);await settle();
+  check(changes===beforeMove+1&&[objectId,otherId].every((id,i)=>{const p=position(id);return Math.abs(p.x-origins[i].x-25)<.01&&Math.abs(p.y-origins[i].y-15)<.01;}),'Dragging either selected artwork moves both by the same world distance');
+  check(state.selection.length===2,'Dragging keeps the group selected');
+  const pan=JSON.stringify(state.pan);pointer('pointerdown',end,{button:2});pointer('pointermove',{x:end.x+35,y:end.y},{button:2});pointer('pointerup',{x:end.x+35,y:end.y},{button:2});await settle();
+  check(!menu()&&JSON.stringify(state.pan)!==pan,'Right-drag pans without opening the object menu');
+  const source=child(otherId),data=new DataTransfer(),positions=[objectId,otherId].map(id=>position(id)),beforeLayerMove=changes;
+  const drag=(node,type)=>{const rect=node.getBoundingClientRect();node.dispatchEvent(new DragEvent(type,{dataTransfer:data,clientX:rect.left+20,clientY:rect.top+rect.height/2,bubbles:true,cancelable:true,composed:true}));};
+  drag(source,'dragstart');drag(layer(),'dragover');drag(layer(),'drop');await settle();
+  check(changes===beforeLayerMove+1&&[objectId,otherId].every((id,i)=>entry(id).layer.id===layerId&&Math.hypot(position(id).x-positions[i].x,position(id).y-positions[i].y)<.01),'Dragging a selected Layers row reparents the full map selection without moving it on the map');
+  await click('Undo');
+
+  const groveRow=()=>pane.querySelector('[data-layer="'+grove.id+'"]');
+  const layerDepth=()=>groveRow().querySelector('button.world-layer-depth');
+  check(layerDepth().textContent==='G'&&layer().querySelector('.world-layer-depth').textContent==='D','Layer headers show compact Grounded and Depth buttons');
+  check(!groveRow().querySelector('[aria-label="Rename layer"],[aria-label="Lock layer"],.world-solo'),'Layer actions no longer crowd the header');
+  check(child(otherId).querySelector('.world-object-depth').nextElementSibling.getAttribute('aria-label').startsWith('Focus object'),'The badge stays beside Focus even with a shadow badge');
+  const setLayerDepth=async label=>{
+   layerDepth().click();await settle();
+   check(menu()?.getAttribute('aria-label')==='Layer depth for Second grove','Click opens the layer’s depth choices');
+   await click(label,menu());
+  };
+  await setLayerDepth('Depth');
+  check(layerDepth().textContent==='D'&&depthBadge(otherId)==='D'&&!entry(otherId).object.renderDepth&&depthBadge(secondPine)==='G','Layer depth updates its inheriting rows and preserves object overrides');
+  await setLayerDepth('Per object');
+  check(layerDepth().textContent==='G/D','Per-object mode has a distinct compact indicator');
+  await setLayerDepth('Grounded');
+  check(layerDepth().textContent==='G'&&depthBadge(otherId)==='G','Grounded is selectable and keeps its badge in sync');
+
+  const beforeSolo=changes;
+  await chooseLayerAction(groveRow(),'Solo this layer');await settle();
+  check(state.solo?.id===grove.id&&changes===beforeSolo,'The layer menu can Solo the preview without changing the draft');
+  await chooseLayerAction(groveRow(),'Solo this layer');await settle();check(!state.solo,'The checked menu action exits Solo');
+  await chooseLayerAction(groveRow(),'Lock layer');await settle();
+  check(M.layerOf(map,grove.id).locked&&layerDepth().disabled&&!groveRow().draggable,'Locking from the menu protects layer depth and drag');
+  await chooseLayerAction(groveRow(),'Unlock layer');await settle();check(!layerDepth().disabled&&groveRow().draggable,'Unlocking from the menu restores editing');
+  await chooseLayerAction(groveRow(),'Rename layer');
+  const rename=tool.querySelector('.world-modal');rename.querySelector('input').value='Grove renamed';await click('Apply to draft',rename);
+  check(M.layerOf(map,grove.id).name==='Grove renamed'&&groveRow().querySelector('.world-layer-name').textContent==='Grove renamed','Rename from the layer menu updates the draft and header');
+
   await open(object());client.setActive(false);check(!menu(),'Leaving the map editor releases the menu');client.setActive(true);await settle();check(saves===0,'The entire UI exercise never saves game data');
  }finally{client.destroy();panel.remove();}
 

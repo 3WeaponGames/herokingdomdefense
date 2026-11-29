@@ -7,7 +7,7 @@ const {style:unitCardStyle}=require('../units/card');
 const ShadowPaint=require('./shadow-paint'),WallLayoutEditor=require('./wall-layout-editor'),AssetMenu=require('./asset-menu');
 const LayerOrder=require('./layer-order'),LayerDrag=require('./layer-drag');
 const StageLayoutEdit=require('./stage-layout-edit'),StageRasterCache=require('./stage-raster-cache');
-const ObjectShadowData=require('./object-shadow-data'),ObjectShadowMenu=require('./object-shadow-menu');
+const ObjectShadowData=require('./object-shadow-data'),ObjectMenu=require('./object-menu');
 const GateFacing=require('../../../assets/_script/GateFacing');
 const BarracksSpawn=require('./barracks-spawn');
 const StageNames=require('./stage-names'),SilverOfferSchedule=require('../../../assets/_script/SilverOfferSchedule');
@@ -22,11 +22,19 @@ function mount(container,options){
  const state={closed:false,active:true,catalog:null,snap:null,map:null,tab:stageMode?'Stage':'Ground',tool:'select',selection:[],layerSelection:false,layer:'grass-detail',asset:null,biome:'all',category:'all',query:'',min:.7,max:1.1,randomFlipX:true,size:120,shape:'round',soft:false,hardness:.7,opacity:1,eraseTarget:'layer',ground:'roads',zoom:1,pan:{x:0,y:0},images:{},pending:Promise.resolve(),drag:null,wave:0,spawn:null,graph:null,buildingAsset:null,buildingVariant:null,buildingPlacements:[],showBlockers:true,snapGrid:0,level:1,previewHall:4,previewBuildingLevel:1,gate:'closed',openGatePreviews:new Set(),barracksPreviews:new Map(),radius:18,nav:null,layerSearch:'',expanded:{},layerLimits:{},solo:null,textureScale:1,paintMode:'texture',edgeScale:1,edgeSmoothing:.6,edgeStyle:'textured',roadFamily:null,roadPreferences:{},brushCursor:null,autoBlockerMode:null,autoBlockerLayers:null,autoBlockerBusy:false,autoBlockerPrecision:0,autoBlockerPreview:null,autoBlockerPreviewSignature:null,lassoPoints:[],lassoHover:null,lassoOp:'paint',brushEdgeTolerance:1};
  const root=el('div',undefined,'world-tool'),style=el('style');style.textContent=require('../panel/control-theme')(fs.readFileSync(path.join(__dirname,'style.css'),'utf8')+(stageMode?unitCardStyle:''));root.appendChild(style);const top=el('div',undefined,'world-top'),tabs=el('div',undefined,'world-tabs'),main=el('div',undefined,'world-main'),left=el('aside',undefined,'world-side'),rail=el('nav',undefined,'world-toolrail'),view=el('div',undefined,'world-view'),right=el('aside',undefined,'world-inspector'),dock=el('aside',undefined,'world-dock'),layersPane=el('section',undefined,'world-layers'),bottom=el('div',undefined,'world-timeline'),status=el('div','Loading…','world-status'),canvas=el('canvas'),hint=el('div','Wheel: zoom · Middle/right drag: pan · Shift: multiple selection · Delete: remove','world-hint');canvas.tabIndex=0;view.appendChild(canvas);view.appendChild(hint);main.appendChild(left);main.appendChild(rail);main.appendChild(view);if(stageMode)main.appendChild(right);else{dock.appendChild(right);dock.appendChild(layersPane);main.appendChild(dock);}[top,tabs,main,bottom,status].forEach(n=>root.appendChild(n));container.appendChild(root);bottom.hidden=true;root.classList.toggle('world-stages',stageMode);const ctx=canvas.getContext('2d'),renderer=Renderer.create();let frame=null,animationTimer=null,resizeTimer=null,loadSerial=0,paletteUI=null,orderCache=null,activeDialog=null,dialogSerial=0,pendingShared=false,sharedScheduled=false,frozenBlockers=null,mapRequestSerial=0,changeTimer=null,deferredRender=false,pendingFit=false;const previewOwner='world-panel-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),picking=Picking.create(),pictures=ImageRegistry.create({lookup:id=>state.catalog&&(assetTable()[id]||state.catalog.images[id]||state.extraImages&&state.extraImages[id]),onLoad:()=>{artworkRevision++;state.groupPreview=null;draw();},onError:(id,error)=>message(error.message,true)});state.images=pictures.records;canvas.setAttribute('aria-label','Map canvas');
  const draftEditOrigin=stageMode?require('crypto').randomBytes(12).toString('hex'):null;
+ const depthVisibility={ground:true,world:true};
  const pendingLayoutEdits=[];
  let waveStepBatch=null,pendingWaveStepBatches=0;
  let layoutView=null;
  const assetMenu=AssetMenu.create(root,{busy:()=>state.closed||state.loading||state.snap&&state.snap.busy,rename:asset=>assetDialog(asset,'rename'),remove:asset=>assetDialog(asset,'delete'),error:error=>message(error.message,true)});
- const objectShadowMenu=ObjectShadowMenu.create(root,{busy:()=>state.closed||state.loading||state.snap?.busy,beforeOpen:()=>assetMenu.close(false),error:error=>message(error.message,true),assign:request=>edit(map=>Object.assign(map,ObjectShadowData.assign(map,request)))});
+ const objectMenu=ObjectMenu.create(root,{
+  busy:()=>state.closed||state.loading||state.snap?.busy||state.drag||activeDialog||layerTreeDrag?.active(),
+  beforeOpen:()=>assetMenu.close(false),error:error=>message(error.message,true),
+  assignLayerShadow:request=>edit(map=>Object.assign(map,ObjectShadowData.assign(map,request)),true),
+  renameLayer,setLayerDepth,setSolo,isSoloLayer:(id,ground)=>state.solo?.id===id&&state.solo.ground===ground,
+  setLayerLocked:(id,ground,locked)=>setLayerFlag(id,ground,'locked',locked),
+  editObjects:editObjectSettings,setDepth:setObjectDepth
+ });
  const placementBar=stageMode?null:el('div',undefined,'world-stage-preview');let placementRequestSerial=0;
  state.placementStage=null;state.placementSnap=null;state.placementLoading=false;state.placementFootprints=true;
  if(placementBar){placementBar.setAttribute('role','group');placementBar.setAttribute('aria-label','Stage placement previews');}
@@ -49,7 +57,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function shadowBrush(){return !stageMode&&state.tab==='Ground'&&!!state.catalog&&(state.catalog.library.find(a=>a.id===state.asset)||{}).brush==='shadow';}
  function editableImage(map,id){const ground=M.groundImage(map,id);if(ground)return {object:ground.object,layer:ground.layer,ground:true};for(const layer of map.layers){const object=layer.objects.find(o=>o.id===id);if(object&&!object.legacy)return {object,layer};}return null;}
  function editablePlacement(map,id){const ground=M.groundImage(map,id);if(ground)return ground;for(const layer of map.layers){const object=layer.objects.find(o=>o.id===id);if(object)return {object,layer};}return null;}
- function cancelDrag(){state.roadStart=null;if(layerTreeDrag)layerTreeDrag.cancel();const d=state.drag;state.drag=null;if(d&&d.cleanup)d.cleanup();if(d&&d.positions)layoutView=null;if(d&&d.wallRotation)state.wallRotationPreview=null;if(d&&d.purchaseField)state.purchaseFieldPreview=null;if(d&&d.barracksSpawn)state.barracksSpawnPreview=null;if(d&&d.pan)state.pan=clone(d.before);else if(d&&d.before){if(stageMode&&d.latestSnapshot)state.snap=d.latestSnapshot;else state.snap.value=d.before;if(!stageMode)state.map=d.before;}if(!state.closed&&d){if(stageMode&&(d.latestSnapshot||d.barracksSpawn&&d.initializing))render();else{refreshTransformFields();refreshSaveButtonState();}}draw();flushShared();}
+ function cancelDrag(){state.roadStart=null;if(layerTreeDrag)layerTreeDrag.cancel();const d=state.drag;state.drag=null;if(d&&d.cleanup)d.cleanup();if(d&&d.positions)layoutView=null;if(d&&d.wallRotation)state.wallRotationPreview=null;if(d&&d.purchaseField)state.purchaseFieldPreview=null;if(d&&d.barracksSpawn)state.barracksSpawnPreview=null;if(d&&d.pan)state.pan=clone(d.before);else if(d&&d.before&&(d.version===undefined||d.version===state.snap.version)){if(stageMode&&d.latestSnapshot)state.snap=d.latestSnapshot;else state.snap.value=d.before;if(!stageMode)state.map=d.before;}if(!state.closed&&d){if(stageMode&&(d.latestSnapshot||d.barracksSpawn&&d.initializing))render();else{refreshTransformFields();refreshSaveButtonState();}}draw();flushShared();}
  function barracksSpawnLayout(building,live){
   if(!building||building.kind!==3)return null;
   const record=building&&stageRecord(building),gesture=state.drag&&state.drag.barracksSpawn?state.drag:state.barracksSpawnPreview;
@@ -324,7 +332,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function maskStroke(map,id,stroke){const found=editableImage(map,id);if(!found)throw Error('Select a placed image first.');const o=found.object,l=found.layer,local=clone(stroke);local.points=local.points.map(p=>M.flipPoint(o,M.toLocal(o,M.toLocal(l.transform,p))));local.size/=(l.transform&&l.transform.scale||1)*(o.scale||1);if(!o.mask)o.mask=[];o.mask.push(local);}
 
  function renameLayer(id,ground){const layer=ground?M.groundLayers(values()).find(l=>l.id===id):M.layerOf(values(),id);let input;modal('Rename layer',d=>{input=field(d,'Name',layer.name||id,()=>{});},()=>edit(m=>{const name=input.value.trim();if(!name)throw Error('Enter a layer name.');(ground?M.groundLayer(m,id):M.layerOf(m,id)).name=name;},true));}
- function layerDrag(row,id,ground){const layer=treeLayer(id,ground);row.draggable=!layer.locked&&!layer.hidden;row.dataset.ground=String(ground);row.title='Drag above or below another group to reorder. Ctrl+click the name to select its contents and expand.'+(ground?'':' Right-click for global shadows.');row.querySelector('.world-layer-name').draggable=row.draggable;const rename=button(row,'✎',()=>renameLayer(id,ground));rename.title='Rename layer';rename.setAttribute('aria-label','Rename layer');}
+ function layerDrag(row,layer,ground){row.draggable=!layer.locked&&!layer.hidden;row.dataset.ground=String(ground);row.title='Drag to reorder. Ctrl+click the name to select its contents and expand. Right-click for layer actions.';row.querySelector('.world-layer-name').draggable=row.draggable;}
  function treeContext(){return Object.assign(currentContext(),{tab:state.tab,version:state.snap&&state.snap.version});}
  function treeEnabled(){return !stageMode&&!state.closed&&state.active&&!!state.snap&&!state.loading&&!state.snap.busy&&!state.drag&&!activeDialog&&state.tab!=='Blockers';}
  function treeLayer(id,ground,map){return (ground?M.groundLayers(map||values()):(map||values()).layers).find(l=>l.id===id);}
@@ -333,7 +341,11 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   const ids=entry.kind==='layer'?(entry.ground?source.images||[]:source.objects).map(o=>o.id):!state.layerSelection&&state.selection.includes(entry.id)?state.selection.slice():[entry.id];
   if(entry.kind==='object')for(const id of ids){const found=Selection.entry(values(),id);if(!found||found.ground!==entry.ground||found.layer.id==='foundation')throw Error('Select objects from the current tab.');M.assertEditable(found.layer);}
   state.layerSelection=entry.kind==='layer';state.selection=ids;state.tool='select';if(entry.ground)state.ground=source.id;else state.layer=source.id;
-  for(const name of layerList.querySelectorAll('.world-object-name'))name.classList.toggle('active',ids.includes(name.parentNode.dataset.object));
+  const selected=new Set(ids);
+  for(const name of layerList.querySelectorAll('.world-object-name')){
+   const active=selected.has(name.parentNode.dataset.object);
+   name.classList.toggle('active',active);name.setAttribute('aria-pressed',String(active));
+  }
   for(const name of layerList.querySelectorAll('.world-layer-name'))name.classList.toggle('active',name.parentNode.dataset.layer===source.id);
   renderRight();draw();return Object.assign({},entry,{ids});
  }
@@ -345,7 +357,12 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  },true);}
  function expandTreeDrop(id,ground){const row=Array.from(layerList.querySelectorAll('[data-layer]')).find(row=>row.dataset.layer===id),layer=treeLayer(id,ground);if(!row||!layer)return;const key=(ground?'g:':'o:')+id;state.expanded[key]=true;const expander=row.querySelector('.world-expander');expander.textContent='▾';expander.setAttribute('aria-expanded','true');const group=row.parentNode;if(!group.querySelector('.world-object-list')){const scroll=layerList.scrollTop;group.appendChild(layerChildren(layer,ground));layerList.scrollTop=scroll;}}
  if(!stageMode)layerTreeDrag=LayerDrag.create(layerList,{context:treeContext,enabled:treeEnabled,begin:beginTreeDrag,accept:acceptTreeDrop,commit:commitTreeDrop,expanded:(id,ground)=>!!state.expanded[(ground?'g:':'o:')+id]||!!state.layerSearch,expand:expandTreeDrop,error:error=>message(error.message,true),end:flushShared});
- function layerToggle(row,layer,ground,key){const on=!!layer[key],label=key==='hidden'?(on?'Show layer':'Hide layer'):(on?'Unlock layer':'Lock layer'),b=button(row,'',()=>edit(m=>{const l=ground?M.groundLayer(m,layer.id):M.layerOf(m,layer.id);l[key]=!l[key];}));b.className='world-layer-action';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=key==='hidden'?'<svg viewBox="0 0 24 24"><path d="M2 12Q12 0 22 12Q12 24 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(on?'<path d="M3 3L21 21"/>':'')+'</svg>':'<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="'+(on?'M8 10V6A4 4 0 0 1 16 6V10':'M8 10V6A4 4 0 0 1 16 6')+'"/></svg>';return b;}
+ function setLayerFlag(id,ground,key,value){return edit(map=>{const layer=ground?M.groundLayer(map,id):M.layerOf(map,id);layer[key]=value;});}
+ function layerVisibility(row,layer,ground){
+  const hidden=!!layer.hidden,label=hidden?'Show layer':'Hide layer',control=button(row,'',()=>setLayerFlag(layer.id,ground,'hidden',!hidden));
+  control.className='world-layer-action';control.title=label;control.setAttribute('aria-label',label);
+  control.innerHTML='<svg viewBox="0 0 24 24"><path d="M2 12Q12 0 22 12Q12 24 2 12Z"/><circle cx="12" cy="12" r="3"/>'+(hidden?'<path d="M3 3L21 21"/>':'')+'</svg>';
+ }
  function roadContext(){return state.biome==='all'?state.map&&state.map.biome:state.biome;}
  function pairedRoad(asset){const library=state.catalog&&state.catalog.library||[];return Terrain.roadPair(asset||library.find(a=>a.id===state.asset),library,roadContext());}
  function rememberRoadSettings(){if(stageMode||state.tab!=='Ground'||state.tool!=='paint'||state.paintMode!=='road'||!state.roadFamily)return;state.roadPreferences[state.roadFamily]={width:state.size,edgeScale:state.edgeScale,edgeSmoothing:state.edgeSmoothing,edgeStyle:state.edgeStyle};}
@@ -353,29 +370,100 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function assetTable(){return state.assetTable||(state.assetTable=Object.fromEntries(state.catalog.library.map(a=>[a.id,a])));}
  function focusBounds(bounds){if(!bounds){fit();return;}const width=Math.max(70,bounds.maxX-bounds.minX+70),height=Math.max(70,bounds.maxY-bounds.minY+70);state.zoom=Math.max(.04,Math.min(4,view.clientWidth/width,view.clientHeight/height));state.pan={x:-(bounds.minX+bounds.maxX)/2*state.zoom,y:(bounds.minY+bounds.maxY)/2*state.zoom};draw();}
  function focusObjects(ids){focusBounds(Selection.bounds(values(),ids,assetTable()));}
- function selectListed(found,event){
+ function objectMenuTarget(id){
+  const ids=new Set(state.selection.includes(id)?state.selection:[id]);
+  const objects=Selection.entries(values(),false).filter(({object})=>ids.has(object.id));
+  return objects.length?{objects}:null;
+ }
+ function editObjectSettings(objects,update){
+  return edit(map=>{
+   const entries=Selection.index(map);
+   const selected=objects.map(({object,layer})=>{
+    const found=entries.get(object.id);
+    if(!found||found.ground||found.layer.id!==layer.id)throw Error('A selected object moved or was removed. Select it again.');
+    M.assertEditable(found.layer);
+    if(found.object.locked||found.object.hidden)throw Error('Show and unlock every selected object to edit it.');
+    return found;
+   });
+   selected.forEach(update);
+  },true);
+ }
+ function setObjectDepth(objects,mode){
+  return editObjectSettings(objects,({object})=>{
+   if(mode==='layer')delete object.renderDepth;
+   else object.renderDepth=mode;
+  });
+ }
+ function revealSelectedLayers(){
+  if(!state.selection.length)return;
+  const ground=state.tab==='Ground',selected=new Set(state.selection);
+  for(const layer of ground?groundLayers(values()):values().layers){
+   const items=(ground?layer.images:layer.objects)||[];
+   if(items.some(object=>selected.has(object.id)))state.expanded[(ground?'g:':'o:')+layer.id]=true;
+  }
+ }
+ function revealSelectedRow(id){
+  if(!state.selection.includes(id))return;
+  const row=layerList.querySelector('[data-object="'+CSS.escape(id)+'"]');
+  if(!row)return;
+  const rect=row.getBoundingClientRect(),viewport=layerList.getBoundingClientRect();
+  const offset=rect.top-viewport.top-layerList.clientTop,height=layerList.clientHeight;
+  if(offset<0||offset+rect.height>height)layerList.scrollTop+=offset-(height-rect.height)/2;
+ }
+ function selectLayerObject(found,event,reveal=false){
  state.layerSelection=false;
  if(event&&(event.shiftKey||event.ctrlKey||event.metaKey))state.selection=state.selection.includes(found.object.id)?state.selection.filter(id=>id!==found.object.id):state.selection.concat(found.object.id);
  else state.selection=[found.object.id];
  if(found.ground)state.ground=found.layer.id;else state.layer=found.layer.id;if(state.solo)state.solo={id:found.layer.id,ground:!!found.ground};
- state.tool='select';renderRight();renderLayerPane();draw();canvas.focus({preventScroll:true});
+  state.tool='select';revealSelectedLayers();renderRight();renderLayerPane(reveal?found.object.id:undefined);draw();canvas.focus({preventScroll:true});
 }
  function setSolo(solo){state.solo=solo;if(solo){if(solo.ground)state.ground=solo.id;else state.layer=solo.id;const map=Selection.soloMap(values(),solo);state.selection=state.selection.filter(id=>{const found=Selection.entry(map,id);return found&&!found.layer.hidden&&(!found.ground||found.layer.opacity!==0);});}state.layerSelection=false;render();}
- function layerChildren(layer,ground){
-  const children=el('div',undefined,'world-object-list'),id=(ground?'g:':'o:')+layer.id,objects=ground?layer.images||[]:layer.objects||[],query=(state.layerSearch||'').trim().toLowerCase(),layerMatch=(layer.name||layer.id).toLowerCase().includes(query),matches=objects.filter(o=>layerMatch||(o.name||'').toLowerCase().includes(query)).reverse(),limit=state.layerLimits[id]||100;
-  for(const o of matches.slice(0,limit)){const item=el('div',undefined,'world-object-row');item.dataset.object=o.id;item.dataset.ownerLayer=layer.id;item.dataset.ground=String(ground);item.draggable=!layer.locked&&!layer.hidden;item.title='Drag above or below an object, or onto another group. Hold Ctrl to select several objects.';
-   const a=assetTable()[o.assetId];if(a){const image=el('img');if(a.colorShift)image.onload=()=>{const prepared=Paint.prepareImage(image,a);image.onload=null;image.src=prepared.toDataURL();};image.src=pictures.url(a.url,a.sha256);image.loading='lazy';image.draggable=false;item.appendChild(image);}const name=button(item,o.name||o.id,()=>{},state.selection.includes(o.id));name.className+=' world-object-name';name.draggable=item.draggable;name.onclick=e=>selectListed({object:o,layer,ground},e);name.title=(o.name||o.id)+' · Drag to reorder or move to another group'+(ground?'':' · Right-click for global shadows');const focus=button(item,'⊙',()=>focusObjects([o.id]));focus.className='world-small-action';focus.setAttribute('aria-label','Focus object '+(o.name||o.id));if(!ground){objectShadowMenu.bind(item,{layer,object:o});const badge=ObjectShadowMenu.badge(root.ownerDocument,layer,o);if(badge)item.insertBefore(badge,focus);}children.appendChild(item);
+ function layerChildren(layer,ground,selected=new Set(state.selection)){
+  const children=el('div',undefined,'world-object-list'),id=(ground?'g:':'o:')+layer.id,objects=ground?layer.images||[]:layer.objects||[],query=(state.layerSearch||'').trim().toLowerCase(),layerMatch=(layer.name||layer.id).toLowerCase().includes(query),limit=state.layerLimits[id]||100;
+  const selectedObject=o=>!state.layerSelection&&selected.has(o.id);
+  const matches=objects.filter(o=>layerMatch||(o.name||'').toLowerCase().includes(query)||selectedObject(o)).reverse();
+  const shown=matches.filter((o,index)=>index<limit||selectedObject(o));
+  for(const o of shown){const item=el('div',undefined,'world-object-row');item.dataset.object=o.id;item.dataset.ownerLayer=layer.id;item.dataset.ground=String(ground);item.draggable=!layer.locked&&!layer.hidden&&!o.locked&&!o.hidden;item.title='Drag to move the selection into another layer or reorder it. Shift-click to select several objects.';
+   const a=assetTable()[o.assetId];if(a){const image=el('img');if(a.colorShift)image.onload=()=>{const prepared=Paint.prepareImage(image,a);image.onload=null;image.src=prepared.toDataURL();};image.src=pictures.url(a.url,a.sha256);image.loading='lazy';image.draggable=false;item.appendChild(image);}
+   const name=button(item,o.name||o.id,()=>{},selected.has(o.id));name.className+=' world-object-name';name.draggable=item.draggable;name.onclick=e=>selectLayerObject({object:o,layer,ground},e);name.setAttribute('aria-pressed',String(selected.has(o.id)));name.title=(o.name||o.id)+(ground?'':' · Right-click for depth and shadows');
+   if(!ground){
+    objectMenu.bind(item,()=>objectMenuTarget(o.id));
+    const badge=ObjectMenu.badge(root.ownerDocument,layer,o);if(badge)item.appendChild(badge);
+   }
+   const grounded=ground||M.isGroundObject(layer,o),depth=el('span',grounded?'G':'D','world-object-depth');
+   depth.dataset.depth=grounded?'ground':'world';
+   depth.title=(grounded?'Grounded':'Depth')+(ground?'':o.renderDepth?' · Object override':' · Layer or object preset');
+   item.appendChild(depth);
+   const focus=button(item,'⊙',()=>focusObjects([o.id]));focus.className='world-small-action';focus.setAttribute('aria-label','Focus object '+(o.name||o.id));children.appendChild(item);
   }
-  if(matches.length>limit)button(children,'Show more ('+(matches.length-limit)+')',()=>{state.layerLimits[id]=limit+100;renderLayerPane();});const strokes=ground?(layer.strokes||[]).length:0;if(strokes)note(children,paintSummary(layer)+' · Select the layer to move its painted content.');if(!objects.length&&!strokes)note(children,'This layer is empty. Drop objects on its group name.');return children;
+  if(shown.length<matches.length)button(children,'Show more ('+(matches.length-shown.length)+')',()=>{state.layerLimits[id]=limit+100;renderLayerPane();});const strokes=ground?(layer.strokes||[]).length:0;if(strokes)note(children,paintSummary(layer)+' · Select the layer to move its painted content.');if(!objects.length&&!strokes)note(children,'This layer is empty. Drop objects on its group name.');return children;
  }
- function renderLayerPane(){if(stageMode||!state.snap||state.tab==='Blockers')return;if(layerTreeDrag)layerTreeDrag.cancel();objectShadowMenu.close(false);const scroll=layerList.scrollTop,keepLayerFocus=state.layerSelection&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&layersPane.contains(document.activeElement);layerHeading.textContent=state.tab==='Ground'?'Ground layers':'Object layers';layerHeading.title='Drag groups to reorder. Drag objects between groups or above/below siblings. Higher layers draw in front. Within each layer, lower ground pivots draw in front.';layerActions.textContent='';const ground=state.tab==='Ground',list=ground?groundLayers(values()):values().layers,query=(state.layerSearch||'').trim().toLowerCase();soloExit.hidden=!state.solo;layerSearch.value=state.layerSearch||'';
+ function renderLayerPane(revealId){if(stageMode||!state.snap||state.tab==='Blockers')return;if(layerTreeDrag)layerTreeDrag.cancel();objectMenu.close(false);const scroll=layerList.scrollTop,keepLayerFocus=state.layerSelection&&document.activeElement&&document.activeElement.tagName==='BUTTON'&&layersPane.contains(document.activeElement);layerHeading.textContent=state.tab==='Ground'?'Ground layers':'Object layers';layerHeading.title='Drag groups to reorder. Drag objects between groups or above/below siblings. Higher layers draw in front. Within each layer, lower ground pivots draw in front.';layerActions.textContent='';const ground=state.tab==='Ground',list=ground?groundLayers(values()):values().layers,query=(state.layerSearch||'').trim().toLowerCase(),selected=new Set(state.selection);soloExit.hidden=!state.solo;layerSearch.value=state.layerSearch||'';
  button(layerActions,ground?'+ Ground layer':'+ Layer',()=>edit(m=>{if(ground){const next=M.createGroundLayer(m,null,state.ground);Object.assign(m,next);state.ground=m.ground.custom[m.ground.custom.length-1].id;state.expanded['g:'+state.ground]=true;}else{const next=M.createLayer(m);Object.assign(m,next);state.layer=m.layers[m.layers.length-1].id;state.expanded['o:'+state.layer]=true;}state.layerSearch='';state.selection=[];state.layerSelection=true;}));
  const selectedLayer=list.find(l=>l.id===(ground?state.ground:state.layer)),deleteLayer=button(layerActions,'Delete layer',deleteSelectedLayer);deleteLayer.disabled=!selectedLayer||!!selectedLayer.locked;deleteLayer.title=selectedLayer&&selectedLayer.locked?'Unlock this layer before deleting it.':'Delete the selected layer and its contents (Del / Ctrl+D). Undo restores them together.';
- layerList.textContent='';let visible=0;for(const layer of list.slice().reverse()){const objects=ground?layer.images||[]:layer.objects||[],layerMatch=(layer.name||layer.id).toLowerCase().includes(query),matches=objects.filter(o=>layerMatch||(o.name||'').toLowerCase().includes(query));if(query&&!layerMatch&&!matches.length)continue;visible++;const group=el('div',undefined,'world-layer-group'),row=el('div',undefined,'world-row world-layer'),id=(ground?'g:':'o:')+layer.id;row.dataset.layer=layer.id;
- const label=button(row,layer.name||layer.id,()=>{},(ground?state.ground:state.layer)===layer.id);label.classList.add('world-layer-name');label.onclick=event=>selectParent(layer,ground,event);label.title=(layer.name||layer.id)+' · Select all contents · Ctrl+click to expand';const expand=button(row,state.expanded[id]||query?'▾':'▸',()=>{state.expanded[id]=!state.expanded[id];renderLayerPane();});expand.className='world-expander';expand.setAttribute('aria-label','Expand '+(layer.name||layer.id));expand.setAttribute('aria-expanded',String(!!(state.expanded[id]||query)));row.insertBefore(expand,label);const count=el('span',String(objects.length+(ground?(layer.strokes||[]).length:0)),'world-count');count.title=ground?objects.length+' images · '+paintSummary(layer):objects.length+' objects';row.appendChild(count);layerDrag(row,layer.id,ground);layerToggle(row,layer,ground,'hidden');layerToggle(row,layer,ground,'locked');if(!ground){objectShadowMenu.bind(row,{layer});const badge=ObjectShadowMenu.badge(root.ownerDocument,layer);if(badge)row.insertBefore(badge,count);}
- const solo=button(row,'S',()=>{if(layer.hidden){message('Show this layer before using Solo.',true);return;}setSolo(state.solo&&state.solo.id===layer.id&&state.solo.ground===ground?null:{id:layer.id,ground});},!!(state.solo&&state.solo.id===layer.id&&state.solo.ground===ground));solo.className+=' world-small-action world-solo';solo.title='Solo this layer in the editor; ground stays visible';solo.setAttribute('aria-label','Solo '+(layer.name||layer.id));const focus=button(row,'⊙',()=>focusObjects(objects.map(o=>o.id)));focus.className='world-small-action';focus.title='Focus layer';focus.setAttribute('aria-label','Focus layer '+(layer.name||layer.id));group.appendChild(row);
- if(state.expanded[id]||query)group.appendChild(layerChildren(layer,ground));layerList.appendChild(group);}
- if(!visible)note(layerList,'No matching layers or objects.');if(keepLayerFocus){const row=Array.from(layerList.querySelectorAll('[data-layer]')).find(n=>n.dataset.layer===(ground?state.ground:state.layer));if(row)row.querySelector('.world-layer-name').focus({preventScroll:true});}layerList.scrollTop=scroll;}
+ layerList.textContent='';let visible=0;for(const layer of list.slice().reverse()){const objects=ground?layer.images||[]:layer.objects||[],layerMatch=(layer.name||layer.id).toLowerCase().includes(query);if(query&&!layerMatch&&!objects.some(o=>(o.name||'').toLowerCase().includes(query)||!state.layerSelection&&selected.has(o.id)))continue;visible++;const group=el('div',undefined,'world-layer-group'),row=el('div',undefined,'world-row world-layer'),id=(ground?'g:':'o:')+layer.id;row.dataset.layer=layer.id;
+ const name=layer.name||layer.id;
+ const label=button(row,name,()=>{},(ground?state.ground:state.layer)===layer.id);
+ label.classList.add('world-layer-name');label.onclick=event=>selectParent(layer,ground,event);
+ label.title=name+(layer.locked?' · Locked':'')+' · Ctrl+click to expand · Right-click for layer actions';
+ const expand=button(row,state.expanded[id]||query?'▾':'▸',()=>{state.expanded[id]=!state.expanded[id];renderLayerPane();});
+ expand.className='world-expander';expand.setAttribute('aria-label','Expand '+name);expand.setAttribute('aria-expanded',String(!!(state.expanded[id]||query)));row.insertBefore(expand,label);
+ const count=el('span',String(objects.length+(ground?(layer.strokes||[]).length:0)),'world-count');
+ count.title=ground?objects.length+' images · '+paintSummary(layer):objects.length+' objects';
+ row.appendChild(count);layerDrag(row,layer,ground);layerVisibility(row,layer,ground);objectMenu.bind(row,{layer,ground});
+ if(ground){
+  const depth=el('span','G','world-layer-depth');depth.dataset.depth='ground';depth.title='Grounded';row.appendChild(depth);
+ }else{
+  const badge=ObjectMenu.badge(root.ownerDocument,layer);if(badge)row.insertBefore(badge,count);
+  const mode=ObjectMenu.layerDepthMode(layer),depth=button(row,mode.indicator,()=>objectMenu.open(null,{layer,depthOnly:true},depth));
+  depth.className='world-layer-depth';depth.dataset.depth=mode.value;depth.disabled=!!(layer.locked||layer.hidden);
+  depth.title=mode.label+' · '+(depth.disabled?'Show and unlock this layer to change its depth.':'Choose layer depth.');
+  depth.setAttribute('aria-label','Layer depth for '+name+' · '+mode.label);depth.setAttribute('aria-haspopup','menu');
+ }
+ const focus=button(row,'⊙',()=>focusObjects(objects.map(o=>o.id)));
+ focus.className='world-small-action';focus.title='Focus layer';focus.setAttribute('aria-label','Focus layer '+name);group.appendChild(row);
+ if(state.expanded[id]||query)group.appendChild(layerChildren(layer,ground,selected));layerList.appendChild(group);}
+ if(!visible)note(layerList,'No matching layers or objects.');if(keepLayerFocus){const row=Array.from(layerList.querySelectorAll('[data-layer]')).find(n=>n.dataset.layer===(ground?state.ground:state.layer));if(row)row.querySelector('.world-layer-name').focus({preventScroll:true});}layerList.scrollTop=scroll;if(revealId)revealSelectedRow(revealId);}
 
 
  const note=(parent,text,warning)=>parent.appendChild(el('p',text,warning?'world-note world-warn':'world-note'));
@@ -497,11 +585,11 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function stageSelectionPoints(){const stage=placementStage();if(state.tab==='Buildings')return previewBuildings().map(b=>({id:'building:'+b.id,point:b})).concat(stage.specials.filter(o=>o.enabled!==false||state.selection.includes('special:'+o.id)).map(o=>({id:'special:'+o.id,point:o})));if(state.tab==='Spawns')return [{id:'hero',point:stage.hero}].concat(stage.spawns.map(p=>({id:'spawn:'+p.id,point:p})),{id:'tasks-position',point:stageTaskPosition(stage)});if(state.tab==='Paths'){const graph=stage.graphs.find(g=>g.id===state.graph);return graph?graph.nodes.map(n=>({id:'node:'+n.id,point:n})):[];}return [];}
  function editableSelection(ids){
   const map=Selection.soloMap(values(),state.solo);
-  for(const id of ids){const found=editablePlacement(map,id);if(found)M.assertEditable(found.layer);}
+  for(const id of ids){const found=editablePlacement(map,id);if(!found)continue;M.assertEditable(found.layer);if(found.object.locked||found.object.hidden)throw Error('Show and unlock every selected object before editing it.');}
  }
  function sweepDelete(d,p){
   const map=Selection.soloMap(d.working,state.solo),removed=new Set(),assets=assetTable();
-  for(const item of decorationOrder(map).slice().reverse())if(picking.segment(item.o,item.layer,d.last,p,assets,state.images))removed.add(item.o.id);
+  for(const item of visibleSceneryOrder(map).slice().reverse())if(picking.segment(item.o,item.layer,d.last,p,assets,state.images))removed.add(item.o.id);
   if(removed.size){
    for(const layer of d.working.layers)layer.objects=layer.objects.filter(o=>!removed.has(o.id));
    state.snap.value=d.working;state.map=d.working;state.selection=state.selection.filter(id=>!removed.has(id));draw();
@@ -543,7 +631,12 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function groundLayers(map){return M.groundLayers(map).filter(l=>l.id!=='foundation');}
  function activeLayer(map,ground){return (ground?groundLayers(map):map.layers).find(l=>l.id===(ground?state.ground:state.layer));}
  function selectParent(layer,ground,event){cancelDrag();if(ground)state.ground=layer.id;else state.layer=layer.id;if(state.solo)state.solo={id:layer.id,ground};state.selection=(ground?layer.images||[]:layer.objects||[]).map(o=>o.id);state.layerSelection=true;state.tool='select';state.groupRequest=(state.groupRequest||0)+1;state.groupId=null;state.groupData=null;state.groupPreview=null;if(event&&(event.ctrlKey||event.metaKey))state.expanded[(ground?'g:':'o:')+layer.id]=true;render();}
- function dragLayer(point,pointerId){const ground=state.tab==='Ground',layer=activeLayer(values(),ground);if(!layer){message('Add a '+(ground?'ground':'object')+' layer first.',true);return;}try{M.assertEditable(layer);}catch(error){message(error.message,true);return;}state.drag={layer:layer.id,groundLayer:ground,start:point,before:clone(values()),pointerId};}
+ function dragLayer(point,pointerId,clickObject){
+  const ground=state.tab==='Ground',layer=activeLayer(values(),ground);
+  if(!layer){message('Add a '+(ground?'ground':'object')+' layer first.',true);return;}
+  try{M.assertEditable(layer);}catch(error){message(error.message,true);return;}
+  state.drag={layer:layer.id,groundLayer:ground,start:point,before:values(),version:state.snap.version,pointerId,clickObject};
+ }
  function transformLayer(d){const original=d.groundLayer?M.groundLayer(d.before,d.layer):M.layerOf(d.before,d.layer),layer=d.groundLayer?M.groundLayer(d.working,d.layer):M.layerOf(d.working,d.layer),t=Object.assign({x:0,y:0,scale:1,angle:0},original.transform),g=d.gizmo,r=g.rotation*Math.PI/180,x=(t.x-g.pivot.x)*g.scale,y=(t.y-g.pivot.y)*g.scale;layer.transform=Object.assign({},original.transform,{x:g.pivot.x+x*Math.cos(r)-y*Math.sin(r),y:g.pivot.y+x*Math.sin(r)+y*Math.cos(r),scale:t.scale*g.scale,angle:t.angle+g.rotation});}
 
  function currentKey(){return state.snap&&state.snap.key;}
@@ -644,28 +737,34 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   if(state.closed||currentKey()!==key)throw Error('The document changed before this edit. Select the object again.');
   const before=values(),value=clone(before);fn(value);if(stageMode){SpawnBounds.edited(value,before,state.map);StageNames.refreshPaths(value);}
   if(JSON.stringify(value)===JSON.stringify(before)){render();return state.snap;}
-  // Renaming preserves the map's existing collision representation.
+  // Renames and rendering settings leave legacy collision representation alone.
   const nameOnly=value.name!==before.name&&JSON.stringify(Object.assign({},before,{name:value.name}))===JSON.stringify(value);
-  if(!stageMode&&!nameOnly&&!M.hasGlobalBlockers(before)&&!M.hasGlobalBlockers(value))value.blockerMask=clone(M.mapBlockerRegions(before));
+  if(!stageMode&&!nameOnly&&!M.hasGlobalBlockers(before)&&!M.hasGlobalBlockers(value)&&!M.sameMapOutsideRendering(before,value))value.blockerMask=clone(M.mapBlockerRegions(before));
   const snap=await options.ipc('world-change',{key,version:state.snap.version,value});apply(snap);return snap;
  },strict);
 }
- function refreshWaveEdit(index,changed=true){
+ function refreshWaveEdit(index,changed=true,multipliers=false){
   if(state.closed||state.loading)return;
   if(changed&&state.tab==='Waves'){
-   const active=document.activeElement,focused=top.contains(active)||left.contains(active)?captureFocus():null;
-   renderTop();renderLeft();stagePanels.refreshWave(index);restoreFocus(focused);
+   if(multipliers){
+    stagePanels.refreshWaveMultipliers(index);
+    stagePanels.refreshDraftActions();
+    stagePanels.renderValidation();
+   }else{
+    const active=document.activeElement,focused=top.contains(active)||left.contains(active)?captureFocus():null;
+    renderTop();renderLeft();stagePanels.refreshWave(index);restoreFocus(focused);
+   }
   }else{
    stagePanels.refreshDraftActions();stagePanels.renderValidation();
   }
   message((state.snap.dirty?'Unsaved draft':'Saved data')+' · Stage layout · '+state.snap.issues.length+' validation issue(s)');
  }
- function editWave(index,fn,strict,step=false){
+ function editWave(index,fn,strict,{step=false,multipliers=false}={}){
   if(state.loading)return edit(fn,strict);
   const key=currentKey();
   // Join only consecutive step presses on the same wave. Other actions stay
   // in order, and the short window lets the timing row paint before IPC.
-  if(step&&waveStepBatch?.tail===state.pending&&waveStepBatch.key===key&&waveStepBatch.index===index){
+  if(step&&waveStepBatch?.tail===state.pending&&waveStepBatch.key===key&&waveStepBatch.index===index&&waveStepBatch.multipliers===multipliers){
    waveStepBatch.edits.push(fn);return waveStepBatch.result;
   }
   const edits=[fn],ready=step&&new Promise(resolve=>setTimeout(resolve,60));
@@ -687,7 +786,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    const updated=WaveCfg[index]=intermediateWaves.pop();
    state.snap={...previous,value:draft,dirty:true};
    try{
-    refreshWaveEdit(index);
+    refreshWaveEdit(index,true,multipliers);
     const request={key,version:previous.version,waveIndex:index,wave:updated,origin:draftEditOrigin};
     if(intermediateWaves.length)request.intermediateWaves=intermediateWaves;
     const result=await options.ipc('world-wave-change',request);
@@ -697,7 +796,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
     const changed=JSON.stringify(wave)!==JSON.stringify(updated);
     if(changed)WaveCfg[waveIndex]=wave;
     state.snap={...previous,...metadata,value:draft};
-    refreshWaveEdit(index,changed);
+    refreshWaveEdit(index,changed,multipliers);
     return state.snap;
    }catch(error){
     if(!state.closed&&state.snap.value===draft){state.snap=previous;render();}
@@ -705,7 +804,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    }
   },strict);
   if(!step)return result;
-  const batch={key,index,edits,tail:state.pending};
+  const batch={key,index,multipliers,edits,tail:state.pending};
   waveStepBatch=batch;pendingWaveStepBatches++;refreshSaveButtonState();
   batch.result=result.finally(()=>{
    if(waveStepBatch===batch)waveStepBatch=null;
@@ -896,7 +995,48 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   if(state.closed)return;syncCatalog(await options.ipc('world-catalog'),true);state.solo=null;state.selection=[];state.groupRequest=(state.groupRequest||0)+1;apply(snap,true);fit();
  },true));
 }
- function renderTabs(){tabs.textContent='';rail.textContent='';rail.hidden=stageMode;if(stageMode){splitters.show(state.tab==='Waves');stagePanels.tabs();return;}const names=stageMode?['Stage','Buildings','Spawns','Paths','Waves']:['Ground','Decoration','Blockers'];for(const name of names)button(tabs,name==='Decoration'?'Objects':name,()=>{rememberRoadSettings();state.roadFamily=null;cancelDrag();state.groupRequest=(state.groupRequest||0)+1;state.tab=name;state.layerSelection=false;if(name==='Decoration'){if(['field','roads'].includes(state.category))state.category='all';if(!Terrain.objectAsset(state.catalog.library.find(a=>a.id===state.asset)))state.asset=null;}if(name==='Ground'){if(!['all','field','roads','shadows'].includes(state.category))state.category='all';if(!Terrain.groundAsset(state.catalog.library.find(a=>a.id===state.asset)))state.asset=null;}state.tool=name==='Blockers'?'pan':'select';if(name==='Ground')configureRoad();if(name==='Blockers')state.showBlockers=true;state.selection=[];state.layerSearch='';state.solo=null;state.groupId=null;state.groupData=null;state.groupPreview=null;render();},state.tab===name);if(!stageMode){(state.tab==='Blockers'?['pan','block','unblock','polygon']:['select','pan','layer',...(state.tab==='Ground'?['paint','erase',...(shadowBrush()?[]:['ground-image']),'delete']:['place','image-erase','image-restore','delete'])]).forEach(tool=>toolButton(tool,{select:'Select / move (V)',pan:'Hand / pan (H)',layer:'Move whole layer',paint:'Paint (B)',erase:'Soft Eraser (E)', 'ground-image':'Place image', 'image-erase':'Soft Eraser', 'image-restore':'Restore mask',delete:'Delete Object (Del / Ctrl+D)',place:'Place one (T)',block:'Paint blocker (R)',unblock:'Erase blocker (E)',polygon:'Polygon Lasso (L)'}[tool],()=>{rememberRoadSettings();if(tool!=='paint')state.roadFamily=null;cancelDrag();state.groupRequest=(state.groupRequest||0)+1;state.tool=tool;if(tool==='paint'&&state.tab==='Ground')configureRoad();state.autoBlockerMode=null;state.lassoPoints=[];state.lassoHover=null;if(['block','unblock'].includes(tool))state.showBlockers=true;if(tool==='erase'&&shadowBrush())state.eraseTarget='layer';else if(tool==='erase'&&M.groundImage(values(),state.selection[0]))state.eraseTarget='image';render();}));}else{button(tabs,'Select / move',()=>{state.tool='select';render();},state.tool==='select');if(state.tab==='Buildings')button(tabs,'Place building',()=>{state.tool='building';render();},state.tool==='building');if(['Spawns','Paths'].includes(state.tab))button(tabs,'Add spawn',()=>{state.tool='spawn';render();},state.tool==='spawn');if(state.tab==='Paths'){button(tabs,'Add node',()=>{state.tool='node';render();},state.tool==='node');button(tabs,'Connect nodes',()=>{state.tool='connect';state.connect=null;render();},state.tool==='connect');}field(tabs,'Hall preview',state.previewHall,v=>{state.previewHall=v;prepareImages();draw();},[1,2,3,4]);}if(state.tab!=='Blockers')field(tabs,'Blockers',state.showBlockers,v=>{state.showBlockers=v;renderTabs();draw();});if(stageMode&&state.showBlockers){const legend=el('span',undefined,'world-blocker-legend');legend.appendChild(el('span','Map','world-map-blocker-key'));legend.appendChild(el('span','Buildings','world-building-blocker-key'));tabs.appendChild(legend);}}
+ function renderTabs(){
+  tabs.textContent='';rail.textContent='';rail.hidden=stageMode;
+  if(stageMode){splitters.show(state.tab==='Waves');stagePanels.tabs();return;}
+  for(const name of ['Ground','Decoration','Blockers'])button(tabs,name==='Decoration'?'Objects':name,()=>{
+   rememberRoadSettings();state.roadFamily=null;cancelDrag();
+   state.groupRequest=(state.groupRequest||0)+1;state.tab=name;state.layerSelection=false;
+   if(name==='Decoration'){
+    if(['field','roads'].includes(state.category))state.category='all';
+    if(!Terrain.objectAsset(state.catalog.library.find(a=>a.id===state.asset)))state.asset=null;
+   }
+   if(name==='Ground'){
+    if(!['all','field','roads','shadows'].includes(state.category))state.category='all';
+    if(!Terrain.groundAsset(state.catalog.library.find(a=>a.id===state.asset)))state.asset=null;
+   }
+   state.tool=name==='Blockers'?'pan':'select';
+   if(name==='Ground')configureRoad();
+   if(name==='Blockers')state.showBlockers=true;
+   state.selection=[];state.layerSearch='';state.solo=null;state.groupId=null;state.groupData=null;state.groupPreview=null;render();
+  },state.tab===name);
+  const tools=state.tab==='Blockers'?['pan','block','unblock','polygon']:['select','pan','layer',...(state.tab==='Ground'?['paint','erase',...(shadowBrush()?[]:['ground-image']),'delete']:['place','image-erase','image-restore','delete'])];
+  for(const tool of tools)toolButton(tool,{select:'Select / move (V)',pan:'Hand / pan (H)',layer:'Move whole layer',paint:'Paint (B)',erase:'Soft Eraser (E)','ground-image':'Place image','image-erase':'Soft Eraser','image-restore':'Restore mask',delete:'Delete Object (Del / Ctrl+D)',place:'Place one (T)',block:'Paint blocker (R)',unblock:'Erase blocker (E)',polygon:'Polygon Lasso (L)'}[tool],()=>{
+   rememberRoadSettings();if(tool!=='paint')state.roadFamily=null;
+   cancelDrag();state.groupRequest=(state.groupRequest||0)+1;state.tool=tool;
+   if(tool==='paint'&&state.tab==='Ground')configureRoad();
+   state.autoBlockerMode=null;state.lassoPoints=[];state.lassoHover=null;
+   if(['block','unblock'].includes(tool))state.showBlockers=true;
+   if(tool==='erase'&&shadowBrush())state.eraseTarget='layer';
+   else if(tool==='erase'&&M.groundImage(values(),state.selection[0]))state.eraseTarget='image';
+   render();
+  });
+  if(state.tab==='Blockers')return;
+  field(tabs,'Blockers',state.showBlockers,v=>{state.showBlockers=v;renderTabs();draw();});
+  if(state.tab==='Decoration'){
+   const group=el('div',undefined,'world-depth-visibility');
+   group.setAttribute('role','group');group.setAttribute('aria-label','Scenery visibility');
+   tabs.appendChild(group);
+   for(const [depth,label] of [['ground','Show Grounded'],['world','Show Depth']]){
+    const input=field(group,label,depthVisibility[depth],value=>{depthVisibility[depth]=value;draw();});
+    input.parentNode.title='Filter scenery in the map preview.';
+   }
+  }
+ }
 
  function assetDialog(asset,operation){
   return enqueue(async()=>{
@@ -930,6 +1070,19 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function renderLeft(){if(stageMode){stagePanels.left();return;}if(state.tab!=='Blockers')palette();else{if(paletteUI&&paletteUI.tab){paletteUI.scroll[paletteUI.tab]=paletteUI.grid.scrollTop;paletteUI.tab=null;}left.textContent='';}}
  function buildingPalette(parent){const grid=el('div',undefined,'world-grid');parent.appendChild(grid);for(const b of (state.buildings||[]).filter(b=>!b.special)){const item=button(grid,'',()=>{state.buildingAsset=b.catalogId;state.buildingVariant=null;state.tool='building';state.selection=[];render();},state.tool==='building'&&state.buildingAsset===b.catalogId);item.oncontextmenu=event=>{event.preventDefault();if(state.tool==='building')cancelBuildingPlacement();};item.className+=' world-asset';if(!b.special&&state.catalog.buildingLooks[b.kind]&&state.catalog.buildingLooks[b.kind].image){const img=el('img');img.src=state.catalog.buildingLooks[b.kind].image;img.loading='lazy';item.appendChild(img);}else drawThumbnail(item,b.sprites);item.title=b.name;item.appendChild(el('span',b.name));}}
  function decorationOrder(map){if(orderCache&&orderCache.layers===map.layers&&!(state.drag&&state.drag.working))return orderCache.list;const list=Paint.objectOrder(map);orderCache={layers:map.layers,list};return list;}
+ function filterDepth(){return state.tab==='Decoration'&&(!depthVisibility.ground||!depthVisibility.world);}
+ function visibleSceneryOrder(map){
+  const order=decorationOrder(map);
+  return filterDepth()?order.filter(item=>depthVisibility[item.flat?'ground':'world']):order;
+ }
+ function visibleScenery(map){
+  if(!filterDepth())return map;
+  const layers=map.layers.map(layer=>{
+   const objects=layer.objects.filter(object=>depthVisibility[M.isGroundObject(layer,object)?'ground':'world']);
+   return objects.length===layer.objects.length?layer:Object.assign({},layer,{objects});
+  });
+  return Object.assign({},map,{layers});
+ }
  function selectedObject(){if(!stageMode&&state.layerSelection)return null;const id=state.selection[0];if(!id)return null;if(!stageMode){const ground=M.groundImage(values(),id);if(ground)return {object:ground.object,groundLayer:ground.layer,layer:ground.layer};for(const layer of values().layers){const object=layer.objects.find(o=>o.id===id);if(object)return {object,layer};}return null;}const [kind,key]=selectionParts(id),stage=placementStage();if(kind==='hero'||kind==='tasks-position')return {object:stageEntity(stage,id),kind};if(kind==='spawn')return {object:stage.spawns.find(x=>x.id===Number(key)),kind};if(kind==='purchase'){const building=stage.buildings.find(x=>x.id===Number(key));return building?{object:Object.assign({name:'Purchase field — '+building.name},purchaseCenter(building)),building,kind}:null;}if(kind==='barracks-spawn'){const building=stage.buildings.find(b=>b.id===Number(key)&&b.kind===3),layout=building&&barracksSpawnLayout(building);return layout?{object:Object.assign({name:'Squad destination — '+building.name},layout.position),building,kind}:null;}if(kind==='building'||kind==='special')return {object:stageEntity(stage,id),kind};if(kind==='node'){const g=stage.graphs.find(g=>g.id===state.graph);return {object:g&&g.nodes.find(n=>n.id===key),kind,graph:g};}if(kind==='edge'){const g=stage.graphs.find(g=>g.id===state.graph);return {object:g&&g.edges.find(e=>e.id===key),kind,graph:g};}return null;}
  function patchSelected(name,value){const ids=state.selection.slice(),graphId=state.graph;return edit(v=>{if(!stageMode){for(const id of ids){const found=editablePlacement(v,id);if(found)M.assertEditable(found.layer);}for(const l of v.layers)for(const o of l.objects)if(ids.includes(o.id))o[name]=value;for(const l of M.groundLayers(v))for(const o of l.images||[])if(ids.includes(o.id))o[name]=value;}else for(const id of ids){const [kind,key]=selectionParts(id);
   if(kind==='tasks-position'){
@@ -958,7 +1111,22 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  function showBudget(){modal('Map cost estimate',budgetDetails);}
  function paintSummary(layer){const records=layer.strokes||[],groups=records.filter(s=>s.mode==='merged').length,strokes=records.length-groups;return [groups?groups+' paint group'+(groups===1?'':'s'):'',strokes?strokes+' brush stroke'+(strokes===1?'':'s'):''].filter(Boolean).join(' · ')||'0 brush strokes';}
  function mergePaintButton(parent,id){const layer=M.groundLayer(values(),id),merge=button(parent,'Merge brush strokes',()=>edit(m=>Object.assign(m,M.mergeGroundStrokes(m,id))));merge.disabled=(layer.strokes||[]).length<2||!!layer.locked||!!layer.hidden;merge.title='Combine this layer’s brush strokes into one paint group. Appearance and draw order stay the same. Undo restores the individual strokes. Save applies the draft.';}
- function mapLayerControls(ground){const id=ground?state.ground:state.layer,layer=(ground?groundLayers(values()):values().layers).find(l=>l.id===id);if(!layer){section(right,'No '+(ground?'ground':'object')+' layer');note(right,'Use '+(ground?'+ Ground layer':'+ Layer')+' in the Layers panel to add a layer.');return;}const change=fn=>edit(m=>{const next=ground?M.groundLayer(m,id):M.layerOf(m,id);M.assertEditable(next);fn(next,m);});section(right,'Selected '+(ground?'ground':'decoration')+' layer');field(right,'Name',layer.name||id,v=>change(l=>l.name=v));const t=layer.transform||{x:0,y:0,scale:1,angle:0};for(const key of ['x','y','scale','angle'])field(right,'Layer '+key,t[key],v=>change(l=>{if(!l.transform)l.transform={x:0,y:0,scale:1,angle:0};l.transform[key]=v;}));if(ground){slider(right,'Layer opacity',layer.opacity===undefined?1:layer.opacity,v=>change(l=>l.opacity=v),true);field(right,'Blend',layer.blend||'source-over',v=>change(l=>l.blend=v),['source-over','multiply','overlay','screen']);}else field(right,'Depth',layer.depth,v=>change(l=>l.depth=v),['auto','ground']);if(state.layerSelection)note(right,ground?'Whole ground layer selected. Drag to move its images and brush strokes.':(layer.objects||[]).length+' objects selected. Drag to move the whole layer.');const actions=el('div',undefined,'world-actions');right.appendChild(actions);if(ground)mergePaintButton(actions,id);for(const delta of [-1,1])button(actions,delta<0?'Layer down':'Layer up',()=>{if(ground)return edit(m=>{const order=m.ground.order||(m.ground.order=M.fixedGround.slice()),at=order.indexOf(id),to=Math.max(1,Math.min(order.length-1,at+delta));order.splice(at,1);order.splice(to,0,id);});return reorderLayer(delta);});button(actions,'Duplicate layer',()=>edit(m=>{if(ground){const next=M.createGroundLayer(m,(layer.name||id)+' copy',id),copy=next.ground.custom[next.ground.custom.length-1],newId=copy.id;Object.assign(copy,clone(layer),{id:newId,name:(layer.name||id)+' copy'});for(const o of copy.images||[])o.id='ground-image-'+next.nextObject++;Object.assign(m,next);state.ground=newId;}else{const copy=clone(M.layerOf(m,id));copy.id='layer-'+m.nextLayer++;copy.pinned=false;copy.name+=' copy';copy.transform=Object.assign({x:0,y:0,scale:1,angle:0},copy.transform);copy.transform.x+=30;for(const o of copy.objects)o.id='object-'+m.nextObject++;m.layers.push(copy);state.layer=copy.id;}state.selection=[];state.layerSelection=true;}));const remove=button(actions,'Delete layer',deleteSelectedLayer);remove.disabled=!!layer.locked;remove.title='Delete this layer and its contents (Del / Ctrl+D).';}
+ function setLayerDepth(id,mode){
+  return edit(map=>{
+   const layer=M.layerOf(map,id);
+   M.assertEditable(layer);
+   if(mode===M.layerRenderDepth(layer))return;
+   if(mode===(layer.depth||'auto')&&(mode!=='ground'||!layer.objects.some(o=>o.legacy&&!o.animationPreset)))delete layer.renderDepth;
+   else layer.renderDepth=mode;
+  });
+ }
+ function mapLayerDepth(layer){
+  const mode=ObjectMenu.layerDepthMode(layer);
+  const control=field(right,'Layer depth',mode.value,value=>setLayerDepth(layer.id,value),ObjectMenu.layerDepthModes);
+  control.disabled=!!(layer.locked||layer.hidden);
+  note(right,mode.help+(mode.value==='ground'&&layer.objects.some(o=>o.buildingOverlap==='front'&&!o.renderDepth)?' Objects in front of buildings keep their depth when they use the layer setting.':''));
+ }
+ function mapLayerControls(ground){const id=ground?state.ground:state.layer,layer=(ground?groundLayers(values()):values().layers).find(l=>l.id===id);if(!layer){section(right,'No '+(ground?'ground':'object')+' layer');note(right,'Use '+(ground?'+ Ground layer':'+ Layer')+' in the Layers panel to add a layer.');return;}const change=fn=>edit(m=>{const next=ground?M.groundLayer(m,id):M.layerOf(m,id);M.assertEditable(next);fn(next,m);});section(right,layer.name||id);const t=layer.transform||{x:0,y:0,scale:1,angle:0};for(const key of ['x','y','scale','angle'])field(right,'Layer '+key,t[key],v=>change(l=>{if(!l.transform)l.transform={x:0,y:0,scale:1,angle:0};l.transform[key]=v;}));if(ground){slider(right,'Layer opacity',layer.opacity===undefined?1:layer.opacity,v=>change(l=>l.opacity=v),true);field(right,'Blend',layer.blend||'source-over',v=>change(l=>l.blend=v),['source-over','multiply','overlay','screen']);}else mapLayerDepth(layer);if(state.layerSelection)note(right,ground?'Whole ground layer selected. Drag to move its images and brush strokes.':(layer.objects||[]).length+' objects selected. Drag to move the whole layer.');const actions=el('div',undefined,'world-actions');right.appendChild(actions);if(ground)mergePaintButton(actions,id);for(const delta of [-1,1])button(actions,delta<0?'Layer down':'Layer up',()=>{if(ground)return edit(m=>{const order=m.ground.order||(m.ground.order=M.fixedGround.slice()),at=order.indexOf(id),to=Math.max(1,Math.min(order.length-1,at+delta));order.splice(at,1);order.splice(to,0,id);});return reorderLayer(delta);});button(actions,'Duplicate layer',()=>edit(m=>{if(ground){const next=M.createGroundLayer(m,(layer.name||id)+' copy',id),copy=next.ground.custom[next.ground.custom.length-1],newId=copy.id;Object.assign(copy,clone(layer),{id:newId,name:(layer.name||id)+' copy'});for(const o of copy.images||[])o.id='ground-image-'+next.nextObject++;Object.assign(m,next);state.ground=newId;}else{const copy=clone(M.layerOf(m,id));copy.id='layer-'+m.nextLayer++;copy.pinned=false;copy.name+=' copy';copy.transform=Object.assign({x:0,y:0,scale:1,angle:0},copy.transform);copy.transform.x+=30;for(const o of copy.objects)o.id='object-'+m.nextObject++;m.layers.push(copy);state.layer=copy.id;}state.selection=[];state.layerSelection=true;}));const remove=button(actions,'Delete layer',deleteSelectedLayer);remove.disabled=!!layer.locked;remove.title='Delete this layer and its contents (Del / Ctrl+D).';}
 
  function mapSettings(){modal('Map settings',d=>{field(d,'Name',values().name,v=>edit(m=>m.name=v));field(d,'Biome',values().biome,v=>edit(m=>m.biome=v),M.BIOMES);for(const key of ['width','height'])field(d,'Artwork '+key,values().size[key],v=>edit(m=>m.size[key]=Math.round(v)));for(const key of ['width','height'])field(d,'Playable '+key,values().playable[key],v=>edit(m=>m.playable[key]=Math.round(v)));note(d,'These settings remain a draft until Save.');});}
  function mapImageControls(selected){
@@ -972,7 +1140,12 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   field(right,'Flip Y',!!o.flipY,v=>patchSelected('flipY',v));
   if(o.assetId){slider(right,'Image opacity',o.opacity===undefined?1:o.opacity,v=>patchSelected('opacity',v),true);if((o.mask||[]).length)button(right,'Clear mask',()=>patchSelected('mask',[]));}
   if(!selected.groundLayer){
-   if(!o.legacy)field(right,'Depth',o.depth,v=>patchSelected('depth',v),['world','ground']);
+   const {objects}=objectMenuTarget(o.id),depth=o.renderDepth||'layer';
+   const mixed=!objects.every(({object})=>(object.renderDepth||'layer')===depth);
+   const modes=mixed?[{value:'mixed',label:'Mixed selection'},...ObjectMenu.depthModes]:ObjectMenu.depthModes;
+   const input=field(right,'Object depth',mixed?'mixed':depth,v=>{if(v!=='mixed')return setObjectDepth(objects,v);},modes);
+   input.disabled=objects.some(({layer,object})=>layer.locked||layer.hidden||object.locked||object.hidden);
+   if(objects.length===1&&depth==='layer')note(right,M.isGroundObject(selected.layer,o)?'Uses Grounded from the layer or object preset.':'Uses Depth from the layer or object preset.');
    field(right,'Layer',selected.layer.id,v=>edit(m=>Object.assign(m,M.moveObjectToLayer(m,o.id,v))),values().layers.map(l=>({value:l.id,label:l.name})));
    if(!o.legacy)for(const key of ['x','y'])field(right,'Ground '+key,(o.ground||{})[key]||0,v=>patchSelected('ground',Object.assign({},o.ground,{[key]:v})));
   }
@@ -1251,15 +1424,15 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
    if(!stageMode&&state.drag&&state.drag.stroke)map=previewMap(map,state.drag);
    if(!stageMode)map=Selection.soloMap(map,state.solo&&state.drag&&state.drag.shadow?{id:state.drag.target,ground:true}:state.solo);
    ctx.save();ctx.beginPath();ctx.rect(-map.size.width/2,-map.size.height/2,map.size.width,map.size.height);ctx.clip();
-   const order=decorationOrder(map),objects=order.filter(v=>!v.ground);
-   const animated=map.layers.some(layer=>!layer.hidden&&layer.objects.some(o=>o.spriteAnimation&&o.opacity!==0));
+   const preview=visibleScenery(map),order=visibleSceneryOrder(map),objects=order.filter(v=>!v.ground);
+   const animated=preview.layers.some(layer=>!layer.hidden&&layer.objects.some(o=>o.spriteAnimation&&o.opacity!==0));
    const cacheScenery=stageMode;
    const cacheTerrain=cacheScenery&&(!animated||!order.some(item=>item.ground&&item.o.spriteAnimation&&item.o.opacity!==0));
    if(cacheScenery)stageRasters.prepare(ctx,[state.map,artworkRevision,state.snap.globalShadowSettings]);
    const paintTerrain=out=>{
     out.fillStyle='#4d5549';out.fillRect(-map.size.width/2,-map.size.height/2,map.size.width,map.size.height);
     renderer.draw(out,map,state.images,state.drag&&state.drag.stroke&&!state.drag.maskId?{target:state.drag.target}:null,order);
-    renderer.drawShadows(out,map,state.images,state.snap.globalShadowSettings);
+    renderer.drawShadows(out,preview,state.images,state.snap.globalShadowSettings);
    };
    const paintStage=out=>{
     if(cacheTerrain)stageRasters.draw(out,'terrain',[],paintTerrain);else paintTerrain(out);
@@ -1269,7 +1442,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
     const stage=placementStage(),pose=JSON.stringify([state.previewHall,state.previewBuildingLevel,Array.from(state.openGatePreviews),Array.from(state.barracksPreviews)]);
     stageRasters.draw(ctx,'static-stage-artwork',[stage.buildings,stage.specials,state.snap.buildingPreview,pose],paintStage);
    }else paintStage(ctx);
-   if(!stageMode)for(const id of state.selection.slice(0,30))drawSelection(map,id);
+   if(!stageMode)for(const id of state.selection.slice(0,30))drawSelection(preview,id);
    if(state.showBlockers){
     ctx.fillStyle='#db575750';ctx.strokeStyle='#f07b7b';ctx.lineWidth=1/state.zoom;
     for(const shape of renderer.blockers(map)){
@@ -1286,14 +1459,14 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
     const a=state.drag.start,b=state.drag.current;ctx.fillStyle='#8bbde52a';ctx.strokeStyle='#8bbde5';ctx.lineWidth=1/state.zoom;
     ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
    }
-   if(!stageMode){const g=state.drag&&state.drag.gizmo;Gizmos.draw(ctx,g?g.geometry:gizmoGeometry(),state.zoom,g);drawBrush();drawGroupGhost();drawPolygon();drawRoadGuide();}
+   if(!stageMode){const g=state.drag&&state.drag.gizmo;Gizmos.draw(ctx,g?g.geometry:gizmoGeometry(preview),state.zoom,g);drawBrush();drawGroupGhost();drawPolygon();drawRoadGuide();}
    if(!document.hidden&&animated)animationTimer=setTimeout(()=>{animationTimer=null;draw();},80);
   });
  }
  function drawSelection(map,id){const found=editablePlacement(map,id);if(!found)return;const o=found.object,l=found.layer,asset=state.catalog.library.find(a=>a.id===o.assetId),world=p=>M.toWorld(l.transform,M.toWorld(o,M.flipPoint(o,p)));if(asset){const a=asset.anchor||{x:.5,y:0},size=M.assetSize(asset,o),points=[[-a.x*size.width,-a.y*size.height],[(1-a.x)*size.width,-a.y*size.height],[(1-a.x)*size.width,(1-a.y)*size.height],[-a.x*size.width,(1-a.y)*size.height]].map(([x,y])=>world({x,y}));ctx.strokeStyle='#8dccff';ctx.lineWidth=1/state.zoom;ctx.setLineDash([4/state.zoom,3/state.zoom]);polygon(points);ctx.stroke();ctx.setLineDash([]);}circle(world(o.ground||{x:0,y:0}),'#ffc85e',o.name);}
  function brushTool(){return ['paint','erase','image-erase','image-restore','block','unblock'].includes(state.tool);}
  function drawBrush(){if(stageMode||!state.brushCursor||!brushTool()||state.tab!=='Blockers'&&!activeLayer(values(),state.tab==='Ground')&&!shadowBrush())return;const road=state.tab==='Ground'&&state.tool==='paint'&&state.paintMode==='road'&&!!pairedRoad(),p=state.brushCursor,r=state.size/2;ctx.save();ctx.translate(p.x,p.y);let angle=0;if(shadowBrush())angle=((ShadowPaint.existing(values(),state.ground)||{}).transform||{}).angle||0;else if(state.tool==='paint'||state.tool==='erase'&&state.eraseTarget==='layer')angle=(M.groundLayer(values(),state.ground).transform||{}).angle||0;else if(['image-erase','image-restore'].includes(state.tool)||state.eraseTarget==='image'){const f=editableImage(values(),state.selection[0]);if(f)angle=(f.layer.transform&&f.layer.transform.angle||0)+(f.object.angle||0);}ctx.rotate(angle*Math.PI/180);ctx.lineWidth=1/state.zoom;ctx.strokeStyle='#ffffff';ctx.shadowColor='#000';ctx.shadowBlur=2;const shape=radius=>{ctx.beginPath();if(!road&&state.shape==='square')ctx.rect(-radius,-radius,radius*2,radius*2);else ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke();};shape(r);if(!road&&!['block','unblock'].includes(state.tool)&&state.hardness>0&&state.hardness<1){ctx.setLineDash([3/state.zoom,3/state.zoom]);ctx.globalAlpha=.7;shape(r*state.hardness);}ctx.restore();}
- function gizmoGeometry(){return !stageMode&&state.tool==='select'?Gizmos.geometry(Selection.soloMap(values(),state.solo),state.selection,assetTable(),state.zoom):null;}
+ function gizmoGeometry(map){return !stageMode&&state.tool==='select'?Gizmos.geometry(map||visibleScenery(Selection.soloMap(values(),state.solo)),state.selection,assetTable(),state.zoom):null;}
  function refreshTransformFields(committed=false){
   const chosen=selectedObject(),layer=state.layerSelection&&activeLayer(values(),state.tab==='Ground'),object=layer?layer.transform||{x:0,y:0,scale:1,angle:0}:chosen&&chosen.object;
   if(!object)return;
@@ -1475,7 +1648,7 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  const map=Selection.soloMap(state.map,state.solo),assets=assetTable();
  if(state.tab==='Ground'){
   for(const layer of groundLayers(map).slice().reverse())if(layer.opacity!==0)for(const object of (layer.images||[]).slice().reverse())if(picking.hit(object,layer,p,assets,state.images))return object.id;
- }else for(const item of decorationOrder(map).slice().reverse())if(picking.hit(item.o,item.layer,p,assets,state.images))return item.o.id;
+ }else for(const item of visibleSceneryOrder(map).slice().reverse())if(picking.hit(item.o,item.layer,p,assets,state.images))return item.o.id;
  return null;
 }
  function refreshSaveButtonState(){
@@ -1507,7 +1680,8 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
  }
  try{canvas.setPointerCapture(event.pointerId);}catch(_){}
  if(stageMode&&['Stage','Waves'].includes(state.tab)&&event.button===0||event.altKey||event.button===1||state.tool==='pan'||event.button!==0&&!(event.button===2&&!stageMode&&state.tab==='Decoration'&&state.tool==='place')){
-  state.drag={pan:true,start:screenPoint,before:clone(state.pan),pointerId:event.pointerId};return;
+  const sceneryMenu=!stageMode&&state.tab==='Decoration'&&state.tool==='select'&&event.button===2&&!event.altKey;
+  state.drag={pan:true,start:screenPoint,before:clone(state.pan),pointerId:event.pointerId,sceneryMenu};return;
  }
  if(insertOnLine&&pathTarget?.edge){
   state.drag={pathInsert:pathTarget,start:screenPoint,pointerId:event.pointerId,context:currentContext()};return;
@@ -1532,7 +1706,8 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
   if(!state.groupData)return;const key=currentKey(),id=state.groupId,scale=state.groupScale||1,angle=state.groupAngle||0;
   enqueue(async()=>{if(state.closed||currentKey()!==key)return;apply(await options.ipc('world-group-place',{key,version:state.snap.version,id,position:point,scale,angle}));});return;
  }
- if(!stageMode&&state.tool==='select'){
+ const selectingObjects=!stageMode&&state.tool==='select',mapTarget=selectingObjects?hit(raw):null;
+ if(selectingObjects&&!(event.shiftKey&&mapTarget)){
   const geometry=gizmoGeometry(),handle=Gizmos.hit(geometry,raw,state.zoom);if(handle){state.drag={before:clone(values()),ids:state.selection.slice(),gizmo:Gizmos.begin(geometry,handle,raw),pointerId:event.pointerId};if(state.layerSelection){const layer=activeLayer(values(),state.tab==='Ground');if(layer){state.drag.layer=layer.id;state.drag.groundLayer=state.tab==='Ground';}}draw();return;}
  }
  if(!stageMode&&state.tool==='ground-image'){
@@ -1582,16 +1757,25 @@ const layerHeading=el('h3'),layerSearch=el('input'),layerList=el('div',undefined
 if(stageMode&&state.tool==='building'){const choice=buildingChoice(),asset=choice&&choice.placement;if(!asset){message('Choose a building.',true);return;}edit(s=>{if(asset.kind===1&&!asset.special&&s.buildings.some(b=>b.kind===1))throw Error('Select and move the existing main hall.');const copy=StageNames.prepareBuilding(s,clone(asset));copy.origin={x:copy.x,y:copy.y};copy.x=p.x;copy.y=p.y;copy.enabled=true;copy.unlock=1;if(copy.special){copy.id='offer-'+s.nextSpecial++;s.specials.push(copy);state.selection=['special:'+copy.id];}else{copy.id=s.nextBuilding++;s.buildings.push(copy);state.selection=['building:'+copy.id];}});return;}
 if(stageMode&&state.tool==='spawn'){edit(s=>{Object.assign(s,M.newSpawn(s,p,state.map));state.spawn=s.spawns[s.spawns.length-1].id;state.graph=s.graphs[s.graphs.length-1].id;state.selection=['spawn:'+state.spawn];});return;}
 if(stageMode&&state.tool==='node'&&!(pathTarget?.edge&&modifier)){const graphId=state.graph;edit(s=>{const g=s.graphs.find(g=>g.id===graphId);if(!g)throw Error('Select a path first.');const id=uniqueId(g.nodes,'node-');g.nodes.push({id,x:p.x,y:p.y,goal:false});state.selection=['node:'+id];});return;}
- const target=inPaths?pathTarget?.target:hit(stageMode&&['Buildings','Spawns'].includes(state.tab)?raw:point);
+ const target=inPaths?pathTarget?.target:selectingObjects?mapTarget:hit(stageMode&&['Buildings','Spawns'].includes(state.tab)?raw:point);
  if(!stageMode&&state.tool==='delete'){if(target){state.layerSelection=false;state.selection=[target];remove();}return;}
  if(stageMode&&state.tool==='connect'){if(!target||!target.startsWith('node:'))return;const node=target.slice(5);if(!state.connect){state.connect=node;message('Select the destination node.');}else{const from=state.connect,graphId=state.graph;state.connect=null;edit(s=>{if(from===node)throw Error('A node cannot connect to itself.');const g=s.graphs.find(g=>g.id===graphId);if(!g||!g.nodes.some(n=>n.id===from)||!g.nodes.some(n=>n.id===node))throw Error('Select two existing points on the same path.');if(g.edges.some(e=>e.from===from&&e.to===node))throw Error('These points are already connected.');g.edges.push({id:uniqueId(g.edges,'edge-'),from,to:node,weight:1});g.nodes.find(n=>n.id===from).goal=false;});}return;}
- if(!stageMode&&(state.tool==='layer'||state.tool==='select'&&state.layerSelection&&(state.selection.includes(target)||!state.selection.length))){dragLayer(point,event.pointerId);return;}
+ const wholeLayer=selectingObjects&&!event.shiftKey&&state.layerSelection&&(state.selection.includes(target)||!state.selection.length);
+ if(!stageMode&&(state.tool==='layer'||wholeLayer)){
+  const clickObject=wholeLayer?target:null;
+  dragLayer(point,event.pointerId,clickObject);
+  if(state.drag||!clickObject)return;
+ }
  if(target){
   state.layerSelection=false;
   const previousSelection=state.selection;
-  if(!stageMode){const found=Selection.entry(values(),target);if(found){if(found.ground)state.ground=found.layer.id;else state.layer=found.layer.id;state.expanded[(found.ground?'g:':'o:')+found.layer.id]=true;}}
+  if(!stageMode){const found=Selection.entry(values(),target);if(found){if(found.ground)state.ground=found.layer.id;else state.layer=found.layer.id;}}
   if(event.shiftKey)state.selection=state.selection.includes(target)?state.selection.filter(id=>id!==target):state.selection.concat(target);else if(!state.selection.includes(target))state.selection=[target];
-  if(!stageMode)try{editableSelection(state.selection);}catch(error){message(error.message,true);renderRight();renderLayerPane();draw();return;}
+  if(!stageMode){
+   revealSelectedLayers();
+   try{editableSelection(state.selection);}catch(error){message(error.message,true);renderRight();renderLayerPane(target);draw();return;}
+   if(!state.selection.includes(target)){renderRight();renderLayerPane();draw();return;}
+  }
   if(target.startsWith('spawn:')){state.spawn=Number(target.slice(6));state.graph=(values().graphs.find(g=>g.spawnIds.includes(state.spawn))||{}).id;}
   if(stageMode&&target.startsWith('purchase:'))state.selection=[target];
   if(stageMode&&target.startsWith('edge:')){renderRight();draw();return;}
@@ -1605,13 +1789,14 @@ if(stageMode&&state.tool==='node'&&!(pathTarget?.edge&&modifier)){const graphId=
    if(state.selection!==previousSelection){renderRight();if(moveBuilding||moveSpawn)refreshStageCards();}
    draw();return;
   }
-  state.drag={start:point,before:clone(values()),ids:state.selection.slice(),graphId:state.graph,pointerId:event.pointerId,context:currentContext(),purchaseField:target.startsWith('purchase:')?Number(target.slice(9)):null};if(state.drag.purchaseField)state.drag.purchaseLayout=purchaseLayout(values().buildings.find(b=>b.id===state.drag.purchaseField));renderRight();renderLayerPane();draw();
+  state.drag={start:point,before:stageMode?clone(values()):values(),version:stageMode?undefined:state.snap.version,ids:state.selection.slice(),graphId:state.graph,pointerId:event.pointerId,context:currentContext(),purchaseField:target.startsWith('purchase:')?Number(target.slice(9)):null};if(state.drag.purchaseField)state.drag.purchaseLayout=purchaseLayout(values().buildings.find(b=>b.id===state.drag.purchaseField));renderRight();renderLayerPane(target);draw();
  }else{state.layerSelection=false;if(!event.shiftKey)state.selection=[];state.drag={box:true,start:point,current:point,pointerId:event.pointerId};renderRight();draw();}
 };
  canvas.onpointermove=event=>{
  if(state.closed||!stageCanvasReady()||state.loading||activeDialog)return;
  const d=state.drag;if(d&&(d.wallRotation||d.spawnRadiusScrub))return;
  if(d&&event.pointerId!==undefined&&d.pointerId!==undefined&&event.pointerId!==d.pointerId)return;
+ if(d?.version!==undefined&&d.version!==state.snap.version)return;
  if(d?.pathInsert){
   const p=screen(event);
   if(Math.hypot(p.x-d.start.x,p.y-d.start.y)>5)d.moved=true;
@@ -1628,15 +1813,35 @@ if(stageMode&&state.tool==='node'&&!(pathTarget?.edge&&modifier)){const graphId=
  if(d.positions){moveLayoutDrag(d,d.resizeSpawn?raw:point);return;}
  if(d.deleteObjects){sweepDelete(d,raw);return;}
  if(d.gizmo){if(!d.working)d.working=clone(d.before);Gizmos.update(d.gizmo,raw,!!event.shiftKey);if(d.layer)transformLayer(d);else Selection.transformInto(d.working,d.before,d.ids,d.gizmo.pivot,d.gizmo.scale,d.gizmo.rotation);state.snap.value=d.working;if(!stageMode)state.map=d.working;refreshTransformFields();draw();return;}
- if(d.pan){const p=screen(event);state.pan={x:d.before.x+p.x-d.start.x,y:d.before.y+p.y-d.start.y};draw();return;}
+ if(d.pan){
+  const p=screen(event),dx=p.x-d.start.x,dy=p.y-d.start.y;
+  if(d.sceneryMenu&&!d.moved){if(Math.hypot(dx,dy)<4)return;d.moved=true;}
+  state.pan={x:d.before.x+dx,y:d.before.y+dy};draw();return;
+ }
  if(d.stroke){
   state.brushCursor=raw;if(d.line){d.stroke.points=[d.startPoint,point];draw();return;}
   const last=d.stroke.points[d.stroke.points.length-1];if(Math.hypot(point.x-last.x,point.y-last.y)>=(['block','unblock'].includes(d.tool)?Math.max(.02,Math.min(.5,d.stroke.size/64)):Math.max(1,d.stroke.size/32))){d.stroke.points.push(point);draw();}return;
  }
  if(d.box){d.current=point;draw();return;}
- const dx=point.x-d.start.x,dy=point.y-d.start.y;if(!d.working)d.working=clone(d.before);state.snap.value=d.working;if(!stageMode)state.map=d.working;
+ const dx=point.x-d.start.x,dy=point.y-d.start.y;
+ if(d.clickObject&&!d.working&&Math.hypot(dx,dy)*state.zoom<4)return;
+ if(d.version!==undefined&&!d.working&&!dx&&!dy)return;
+ if(!d.working)d.working=clone(d.before);state.snap.value=d.working;if(!stageMode)state.map=d.working;
  if(d.layer){const layer=d.groundLayer?M.groundLayer(values(),d.layer):M.layerOf(values(),d.layer),original=d.groundLayer?M.groundLayer(d.before,d.layer):M.layerOf(d.before,d.layer);if(!layer.transform)layer.transform={x:0,y:0,scale:1,angle:0};layer.transform.x=(original.transform&&original.transform.x||0)+dx;layer.transform.y=(original.transform&&original.transform.y||0)+dy;}
- else if(!stageMode)for(const id of d.ids){const found=editablePlacement(d.working,id),before=editablePlacement(d.before,id);if(!found||!before)continue;const old=M.toWorld(before.layer.transform,before.object),next=M.toLocal(found.layer.transform,{x:old.x+dx,y:old.y+dy});found.object.x=next.x;found.object.y=next.y;}
+ else if(!stageMode){
+  if(!d.objectMoves){
+   const source=Selection.index(d.before),draft=Selection.index(d.working);
+   d.objectMoves=[];
+   for(const id of d.ids){
+    const original=source.get(id),target=draft.get(id);
+    if(original&&target)d.objectMoves.push({original:original.object,target,world:M.toWorld(original.layer.transform,original.object)});
+   }
+  }
+  for(const {original,target,world} of d.objectMoves){
+   const next=dx||dy?M.toLocal(target.layer.transform,{x:world.x+dx,y:world.y+dy}):original;
+   target.object.x=next.x;target.object.y=next.y;
+  }
+ }
  else if(d.purchaseField){const b=d.working.buildings.find(b=>b.id===d.purchaseField),before=d.before.buildings.find(b=>b.id===d.purchaseField),offset=d.purchaseLayout&&d.purchaseLayout.offset||Purchase.offset(before),shift=purchaseOffsetDelta(before,dx,dy);b.purchaseSide=d.purchaseLayout?d.purchaseLayout.side:Purchase.side(before.purchaseSide);b.purchaseOffset={x:offset.x+shift.x,y:offset.y+shift.y};b.purchaseOverride=true;}
  else for(const id of d.ids){
   const start=stageEntity(d.before,id,d.graphId);if(!start)continue;
@@ -1655,26 +1860,46 @@ if(stageMode&&state.tool==='node'&&!(pathTarget?.edge&&modifier)){const graphId=
   if(!d.moved&&isCurrent(d.context)&&state.tab==='Paths'&&state.graph===d.pathInsert.graphId)insertPathPointOnEdge(d.pathInsert);
   flushShared();return;
  }
- if(d.pan){flushShared();return;}
+ if(d.pan){
+  if(d.sceneryMenu&&!d.moved&&event){
+   const id=hit(world(d.start)),target=id&&objectMenuTarget(id);
+   if(target)objectMenu.open(event,target,canvas);
+  }
+  flushShared();return;
+ }
  if(d.stroke&&d.maskId){edit(map=>maskStroke(map,d.maskId,d.stroke));flushShared();return;}
  if(d.stroke){edit(map=>{if(d.shadow){const result=ShadowPaint.stroke(map,d.stroke,d.target);Object.assign(map,result.map);state.ground=result.id;}else Object.assign(map,M.stroke(map,d.target,d.stroke));});flushShared();return;}
  if(d.box){
-  if(!stageMode){const a=d.start,b=d.current,map=Selection.soloMap(values(),state.solo),ids=new Set(state.selection);
+  let revealId;
+  if(!stageMode){const a=d.start,b=d.current,map=visibleScenery(Selection.soloMap(values(),state.solo)),ids=new Set(state.selection);
    for(const layer of state.tab==='Ground'?groundLayers(map).map(l=>Object.assign({},l,{objects:l.images||[]})):map.layers)if(!layer.locked&&!layer.hidden&&(state.tab!=='Ground'||layer.opacity!==0))for(const object of layer.objects){if(object.opacity===0)continue;const p=M.toWorld(layer.transform,object);if(p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y))ids.add(object.id);}
-   state.selection=Array.from(ids);
+   revealId=Array.from(ids).find(id=>!state.selection.includes(id));
+   state.selection=Array.from(ids);revealSelectedLayers();
   }else{
    const a=d.start,b=d.current,ids=new Set(state.selection);
    for(const item of stageSelectionPoints()){const p=item.point;if(p.x>=Math.min(a.x,b.x)&&p.x<=Math.max(a.x,b.x)&&p.y>=Math.min(a.y,b.y)&&p.y<=Math.max(a.y,b.y))ids.add(item.id);}
    state.selection=Array.from(ids);
    if(state.tab==='Spawns')refreshStageCards();
   }
-  renderRight();renderLayerPane();draw();flushShared();return;
+  renderRight();renderLayerPane(revealId);draw();flushShared();return;
  }
+ if(d.clickObject&&!d.working&&state.snap.version===d.version){
+  const found=Selection.entry(values(),d.clickObject);
+  if(found)selectLayerObject(found,null,true);
+  flushShared();return;
+ }
+ if(d.version!==undefined&&(!d.working||state.snap.version!==d.version)){flushShared();return;}
  const value=clone(values());if(stageMode&&d.ids){if(d.purchaseField)commitPurchaseDrag(d,value);else commitStageDrag(d,value);flushShared();return;}state.snap.value=d.before;if(!stageMode)state.map=d.before;
- if(JSON.stringify(value)!==JSON.stringify(d.before))edit(map=>Object.assign(map,value));else render();flushShared();
+ if(JSON.stringify(value)!==JSON.stringify(d.before))edit(map=>{
+  if(d.version!==undefined&&state.snap.version!==d.version)throw Error('The map changed while dragging. Select the objects again.');
+  Object.assign(map,value);
+ });else render();flushShared();
 };const cancelPointer=event=>{const d=state.drag;if(d&&event&&event.pointerId!==undefined&&d.pointerId!==undefined&&event.pointerId!==d.pointerId)return;if(d)cancelDrag();};canvas.onpointercancel=cancelPointer;canvas.onlostpointercapture=event=>{const d=state.drag;if(d&&(d.positions||d.barracksSpawn&&d.released))return;cancelPointer(event);};canvas.onkeydown=event=>{
  if(state.closed||activeDialog||state.loading)return;
  if(state.drag){if(event.key==='Escape'){event.preventDefault();cancelDrag();}return;}
+ if(!stageMode&&state.tab==='Decoration'&&(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey)&&state.selection.length){
+  const target=objectMenuTarget(state.selection[0]);if(target)objectMenu.open(event,target,canvas);return;
+ }
  if(stageMode&&state.tool==='tasks-position'&&event.key==='Escape'){event.preventDefault();state.tool='select';render();return;}
   if(state.roadStart&&event.key==='Escape'){event.preventDefault();state.roadStart=null;draw();return;}
  if(stageMode&&state.tab==='Buildings'&&state.tool==='building'&&!event.ctrlKey&&!event.metaKey&&!event.altKey){if(event.key==='Escape'){event.preventDefault();cancelBuildingPlacement();return;}if(event.key.toLowerCase()==='r'&&buildingChoice()&&buildingChoice().placement.kind===6){event.preventDefault();if(!event.repeat)rotateBuildingPlacement();return;}}
@@ -1704,7 +1929,7 @@ if(stageMode&&state.tool==='node'&&!(pathTarget?.edge&&modifier)){const graphId=
   const key=ViewSelection.documentKey(state.catalog,options.kind,selection);
   if(key!==currentKey())return load(key);
  }
- return {ready,changed,viewSelection,followSelection,handleKey:editorKey,focus(){if(state.closed||!state.active)return;const dialog=activeDialog&&activeDialog.overlay,target=dialog?dialog.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[role=dialog]'):!state.snap?top.querySelector('button'):canvas;if(target)target.focus({preventScroll:true});},setActive(active){if(state.closed)return Promise.resolve();if(!active){assetMenu.close(false);objectShadowMenu.close(false);state.active=false;clearTimeout(animationTimer);animationTimer=null;if(splitters)splitters.suspend();cancelDrag();clearTimeout(resizeTimer);if(frame!==null){cancelAnimationFrame(frame);frame=null;}}else if(!state.active){state.active=true;if(splitters)splitters.apply();pendingShared=false;changed();resize();draw();}return active?state.pending:Promise.all([state.pending,documentLoad]).then(()=>stageMapRequest?.promise);},async focusMap(mapId){if(stageMode)return;await ready;if(state.closed)return;if(!state.catalog)throw Error('Retry loading the map editor before selecting a map.');if(currentKey()==='map:'+mapId)return state.pending;return load('map:'+mapId);},destroy(){if(state.closed)return;const preview=state.previewOpen||state.previewBusy;state.closed=true;if(stagePanels)stagePanels.destroy();if(profilePopup)profilePopup.close();if(layerTreeDrag)layerTreeDrag.destroy();assetMenu.destroy();objectShadowMenu.destroy();loadSerial++;placementRequestSerial++;state.groupRequest=(state.groupRequest||0)+1;cancelDrag();renderer.clear();stageRasters?.clear();buildingRenderer.destroy();Paint.clearMasks();picking.clear();pictures.destroy();if(preview)try{Promise.resolve(options.ipc('world-preview-close',{owner:previewOwner})).catch(()=>{});}catch(_){}if(splitters)splitters.destroy();state.groupData=null;state.groupPreview=null;state.libraryShelf=null;while(activeDialog){activeDialog.dispose();activeDialog.overlay.remove();activeDialog=null;}orderCache=null;paletteUI=null;if(observer)observer.disconnect();window.removeEventListener('resize',resize);clearTimeout(resizeTimer);clearTimeout(changeTimer);clearTimeout(animationTimer);if(frame!==null)cancelAnimationFrame(frame);root.remove();},_state:state,_renderer:renderer,_buildingRenderer:buildingRenderer};
+ return {ready,changed,viewSelection,followSelection,handleKey:editorKey,focus(){if(state.closed||!state.active)return;const dialog=activeDialog&&activeDialog.overlay,target=dialog?dialog.querySelector('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),[role=dialog]'):!state.snap?top.querySelector('button'):canvas;if(target)target.focus({preventScroll:true});},setActive(active){if(state.closed)return Promise.resolve();if(!active){assetMenu.close(false);objectMenu.close(false);state.active=false;clearTimeout(animationTimer);animationTimer=null;if(splitters)splitters.suspend();cancelDrag();clearTimeout(resizeTimer);if(frame!==null){cancelAnimationFrame(frame);frame=null;}}else if(!state.active){state.active=true;if(splitters)splitters.apply();pendingShared=false;changed();resize();draw();}return active?state.pending:Promise.all([state.pending,documentLoad]).then(()=>stageMapRequest?.promise);},async focusMap(mapId){if(stageMode)return;await ready;if(state.closed)return;if(!state.catalog)throw Error('Retry loading the map editor before selecting a map.');if(currentKey()==='map:'+mapId)return state.pending;return load('map:'+mapId);},destroy(){if(state.closed)return;const preview=state.previewOpen||state.previewBusy;state.closed=true;if(stagePanels)stagePanels.destroy();if(profilePopup)profilePopup.close();if(layerTreeDrag)layerTreeDrag.destroy();assetMenu.destroy();objectMenu.destroy();loadSerial++;placementRequestSerial++;state.groupRequest=(state.groupRequest||0)+1;cancelDrag();renderer.clear();stageRasters?.clear();buildingRenderer.destroy();Paint.clearMasks();picking.clear();pictures.destroy();if(preview)try{Promise.resolve(options.ipc('world-preview-close',{owner:previewOwner})).catch(()=>{});}catch(_){}if(splitters)splitters.destroy();state.groupData=null;state.groupPreview=null;state.libraryShelf=null;while(activeDialog){activeDialog.dispose();activeDialog.overlay.remove();activeDialog=null;}orderCache=null;paletteUI=null;if(observer)observer.disconnect();window.removeEventListener('resize',resize);clearTimeout(resizeTimer);clearTimeout(changeTimer);clearTimeout(animationTimer);if(frame!==null)cancelAnimationFrame(frame);root.remove();},_state:state,_renderer:renderer,_buildingRenderer:buildingRenderer};
 }
 module.exports={mount};
 // Tool controls are intentionally contextual; navigation never exposes paint settings.

@@ -2,6 +2,7 @@
 // Native frontend state regressions with an in-memory backend. Save and preview
 // calls never reach the real project, Creator scene, or player storage.
 const M=require('../worlds/model'),Client=require('../worlds/client'),Paint=require('../worlds/paint');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(){
  const checks=[],assert=(value,label)=>{if(!value)throw Error(label);checks.push(label);},pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),clone=M.clone;
  function asset(id,color){const c=Paint.canvas(20,20),g=c.getContext('2d');g.fillStyle=color;g.fillRect(0,0,20,20);return {id,name:id,url:c.toDataURL(),width:20,height:20,anchor:{x:.5,y:0},depth:'world',category:'custom',biomes:M.BIOMES};}
@@ -166,7 +167,7 @@ async function verify(){
  {
   const f=await fixture();
   try{
-   const name=f.state.snap.value.ground.roads.name;await f.root.querySelector('[data-layer="roads"] [aria-label="Rename layer"]').onclick();let dialog=f.root.querySelector('.world-modal');dialog.querySelector('input').value='   ';await Array.from(dialog.querySelectorAll('button')).find(b=>b.textContent==='Apply to draft').onclick();await f.state.pending;
+   const name=f.state.snap.value.ground.roads.name;await chooseLayerAction(f.root.querySelector('[data-layer="roads"]'),'Rename layer');let dialog=f.root.querySelector('.world-modal');dialog.querySelector('input').value='   ';await Array.from(dialog.querySelectorAll('button')).find(b=>b.textContent==='Apply to draft').onclick();await f.state.pending;
    assert(!!f.root.querySelector('.world-modal')&&f.root.textContent.includes('Enter a layer name.'),'invalid layer names retain the dialog and expose validation for correction');
    assert(f.state.snap.value.ground.roads.name===name&&!f.env.calls.some(c=>c.name==='world-change'),'invalid rename does not mutate the draft');
   }finally{f.close();}

@@ -2,6 +2,7 @@
 // Run inside a muted, isolated Electron renderer. All document operations use
 // an in-memory backend; these checks cannot save the user's project or progress.
 const M=require('../worlds/model'),Client=require('../worlds/client'),Paint=require('../worlds/paint'),Groups=require('../worlds/groups'),Selection=require('../worlds/selection'),Gizmos=require('../worlds/gizmos'),Budget=require('../worlds/budget');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(){
  const checks=[],assert=(ok,name)=>{if(!ok)throw Error(name);checks.push(name);},clone=M.clone,pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r));
  const picture=Paint.canvas(48,64),ctx=picture.getContext('2d');ctx.fillStyle='#75a95c';ctx.fillRect(0,0,48,64);
@@ -58,7 +59,7 @@ async function verify(){
   const search=pane.querySelector('input[type=search]');search.value='River rock';search.oninput();assert(pane.querySelectorAll('.world-object-row').length===1&&pane.textContent.includes('River rock'),'layer search finds and exposes matching objects');search.value='';search.oninput();
   await pane.querySelector('[data-object="'+oakId+'"] .world-object-name').onclick({});await settle();assert(state.selection[0]===oakId&&state.layer===layerId,'object-list selection updates the current layer and inspector');
   const oldZoom=state.zoom;await pane.querySelector('[aria-label="Focus object Oak cluster"]').onclick();await settle();assert(state.zoom>oldZoom,'object focus zooms to its artwork');await click('Fit');
-  const beforeSolo=JSON.stringify(maps.Map01);await row(layerId).querySelector('[aria-label="Solo dt1_4"]').onclick();await settle();assert(state.solo.id===layerId&&JSON.stringify(maps.Map01)===beforeSolo,'Solo changes only the editor view');await click('Exit Solo');assert(!state.solo,'Exit Solo restores the complete view');
+  const beforeSolo=JSON.stringify(maps.Map01);await chooseLayerAction(row(layerId),'Solo this layer');await settle();assert(state.solo.id===layerId&&JSON.stringify(maps.Map01)===beforeSolo,'Solo changes only the editor view');await click('Exit Solo');assert(!state.solo,'Exit Solo restores the complete view');
   const split=root.querySelector('[aria-label="Resize inspector and layers"]'),topBefore=inspector.getBoundingClientRect().height;
   split.onpointerdown({button:0,clientX:0,clientY:100,pointerId:22,preventDefault(){}});window.dispatchEvent(new PointerEvent('pointermove',{clientX:0,clientY:145}));window.dispatchEvent(new PointerEvent('pointerup'));await settle();assert(inspector.getBoundingClientRect().height>topBefore+30,'dragging the horizontal divider resizes inspector and layers');
   split.onkeydown({key:'ArrowDown',shiftKey:false,preventDefault(){}});for(let i=0;i<90;i++)split.onkeydown({key:'ArrowDown',preventDefault(){}});await settle();assert(pane.querySelector('.world-layer-list').clientHeight>=40,'resizing cannot collapse the layer list');split.ondblclick();

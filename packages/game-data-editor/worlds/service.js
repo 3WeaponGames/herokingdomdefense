@@ -190,9 +190,9 @@ class Service{
   this.expect(request.version);const doc=this.doc(request.key),value=clone(request.value);if(request.key.startsWith('stage:'))StageNames.refreshTowers(StageNames.refreshPaths(value));
   if(value.id!==doc.data.id||request.key.startsWith('stage:')&&(['variant','level'].some(key=>value[key]!==doc.data[key])||!value.config||value.config.Level!==doc.data.config.Level))throw Error('Identifiers cannot be changed');
   if(equal(value,doc.data))return this.snapshot(request.key);
-  // Name edits must not seed terrain overrides in legacy maps.
+  // Renames and rendering settings leave legacy collision representation alone.
   const nameOnly=value.name!==doc.data.name&&equal(Object.assign({},doc.data,{name:value.name}),value);
-  if(request.key.startsWith('map:')&&!nameOnly&&!M.hasGlobalBlockers(value))value.blockerMask=clone(M.mapBlockerRegions(doc.data));
+  if(request.key.startsWith('map:')&&!nameOnly&&!M.hasGlobalBlockers(value)&&!M.sameMapOutsideRendering(doc.data,value))value.blockerMask=clone(M.mapBlockerRegions(doc.data));
   this.recordChange(doc,value);
   return this.snapshot(doc.key);
  }

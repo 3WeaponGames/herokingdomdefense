@@ -1,6 +1,7 @@
 'use strict';
 // Native Electron regression checks. This backend is in-memory: Save is rejected.
 const M=require('../worlds/model'),Client=require('../worlds/client'),P=require('../worlds/paint'),R=require('../worlds/renderer');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(){
  const checks=[],assert=(v,label)=>{if(!v)throw Error(label);checks.push(label);},pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r)),clone=M.clone;
  const picture=P.canvas(48,48),g=picture.getContext('2d');g.fillStyle='#74a75b';g.fillRect(0,0,48,48);
@@ -26,7 +27,7 @@ async function verify(){
   await click('+ Ground layer');const layerId=state.ground;await tool('Place image');state.imageScale=2;down(0,0);await state.pending;await raf();assert(M.groundImage(state.snap.value,state.selection[0]).object.scale===2,'whole images use their placement scale');
   await tool('Select / move (V)');const scale=Array.from(root.querySelectorAll('label')).find(l=>l.querySelector('span')&&l.querySelector('span').textContent==='Image scale').querySelector('input');scale.value=0;scale.onchange();await state.pending;assert(M.groundImage(state.snap.value,state.selection[0]).object.scale===2,'zero-scale input cannot break map selection');
   await tool('Soft Eraser (E)');const target=Array.from(root.querySelectorAll('label')).find(l=>l.querySelector('span')&&l.querySelector('span').textContent==='Erase target').querySelector('select');target.value='image';target.onchange();assert(root.querySelector('.world-inspector').textContent.includes('Image mask:'),'erase target refreshes its contextual instructions');state.opacity=.5;state.hardness=.2;down(0,0);move(10,0);await up();assert(M.groundImage(state.snap.value,state.selection[0]).object.mask.length===1,'image erasing stores one reversible stroke');
-  const row=Array.from(root.querySelectorAll('.world-layers .world-row')).find(row=>row.querySelector('button.active'));await row.querySelector('[aria-label="Lock layer"]').onclick();await state.pending;await raf();const before=changes;await root.querySelector('[data-asset="tile"]').onclick();await state.pending;down(20,20);await up();assert(changes===before&&!state.drag,'locked ground layers reject brush gestures');
+  const row=Array.from(root.querySelectorAll('.world-layers .world-row')).find(row=>row.querySelector('button.active'));await chooseLayerAction(row,'Lock layer');await state.pending;await raf();const before=changes;await root.querySelector('[data-asset="tile"]').onclick();await state.pending;down(20,20);await up();assert(changes===before&&!state.drag,'locked ground layers reject brush gestures');
   await tool('Hand / pan (H)');assert(!root.querySelector('.world-inspector').textContent.includes('Hardness'),'pan inspector hides brush settings');
   const select=root.querySelector('.world-top>select');select.value='Map02';select.onchange();select.value='Map03';select.onchange();await pause(100);assert(state.snap.value.id==='Map03','rapid map selection cannot load a stale document');
   const map=M.createMap('stress','Stress','forest','tile');for(let i=0;i<120;i++)map.ground.roads.strokes.push({assetId:'tile',op:i%5===0?'erase':'paint',size:120,hardness:.5,opacity:.7,points:[{x:i%12*70-400,y:Math.floor(i/12)*70-350}]});

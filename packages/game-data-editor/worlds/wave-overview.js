@@ -122,6 +122,12 @@ function create(el){
    model=Pressure.build(wave,units,interval,rate(),travel);showModel();
   };
   showModel();
+  return next=>{
+   if(panel.isConnected===false)return;
+   wave=next;
+   model=Pressure.build(wave,units,interval,rate(),travel);
+   showModel();
+  };
  }
  return {render,rateFor};
 }

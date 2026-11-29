@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const M = require('../worlds/model');
 const P = require('../worlds/prefab');
+const Paint = require('../worlds/paint');
 const L = require('../worlds/legacy');
 const Maps = require('../lib/map-assets');
 const Budget = require('../worlds/budget');
@@ -38,6 +39,73 @@ test('foreground overrides ground depth in the export and texture budget while l
   const budget = Budget.estimate(map, { tree: { width: 20, height: 30, anchor: { x: .5, y: 0 } } }, {});
   assert.equal(budget.groundObjects, 0); assert.equal(budget.atlasPages, 1);
   assert.equal(JSON.stringify(map), before, 'export cannot change authored depth or normalize the saved override');
+});
+
+test('render depth can force a whole layer to Grounded or Depth while preserving per-object choices', () => {
+  const map = mapFixture(), layer = map.layers[0];
+  layer.objects.push({ ...layer.objects[0], id: 'palm', name: 'Palm', depth: 'world', y: 0 });
+  const original = M.clone(map);
+  const flat = () => Paint.objectOrder(map).map(record => record.flat);
+
+  assert.equal(M.layerRenderDepth(layer), 'ground');
+  assert.deepEqual(flat(), [true, true]);
+  layer.renderDepth = 'auto';
+  assert.deepEqual(flat(), [true, false]);
+  layer.renderDepth = 'world';
+  assert.deepEqual(flat(), [false, false]);
+  const depth = P.skeleton('Depth layer', map);
+  P.addEnvironment(root, depth, map, bake);
+  assert(Maps.model(depth).owners.some(node => node.name === 'Tree'));
+  layer.renderDepth = 'ground';
+  assert(Paint.objectOrder(map).every(record => record.ground));
+  assert.equal(Budget.estimate(map, { tree: { width: 20, height: 30 } }, {}).groundObjects, 2);
+  assert(M.sameMapOutsideRendering(original, map));
+  assert.deepEqual(layer.objects, original.layers[0].objects);
+  layer.objects[1].buildingOverlap = 'front';
+  assert.deepEqual(flat(), [true, false]);
+  assert(!M.sameMapOutsideRendering(original, map));
+});
+
+test('individual depth overrides take priority and reset to the existing layer setting', () => {
+  const map = mapFixture(), layer = map.layers[0], tree = layer.objects[0];
+  tree.depth = 'world';
+  layer.objects.push({ ...tree, id: 'grass', name: 'Grass', y: 0, depth: 'ground' });
+  const original = M.clone(map);
+  tree.renderDepth = 'world';
+  const depth = P.skeleton('Grounded layer with a tall tree', map);
+  P.addEnvironment(root, depth, map, bake);
+  const owner = Maps.model(depth).owners.find(node => node.name === tree.name);
+  assert.equal(terrain(depth, owner.id)[0].groundOnly, undefined);
+  assert(M.isGroundObject(layer, layer.objects[1]));
+  assert(M.sameMapOutsideRendering(original, map));
+
+  delete tree.renderDepth;
+  assert(Paint.objectOrder(map).every(record => record.ground));
+  layer.renderDepth = 'world';
+  tree.renderDepth = 'ground';
+  assert(M.isGroundObject(layer, tree));
+  assert(!M.isGroundObject(layer, layer.objects[1]));
+  delete tree.renderDepth;
+  assert(!M.isGroundObject(layer, tree));
+  assert.deepEqual(layer.objects, original.layers[0].objects);
+});
+
+test('Grounded keeps older attached blockers active when they cannot bake with the art', () => {
+  const map = mapFixture(), layer = map.layers[0], tree = layer.objects[0];
+  layer.depth = 'auto';
+  tree.depth = 'world';
+  tree.polygons = [[{x: -4, y: 0}, {x: 4, y: 0}, {x: 0, y: 8}]];
+  const build = () => {
+    const data = P.skeleton('Scenery with a blocker', map);
+    P.addEnvironment(root, data, map, bake);
+    return {data, info: Maps.model(data)};
+  };
+  const before = build().info;
+  layer.renderDepth = 'ground';
+  const {data, info} = build(), owner = info.owners.find(node => node.name === tree.name);
+  assert.equal(owner.parent, info.roots.ndMain);
+  assert.equal(terrain(data, owner.id)[0].orderedGround, true);
+  assert.deepEqual(info.colliders.map(collider => collider.points), before.colliders.map(collider => collider.points));
 });
 
 test('a flat decoration above a cliff exports in its own layer without adding a physical obstacle', () => {
@@ -78,4 +146,14 @@ test('legacy round trips recover the override and explicit behind reuses the exi
   const owner = Maps.model(copied).owners.find(node => node.name === 'Tree'), components = terrain(copied, owner.id);
   assert.equal(components.length, 1, 'the copied MapTerrainLayer component must not be duplicated'); assert.equal(components[0].frontOfBuildings, false);
   assert.equal(copied[components[0].ground.__id__]._trs.array[0], 3, 'existing ground references remain valid after copying');
+
+  entry.renderDepth = 'ground';
+  const flat = P.skeleton('Grounded legacy object', adapted);
+  P.addEnvironment(root, flat, adapted, bake);
+  const placed = Maps.model(flat).nodes.find(node => node.name === 'Tree');
+  assert.equal(terrain(flat, placed.id)[0].orderedGround, true);
+  entry.renderDepth = 'world';
+  const raised = P.skeleton('Depth legacy object', adapted);
+  P.addEnvironment(root, raised, adapted, bake);
+  assert.equal(terrain(raised, Maps.model(raised).nodes.find(node => node.name === 'Tree').id)[0].orderedGround, false);
 });

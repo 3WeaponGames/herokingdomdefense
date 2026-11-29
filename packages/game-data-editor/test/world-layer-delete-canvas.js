@@ -2,6 +2,7 @@
 // Run inside an isolated muted Electron renderer. This test's in-memory backend
 // refuses saves, so layer deletion cannot modify project files or player progress.
 const M=require('../worlds/model'),Client=require('../worlds/client'),Paint=require('../worlds/paint');
+const chooseLayerAction=require('./fixtures/layer-menu');
 async function verify(){
  const checks=[],assert=(ok,name)=>{if(!ok)throw Error(name);checks.push(name);},clone=M.clone,pause=ms=>new Promise(r=>setTimeout(r,ms)),raf=()=>new Promise(r=>requestAnimationFrame(r));
  const picture=Paint.canvas(32,48),g=picture.getContext('2d');g.fillStyle='#75a95c';g.fillRect(0,0,32,48);
@@ -37,7 +38,7 @@ async function verify(){
  const client=Client.mount(host,{kind:'maps',ipc,preferenceKey:'world-layer-delete-native-check'}),state=client._state;
  try{
   for(let i=0;i<100&&!state.snap;i++)await pause(10);if(!state.snap)throw Error('Layer-delete editor did not load');await raf();await raf();
-  const root=host.querySelector('.world-tool'),canvas=root.querySelector('canvas'),pane=root.querySelector('.world-layers'),inspector=root.querySelector('.world-inspector');canvas.setPointerCapture=()=>{};
+  const root=host.querySelector('.world-tool'),canvas=root.querySelector('canvas'),pane=root.querySelector('.world-layers');canvas.setPointerCapture=()=>{};
   const settle=async()=>{await state.pending;await raf();await raf();};
   const find=(text,scope=root)=>Array.from(scope.querySelectorAll('button')).find(b=>b.textContent===text);
   const click=async(text,scope=root)=>{const b=find(text,scope);if(!b)throw Error('Missing button '+text);if(b.disabled)throw Error('Test tried to click disabled '+text);await b.onclick();await settle();};
@@ -88,9 +89,10 @@ async function verify(){
   await press(document.activeElement);assert(!map.layers.some(l=>l.id==='dt1_4'),'Delete on the actual focused layer row removes that layer');await undoToOriginal();
   await selectLayer('dt1_4');await press(canvas);
   assert(!map.layers.some(l=>l.id==='dt1_4'),'Delete on canvas respects an explicitly selected object layer');await undoToOriginal();
-  await selectLayer('dt1_4');
-  const name=Array.from(inspector.querySelectorAll('label')).find(l=>l.firstElementChild&&l.firstElementChild.textContent==='Name').querySelector('input');
+  await selectLayer('dt1_4');await chooseLayerAction(row('dt1_4'),'Rename layer');
+  const rename=root.querySelector('.world-modal'),name=rename.querySelector('input');
   for(const key of ['Delete','Backspace']){const n=changes;await press(name,key);assert(changes===n&&same(),key+' in the layer-name field edits text without deleting the layer');}
+  await click('Cancel',rename);
   const search=pane.querySelector('input[type="search"]');await press(search);assert(same(),'Delete in layer search never deletes the selected layer');
   const editor=document.createElement('div');editor.contentEditable='true';editor.tabIndex=0;editor.textContent='Editable note';pane.appendChild(editor);await press(editor);assert(same(),'Delete in contenteditable text never deletes the selected layer');editor.remove();
   const expand=row('dt1_4').querySelector('[aria-label="Expand dt1_4"]');if(expand.getAttribute('aria-expanded')!=='true'){await expand.onclick();await settle();}
@@ -104,11 +106,11 @@ async function verify(){
   assert(changes===blankChanges&&same(),'clicking blank canvas clears explicit layer selection so Delete cannot remove the active layer');
   await click('Blockers');const blockerChanges=changes;await press(canvas);assert(changes===blockerChanges&&same(),'Delete in the Blockers tab cannot remove a scenery or ground layer');
   await click('Objects');
-  const allIds=map.layers.map(l=>l.id);for(const id of allIds){await selectLayer(id);const unlock=row(id).querySelector('[aria-label="Unlock layer"]');if(unlock){await unlock.onclick();await settle();}await click('Delete layer',pane);}
+  const allIds=map.layers.map(l=>l.id);for(const id of allIds){await selectLayer(id);if(M.layerOf(map,id).locked){await chooseLayerAction(row(id),'Unlock layer');await settle();}await click('Delete layer',pane);}
   assert(map.layers.length===0&&!pane.querySelector('[data-layer]'),'the last object layer can be deleted without a replacement or phantom layer');assert(!root.querySelector('.world-status.error'),'an empty object stack keeps the editor usable');
   await click('+ Layer',pane);assert(map.layers.length===1&&state.layer===map.layers[0].id&&!!row(state.layer),'a fresh object layer can be added after deleting every layer');
   while(undo.length)await click('Undo');assert(same(),'undo restores the exact map after deleting all object layers and adding a replacement');
-  await click('Ground');for(const id of M.groundLayers(map).map(l=>l.id).filter(id=>id!=='foundation')){await selectLayer(id);const unlock=row(id).querySelector('[aria-label="Unlock layer"]');if(unlock){await unlock.onclick();await settle();}await click('Delete layer',pane);}
+  await click('Ground');for(const id of M.groundLayers(map).map(l=>l.id).filter(id=>id!=='foundation')){await selectLayer(id);if(M.groundLayer(map,id).locked){await chooseLayerAction(row(id),'Unlock layer');await settle();}await click('Delete layer',pane);}
   assert(M.groundLayers(map).map(l=>l.id).join(',')==='foundation'&&!pane.querySelector('[data-layer]'),'every editable ground layer can be deleted while the internal foundation stays out of the panel');assert(!root.querySelector('.world-status.error'),'an empty ground stack keeps the editor usable');
   await click('+ Ground layer',pane);assert((map.ground.custom||[]).length===1&&!!row(state.ground),'a fresh ground layer can be added after deleting all visible ground layers');
   while(undo.length)await click('Undo');assert(same(),'undo restores the exact ground stack and its foundation after deleting all visible layers');

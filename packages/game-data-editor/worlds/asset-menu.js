@@ -33,26 +33,27 @@ function create(root,actions){
   }
  }
  function open(event,asset,anchor){
-  event.preventDefault();event.stopPropagation();close(false);
+  if(event){event.preventDefault();event.stopPropagation();}close(false);
   if(actions.busy&&actions.busy())return;
   if(actions.beforeOpen)actions.beforeOpen();
   const menu=document.createElement('div');menu.className='world-asset-menu';menu.setAttribute('role','menu');menu.setAttribute('aria-label',actions.label?actions.label(asset):'Asset actions for '+asset.name);
   current={menu,anchor};
   const entries=actions.items?actions.items(asset):[{label:'Rename',action:actions.rename,disabled:!!asset.builtin,title:asset.builtin?'Built-in animation object':undefined},{label:'Delete',action:actions.remove,disabled:!!asset.builtin,title:asset.builtin?'Built-in animation object':undefined}];
   for(const entry of entries){
-   const item=document.createElement('button');item.textContent=(entry.checked===true?'✓ ':'')+entry.label;item.setAttribute('role',entry.checked===undefined?'menuitem':'menuitemcheckbox');if(entry.checked!==undefined)item.setAttribute('aria-checked',String(entry.checked));item.disabled=!!entry.disabled;if(entry.title)item.title=entry.title;
+   const item=document.createElement('button');item.textContent=(entry.checked===true?'✓ ':'')+entry.label;item.setAttribute('role',entry.radio?'menuitemradio':entry.checked===undefined?'menuitem':'menuitemcheckbox');if(entry.checked!==undefined)item.setAttribute('aria-checked',String(entry.checked));item.disabled=!!entry.disabled;if(entry.title)item.title=entry.title;
    item.onclick=()=>{if(item.disabled)return;close(false);Promise.resolve().then(()=>entry.action(asset)).catch(actions.error);};menu.appendChild(item);
   }
-  root.appendChild(menu);const bounds=anchor.getBoundingClientRect(),x=Number.isFinite(event.clientX)?event.clientX:bounds.left,y=Number.isFinite(event.clientY)?event.clientY:bounds.bottom;
+  root.appendChild(menu);const bounds=anchor.getBoundingClientRect(),x=Number.isFinite(event?.clientX)?event.clientX:bounds.left,y=Number.isFinite(event?.clientY)?event.clientY:bounds.bottom;
   menu.style.left=Math.max(0,Math.min(x,window.innerWidth-menu.offsetWidth-4))+'px';menu.style.top=Math.max(0,Math.min(y,window.innerHeight-menu.offsetHeight-4))+'px';
   document.addEventListener('pointerdown',outside,true);document.addEventListener('keydown',key,true);document.addEventListener('scroll',scroll,true);window.addEventListener('blur',blur);menu.tabIndex=-1;(Array.from(menu.querySelectorAll('button')).find(b=>!b.disabled)||menu).focus({preventScroll:true});
   // Scroll events do not cross Shadow DOM boundaries.
   if(eventRoot!==document)eventRoot.addEventListener('scroll',scroll,true);
  }
  function bind(anchor,asset){
-  anchor.oncontextmenu=event=>open(event,asset,anchor);
-  anchor.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey)open(event,asset,anchor);});
+  const show=event=>{const target=typeof asset==='function'?asset():asset;if(target)open(event,target,anchor);};
+  anchor.oncontextmenu=show;
+  anchor.addEventListener('keydown',event=>{if(event.key==='ContextMenu'||event.key==='F10'&&event.shiftKey)show(event);});
  }
- return {bind,close,destroy:()=>close(false)};
+ return {bind,open,close,destroy:()=>close(false)};
 }
 module.exports={create};

@@ -2,7 +2,13 @@
 'use strict';
 ShadowPolicy=ShadowPolicy||{enabled:(layer,o)=>layer.globalShadow===true||o.globalShadow===true};
 // The raw browser baker has no CommonJS model. Match its pure depth predicate.
-isGroundObject=isGroundObject||function(layer,object){return object.buildingOverlap!=='front'&&(layer.depth==='ground'||object.depth==='ground');};
+isGroundObject=isGroundObject||function(layer,object){
+ if(object.renderDepth==='ground'||object.renderDepth==='world')return object.renderDepth==='ground';
+ var depth=layer.renderDepth||layer.depth;
+ if(object.buildingOverlap==='front'||depth==='world')return false;
+ if(object.legacy&&!object.animationPreset)return layer.renderDepth==='ground';
+ return depth==='ground'||object.depth==='ground';
+};
 assetSize=assetSize||function(asset,placement){var scale=placement.nativeSize===true&&Number.isFinite(asset.nativeScale)&&asset.nativeScale>0?asset.nativeScale:1;return {width:asset.width*scale,height:asset.height*scale};};
 function smooth(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
 function textureScale(record,placement){return placement.nativeSize===true&&record&&record.nativeScale||1;}
@@ -88,8 +94,11 @@ function objectOrder(map){
   var items=layer.objects.map(function(o){
    var t=objectMatrix(o),p=o.ground||{x:0,y:0};
    var y=m[1]*(t[0]*p.x+t[2]*p.y+t[4])+m[3]*(t[1]*p.x+t[3]*p.y+t[5])+m[5];
-   var flat=(!o.legacy||!!o.animationPreset)&&isGroundObject(layer,o);
-   return {o,layer,index,y,flat};
+   var flat=isGroundObject(layer,o);
+   // Legacy map fixtures still follow the original collision settings.
+   var attachedBlockers=map.blockerMask===undefined&&!o.legacy&&o.polygons&&o.polygons.length>0&&
+    (o.buildingOverlap==='front'||layer.depth!=='ground'&&o.depth!=='ground');
+   return {o,layer,index,y,flat,attachedBlockers};
   });
   items.sort(function(a,b){return b.y-a.y||(a.o.id<b.o.id?-1:a.o.id>b.o.id?1:0);});
   for(var item of items)records.push(item);
@@ -98,7 +107,7 @@ function objectOrder(map){
  // the leading flat placements can use these passes without breaking order.
  var floor=true,bakeFloor=true;
  for(var record of records){
-  floor=floor&&record.flat;
+  floor=floor&&record.flat&&!record.attachedBlockers&&(!record.o.legacy||!!record.o.animationPreset);
   bakeFloor=bakeFloor&&floor&&!record.o.legacy&&!ShadowPolicy.enabled(record.layer,record.o);
   record.floor=floor;
   record.ground=bakeFloor;

@@ -27,12 +27,14 @@ function orderedBuildings(buildings){
 }
 const isWaveRow=wave=>wave&&typeof wave==='object'&&!Array.isArray(wave);
 const waveLabel=(wave,index)=>'Wave '+(wave&&wave.Wave||index+1);
+const multiplierFields=[['HealthCoefficient','Enemy health ×','enemy health'],['AttackCoefficient','Enemy attack ×','enemy attack']];
+const multiplierStep=.05;
 function pathSubtitle(stage,graph){const required=graph.requiresAnyBuilding||[],condition=Model.legacyUnavailable(graph)?'Unavailable legacy route':!Array.isArray(required)?'Invalid building conditions':required.length?'Requires: '+required.map(id=>{const building=stage.buildings.find(building=>building.id===id);return building?building.name:'Building '+id;}).join(' or '):'Always available';return graph.nodes.length+(graph.nodes.length===1?' point · ':' points · ')+condition;}
 function create(c){
  const {state,el,button,field,select,note,section,edit,render,draw}=c;
  const waveOverview=WaveOverview.create(el);
  const stage=()=>c.stageLayout?c.stageLayout():state.snap.value,catalog=()=>state.catalog,unitRows=()=>StageProfiles.rows(stage().config,catalog().units),summary=wave=>Waves.summary(wave,catalog().interval),wave=()=>stage().config.WaveCfg[state.wave],stageCards=StageCards.create(c);
- let waveModels,modelCatalog,waveView,validation,draftActions;
+ let waveModels,modelCatalog,waveView,validation,draftActions,updateOverview;
  function destroy(){
   if(waveModels)waveModels.destroy();
   waveModels=modelCatalog=null;
@@ -69,7 +71,7 @@ function create(c){
    }
   };
   try{
-   const result=numberEdit&&c.editWave?c.editWave(target.index,change,strict,step):edit(change,strict);
+   const result=numberEdit&&c.editWave?c.editWave(target.index,change,strict,{step,multipliers:numberEdit==='multipliers'}):edit(change,strict);
    if(result&&typeof result.then==='function')return result.finally(settle);
    settle();return result;
   }catch(error){settle();throw error;}
@@ -100,10 +102,11 @@ function create(c){
  }
  function top(){
   const parent=c.top;parent.textContent='';const main=el('div',undefined,'world-stage-primary'),label=el('label',undefined,'world-stage-picker');label.appendChild(el('span','Stage'));const picker=select(label,stage().id,catalog().stages.map(row=>({value:row.id,label:title(row)})),id=>c.load('stage:'+id));picker.setAttribute('aria-label','Stage');main.appendChild(label);
+  updateOverview=null;
   if(state.tab==='Waves'){
    const row=stage().config.WaveCfg?.[state.wave];
    main.classList.add('world-stage-primary-overview');
-   waveOverview.render(main,{key:stage().id+'\u0000'+state.wave,label:waveLabel(row,state.wave),stage:stage(),wave:row,waveNumber:state.wave+1,units:unitRows(),interval:catalog().interval});
+   updateOverview=waveOverview.render(main,{key:stage().id+'\u0000'+state.wave,label:waveLabel(row,state.wave),stage:stage(),wave:row,waveNumber:state.wave+1,units:unitRows(),interval:catalog().interval});
   }
   parent.appendChild(main);
   const actions=el('div',undefined,'world-stage-header-actions');parent.appendChild(actions);button(actions,'Fit map',c.fit);button(actions,state.previewBusy?'Preparing preview…':'Preview draft',c.startPreview).disabled=!!state.previewBusy;if(state.previewOpen)button(actions,'Close preview',c.closePreview);
@@ -495,6 +498,102 @@ function create(c){
   }
   return {submit,sync};
  }
+ function multiplierEntry(parent,label,name,value,change,preview){
+  const row=el('div',undefined,'world-multiplier-entry');
+  const input=field(row,label,numericValue(value),()=>{});
+  input.min='0';input.step='any';input.setAttribute('aria-label',name+' multiplier');
+  parent.appendChild(row);
+  function read(){
+   const value=numericValue(input.value);
+   return Number.isFinite(value)&&value>=0&&!input.validity?.badInput?value:null;
+  }
+  input.onchange=()=>{
+   const next=read();
+   if(next===null){
+    input.dataset.invalidNumeric='true';
+    input.setAttribute('aria-invalid','true');
+    return false;
+   }
+   return change(next);
+  };
+  const numeric=waveNumber(input);
+  const decrease=stepButton('−','Decrease',-multiplierStep);
+  const increase=stepButton('+','Increase',multiplierStep);
+  function stepButton(text,verb,delta){
+   const control=button(row,text,()=>{
+    const value=read();
+    if(value===null)return;
+    const next=Math.max(0,Number((value+delta).toPrecision(15)));
+    if(!Number.isFinite(next)||next===value)return;
+    input.value=String(next);
+    refresh();
+    preview?.();
+    return numeric.submit(()=>change(next,true));
+   });
+   control.type='button';
+   control.title=verb+' '+name+' by 0.05';
+   control.setAttribute('aria-label',control.title);
+   control.onmousedown=event=>{if(event.button===0)event.preventDefault();};
+   return control;
+  }
+  function refresh(){
+   const value=read();
+   decrease.disabled=value===null||value===0;
+   increase.disabled=value===null;
+   if(value!==null){
+    delete input.dataset.invalidNumeric;
+    input.removeAttribute('aria-invalid');
+   }
+  }
+  input.oninput=()=>{refresh();preview?.();};
+  refresh();
+  return {read,sync(value){numeric.sync(Number.isFinite(value)?value:'');refresh();}};
+ }
+ async function multiplierOverview(){
+  const stageId=stage().id;
+  await state.pending;
+  if(state.closed||state.loading||state.tab!=='Waves'||stage().id!==stageId)return;
+  const waves=stage().config.WaveCfg;
+  const revision=state.snap.version,baseline=waves.map(waveFingerprint);
+  const rows=[];
+  return c.modal('Multiplier overview',dialog=>{
+   dialog.classList.add('world-multiplier-dialog');
+   note(dialog,title(rowForCurrent())+' · Edit the multipliers for each wave.');
+   const table=el('table',undefined,'world-multiplier-table');
+   table.setAttribute('aria-label','Wave multipliers');
+   dialog.appendChild(table);
+   const head=el('thead'),header=el('tr');
+   for(const label of ['Wave','Health ×','Attack ×']){
+    const column=el('th',label);column.scope='col';header.appendChild(column);
+   }
+   head.appendChild(header);table.appendChild(head);
+   const body=el('tbody');table.appendChild(body);
+   waves.forEach((wave,index)=>{
+    if(!isWaveRow(wave))return;
+    const row=el('tr'),name=waveLabel(wave,index),heading=el('th',name);heading.scope='row';
+    if(index===state.wave)row.classList.add('active');
+    row.appendChild(heading);body.appendChild(row);
+    for(const [key,label,fieldName] of multiplierFields){
+     const cell=el('td');row.appendChild(cell);
+     const control=multiplierEntry(cell,label,name+' '+fieldName,wave[key],()=>{});
+     rows.push({index,key,control,before:wave[key]});
+    }
+   });
+  },()=>{
+   const changes=rows.map(({index,key,control,before})=>({index,key,before,value:control.read()}));
+   if(changes.some(change=>change.value===null))throw Error('Enter a nonnegative multiplier for each wave.');
+   const edited=changes.filter(change=>change.before!==change.value);
+   if(!edited.length)return;
+   return edit(draft=>{
+    const latest=draft.config.WaveCfg;
+    if(draft.id!==stageId||state.snap.version!==revision||!Array.isArray(latest)||latest.length!==baseline.length||
+      latest.some((wave,index)=>waveFingerprint(wave)!==baseline[index])){
+     throw Error('The waves changed while this overview was open. Reopen it to review the latest values.');
+    }
+    for(const {index,key,value} of edited)latest[index][key]=value;
+   },true);
+  });
+ }
  function timingEntry(parent,name,value,change,positive=()=>false){
   const row=el('div',undefined,'world-timing-row');
   const input=field(row,name,numericValue(value),next=>change(Number(next)));
@@ -618,7 +717,7 @@ function create(c){
    return Waves.chooseGroups(s,index,unitIds,settings,catalog().interval,existing?existing.id:undefined);
   },true);},existing?'Apply selection':'Add group');
  }
- function waveUnitCard(parent,w,target,{group,visible},units,sortable,timingSection,refreshRows){
+ function waveUnitCard(parent,w,target,{group,visible},units,sortable,timingSection,refreshRows,refreshStats){
   const entry=visible[0],interval=catalog().interval,unit=units.find(unit=>unit.id===entry.unitId);
   const card=el('div',undefined,'world-wave-unit-card'),heading=el('div',undefined,'world-wave-unit-heading');
   card.dataset.entryId=entry.id;parent.appendChild(card);card.appendChild(heading);
@@ -688,12 +787,27 @@ function create(c){
    }
   }
 
-  const resolved=Stats.resolve(unit,w),unitStats=el('div',undefined,'world-wave-unit-stats');
-  unitStats.title=Stats.formula(unit,w);unitStats.setAttribute('aria-label','Enemy stats per unit before battle buffs');
-  for(const [label,value,base,multiplier,rounded]of [['HP per unit',resolved.health,resolved.baseHealth,resolved.healthMultiplier,false],['Damage per hit',resolved.damage,resolved.baseDamage,resolved.damageMultiplier,true]]){
-   const stat=el('div',undefined,'world-unit-stat');stat.appendChild(el('span',label));stat.appendChild(el('strong',Stats.format(value)));
-   stat.appendChild(el('small','Base '+Stats.factor(base)+' × '+Stats.factor(multiplier)+(rounded?' · rounded':'')));unitStats.appendChild(stat);
+  const unitStats=el('div',undefined,'world-wave-unit-stats');
+  unitStats.setAttribute('aria-label','Enemy stats per unit before battle buffs');
+  const statLabels=[
+   ['HP per unit','health','baseHealth','healthMultiplier',false],
+   ['Damage per hit','damage','baseDamage','damageMultiplier',true]
+  ];
+  const statValues=statLabels.map(([label,key,base,multiplier,rounded])=>{
+   const stat=el('div',undefined,'world-unit-stat'),value=el('strong'),formula=el('small');
+   stat.appendChild(el('span',label));stat.appendChild(value);stat.appendChild(formula);unitStats.appendChild(stat);
+   return {key,base,multiplier,rounded,value,formula};
+  });
+  function showStats(current){
+   unitStats.title=Stats.formula(unit,current);
+   const resolved=Stats.resolve(unit,current);
+   for(const {key,base,multiplier,rounded,value,formula} of statValues){
+    value.textContent=Stats.format(resolved[key]);
+    formula.textContent='Base '+Stats.factor(resolved[base])+' × '+Stats.factor(resolved[multiplier])+(rounded?' · rounded':'');
+   }
   }
+  refreshStats.push(showStats);
+  showStats(w);
   card.appendChild(unitStats);
 
   for(const row of visible){
@@ -836,6 +950,7 @@ function create(c){
     const key=w.SpawnTimeline!==undefined?'SpawnTimeline':'RefreshSoldierKind';
     button(c.right,'Repair schedule JSON…',()=>c.jsonField(key,index));
    }else button(c.right,'Repair waves JSON…',()=>c.jsonField('WaveCfg'));
+   if(Array.isArray(waves)&&waves.some(isWaveRow))button(c.right,'Multiplier overview',multiplierOverview);
    return;
   }
   const target=waveTarget(index),parent=el('section',undefined,'world-wave-editor');
@@ -845,14 +960,26 @@ function create(c){
   section(parent,waveLabel(w,index));
   const summaryText=total=>total.units+' units · '+groups.length+(groups.length===1?' group':' groups')+' · last spawn at '+Number(total.duration.toFixed(2))+' s';
   const waveSummary=el('p',summaryText(total),'world-note');parent.appendChild(waveSummary);
-  const refreshRows=new Map();
+  const refreshRows=new Map(),refreshStats=[],scalingControls=new Map();
   let displayedWave=w,moveCards;
+  function previewStats(){
+   const next={...displayedWave};
+   for(const [key,control] of scalingControls){
+    const value=control.read();
+    if(value!==null)next[key]=value;
+   }
+   for(const refresh of refreshStats)refresh(next);
+  }
   function updateCardOrder(next){
    const previous=displayedWave.editorUnitOrder,order=next.editorUnitOrder;
    if(previous!==order&&(!Array.isArray(previous)||!Array.isArray(order)||previous.length!==order.length||!previous.every((id,i)=>id===order[i])))moveCards?.(next);
    displayedWave=next;
   }
-  waveView={index,stageId:target.stageId,updateCardOrder,update(next){
+  waveView={index,stageId:target.stageId,updateCardOrder,updateMultipliers(next){
+   displayedWave=next;
+   for(const [key,control] of scalingControls)control.sync(next[key]);
+   previewStats();
+  },update(next){
    updateCardOrder(next);
    const schedule=summary(next);waveSummary.textContent=summaryText(schedule);
    for(const row of Waves.entries(next,interval))refreshRows.get(row.id)?.refresh(row);
@@ -861,8 +988,14 @@ function create(c){
   const add=button(actions,'Add units',addUnits,true);add.disabled=!units.length||!stage().spawns.some(spawn=>spawn.enabled!==false);
   copyWaveButton(actions,waves,target);
   const balance=button(actions,'Balance wave…',()=>balanceTiming(target));
-  balance.classList.add('world-wave-balance-button');balance.disabled=!total.units;
-  const scaling=el('div',undefined,'world-wave-scaling');parent.appendChild(scaling);for(const [key,label]of [['HealthCoefficient','Enemy health ×'],['AttackCoefficient','Enemy attack ×']])numericEntry(scaling,label,w[key],value=>waveEdit(target,(s,index,row)=>row[key]=value));note(scaling,'Applied to every enemy in this wave. HP and damage below are per unit, before battle buffs.');
+  balance.disabled=!total.units;
+  button(actions,'Multiplier overview',multiplierOverview).setAttribute('aria-haspopup','dialog');
+  const scaling=el('div',undefined,'world-wave-scaling');parent.appendChild(scaling);
+  for(const [key,label,name] of multiplierFields){
+   const change=(value,step)=>waveEdit(target,(s,index,row)=>row[key]=value,undefined,'multipliers',step);
+   scalingControls.set(key,multiplierEntry(scaling,label,name,w[key],change,previewStats));
+  }
+  note(scaling,'Applied to every enemy in this wave. HP and damage below are per unit, before battle buffs.');
   if(total.spawnIds.length>1)field(parent,'Show spawns',state.waveSpawnFilter,value=>{state.waveSpawnFilter=value;render();},[{value:'all',label:'All spawn points'}].concat(stage().spawns.map(s=>({value:String(s.id),label:s.name}))));
   const filter=state.waveSpawnFilter,interval=catalog().interval;
   const shown=groups.map(group=>({group,visible:Waves.visibleRows(group,filter)})).filter(item=>item.visible.length);
@@ -892,7 +1025,7 @@ function create(c){
     return panel;
    };
    parent.appendChild(list);
-   const cards=shown.map(item=>waveUnitCard(list,w,target,item,units,sortable,timingSection,refreshRows));
+   const cards=shown.map(item=>waveUnitCard(list,w,target,item,units,sortable,timingSection,refreshRows,refreshStats));
    updateTimingButton();
    if(sortable){
     const visibleIds=current=>Waves.unitGroups(Waves.entries(current,interval),current.editorUnitOrder)
@@ -944,6 +1077,15 @@ function create(c){
   }
   if(!orderOnly)renderValidation();
  }
+ function refreshWaveMultipliers(index){
+  if(state.tab!=='Waves')return;
+  const next=stage().config.WaveCfg[index];
+  const label=c.left.querySelector('[data-wave-index="'+index+'"] .world-wave-multipliers');
+  if(label)label.textContent=Stats.multipliers(next);
+  if(state.wave!==index)return;
+  if(waveView?.stageId===stage().id&&waveView.index===index)waveView.updateMultipliers(next);
+  updateOverview?.(next);
+ }
  function right(){
   waveView=validation=null;
   if(waveModels){
@@ -954,6 +1096,6 @@ function create(c){
   else if(state.tab==='Spawns')spawnInspector();else c.buildingInspector();
   renderValidation();
  }
- return {top,tabs,left,right,title,destroy,refreshWave,refreshDraftActions,renderValidation};
+ return {top,tabs,left,right,title,destroy,refreshWave,refreshWaveMultipliers,refreshDraftActions,renderValidation};
 }
 module.exports={create,STAGE_SECTIONS,pathTitle,pathSubtitle,spawnRanges};

@@ -145,8 +145,7 @@ test('stable scenery reuses its bounds and sorting preserves scene transforms an
   assert.deepEqual([rock.root.x,rock.root.y,rock.root.scaleX,rock.root.scaleY,rock.root.angle,rock.root.parent,rock.root._depthLayerOrder],initial);
 });
 
-test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab',()=>{
-  const h=fixture(),file=path.join(__dirname,'../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab'),before=fs.readFileSync(file),data=JSON.parse(before);
+function exportedTerrain(h,data,include){
   const type=require('../../packages/game-data-editor/worlds/legacy').script(path.resolve(__dirname,'../..'),'MapTerrainLayer'),objects=[];
   function clone(id,parent,nodes){
     const source=data[id],node=new Node(source._name,parent),trs=source._trs&&source._trs.array;
@@ -156,9 +155,20 @@ test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivot
     for(const ref of source._components||[])if(data[ref.__id__].__type__==='cc.Sprite')node.addComponent(h.Sprite).enabled=true;
     for(const child of source._children||[])clone(child.__id__,node,nodes);return node;
   }
-  for(const component of data.filter(value=>value.__type__===type&&!value.groundOnly)){
-    const nodes=new Map(),node=clone(component.node.__id__,null,nodes);node._depthMapObject=true;node._depthLayerOrder=component.objectLayerOrder*2+1;node._depthGround=component.ground&&nodes.get(component.ground.__id__);objects.push(node);
+  for(const component of data.filter(value=>value.__type__===type&&include(value))){
+    const nodes=new Map(),node=clone(component.node.__id__,null,nodes);
+    node._depthMapObject=true;
+    node._depthMapFlat=!!component.orderedGround;
+    node._depthLayerOrder=component.objectLayerOrder*2+1;
+    node._depthGround=component.ground&&nodes.get(component.ground.__id__);
+    objects.push(node);
   }
+  return objects;
+}
+
+test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab',()=>{
+  const h=fixture(),file=path.join(__dirname,'../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab'),before=fs.readFileSync(file);
+  const objects=exportedTerrain(h,JSON.parse(before),component=>!component.groundOnly);
   let low=0,tall=0;
   for(const node of objects){
     node.setParent(h.main);h.hero.node.setPosition(node.x,node.y+.01);h.sort();
@@ -172,4 +182,32 @@ test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivot
     node.setParent(null);
   }
   assert(low>0,'the real map contains low props');assert(tall>0,'the real map contains tall trees');assert.deepEqual(fs.readFileSync(file),before);
+});
+
+test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivot depth rule',()=>{
+  const h=fixture(),root=path.resolve(__dirname,'../..');
+  const map=require('../../authoring/worlds/maps/map-biome-desert-caravan-bend.json');
+  const {objectOrder}=require('../../packages/game-data-editor/worlds/paint');
+  const records=objectOrder(map),props=records.filter(({o})=>['object-589','object-597','object-600'].includes(o.id));
+  assert.equal(props.length,3);
+  const data=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallIconMap/Generated/Stages/A-4.prefab'),'utf8'));
+  const objects=exportedTerrain(h,data,component=>!component.groundOnly||component.orderedGround);
+  for(const node of objects)node.setParent(h.main);
+  for(const {o,flat} of props){
+    const node=objects.find(node=>node.name===o.name&&node.x===o.x&&node.y===o.y);
+    const ground=node._depthGround.convertToWorldSpaceAR(new Vec2());
+    h.hero.node.setPosition(ground.x,ground.y+25);
+    h.sort();
+    assert(h.hero.node.zIndex<node.zIndex,o.name+' covers the hero on the rear side');
+    h.hero.node.y=ground.y-1;
+    h.sort();
+    assert(node.zIndex<h.hero.node.zIndex,o.name+' reveals the hero on the front side');
+    assert.equal(flat,false,o.name+' stays depth-sorted on the next map export');
+  }
+  const cactus=records.find(({o})=>o.id==='object-598');
+  assert.equal(cactus.flat,true);
+  const low=objects.find(node=>node.name===cactus.o.name&&node.x===cactus.o.x&&node.y===cactus.o.y);
+  h.hero.node.setPosition(low.x,low.y+1);
+  h.sort();
+  assert(low.zIndex<h.hero.node.zIndex,'the nearby cactus remains underfoot');
 });

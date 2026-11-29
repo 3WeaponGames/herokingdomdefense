@@ -6331,7 +6331,7 @@
     {
       "id": "grass-detail",
       "name": "Grass detail",
-      "depth": "ground",
+      "depth": "auto",
       "pinned": true,
       "transform": {
         "x": 0,
