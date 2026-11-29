@@ -229,8 +229,8 @@
       {
         "id": 4,
         "Wave": 3,
-        "HealthCoefficient": 1.6,
-        "AttackCoefficient": 1.4,
+        "HealthCoefficient": 1.4,
+        "AttackCoefficient": 1.3,
         "StartSliver": 4,
         "CommerceSliver": 4,
         "WaveReward": [
@@ -288,8 +288,8 @@
       {
         "id": 4,
         "Wave": 4,
-        "HealthCoefficient": 1.6,
-        "AttackCoefficient": 1.4,
+        "HealthCoefficient": 1.45,
+        "AttackCoefficient": 1.35,
         "StartSliver": 5,
         "CommerceSliver": 4,
         "WaveReward": [
@@ -374,8 +374,8 @@
       {
         "id": 4,
         "Wave": 5,
-        "HealthCoefficient": 1.8,
-        "AttackCoefficient": 1.6,
+        "HealthCoefficient": 1.65,
+        "AttackCoefficient": 1.45,
         "StartSliver": 6,
         "CommerceSliver": 8,
         "WaveReward": [
@@ -488,8 +488,8 @@
       {
         "id": 4,
         "Wave": 6,
-        "HealthCoefficient": 1.8,
-        "AttackCoefficient": 1.6,
+        "HealthCoefficient": 1.7,
+        "AttackCoefficient": 1.5,
         "StartSliver": 7,
         "CommerceSliver": 8,
         "WaveReward": [
@@ -609,8 +609,8 @@
       {
         "id": 4,
         "Wave": 7,
-        "HealthCoefficient": 1.9,
-        "AttackCoefficient": 1.7,
+        "HealthCoefficient": 1.75,
+        "AttackCoefficient": 1.55,
         "StartSliver": 8,
         "CommerceSliver": 8,
         "WaveReward": [
@@ -746,8 +746,8 @@
       {
         "id": 4,
         "Wave": 8,
-        "HealthCoefficient": 1.9,
-        "AttackCoefficient": 1.7,
+        "HealthCoefficient": 1.8,
+        "AttackCoefficient": 1.6,
         "StartSliver": 9,
         "CommerceSliver": 16,
         "WaveReward": [
@@ -917,8 +917,8 @@
       {
         "id": 4,
         "Wave": 9,
-        "HealthCoefficient": 2,
-        "AttackCoefficient": 1.8,
+        "HealthCoefficient": 1.9,
+        "AttackCoefficient": 1.7,
         "StartSliver": 10,
         "CommerceSliver": 16,
         "WaveReward": [
@@ -1077,8 +1077,8 @@
       {
         "id": 4,
         "Wave": 10,
-        "HealthCoefficient": 2,
-        "AttackCoefficient": 1.8,
+        "HealthCoefficient": 1.95,
+        "AttackCoefficient": 1.75,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "WaveReward": [
@@ -1254,8 +1254,8 @@
       {
         "id": 4,
         "Wave": 11,
-        "HealthCoefficient": 2.4,
-        "AttackCoefficient": 2,
+        "HealthCoefficient": 2.25,
+        "AttackCoefficient": 1.85,
         "StartSliver": 6,
         "CommerceSliver": 4,
         "WaveReward": [
@@ -1431,8 +1431,8 @@
       {
         "id": 4,
         "Wave": 12,
-        "HealthCoefficient": 2.7,
-        "AttackCoefficient": 2.1,
+        "HealthCoefficient": 2.6,
+        "AttackCoefficient": 2,
         "StartSliver": 6,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [],
@@ -7490,7 +7490,7 @@
   "nextBuilding": 29,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "3e53be5408b320344636696d8f1e6456c2bfd782381d71c39d5470da121d934b",
+  "sourceRevision": "adc695decc0b17deff9b1b05a0955b9fdf89bd2b2cd011d0ea1a146c86a139a8",
   "templates": {
     "Map03": [
       {

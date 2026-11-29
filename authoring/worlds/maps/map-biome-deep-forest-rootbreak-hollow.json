@@ -15,14 +15,16 @@
     "foundation": {
       "baseAsset": "env-26bc7704ee34f6047962f010f1fc774c",
       "nativeSize": true,
-      "strokes": []
+      "strokes": [],
+      "images": []
     },
     "roads": {
       "strokes": [],
       "hidden": false
     },
     "grass": {
-      "strokes": []
+      "strokes": [],
+      "images": []
     },
     "order": [
       "foundation",
@@ -3816,9 +3818,9 @@
           "id": "object-222",
           "assetId": "terrain-biome-deep-forest-rootbreak-hollow-redesign-oldroot-knoll",
           "name": "Oldroot knoll and fern ledges",
-          "x": -154.461490029939,
-          "y": -280.98941040640165,
-          "scale": 1,
+          "x": -152.23793599010492,
+          "y": -279.8776333864846,
+          "scale": 1.0303305106775589,
           "angle": 0,
           "flipX": false,
           "depth": "world",
@@ -3969,8 +3971,8 @@
           "id": "object-448",
           "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
           "name": "Mushroom Yellow 1",
-          "x": -540.92,
-          "y": 479.91,
+          "x": -592.1688405501155,
+          "y": 521.7182646593049,
           "scale": 0.959,
           "angle": 0,
           "flipX": false,
@@ -4003,8 +4005,8 @@
           "id": "object-450",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": -21.955223566896393,
-          "y": 890.6522663404734,
+          "x": 536.462305194762,
+          "y": 1131.1506710578838,
           "scale": 0.665,
           "angle": 0,
           "flipX": false,
@@ -4037,8 +4039,8 @@
           "id": "object-452",
           "assetId": "env-0752af18fc5fcae4cb7738b97b4b2b37",
           "name": "DeepForest Flower 2",
-          "x": -397.58,
-          "y": 374.78,
+          "x": -279.5728013648655,
+          "y": 386.91788328818524,
           "scale": 0.714,
           "angle": 0,
           "flipX": false,
@@ -4054,8 +4056,8 @@
           "id": "object-453",
           "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
           "name": "Mushroom Yellow 1",
-          "x": -378.033675200995,
-          "y": 486.949547754289,
+          "x": -349.03762067921906,
+          "y": 512.5739680293467,
           "scale": 0.83,
           "angle": 0,
           "flipX": false,
@@ -4071,8 +4073,8 @@
           "id": "object-454",
           "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
           "name": "Mushroom Yellow 1",
-          "x": 31.88287495635001,
-          "y": 913.5823705872505,
+          "x": 361.33274443225474,
+          "y": 1117.8412896623113,
           "scale": 0.794,
           "angle": 0,
           "flipX": false,
@@ -4088,8 +4090,8 @@
           "id": "object-455",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": -483.28,
-          "y": 477.58,
+          "x": -529.4029817266266,
+          "y": 570.649588126943,
           "scale": 0.671,
           "angle": 0,
           "flipX": false,
@@ -4119,46 +4121,12 @@
           "globalShadow": false
         },
         {
-          "id": "object-457",
-          "assetId": "env-6b8d11e530739664eb4129b9044326ee",
-          "name": "Mushroom Yellow 2",
-          "x": 146.04136108261622,
-          "y": 534.7405174287863,
-          "scale": 0.641,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-458",
           "assetId": "env-6b8d11e530739664eb4129b9044326ee",
           "name": "Mushroom Yellow 2",
           "x": 4.222632273290515,
           "y": 807.691549765991,
           "scale": 0.711,
-          "angle": 0,
-          "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-459",
-          "assetId": "env-ea666b9083945fd41a480b494da793d2",
-          "name": "Mushroom Pink 1",
-          "x": 2.4,
-          "y": 651.64,
-          "scale": 0.657,
           "angle": 0,
           "flipX": true,
           "depth": "ground",
@@ -4178,23 +4146,6 @@
           "scale": 0.704,
           "angle": 0,
           "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-461",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 100.81742111017743,
-          "y": 641.9387864047893,
-          "scale": 0.732,
-          "angle": 0,
-          "flipX": true,
           "depth": "ground",
           "ground": {
             "x": 0,
@@ -4258,8 +4209,8 @@
           "id": "object-465",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": 35.10563348933928,
-          "y": 832.0310946677871,
+          "x": 337.3758887334819,
+          "y": 1215.8401926072163,
           "scale": 0.896,
           "angle": 0,
           "flipX": false,
@@ -5955,40 +5906,6 @@
           "globalShadow": false
         },
         {
-          "id": "object-591",
-          "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
-          "name": "DeepForest Flower 1",
-          "x": -129.71257958282783,
-          "y": 558.541852461189,
-          "scale": 0.657,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-592",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": -89.17659716881528,
-          "y": 502.26212172317537,
-          "scale": 0.65,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-593",
           "assetId": "env-0752af18fc5fcae4cb7738b97b4b2b37",
           "name": "DeepForest Flower 2",
@@ -6043,8 +5960,8 @@
           "id": "object-596",
           "assetId": "env-c97d17e65114c0e439189c734b3aa155",
           "name": "Mushroom Yellow 3",
-          "x": -94.85483519744145,
-          "y": 837.1293157549998,
+          "x": 307.8976302368521,
+          "y": 1090.8057152514464,
           "scale": 0.69,
           "angle": 0,
           "flipX": true,
@@ -6125,28 +6042,11 @@
           "globalShadow": false
         },
         {
-          "id": "object-601",
-          "assetId": "env-c97d17e65114c0e439189c734b3aa155",
-          "name": "Mushroom Yellow 3",
-          "x": -0.21052787483472457,
-          "y": 181.77624916988134,
-          "scale": 0.732,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-602",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
-          "x": -390.2450840615166,
-          "y": 198.67116510836473,
+          "x": -550.0282707573303,
+          "y": 91.59995752869574,
           "scale": 0.857,
           "angle": 0,
           "flipX": false,
@@ -6281,8 +6181,8 @@
           "id": "object-610",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": 42.75158209547311,
-          "y": 937.3312576022743,
+          "x": 372.20145157137785,
+          "y": 1141.5901766773352,
           "scale": 0.683,
           "angle": 0,
           "flipX": false,
@@ -6706,8 +6606,8 @@
           "id": "object-635",
           "assetId": "env-6b8d11e530739664eb4129b9044326ee",
           "name": "Mushroom Yellow 2",
-          "x": -472.65,
-          "y": 271.43,
+          "x": -473.4736246736897,
+          "y": 315.9057323792472,
           "scale": 0.847,
           "angle": 0,
           "flipX": false,
@@ -6794,23 +6694,6 @@
           "x": 454.8177366694677,
           "y": 685.25,
           "scale": 0.666,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-641",
-          "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
-          "name": "DeepForest Flower 1",
-          "x": 296.86,
-          "y": 585.38,
-          "scale": 0.713,
           "angle": 0,
           "flipX": false,
           "depth": "ground",
@@ -7012,8 +6895,8 @@
           "id": "object-653",
           "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
           "name": "Mushroom Yellow 1",
-          "x": -6.435275690284868,
-          "y": 889.9778716358753,
+          "x": 551.9822530713736,
+          "y": 1130.4762763532858,
           "scale": 0.778,
           "angle": 0,
           "flipX": true,
@@ -7029,8 +6912,8 @@
           "id": "object-654",
           "assetId": "env-c97d17e65114c0e439189c734b3aa155",
           "name": "Mushroom Yellow 3",
-          "x": -401.2038018108595,
-          "y": 236.232534540573,
+          "x": -416.85267061096494,
+          "y": 284.00276561457923,
           "scale": 0.771,
           "angle": 0,
           "flipX": true,
@@ -7165,26 +7048,9 @@
           "id": "object-662",
           "assetId": "env-5219dc974e4ae1149a97694f017e9236",
           "name": "Mushroom Pink 2",
-          "x": -526.02,
-          "y": 186.69,
+          "x": -684.979562022124,
+          "y": 35.14306004108386,
           "scale": 0.806,
-          "angle": 0,
-          "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-663",
-          "assetId": "env-c97d17e65114c0e439189c734b3aa155",
-          "name": "Mushroom Yellow 3",
-          "x": 287.3,
-          "y": 995.77,
-          "scale": 0.635,
           "angle": 0,
           "flipX": true,
           "depth": "ground",
@@ -7420,8 +7286,8 @@
           "id": "object-677",
           "assetId": "env-c97d17e65114c0e439189c734b3aa155",
           "name": "Mushroom Yellow 3",
-          "x": -485.22,
-          "y": 175.67,
+          "x": -645.0031866958138,
+          "y": 68.598792420331,
           "scale": 0.869,
           "angle": 0,
           "flipX": false,
@@ -7437,8 +7303,8 @@
           "id": "object-678",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": -463.31,
-          "y": 231.46,
+          "x": -464.1336246736897,
+          "y": 275.93573237924716,
           "scale": 0.769,
           "angle": 0,
           "flipX": false,
@@ -7474,23 +7340,6 @@
           "x": -456.0550594637118,
           "y": -406.19020508286945,
           "scale": 0.781,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-681",
-          "assetId": "env-6b8d11e530739664eb4129b9044326ee",
-          "name": "Mushroom Yellow 2",
-          "x": 313.54,
-          "y": 992.58,
-          "scale": 0.62,
           "angle": 0,
           "flipX": false,
           "depth": "ground",
@@ -7757,23 +7606,6 @@
           "globalShadow": false
         },
         {
-          "id": "object-697",
-          "assetId": "env-6b8d11e530739664eb4129b9044326ee",
-          "name": "Mushroom Yellow 2",
-          "x": -100.21084061516592,
-          "y": 549.916057541113,
-          "scale": 0.647,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-698",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
@@ -7782,40 +7614,6 @@
           "scale": 0.675,
           "angle": 0,
           "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-699",
-          "assetId": "env-ea666b9083945fd41a480b494da793d2",
-          "name": "Mushroom Pink 1",
-          "x": -63.42246972210927,
-          "y": 458.9743359402602,
-          "scale": 0.794,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
-          "id": "object-700",
-          "assetId": "env-5219dc974e4ae1149a97694f017e9236",
-          "name": "Mushroom Pink 2",
-          "x": 304.4892022611363,
-          "y": 499.88274009686324,
-          "scale": 0.633,
-          "angle": 0,
-          "flipX": false,
           "depth": "ground",
           "ground": {
             "x": 0,
@@ -8982,8 +8780,8 @@
           "id": "object-293",
           "assetId": "env-087def4e9e2ecc74d86011413b2b4d30",
           "name": "Tree Green 8",
-          "x": -547.8128489827012,
-          "y": 247.1921452365308,
+          "x": -556.8727203932885,
+          "y": 257.0756413208079,
           "scale": 0.919,
           "angle": 0,
           "flipX": true,
@@ -9322,8 +9120,8 @@
           "id": "object-313",
           "assetId": "env-4d223584fe204164f8f9f5e9007f9a7b",
           "name": "Tree Green 14",
-          "x": 646.2116167658178,
-          "y": -768.7727573999475,
+          "x": 670.0967323028209,
+          "y": -744.0640171892546,
           "scale": 0.971,
           "angle": 0,
           "flipX": true,
@@ -10325,8 +10123,8 @@
           "id": "object-372",
           "assetId": "env-77ed84a8dc206fe459e41f8e5214d717",
           "name": "Bush Green 1",
-          "x": -518.5266340552723,
-          "y": 578.4480728207938,
+          "x": -540.1050932342683,
+          "y": 609.4671078906005,
           "scale": 0.776,
           "angle": 0,
           "flipX": false,
@@ -10342,8 +10140,8 @@
           "id": "object-373",
           "assetId": "env-22f42b5b6b9980f40a06c480990a6b9a",
           "name": "Stone Gray2 6",
-          "x": -477.77,
-          "y": 513.07,
+          "x": -571.5014320587638,
+          "y": 488.79423342362946,
           "scale": 0.904,
           "angle": 0,
           "flipX": false,
@@ -10359,8 +10157,8 @@
           "id": "object-374",
           "assetId": "env-8d58423d493ae3a439a14a04576608f3",
           "name": "Stone Gray2 7",
-          "x": -77.66059747799966,
-          "y": 802.0515428348673,
+          "x": 530.1744117050446,
+          "y": 1072.2004358051092,
           "scale": 0.919,
           "angle": 0,
           "flipX": true,
@@ -10376,8 +10174,8 @@
           "id": "object-375",
           "assetId": "env-a4c4265cd9fe3df4d924d50c4634e071",
           "name": "Small Tree Green 3",
-          "x": -22.42468040053359,
-          "y": 836.0265362210894,
+          "x": 281.4928241909885,
+          "y": 1125.1187966861958,
           "scale": 1.068,
           "angle": 0,
           "flipX": false,
@@ -10393,8 +10191,8 @@
           "id": "object-376",
           "assetId": "env-c4234843afb206f41a56e3a11818c5e9",
           "name": "Stone Gray2 4",
-          "x": -431.3945347230021,
-          "y": 518.7941951727169,
+          "x": -545.3557722620749,
+          "y": 429.7830510593582,
           "scale": 0.904,
           "angle": 0,
           "flipX": true,
@@ -10495,8 +10293,8 @@
           "id": "object-382",
           "assetId": "env-c2c01a600c6746e46833c332bbd5f06e",
           "name": "Stone Gray2 2",
-          "x": 332.1113774550996,
-          "y": 524.4548749923326,
+          "x": 555.313664025025,
+          "y": 589.5212242138239,
           "scale": 0.954,
           "angle": 0,
           "flipX": true,
@@ -10985,23 +10783,6 @@
           "globalShadow": false
         },
         {
-          "id": "object-411",
-          "assetId": "env-a4c4265cd9fe3df4d924d50c4634e071",
-          "name": "Small Tree Green 3",
-          "x": 670.4079573362558,
-          "y": -543.0579573362559,
-          "scale": 0.849,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-412",
           "assetId": "env-e831296a4803e27448b9824ee20efed7",
           "name": "Stone Gray2 5",
@@ -11206,28 +10987,11 @@
           "globalShadow": false
         },
         {
-          "id": "object-424",
-          "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
-          "name": "Small Tree Green 1",
-          "x": 402.28,
-          "y": -817.48,
-          "scale": 1,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false
-        },
-        {
           "id": "object-425",
           "assetId": "env-a4c4265cd9fe3df4d924d50c4634e071",
           "name": "Small Tree Green 3",
-          "x": 326.1188959529324,
-          "y": -756.392357235293,
+          "x": 242.10917923657672,
+          "y": -782.7483467933654,
           "scale": 1.004,
           "angle": 0,
           "flipX": true,
@@ -11770,8 +11534,8 @@
           "id": "object-546",
           "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
           "name": "Small Tree Green 1",
-          "x": 521.63,
-          "y": -591.8,
+          "x": 333.01994972504457,
+          "y": -725.2271971377414,
           "scale": 0.749,
           "angle": 0,
           "flipX": true,
@@ -12037,22 +11801,6 @@
           "nativeSize": true
         },
         {
-          "id": "object-756",
-          "assetId": "env-e831296a4803e27448b9824ee20efed7",
-          "name": "Stone Gray2 5",
-          "x": 306.73091045883723,
-          "y": 106.35565436514625,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
           "id": "object-757",
           "assetId": "env-e831296a4803e27448b9824ee20efed7",
           "name": "Stone Gray2 5",
@@ -12090,38 +11838,6 @@
           "name": "Stone Gray2 4",
           "x": -66.42893411761212,
           "y": 405.953522412188,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-760",
-          "assetId": "env-c4234843afb206f41a56e3a11818c5e9",
-          "name": "Stone Gray2 4",
-          "x": 463.21729689412246,
-          "y": 463.46561315336123,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-761",
-          "assetId": "env-293c9013848d92940b02c27eb09fdf25",
-          "name": "Stone Gray2 3",
-          "x": 136.60506264090515,
-          "y": 573.34474992794,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12218,22 +11934,6 @@
           "name": "Stone Gray2 6",
           "x": -490.41341702347034,
           "y": -115.66776570542935,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-768",
-          "assetId": "env-22f42b5b6b9980f40a06c480990a6b9a",
-          "name": "Stone Gray2 6",
-          "x": 444.49243014118235,
-          "y": 442.0657654357154,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12360,8 +12060,8 @@
           "id": "object-776",
           "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
           "name": "DeepForest Flower 1",
-          "x": -353.9893878234781,
-          "y": 217.36736440043404,
+          "x": -354.81301249716785,
+          "y": 261.8430967796812,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12378,22 +12078,6 @@
           "name": "DeepForest Flower 1",
           "x": 113.0688179384187,
           "y": 112.44286839092088,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-778",
-          "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
-          "name": "DeepForest Flower 1",
-          "x": -35.666653023496224,
-          "y": 256.15458838866715,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12472,8 +12156,8 @@
           "id": "object-783",
           "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
           "name": "DeepForest Flower 1",
-          "x": 100.75737617649601,
-          "y": 816.5631004945176,
+          "x": 403.02763142063856,
+          "y": 1200.3721984339466,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12581,59 +12265,11 @@
           "nativeSize": true
         },
         {
-          "id": "object-790",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 279.69793914367483,
-          "y": 63.64730140343687,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-791",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 61.97015218826292,
-          "y": 142.4678973886736,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
           "id": "object-792",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
           "x": 304.0559294941315,
           "y": 296.2793028592531,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-793",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 310.04004485931205,
-          "y": 350.48877150765617,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12837,54 +12473,6 @@
           "nativeSize": true
         },
         {
-          "id": "object-713",
-          "assetId": "env-f5feb86034b16734f98d17ec9c3977b9",
-          "name": "Dead Tree Brown 3",
-          "x": 446.32637673846,
-          "y": -1062.2036416704186,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-714",
-          "assetId": "env-f5feb86034b16734f98d17ec9c3977b9",
-          "name": "Dead Tree Brown 3",
-          "x": 227.35132916976056,
-          "y": -877.9079002777576,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-715",
-          "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
-          "name": "Dead Tree Brown 1",
-          "x": 554.3276445438369,
-          "y": -742.1631875315496,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
           "id": "object-716",
           "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
           "name": "Dead Tree Brown 1",
@@ -12917,38 +12505,6 @@
           "nativeSize": true
         },
         {
-          "id": "object-718",
-          "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
-          "name": "Dead Tree Brown 1",
-          "x": 491.90489342696765,
-          "y": -762.9707712371733,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
-          "id": "object-719",
-          "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
-          "name": "Dead Tree Brown 1",
-          "x": 408.6745586044755,
-          "y": -738.1998382542887,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
           "id": "object-720",
           "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
           "name": "Dead Tree Brown 1",
@@ -12968,8 +12524,8 @@
           "id": "object-721",
           "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
           "name": "Dead Tree Brown 2",
-          "x": 570.1810416528828,
-          "y": -682.7129483726272,
+          "x": 507.58556645246085,
+          "y": -698.3618171727327,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13032,8 +12588,8 @@
           "id": "object-725",
           "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
           "name": "Dead Tree Brown 2",
-          "x": 353.1876687228141,
-          "y": -1077.0662014601494,
+          "x": 380.36728295457624,
+          "y": -946.933503017167,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13048,8 +12604,8 @@
           "id": "object-726",
           "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
           "name": "Dead Tree Brown 2",
-          "x": 305.6274773956758,
-          "y": -958.1657231423035,
+          "x": 349.2795851012332,
+          "y": -1088.2984215852857,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13144,8 +12700,8 @@
           "id": "object-732",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
-          "x": 316.526687908145,
-          "y": -806.56761328705,
+          "x": 315.70306323445527,
+          "y": -783.5061224237367,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13384,8 +12940,8 @@
           "id": "object-747",
           "assetId": "env-889db5c0ae8279c48ad8b0ad49d28c7e",
           "name": "Bush Green 5",
-          "x": 438.39967818393694,
-          "y": -940.3306513946267,
+          "x": 433.4579301417984,
+          "y": -921.3872838997621,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13502,6 +13058,14 @@
     [
       [
         [
+          -1079.7965875448067,
+          -969.1748875452716
+        ],
+        [
+          -1010.4362790251108,
+          -1062.4618141202113
+        ],
+        [
           -1027.5496778397217,
           -1575.3884063692396
         ],
@@ -13514,36 +13078,104 @@
           -1453.1570514645562
         ],
         [
-          -651.1739216480723,
-          -1134.8714441384989
+          -594.215256100296,
+          -1446.9574657856897
         ],
         [
-          -611.2369443029777,
-          -976.3337461928203
+          -562.04059671832,
+          -1432.9041662855163
         ],
         [
-          -589.4531384783807,
-          -815.3756253777419
+          -566.5428227255069,
+          -1075.7275697153602
         ],
         [
-          -698.372167601366,
-          -670.1502532137615
+          -557.5383707111331,
+          -886.6340774135128
         ],
         [
-          -715.3151276871637,
-          -328.8706286284075
+          -577.0480167422761,
+          -772.5776852314461
         ],
         [
-          -796.3992938120527,
-          -280.46217124041397
+          -653.4921791224476,
+          -695.1276786094302
+        ],
+        [
+          -671.5947628931998,
+          -539.962674860126
+        ],
+        [
+          -697.1073769339253,
+          -364.3758605798392
+        ],
+        [
+          -706.1118289482989,
+          -292.3402444648497
+        ],
+        [
+          -798.9664816575415,
+          -263.3231654932114
+        ],
+        [
+          -811.1637691159918,
+          -241.31501638339884
+        ],
+        [
+          -921.2972106398742,
+          -238.13809018559454
+        ],
+        [
+          -961.2379693555532,
+          -229.30908036423392
+        ],
+        [
+          -964.2407076369867,
+          -236.899335464524
+        ],
+        [
+          -967.2409373651357,
+          -236.812790376212
+        ],
+        [
+          -964.7674822554904,
+          -238.23090463907525
+        ],
+        [
+          -977.3185373930465,
+          -269.95718290345303
         ],
         [
           -983.9820661905275,
           -269.57026832811545
         ],
         [
-          -1027.5496778397217,
-          -1575.3884063692396
+          -984.6099103659151,
+          -288.3881534737596
+        ],
+        [
+          -1007.827655797308,
+          -347.0774544253363
+        ],
+        [
+          -1042.2780374849165,
+          -368.878086587026
+        ],
+        [
+          -994.3058283691186,
+          -578.9963625142206
+        ],
+        [
+          -999.3099307330333,
+          -728.9804305882201
+        ],
+        [
+          -1031.7728434681471,
+          -736.5598771739515
+        ],
+        [
+          -1079.7965875448067,
+          -969.1748875452716
         ]
       ]
     ],
@@ -13570,20 +13202,40 @@
           446.0858273556088
         ],
         [
-          -638.3992910197826,
-          584.1540163378711
+          -630.0468900013674,
+          562.3528340186177
         ],
         [
-          -694.8817319670717,
-          633.4640838315362
+          -565.0420807231112,
+          611.1064409773098
+        ],
+        [
+          -632.5754708309138,
+          696.6487351138599
+        ],
+        [
+          -702.9396886940393,
+          641.6203083234668
         ],
         [
           -768.3985598667178,
           707.8774584128854
         ],
         [
-          -863.4325081272361,
-          849.5318341219597
+          -821.6614633769157,
+          787.2693334563878
+        ],
+        [
+          -812.6645111183874,
+          878.2385174037291
+        ],
+        [
+          -965.74019536274,
+          924.7615194779931
+        ],
+        [
+          -920.991249692603,
+          866.0586015021145
         ],
         [
           -953.9837229792392,
@@ -13750,6 +13402,22 @@
     [
       [
         [
+          -207.8654841529551,
+          -778.5806532410286
+        ],
+        [
+          -176.3499021026472,
+          -1164.2713478567014
+        ],
+        [
+          -141.88769540347926,
+          -1363.2627994422196
+        ],
+        [
+          -175.56082781103635,
+          -1442.2651485522574
+        ],
+        [
           -192.50378789683407,
           -1572.9679834998399
         ],
@@ -13758,20 +13426,48 @@
           -1566.9169263263407
         ],
         [
+          1077.9960259998284,
+          -855.0865535621243
+        ],
+        [
+          1106.7845099456028,
+          -853.6177533608093
+        ],
+        [
+          1081.6783636305813,
+          -739.9794068822907
+        ],
+        [
           1087.8999100155938,
           -545.4984754396783
         ],
         [
-          961.2816274602544,
-          -524.1982036079389
+          1036.8129570293956,
+          -536.904408582187
         ],
         [
-          949.5112970966298,
-          -660.9582325948147
+          1021.2422158090528,
+          -466.42631674274094
         ],
         [
-          676.8451942236327,
-          -743.0865768336693
+          724.0952993347212,
+          -484.4352207714883
+        ],
+        [
+          724.5164878504569,
+          -486.2627506024769
+        ],
+        [
+          721.09381532993,
+          -485.9359627738839
+        ],
+        [
+          593.5307451263028,
+          -613.4990329775111
+        ],
+        [
+          598.8490554566883,
+          -843.2500392501662
         ],
         [
           572.8159581877502,
@@ -13826,20 +13522,16 @@
           -614.480527217569
         ],
         [
-          -151.35659911703962,
-          -739.1323049916522
+          -99.31112573095649,
+          -705.6280314993612
         ],
         [
-          -112.62983320664483,
-          -1294.6193535188775
+          -138.83135204275686,
+          -699.0413271140611
         ],
         [
-          -175.56082781103635,
-          -1442.2651485522574
-        ],
-        [
-          -192.50378789683407,
-          -1572.9679834998399
+          -207.8654841529551,
+          -778.5806532410286
         ]
       ]
     ]
