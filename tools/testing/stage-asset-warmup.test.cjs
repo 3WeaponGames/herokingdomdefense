@@ -15,6 +15,21 @@ test('stage-only Custom units preload their shared model without registering glo
  assert.equal(data.SoldierCfg[1000000000],undefined);
  assert.equal(JSON.stringify(data),before);
 });
+test('legacy IDs resolve their runtime enemy, portrait and saved appearance during both warmup passes',()=>{
+ const id=91050,legacy=92000,direct=90001;
+ const level={prefab:'map',WaveCfg:[{RefreshSoldierKind:[`1#${legacy},2;${direct},1`]}]};
+ const unit={ID:id,prefab:'Wolf',loadIcon:'@icon/icons/enemy-heads/wolf'};
+ const original={ID:direct,prefab:'ItemEnemy01',loadIcon:'stockWolf'};
+ const data={BuildEnum:{},SoldierCfg:{[id]:unit,[direct]:original},GameTools:{unitProfiles:{aliases:{[legacy]:id,[direct]:id}}}};
+ const before=JSON.stringify({data,level}),plan=Warm.plan(data,level,names);
+ assert(plan.items.some(item=>item.path===unit.prefab&&item.bundle===names.Enemy));
+ assert(plan.items.some(item=>item.path===original.prefab&&item.bundle===names.Enemy));
+ assert(plan.items.some(item=>item.path==='icons/enemy-heads/wolf'&&item.type==='frame'));
+ const testCatalogs={characters:{assignments:{[`enemy:${id}:default`]:'wolf'},profiles:{wolf:{baked:{resource:'custom/wolf'}}}},parts:{},projectiles:{}};
+ const appearance=Warm.presentationPlan(data,level,plan,testCatalogs,{names,style:'fighter'});
+ assert.equal(appearance.filter(item=>item.path==='custom/wolf'&&item.type==='spine').length,1);
+ assert.equal(JSON.stringify({data,level}),before);
+});
 test('on-hit slows on stage enemies or barracks allies preload the saved slow effect',()=>{
  const UnitAttack={delivery:'melee',pattern:'single',onHit:{slow:{percent:.3,duration:2}}};
  const level={prefab:'map',HomeLevel1Unlock:[[3]],WaveCfg:[{SpawnTimeline:[{unitId:91155}]}]};
@@ -94,6 +109,86 @@ test('a stage cannot become ready until resources, priming and prepared shadows 
 });
 test('cancelling an in-flight stage rejects readiness and releases its resource ownership once',async()=>{
  let releases=0;const session=new Warm.Session({config,level:config.LevelCfg[0],names,load(){},release(){releases++;}}),promise=session.run();session.dispose();await assert.rejects(promise,/cancelled/);assert(!session.ready);assert.equal(releases,1);
+});
+
+test('a stage cache release failure still releases idle audio and closes the loading view',()=>{
+ const calls=[],issue=Error('native asset release'),output={};
+ const services={
+  KinghtFallConfig:{KinghtFallBundelName:names},
+  ResourceMgr:{ResourceMgr:{getInstance:()=>({})}},
+  HeroLoadout:{selected:()=>({id:'fighter'})},
+  KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData(){}})}},
+  UIMgr:{UIMgr:{getInstance:()=>({})}},
+  StageLoading:{create:()=>({progress(){},destroy(){calls.push('loading');}})},
+  HeroSkillSettings:{effective:()=>({})},
+  HeroSkillVFXCatalog:{},BattleSoundCatalog:{},
+  ResCacheMgr:{ResCacheMgr:{getInstance:()=>({releaseAssetsFromMap(){calls.push('cache');throw issue;}})}},
+  AudioMgr:{AudioMgr:{getInstance:()=>({releaseIdleClips(){calls.push('audio');}})}}
+ };
+ const source=fs.readFileSync(path.join(root,'assets/_script/StageAssetWarmup.js'),'utf8');
+ const logged=[],console={error(...args){logged.push(args);}};
+ vm.runInNewContext(source,{exports:output,require:name=>services[name],cc:{isValid:()=>true},sp:{},console});
+ const session=output.create({node:{}},{},{Level:3});
+ session.dispose();
+ session.dispose();
+ assert.deepEqual(calls,['cache','audio','loading']);
+ assert.equal(logged.length,1);
+ assert.equal(logged[0][1],3);
+ assert.equal(logged[0][2],issue);
+});
+
+test('stage disposal releases other owned resources even when a renderer throws',()=>{
+ const calls=[],issue=Error('released native renderer'),session=new Warm.Session({release(){calls.push('cache');}});
+ session.shadows={dispose(){calls.push('shadows');throw issue;}};
+ session.lightMasks={dispose(){calls.push('lights');}};
+ session.held=[{decRef(){calls.push('first');throw Error('already dropped');}},{decRef(){calls.push('second');}}];
+ session.assets={one:{}};
+ assert.throws(()=>session.dispose(),error=>error===issue);
+ assert.deepEqual(calls,['shadows','lights','first','second','cache']);
+ assert.deepEqual(session.assets,{});
+ assert.deepEqual(session.held,[]);
+ session.dispose();
+ assert.equal(calls.length,5);
+});
+
+test('cancelled warmup releases a late shadow batch once, or skips it when priming is still pending',async()=>{
+ for(const during of ['prime','shadows']){
+  let finish;
+  const prepared=new Promise(resolve=>{finish=resolve;});
+  let begin;
+  const waiting=new Promise(resolve=>{begin=resolve;});
+  let allocated=0,disposed=0;
+  const level={prefab:'map',WaveCfg:[]},data={BuildEnum:{},SoldierCfg:{}};
+  const byPath={'characters/catalog':catalogs.characters,'character-parts/catalog':catalogs.parts,'projectiles/catalog':catalogs.projectiles};
+  const session=new Warm.Session({config:data,level,names,style:'fighter',
+   load(item,done){done(null,{json:byPath[item.path]});},
+   prime(){if(during==='prime'){begin();return prepared;}},
+   shadows(){allocated++;begin();return prepared;}
+  });
+  const run=session.run(),cancelled=assert.rejects(run,/Stage preparation cancelled/);
+  await waiting;
+  session.cancel();
+  finish({dispose(){disposed++;}});
+  await cancelled;
+  session.dispose();
+  assert.equal(allocated,during==='shadows'?1:0);
+  assert.equal(disposed,during==='shadows'?1:0);
+ }
+});
+
+test('cancellation after the last resource batch prevents preparation from priming another stage',async()=>{
+ const level={prefab:'map',WaveCfg:[]},data={BuildEnum:{},SoldierCfg:{}};
+ const byPath={'characters/catalog':catalogs.characters,'character-parts/catalog':catalogs.parts,'projectiles/catalog':catalogs.projectiles};
+ let primed=0,shadows=0;
+ const session=new Warm.Session({config:data,level,names,style:'fighter',
+  load(item,done){done(null,{json:byPath[item.path]});},
+  progress(value){if(value>=.8)session.cancel();},
+  prime(){primed++;},shadows(){shadows++;}
+ });
+ await assert.rejects(session.run(),/Stage preparation cancelled/);
+ session.dispose();
+ assert.equal(primed,0);
+ assert.equal(shadows,0);
 });
 
 test('stage disposal cancels only pending loads and ignores late duplicate completions',async()=>{

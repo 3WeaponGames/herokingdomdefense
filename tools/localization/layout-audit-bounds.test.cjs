@@ -11,6 +11,7 @@ test('layout audit accepts explicit natural unwrapped width and rejects invalid 
   const valid=run();
   assert.equal(valid.status,valid.report.errors.length?1:0);
   assert(!valid.report.errors.some(e=>e.source.startsWith('audit.')),JSON.stringify(valid.report.errors));
+  assert(!valid.report.errors.some(e=>e.type==='raw-config-copy' && /:LevelCfg\.\d+\.EnemyProfiles\.\d+\.name$/.test(e.source)));
   for(const [key,options]of Object.entries({negative:{width:-1},wrapped:{width:0,wrap:true},missing:{wrap:false},height:{width:100,height:0}}))add('audit.invalid.'+key,options);
   const invalid=run();assert.equal(invalid.status,1);
   const errors=invalid.report.errors.filter(e=>e.source.startsWith('audit.'));

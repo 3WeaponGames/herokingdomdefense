@@ -81,6 +81,8 @@ test('maintained roster export covers every unit, respects first ally level meta
     }
   }
   close(base.find(row => row.side === 'enemy' && row.id === 90001).power.cp, Math.sqrt(48 * 5 / 1.5));
-  assert.equal(base.find(row => row.side === 'enemy' && row.id === 94001).timing.modelAnimationSpeed, .25);
+  const fantasy = Profile.describe({ attackDuration: 1, layers: [{ json: { _fantasy: { pack: 'fantasy-bosses' } } }] }, Config.GameTools,
+    { type: 'enemy', id: 90001, record: Config.SoldierCfg[90001] });
+  assert.equal(fantasy.modelAnimationSpeed, .25, 'Imported Fantasy Boss metadata retains its legacy playback rate');
   files.forEach((file, index) => assert(before[index].equals(fs.readFileSync(path.join(root, file))), file));
 });

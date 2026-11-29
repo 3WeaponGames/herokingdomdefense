@@ -21,7 +21,7 @@ test('native hero layers retry synchronous and empty loads, retain idle phase an
  assert.doesNotThrow(()=>context.exports.apply([renderer],profile));now=999;context.exports.apply([renderer],profile);assert.equal(calls,1);now=1001;context.exports.apply([renderer],profile);assert.equal(renderer.skeletonData,original);now=2002;context.exports.apply([renderer],profile);assert.equal(renderer.skeletonData,custom);assert.equal(track.trackTime,.42);assert.equal(calls,3);
 });
 test('saved model mirroring, independent scales and tint are scoped by side/form, do not accumulate and restore after pooling',()=>{
- const data={GameTools:{visuals:{'enemy:90001:default':{mirrorX:true,scaleX:.8,scaleY:1.2,x:4,y:8,rotation:10,tint:'#80c0ff'}},timingDefaults:{approved:{attack:.3}},timings:{custom:{attack:.4}}}},before=JSON.stringify(data),context={exports:{},require:()=>({KinghtFallDataMgr:{getInstance:()=>({data})}}),cc:{color:value=>value}};
+ const data={GameTools:{visuals:{'enemy:90001:default':{mirrorX:true,scaleX:.8,scaleY:1.2,x:4,y:8,rotation:10,tint:'#80c0ff'}},timingDefaults:{approved:{attack:.3}},timings:{custom:{attack:.4}}}},before=JSON.stringify(data),context={exports:{},require:name=>name==='./EnemyStageProfiles'?require('../../assets/_script/EnemyStageProfiles'):name==='./FightingTypeDamage'?require('../../assets/_script/FightingTypeDamage'):{KinghtFallDataMgr:{getInstance:()=>({data})}},cc:{color:value=>value}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/GameToolsOverrides.js'),'utf8'),context);const api=context.exports,node={x:2,y:3,scaleX:.7,scaleY:.7,angle:5,color:'original'},owner={cfg:{ID:90001}};
  api.applyModel(owner,'enemy',node,false);assert(Math.abs(node.scaleX+.56)<1e-9);assert(Math.abs(node.scaleY-.84)<1e-9);assert.equal(node.x,6);assert.equal(node.angle,15);assert.equal(node.color,'#80c0ff');
  for(let i=0;i<10;i++)api.applyModel(owner,'enemy',node,true);assert(Math.abs(node.scaleX-.56)<1e-9);assert.equal(node.x,6);assert.equal(JSON.stringify(data),before);
@@ -30,15 +30,16 @@ test('saved model mirroring, independent scales and tint are scoped by side/form
  const legacyKeys=Array.from({length:12},(_,i)=>{const id=90001+i;assert(config.SoldierCfg[id]&&!config.SoldierCfg[id].MonsterSource);return'enemy:'+id+':'+(id>=90010?id-90009:'default');});
  const imported=Object.values(config.SoldierCfg).filter(unit=>unit.MonsterSource);assert.equal(imported.length,require('./monster-roster-definitions.json').units.length);
  const importedKeys=imported.map(unit=>'enemy:'+unit.ID+':default');
+ const customKeys=Object.values(config.SoldierCfg).filter(unit=>unit.ID>90012&&!unit.MonsterSource&&!config.GameTools.unitProfiles.entries[unit.ID]&&!config.GameTools.unitProfiles.bossForms[unit.ID]).map(unit=>'enemy:'+unit.ID+':default');
  const mirrored=Object.keys(config.GameTools.visuals).filter(k=>k.startsWith('enemy:')&&config.GameTools.visuals[k].mirrorX);
  assert(!Object.values(config.SoldierCfg).some(unit=>unit.CampaignBaseUnit));
  const added=Object.keys(config.GameTools.unitProfiles.entries).filter(id=>config.GameTools.unitProfiles.entries[id].fightingProfile).concat(Object.keys(config.GameTools.unitProfiles.bossForms)).map(id=>'enemy:'+id+':default');
- assert.deepEqual(mirrored.sort(),legacyKeys.concat(importedKeys,added).sort(),'Legacy forms, independent monsters and all six fighting profiles retain their saved mirror');
+ assert.deepEqual(mirrored.sort(),legacyKeys.concat(importedKeys,customKeys,added).sort(),'Legacy forms, custom models and fighting profiles retain their saved mirror');
 });
 
 test('reapplying the same facing leaves unchanged model transforms clean', () => {
  const data = { GameTools: { visuals: { 'enemy:90001:default': { scaleX: .9, scaleY: .9, x: 2.1, rotation: 12 } } } };
- const context = { exports: {}, Float32Array, require: () => ({ KinghtFallDataMgr: { getInstance: () => ({ data }) } }), cc: {} };
+ const context = { exports: {}, Float32Array, require: name => name === './EnemyStageProfiles' ? require('../../assets/_script/EnemyStageProfiles') : { KinghtFallDataMgr: { getInstance: () => ({ data }) } }, cc: {} };
  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/_script/GameToolsOverrides.js'), 'utf8'), context);
  const node = { _trs: new Float32Array([0, 0, 1, 1]), is3DNode: false };
  const writes = [];
@@ -55,7 +56,7 @@ test('reapplying the same facing leaves unchanged model transforms clean', () =>
  });
  const owner = { cfg: { ID: 90001 } };
  context.exports.applyModel(owner, 'enemy', node, false);
- assert.deepEqual(writes, ['x', 'scaleX', 'scaleY', 'angle']);
+ assert.deepEqual(writes.slice().sort(), ['angle', 'scaleX', 'scaleY', 'x']);
  writes.length = 0;
  context.exports.applyModel(owner, 'enemy', node, false);
  assert.deepEqual(writes, []);

@@ -57,8 +57,8 @@ test('unsupported slots, outfits, expressions and invalid transforms are rejecte
 });
 test('package filtering and sorting include created entries without mutating the list or changing profiles',()=>{
   const units=new Service(root).units(),data=read('assets/resources/characters/catalog.json'),before=JSON.stringify(data),listed=Catalog.listed(data,units);
-  for(const pack of ['fantasy-bosses','fantasy-monsters'])assert.equal(Packs.list(listed,{pack}).length,sources.filter(source=>source.pack===pack).length);assert.equal(Packs.list(listed,{pack:'monster3'}).length,50);
-  const ordered=Packs.list(listed,{sort:'package'});for(let i=1;i<ordered.length;i++)assert(Packs.forUnit(ordered[i-1]).label.localeCompare(Packs.forUnit(ordered[i]).label)<=0);
+  for(const pack of ['fantasy-bosses','fantasy-monsters'])assert.equal(Packs.list(listed,{pack}).length,sources.filter(source=>source.pack===pack).length);assert.equal(Packs.list(listed,{pack:'monster3'}).length,read('assets/resources/unit-library/monster3/catalog.json').units.length);
+  const ordered=Packs.list(listed,{sort:'package'});for(let i=1;i<ordered.length;i++)assert(Packs.collectionFor(ordered[i-1]).label.localeCompare(Packs.collectionFor(ordered[i]).label)<=0);
   assert.equal(JSON.stringify(data),before);assert.equal(Packs.forUnit(units.find(unit=>unit.type==='ally')).mode,'maker');
   const boss=units.find(unit=>unit.sourcePack==='fantasy-bosses');if(boss)assert.equal(Catalog.defaults(boss).source,boss.appearance);
 });

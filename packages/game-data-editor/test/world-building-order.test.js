@@ -26,7 +26,7 @@ for (const stageMode of [true, false]) test((stageMode ? 'stage editor' : 'map s
     buildingRenderer: renderer, ctx: { save() {}, restore() {} },
     Paint: { object(_ctx, object) { calls.push({ name: object.id, scenery: true }); }, apply() {}, matrix: () => [], sprites(_ctx, sprites) { calls.push({ name: sprites[0].frame, y: stage.specials.find(s => s.sprites === sprites).y }); } }
   };
-  vm.createContext(context); vm.runInContext(previewSelection + composition, context); objects.forEach(object=>object.index=0);context.drawStageArtwork({layers:[{id:'objects'}]}, objects);
+  vm.createContext(context); vm.runInContext(previewSelection + composition, context); objects.forEach(object=>object.index=0);context.drawStageArtwork({layers:[{id:'objects'}]}, objects, context.ctx);
   const index = name => calls.findIndex(call => call.name === name);
   assert(index('tower-step') > index('rear-tree') && index('gate-shadow') > index('rear-tree'), 'all building parts join the same building layer');
   for (const name of ['tower', 'gate-front', 'gate-rear', 'offer']) assert(index(name) > index('foreground-rock'), name + ' was hidden by foreground scenery');
@@ -62,7 +62,7 @@ test('level 4 and the per-barracks preview render all four models or a single ch
     render(){},
   };
   vm.createContext(context);vm.runInContext(previewRecords+previewSelection+composition,context);
-  const draw=()=>{calls.length=0;context.drawStageArtwork({layers:[]},[]);};
+  const draw=()=>{calls.length=0;context.drawStageArtwork({layers:[]},[],ctx);};
   try{
     draw();
     assert(calls.some(([name])=>name==='Hall 3')&&calls.some(([name])=>name==='Tower 4'));

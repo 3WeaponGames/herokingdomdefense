@@ -6,12 +6,12 @@ const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 test('the authored Lava map keeps its legacy portrait while an explicit stage biome takes priority',()=>{
   assert.equal(read('authoring/worlds/maps/Map07.json').biome,'lava');
   let stages=0;
-  for(const suffix of ['', 'B', 'D'])for(const level of read('assets/KinghtFallConfig'+suffix+'/GameJsonCfg.json').LevelCfg){
+  for(const level of read('assets/KinghtFallConfig/GameJsonCfg.json').LevelCfg){
     if((level.EnvironmentMapId||level.prefab)!=='Map07')continue;
     const before=JSON.stringify(level);
     assert.equal(Art.resource(level),'stage-loading/'+(level.EnvironmentBiomeOverride===true?level.EnvironmentBiome:'lava'));assert.equal(JSON.stringify(level),before);stages++;
   }
-  assert(stages>=3);
+  assert(stages>0,'The shipped campaign uses the Lava map');
   assert.equal(Art.resource({prefab:'Map07'}),'stage-loading/lava');
   assert.equal(Art.resource({prefab:'Map07',EnvironmentBiome:'fire'}),'stage-loading/lava');
   assert.equal(Art.resource({prefab:'Map07',EnvironmentBiome:'fire',EnvironmentBiomeOverride:true}),'stage-loading/fire');

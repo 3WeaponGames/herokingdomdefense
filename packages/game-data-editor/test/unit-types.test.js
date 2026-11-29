@@ -25,7 +25,8 @@ test('Manage types opens the registered panel directly even with a stale main-pr
  const context={require:createRequire(filename),__dirname,module:{exports:{}},exports:{},setTimeout,clearTimeout,setImmediate};vm.createContext(context);vm.runInContext(prefix+'\nmodule.exports={fixture,all};',context);
  const {fixture,all}=context.module.exports,f=fixture('units'),file=path.join(root,'assets/KinghtFallConfig/GameJsonCfg.json'),bytes=fs.readFileSync(file);
  await f.panel._set('overrides',['unitTypes','fighter','name'],'Unsaved fighter name');await f.panel._queue;const before=f.store.draftState(),changes=JSON.stringify(f.store.changes());
- f.render('enemy:90001');const button=all(f.panel.$detail,element=>element.tagName==='button'&&element.textContent==='Manage types & pictograms')[0];assert(button);await button.onclick();
+ const enemyId=before.overrides.unitProfiles.aliases[90001];
+ f.render('enemy:'+enemyId);const button=all(f.panel.$detail,element=>element.tagName==='button'&&element.textContent==='Manage types & pictograms')[0];assert(button);await button.onclick();
  assert(f.messages.some(message=>message.message==='direct-panel'&&message.request==='hkd-unit-types'));assert(!f.messages.some(message=>message.message==='game-data-editor:open-panel'));
  assert.deepEqual(f.store.draftState(),before);assert.equal(JSON.stringify(f.store.changes()),changes);assert.deepEqual(fs.readFileSync(file),bytes);
 });

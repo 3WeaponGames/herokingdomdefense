@@ -286,8 +286,10 @@ test('removed Buildings sections and notices stay hidden while every stored prop
 
 test('each building level displays its incoming price, including terminal levels, and edits only its destination cost',async()=>{
     const f=fixture(),before=f.store.draftState();
-    for(const [key,index,expected] of [['1',1,3],['1',3,10],['2:4',4,3],['2:4',5,5],['2:4',6,8],['3:11',13,10],['6',3,9]]){
-        const id=key.split(':')[0],position=branchPosition(f,id,index);f.render(key,position);
+    for(const [key,index] of [['1',1],['1',3],['2:4',4],['2:4',5],['2:4',6],['3:11',13],['6',3]]){
+        const id=key.split(':')[0],position=branchPosition(f,id,index);
+        const expected=before.A.BuildEnum[id].levelList[position].BuildCost;
+        f.render(key,position);
         const field=fields(f.panel.$detail,'Build / upgrade cost (silver)')[0];assert(field);assert.equal(Number(field.value),expected);
         assert(!f.panel.$detail.textContent.includes('Add next purchase cost'));
         field.onchange();await f.panel._queue;

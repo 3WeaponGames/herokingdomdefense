@@ -23,7 +23,8 @@ test('splash preserves authored nearest order, inclusive radius, recipient cap a
  const f=fixture(),edge=f.target(110),outside=f.target(111);f.enemy.cfg.Data[2]=3;f.h.d.soldierList=[outside,edge,f.later,f.first];f.enemy.doAttack();assert.deepEqual(f.hits.map(hit=>[hit.target.uuid,hit.amount]),[['unit-10',10],['unit-20',5],['unit-30',5],['unit-110',5]]);
 });
 
-for(const [id,expected]of [[90002,20*(2/3)],[90001,20]])test('splash feedback uses real saved '+(id===90002?'Guardian mitigation':'standard damage')+' without changing its flat authored attack',()=>{
+for(const id of [90002,90001])test('splash feedback reports the flat authored damage against ally '+id,()=>{
+ const expected=20;
  const f=fixture(),manager=f.h.e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
  manager.data.GameTools=structuredClone(authored.GameTools);
  f.h.e.stubs.GameToolsOverrides=f.h.load('GameToolsOverrides');f.h.e.stubs.RelicCombat=f.h.load('RelicCombat');

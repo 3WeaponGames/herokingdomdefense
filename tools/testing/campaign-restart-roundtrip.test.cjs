@@ -456,7 +456,10 @@ test('persisted empty setup and a selected house skip constructor lottery work, 
     const before = disk.persist(), writes = disk.state.writes;
     const h = runtime(disk, authored, 3, {relics: [{ID: id, levelInfo: [{param: [1]}]}], randomIndex: () => {rolls++; return 1;}});
     assert.equal(rolls, saved ? 0 : 1, 'Only legacy missing setup uses the previous lottery fallback');
-    assert.deepEqual(clone(h.data.treasureAddTime), saved ? saved.treasureAddTime : {120008: 13});
+    const houseKind = disk.load('KinghtFallEnum').KinghtFallEnumBuildEnum.PrivateHouse;
+    const houses = authored.LevelCfg.find(stage => stage.Level === 3).HomeLevel1Unlock.filter(([kind]) => kind === houseKind);
+    assert(houses.length >= 2, 'The fixture requires a choice of two starting houses');
+    assert.deepEqual(clone(h.data.treasureAddTime), saved ? saved.treasureAddTime : {[id]: houses[1][1]});
     assert.equal(disk.state.writes, writes, 'Reading and mounting setup does not save progress');
     assert.deepEqual(disk.persist(), before);
     if (saved) {

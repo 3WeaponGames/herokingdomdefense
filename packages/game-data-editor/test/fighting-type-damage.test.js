@@ -53,7 +53,7 @@ test('Fighting Types shows More / Less and literal percentages; browsing, legacy
   f.render(id);const mode=control(f,'Damage taken'),percent=control(f,'Amount (%)');
   assert.match(f.panel.$detail.textContent,/Hero damage taken/);
   assert.deepEqual(Array.from(mode.children,o=>o.textContent),['More','Less']);
-  assert.equal(mode.value,type.damageTaken.mode);assert.equal(Number(percent.value),type.damageTaken.percent);
+  assert.equal(mode.value,type.damageTaken?.mode??'more');assert.equal(Number(percent.value),type.damageTaken?.percent??0);
   mode.onchange();percent.onchange();await f.panel._queue;
  }
  assert.deepEqual(f.store.draftState(),before);assert.equal(f.store.version,version);

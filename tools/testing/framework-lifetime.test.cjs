@@ -187,6 +187,23 @@ test('temporary and permanent acquisitions share the asset and release each perm
   h.cache.releaseAssetsFromMap('scene-b'); assert.equal(asset.refCount, 0);
 });
 
+test('a resource release error cannot strand another asset or repeat an owner credit', () => {
+  const h = harness(), bad = h.asset(), healthy = h.asset(), issue = Error('native asset released');
+  h.resources.loadRes('battle', 'bad', h.cc.Prefab, () => {}, false, 10, 'stage');
+  h.requests.shift().done(null, bad);
+  h.resources.loadRes('battle', 'healthy', h.cc.Prefab, () => {}, false, 10, 'stage');
+  h.requests.shift().done(null, healthy);
+  const release = bad.decRef;
+  bad.decRef = function () { release.call(this); throw issue; };
+  assert.throws(() => h.cache.releaseAssetsFromMap('stage'), error => error === issue);
+  assert.equal(bad.refCount, 0);
+  assert.equal(healthy.refCount, 0);
+  assert.equal(h.cache.permanentCache.length, 0);
+  h.cache.releaseAssetsFromMap('stage');
+  assert.equal(bad.releases, 1);
+  assert.equal(healthy.releases, 1);
+});
+
 test('concurrent reloads of the same path keep release accounting attached to the returned asset identity', () => {
   const h = harness(), old = h.asset(), current = h.asset();
   h.resources.loadRes('battle', 'unit', h.cc.Prefab, () => {}, true);

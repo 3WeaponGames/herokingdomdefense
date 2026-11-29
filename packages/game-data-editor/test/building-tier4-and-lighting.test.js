@@ -10,7 +10,7 @@ function lighting(){return {sprite:'icons/enemy-heads/wolf',width:100,height:140
 
 test('four progression levels retain the original wall and collider-tag limits',()=>{
  for(const id of [1,2,3,4,5])assert.equal(Schema.descriptor('level',{table:'BuildEnum',id}).max,4);
- assert.equal(Schema.descriptor('level',{table:'BuildEnum',id:6}).max,2,'three wall visuals retain their authored logical levels');
+ assert.equal(Schema.descriptor('level',{table:'BuildEnum',id:6}).max,3,'three wall visuals retain their authored logical levels');
  const docs=documents(lighting()),row=docs.A.data.BuildEnum[2].levelList[0],rowAt=at.slice(0,-1);row.level=4;row.ColliderIndex=3;
  assert(!Schema.validate(docs,[{doc:'A',path:rowAt}]).some(x=>x.severity==='error'&&['level','ColliderIndex'].includes(x.path.at(-1))));
  row.level=5;assert(Schema.validate(docs,[{doc:'A',path:rowAt}]).some(x=>x.severity==='error'&&x.path.at(-1)==='level'));

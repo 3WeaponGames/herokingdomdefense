@@ -24,6 +24,9 @@ function collector() {
   }
   return {items:items,add:add};
 }
+function stageEnemy(units, aliases, id) {
+  return units[id] || aliases && units[aliases[id]];
+}
 function plan(config, level, names, endless) {
   var out = collector(), add = out.add, allies = {};
   add(names.IconMap, level.prefab, "prefab");
@@ -39,6 +42,8 @@ function plan(config, level, names, endless) {
     });
   });
   var stageUnits=require("./EnemyStageProfiles").records(level,config.SoldierCfg,config.GameTools);
+  var profiles = config.GameTools && config.GameTools.unitProfiles;
+  var aliases = profiles && profiles.aliases;
   var enemies = unitIds(level), seen = new Set(enemies);
   var skillVisuals = config.EnemySkillVisuals, usedSkills = new Set();
   var skills = require("./EnemySkills"), visuals = require("./EnemySkillVisuals");
@@ -48,7 +53,7 @@ function plan(config, level, names, endless) {
     if (slow && slow.percent > 0 && slow.duration > 0) usedSkills.add("moveSlow");
   }
   for (var index = 0; index < enemies.length; index++) {
-    var id = enemies[index], unit = stageUnits[id];
+    var id = enemies[index], unit = stageEnemy(stageUnits, aliases, id);
     if (!unit) throw Error("Missing stage enemy " + id);
     add(names.Enemy, unit.prefab, "prefab");
     if (unit.loadIcon) add(unit.loadIcon.indexOf("@icon/") === 0 ? "resources" : names.Enemy, unit.loadIcon.indexOf("@icon/") === 0 ? unit.loadIcon.slice(6) : "icon/" + unit.loadIcon, "frame");
@@ -94,8 +99,21 @@ function plan(config, level, names, endless) {
 }
 function presentationPlan(config, level, base, catalogs, options, loadedAssets) {
   var out = collector(), add = out.add, profiles = catalogs.characters, parts = {}, selected = [], projectiles = catalogs.projectiles;
-  var stageProfiles=require("./EnemyStageProfiles"),stageUnits=stageProfiles.records(level,config.SoldierCfg||{},config.GameTools),enemyIds={};
-  function includeEnemy(id){if(enemyIds[id])return;enemyIds[id]=true;var unit=stageUnits[id];if(!unit)return;stageProfiles.referenceIds(unit,config.GameTools).forEach(function(id){enemyIds[id]=true;});var behavior=unit.BehaviorTemplate||unit.ID;if((behavior===90010||behavior===90011)&&Array.isArray(unit.Data)&&unit.Data[0]==1)includeEnemy(unit.Data[2]);}
+  var stageProfiles = require("./EnemyStageProfiles");
+  var stageUnits = stageProfiles.records(level, config.SoldierCfg || {}, config.GameTools);
+  var unitProfiles = config.GameTools && config.GameTools.unitProfiles, aliases = unitProfiles && unitProfiles.aliases;
+  var enemyIds = {}, visited = new Set();
+  function includeEnemy(id) {
+    id = String(id);
+    if (visited.has(id)) return;
+    visited.add(id);
+    enemyIds[id] = true;
+    var unit = stageEnemy(stageUnits, aliases, id);
+    if (!unit) return;
+    stageProfiles.referenceIds(unit, config.GameTools).forEach(function (sourceId) { enemyIds[sourceId] = true; });
+    var behavior = unit.BehaviorTemplate || unit.ID;
+    if ((behavior === 90010 || behavior === 90011) && Array.isArray(unit.Data) && unit.Data[0] == 1) includeEnemy(unit.Data[2]);
+  }
   base.enemies.forEach(includeEnemy);
   (catalogs.parts.parts || []).forEach(function (part) { parts[part.id] = part; });
   Object.keys(profiles.assignments || {}).forEach(function (key) {
@@ -202,10 +220,16 @@ Session.prototype.run = async function () {
   // Baked replacement rigs arrive with presentation resources. Resolve any
   // model-authored projectile dependencies before admission rather than firing.
   await batch(presentationPlan(o.config,o.level,base,catalogs,o,this.assets),.75,.05);
+  if (!this.current()) throw Error("Stage preparation cancelled");
   if (o.prime) await o.prime(catalogs,this.assets);
+  if (!this.current()) throw Error("Stage preparation cancelled");
   var prefab = this.assets[o.names.IconMap + "/" + o.level.prefab + ":prefab"];
-  if (o.shadows) this.shadows = await o.shadows(prefab, this, function (value) { self.progress(.8 + value * .2); });
-  if (!this.current()) { if(this.shadows)this.shadows.dispose(); throw Error("Stage preparation cancelled"); }
+  var shadows = o.shadows && await o.shadows(prefab, this, function (value) { self.progress(.8 + value * .2); });
+  if (!this.current()) {
+    if (shadows) shadows.dispose();
+    throw Error("Stage preparation cancelled");
+  }
+  this.shadows = shadows;
   this.rejectors=[];this.ready = true; this.progress(1); return prefab;
 };
 Session.prototype.cancel = function () {
@@ -214,11 +238,25 @@ Session.prototype.cancel = function () {
   rejectors.forEach(function(reject){reject(Error("Stage preparation cancelled"));});
 };
 Session.prototype.dispose = function () {
-  if (this.closed) return; this.closed = true; this.cancel();
-  if (this.shadows) this.shadows.dispose();
-  if (this.lightMasks) this.lightMasks.dispose();
-  this.held.forEach(function (asset) { if (asset.decRef) asset.decRef(); }); this.held = [];
-  if (this.options.release) this.options.release(this.key); this.assets = {}; this.pending = {};
+  if (this.closed) return;
+  this.closed = true;
+  this.cancel();
+  var self = this, errors = [];
+  var shadows = this.shadows, lightMasks = this.lightMasks, held = this.held;
+  this.shadows = this.lightMasks = null;
+  this.held = [];
+  this.assets = {};
+  this.pending = {};
+  function release(action) {
+    try { action(); } catch (error) { errors.push(error); }
+  }
+  if (shadows) release(function () { shadows.dispose(); });
+  if (lightMasks) release(function () { lightMasks.dispose(); });
+  held.forEach(function (asset) {
+    if (asset.decRef) release(function () { asset.decRef(); });
+  });
+  if (this.options.release) release(function () { self.options.release(self.key); });
+  if (errors.length) throw errors[0];
 };
 function create(view, config, level) {
   var Config = require("KinghtFallConfig"), manager = require("ResourceMgr").ResourceMgr.getInstance(), style = require("HeroLoadout").selected(require("KinghtFallPlayerMgr").KinghtFallPlayerMgr.getInstance().getUserData()).id;
@@ -243,11 +281,18 @@ function create(view, config, level) {
     prime:function (catalogs,assets) { require("CharacterAppearance").prime(catalogs.characters,catalogs.parts,assets); require("HeroBakedLooks").prime(assets); require("ProjectileLooks").prime(catalogs.projectiles); session.lightMasks=require("WindowLightMaskRuntime").prime(config,buildingKinds(level),assets); },
     shadows:function (prefab,owner,progress) { return require("BuildingShadowPreparation").prepare(prefab,config,level,owner,progress); },
     release:function (key) {
-      require("ResCacheMgr").ResCacheMgr.getInstance().releaseAssetsFromMap(key);
-      require("AudioMgr").AudioMgr.getInstance().releaseIdleClips();
-      loading.destroy();
+      try {
+        require("ResCacheMgr").ResCacheMgr.getInstance().releaseAssetsFromMap(key);
+      } finally {
+        try { require("AudioMgr").AudioMgr.getInstance().releaseIdleClips(); }
+        finally { loading.destroy(); }
+      }
     }
   });
+  session.dispose = function () {
+    try { Session.prototype.dispose.call(session); }
+    catch (error) { console.error("Could not release all stage resources", level.Level, error); }
+  };
   session.reveal = function () { loading.reveal(); };
   session.finishReveal = function () { loading.destroy(); };
   session.retire = function () { if(this.retiring)return;this.retiring=true;this.cancel();cc.director.once(cc.Director.EVENT_AFTER_DRAW,function(){session.dispose();}); };

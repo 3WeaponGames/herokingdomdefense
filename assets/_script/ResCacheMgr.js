@@ -93,25 +93,39 @@ var exp_ResCacheMgr = function (t) {
       this.permanentCacheKeyMap.set(t, r);
     }
   };
-  _ctor.prototype.releaseAssetsFromMap = function (t) {
-    var e = this.permanentCacheKeyMap.get(t);
-    this.permanentCacheKeyMap.delete(t);
-    if (e && e.length > 0) {
-      for (var n = 0; n < e.length; n++) {
-        for (var i = 0; i < this.permanentCache.length; i++) {
-          var a = this.permanentCache[i];
-          if (a && a.cachekey == e[n].cachekey && a.type == e[n].type && (!e[n].asset || e[n].asset === a.asset)) {
-            a.asset.decRef();
-            if (a.asset.refCount <= 0) {
-              if (a.releaseDependency) a.releaseDependency();
-              this.permanentCache.splice(i, 1);
-              i--;
-            }
-            break;
+  _ctor.prototype.releaseAssetsFromMap = function (owner) {
+    var acquisitions = this.permanentCacheKeyMap.get(owner);
+    this.permanentCacheKeyMap.delete(owner);
+    if (!acquisitions || !acquisitions.length) return;
+
+    var cache = this.permanentCache, byAsset = new Map(), retired = new Set(), errors = [];
+    for (var entry of cache) {
+      if (!entry) continue;
+      var group = byAsset.get(entry.asset);
+      if (!group) byAsset.set(entry.asset, group = []);
+      group.push(entry);
+    }
+    for (var acquisition of acquisitions) {
+      var matches = acquisition.asset ? byAsset.get(acquisition.asset) : cache;
+      if (!matches) continue;
+      for (var record of matches) {
+        if (!record || retired.has(record) || record.cachekey !== acquisition.cachekey || record.type !== acquisition.type) continue;
+        try { record.asset.decRef(); } catch (error) { errors.push(error); }
+        if (record.asset.refCount <= 0) {
+          retired.add(record);
+          if (record.releaseDependency) {
+            try { record.releaseDependency(); } catch (error) { errors.push(error); }
           }
         }
+        break;
       }
     }
+    var next = 0;
+    for (var retained of cache) {
+      if (!retired.has(retained)) cache[next++] = retained;
+    }
+    cache.length = next;
+    if (errors.length) throw errors[0];
   };
   _ctor.prototype.getAssets = function (bundle, path, type, temporary) {
     var key = bundle + "/" + path;

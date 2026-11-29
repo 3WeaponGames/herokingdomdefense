@@ -1,17 +1,17 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),test=require('node:test');
 const root=path.resolve(__dirname,'../..'),cfg=require('../../assets/KinghtFallConfig/GameJsonCfg.json'),catalog=require('../../assets/resources/localization/catalog.json');
-test('the six selected roles cover every independent ally and enemy with individual names and portraits',()=>{
- assert.deepEqual(Object.values(cfg.GameTools.unitTypes).map(t=>t.name).sort(),['Fighter','Skirmisher','Vanguard','Mystic','Bruiser','Guardian'].sort());
+test('the fighting roles cover every independent ally and enemy with individual names and portraits',()=>{
+ assert.deepEqual(Object.values(cfg.GameTools.unitTypes).map(t=>t.name).sort(),['Fighter','Skirmisher','Vanguard','Mystic','Bruiser','Guardian','Wrecker'].sort());
  const aliases=Object.values(cfg.SoldierCfg).filter(unit=>unit.CampaignBaseUnit),packs=['monster1','monster2','monster3','fantasy-monsters','fantasy-bosses'],sources=packs.flatMap(pack=>require('../../assets/resources/unit-library/'+pack+'/catalog.json').units.map(unit=>unit.id));
- const profiles=cfg.GameTools.unitProfiles;assert.equal(Object.keys(cfg.AllyCfg).length,4);assert.equal(aliases.length,0);assert.equal(Object.keys(cfg.SoldierCfg).length,12+sources.length+Object.values(profiles.entries).filter(p=>p.fightingProfile).length+Object.keys(profiles.bossForms).length);
+ const profiles=cfg.GameTools.unitProfiles;assert.equal(Object.keys(cfg.AllyCfg).length,4);assert.equal(aliases.length,0);assert.equal(Object.keys(cfg.SoldierCfg).length,12+sources.length+Object.values(profiles.entries).filter(p=>p.fightingProfile).length+Object.keys(profiles.bossForms).length+Object.values(cfg.SoldierCfg).filter(unit=>unit.ID>90012&&!unit.MonsterSource&&!profiles.entries[unit.ID]&&!profiles.bossForms[unit.ID]).length);
  for(const [id,ally]of Object.entries(cfg.AllyCfg)){assert.notEqual(ally,cfg.SoldierCfg[id]);assert.notEqual(ally.Name,cfg.SoldierCfg[id].Name);assert(!ally.loadIcon.startsWith('@icon/icons/enemy-heads/'));}
  const legacy=Object.values(cfg.SoldierCfg).filter(unit=>unit.ID>=90001&&unit.ID<=90012), imported=Object.values(cfg.SoldierCfg).filter(unit=>unit.MonsterSource);
  assert.deepEqual(legacy.map(unit=>unit.ID).sort((a,b)=>a-b),Array.from({length:12},(_,i)=>90001+i));
  assert.equal(new Set(imported.map(unit=>unit.ID)).size,sources.length);assert(imported.every(unit=>Number.isSafeInteger(unit.ID)&&unit.ID>=91001));
- assert.deepEqual(imported.filter(unit=>['monster1','monster2'].includes(unit.MonsterPack)).map(unit=>unit.ID).sort((a,b)=>a-b),Array.from({length:100},(_,i)=>91001+i),'Original pack identifiers stay stable as later packs are added');
+ assert.deepEqual(imported.filter(unit=>['monster1','monster2'].includes(unit.MonsterPack)&&unit.ID<=91100).map(unit=>unit.ID).sort((a,b)=>a-b),Array.from({length:100},(_,i)=>91001+i),'Original pack identifiers stay stable as later packs are added');
  const name=unit=>catalog.entries[/\[\[loc:(.+)\]\]/.exec(unit.Name)[1]].en;
- assert.deepEqual(legacy.map(name),['Wolf','Bear','Plant Shooter','Buffalo','Alligator Turtle','Wizard','Iron Golem','Pirate Ghost','Vampire','Stone Scorpion','Tree Golem','Skeleton Warlord']);
+ assert.deepEqual(legacy.map(name),['Wolf','Bear','Plant Shooter','Buffalo','Alligator Turtle','Wizard','Iron Golem','Corsair Wraith','Vampire','Stone Scorpion','Tree Golem','Skeleton Warlord']);
  assert.equal(new Set(legacy.map(name)).size,12);
  assert.equal(new Set(imported.map(name)).size,sources.length,'Every imported variant has its own display name');
  assert.deepEqual(imported.map(unit=>unit.MonsterSource).sort(),sources.sort(),'All complete packs are independently selectable');

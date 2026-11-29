@@ -4,6 +4,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {test}=require('node:test'),{createRequire}=require('node:module');
 const {Store}=require('../lib/store'),Schema=require('../lib/schema');
 const root=path.resolve(__dirname,'../../..'),clone=value=>JSON.parse(JSON.stringify(value));
+const config=require('../../../assets/KinghtFallConfig/GameJsonCfg.json');
+const enemyId=String(config.GameTools.unitProfiles.aliases[90001]);
 
 function fixture(){
     const filename=path.join(__dirname,'building-panel.test.js');
@@ -24,10 +26,10 @@ function baselineGuide(f,side,id,guide,entries){
 }
 
 test('guide browsing and locale changes never create defaults, drafts or writes',()=>{
-    const f=fixture();baselineGuide(f,'enemy','90001',undefined);
+    const f=fixture();baselineGuide(f,'enemy',enemyId,undefined);
     const before=f.store.draftState(),version=f.store.version;
     for(const language of ['en','zh']){
-        f.panel._language=language;f.render('enemy:90001');
+        f.panel._language=language;f.render('enemy:'+enemyId);
         for(const label of ['Guide description','Lore']){
             const input=f.fields(f.panel.$detail,label)[0];assert(input);assert.equal(input.tagName,'textarea');
             assert.equal(input.value,'');input.onchange();
@@ -46,9 +48,9 @@ test('first edits create only the optional Guide and queued fields retain siblin
     assert.deepEqual(f.store.draftState().A.SoldierCfg,before.A.SoldierCfg);assert.deepEqual(f.store.draftState().overrides,before.overrides);
     assert.deepEqual(f.store.draftState().A.AllyCfg['90001'].Health,before.A.AllyCfg['90001'].Health);
     const extra={description:'Existing text',future:{keep:true,values:[1,2,3]},lore:'Existing lore'};
-    baselineGuide(f,'enemy','90001',extra);f.render('enemy:90001');
+    baselineGuide(f,'enemy',enemyId,extra);f.render('enemy:'+enemyId);
     const text=f.fields(f.panel.$detail,'Lore')[0];text.value='Updated lore';text.onchange();await f.panel._queue;
-    assert.deepEqual(f.store.draftState().A.SoldierCfg['90001'].Guide,{...extra,lore:'Updated lore'});
+    assert.deepEqual(f.store.draftState().A.SoldierCfg[enemyId].Guide,{...extra,lore:'Updated lore'});
 });
 
 test('localized description and lore use multiline EN/zh fields and change only the selected catalog entry',async()=>{
@@ -57,10 +59,10 @@ test('localized description and lore use multiline EN/zh fields and change only 
         [descriptionKey]:{en:'Short description',zh:'简短说明',context:'Unit guide',future:{keep:true}},
         [loreKey]:{en:'Old lore',zh:'旧故事',context:'Unit lore'}
     };
-    baselineGuide(f,'enemy','90001',{description:'[[loc:'+descriptionKey+']]',lore:'[[loc:'+loreKey+']]',future:'preserve'},entries);
-    const before=f.store.draftState();f.panel._language='en';f.render('enemy:90001');
+    baselineGuide(f,'enemy',enemyId,{description:'[[loc:'+descriptionKey+']]',lore:'[[loc:'+loreKey+']]',future:'preserve'},entries);
+    const before=f.store.draftState();f.panel._language='en';f.render('enemy:'+enemyId);
     const description=f.fields(f.panel.$detail,'Guide description · en')[0];assert.equal(description.tagName,'textarea');description.value='A longer tactical description.\nSecond paragraph.';description.onchange();await f.panel._queue;
-    f.panel._language='zh';f.render('enemy:90001');const lore=f.fields(f.panel.$detail,'Lore · zh')[0];assert.equal(lore.tagName,'textarea');lore.value='更新后的故事。\n第二段。';lore.onchange();await f.panel._queue;
+    f.panel._language='zh';f.render('enemy:'+enemyId);const lore=f.fields(f.panel.$detail,'Lore · zh')[0];assert.equal(lore.tagName,'textarea');lore.value='更新后的故事。\n第二段。';lore.onchange();await f.panel._queue;
     const after=f.store.draftState();assert.deepEqual(after.A,before.A);assert.deepEqual(after.overrides,before.overrides);
     assert.equal(after.catalog.entries[descriptionKey].en,description.value);assert.equal(after.catalog.entries[descriptionKey].zh,entries[descriptionKey].zh);
     assert.deepEqual(after.catalog.entries[descriptionKey].future,{keep:true});assert.equal(after.catalog.entries[loreKey].en,entries[loreKey].en);assert.equal(after.catalog.entries[loreKey].zh,lore.value);

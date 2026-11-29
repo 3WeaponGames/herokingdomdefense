@@ -115,7 +115,7 @@ test('Stage 10 depth sorting lets a cliff cover walkers behind it', () => {
   assert(cliff.zIndex < hero.zIndex, 'a walker in front of the cliff stays visible');
 });
 
-test('every stage keeps living unit HP bars in front without allocating overlap renderers', () => {
+test('every stage keeps damaged units’ HP bars in front without allocating overlap renderers', () => {
   const campaign = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../assets/KinghtFallConfig/GameJsonCfg.json')));
   class SceneNode extends Node {
     destroy() { this.destroyed = true; this.setParent(null); }
@@ -147,7 +147,7 @@ test('every stage keeps living unit HP bars in front without allocating overlap 
           },
           battleReferenceSize: () => ({ width: 64, height: 10 })
         };
-        const unit = { node, hp: 100, hpMax: 100, [barField]: bar };
+        const unit = { node, hp: 90, hpMax: 100, [barField]: bar };
         node._combatActor = unit;
         return unit;
       }

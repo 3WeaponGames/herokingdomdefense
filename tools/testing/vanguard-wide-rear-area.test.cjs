@@ -13,9 +13,9 @@ test('Vanguard has a flat rear edge, widening sides and a circular outer cap acr
   }
 });
 
-test('the rear width is shared by spear and volley authoring and leaves Fighter arcs and circular areas unchanged',()=>{
+test('the spear exposes its rear width while Fighter arcs and circular areas keep their geometry',()=>{
   const defaults=Settings.defaults('vanguard'),field=Settings.visualFields.find(row=>row.path==='visual.arcStartWidth');assert(field);assert.equal(defaults.visual.arcStartWidth,120);assert(Settings.valid(field,0));assert(Settings.valid(field,200));assert.equal(Settings.valid(field,-1),false);
-  for(const style of Settings.styles.map(row=>row.id)){const paths=Object.values(Authoring.fields(style,'active',Settings.fields(style),Settings.defaults(style),{vfx:[]})).flat().map(row=>row.path);assert.equal(paths.includes('visual.arcStartWidth'),['vanguard','skirmisher'].includes(style));if(!['vanguard','skirmisher'].includes(style)){const shape=Geometry.area(style,{x:0,y:0},{arcStartWidth:300}, {x:1,y:0},155);assert.equal(shape.startWidth,0);}}
+  for(const style of Settings.styles.map(row=>row.id)){const paths=Object.values(Authoring.fields(style,'active',Settings.fields(style),Settings.defaults(style),{vfx:[]})).flat().map(row=>row.path);assert.equal(paths.includes('visual.arcStartWidth'),style==='vanguard');if(!['vanguard','skirmisher'].includes(style)){const shape=Geometry.area(style,{x:0,y:0},{arcStartWidth:300}, {x:1,y:0},155);assert.equal(shape.startWidth,0);}}
 });
 
 test('all five spear contacts use the same widened rear boundary in editor and battle at slow and fast frame rates',()=>{

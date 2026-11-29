@@ -29,7 +29,7 @@ test('legacy per-level appearances move together while named tier looks and othe
 test('the Archer follows its authored starting damage while the other styles retain their weapon and support roles',()=>{
  const get=style=>Loadout.calculate(config,{personLevel:[50,50,50,50,25,25],heroWeapon:{selected:style,levels:{[style]:{3:50,4:50}}}},{splashTargets:2}),bow=get('skirmisher'),fighter=get('fighter'),spear=get('vanguard'),axe=get('bruiser'),shield=get('guardian'),staff=get('mystic');
  for(const [style,loadout]of Object.entries({skirmisher:bow,fighter,vanguard:spear,bruiser:axe,guardian:shield,mystic:staff}))assert.equal(loadout.raw.damage,authoredDamage(style,50));
- for(const melee of [fighter,spear,axe])assert(melee.primaryDps>bow.primaryDps);assert(staff.primaryDps<bow.primaryDps);assert.equal(staff.equipmentSplashDps,0,'Crystal Orb affects active damage only');assert.equal(spear.range>fighter.range,true);assert(shield.preventedDps>0);assert(fighter.regen>bow.regen);assert.equal(fighter.lifeStealHps,0);assert(axe.lifeStealHps>0);
+ for(const melee of [fighter,spear,axe])assert(melee.primaryDps>bow.primaryDps);assert(staff.raw.damage<bow.raw.damage);assert(staff.raw.attackRate>bow.raw.attackRate);assert.equal(staff.equipmentSplashDps,0,'Crystal Orb affects active damage only');assert.equal(spear.range>fighter.range,true);assert(shield.preventedDps>0);assert(fighter.regen>bow.regen);assert.equal(fighter.lifeStealHps,0);assert(axe.lifeStealHps>0);
  for(let level=1;level<=50;level++)for(const style of Weapons.styles)assert.equal(Stats.fields(config,4,level,style.id)[0].value,authoredDamage(style.id,level));
 });
 function battle(style){
