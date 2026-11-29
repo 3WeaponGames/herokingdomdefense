@@ -62,9 +62,31 @@ test('a larger thin blocker reports its map location during validation, before b
 });
 
 const engine=process.env.COCOS_ENGINE_PATH||path.join(process.env.ProgramData||'C:/ProgramData','cocos/editors/Creator/2.4.13/resources/engine'),separator=path.join(engine,'cocos2d/core/physics/CCPolygonSeparator.js'),box2d=path.join(engine,'external/box2d/box2d.js');
-test('Creator 2.4.13 separates every projected fixture and Box2D never substitutes a fallback box',{skip:!fs.existsSync(separator)||!fs.existsSync(box2d)},()=>{
+function creatorPartition(){
  function v2(x=0,y=0){return{x,y,add(p){return v2(this.x+p.x,this.y+p.y);},div(d){return v2(this.x/d,this.y/d);}};}
- const context=vm.createContext({module:{exports:{}},cc:{v2}});vm.runInContext(fs.readFileSync(separator,'utf8'),context);const b2=require(box2d);assert.equal(Physics.WELD_DISTANCE,.5*b2.b2_linearSlop*32);
- context.input=regression.map(p=>v2(p.x,p.y));assert.throws(()=>vm.runInContext('module.exports.ConvexPartition(input)',context),/null/);
- for(const poly of Physics.fixtures(regression)){context.input=poly.map(p=>v2(p.x,p.y));const pieces=vm.runInContext('module.exports.ConvexPartition(input)',context);assert.equal(pieces.length,1);const vertices=pieces[0].map(p=>new b2.b2Vec2(p.x/32,p.y/32)),shape=new b2.b2PolygonShape();shape.Set(vertices,vertices.length);assert.equal(shape.m_count,3,'a degenerate triangle would produce an unrelated four-vertex fallback box');assert(shape.m_vertices.slice(0,shape.m_count).every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));}
+ const context=vm.createContext({module:{exports:{}},cc:{v2}});
+ vm.runInContext(fs.readFileSync(separator,'utf8'),context);
+ return points=>context.module.exports.ConvexPartition(points.map(p=>v2(p.x,p.y)));
+}
+
+test('Creator 2.4.13 separates every projected fixture and Box2D never substitutes a fallback box',{skip:!fs.existsSync(separator)||!fs.existsSync(box2d)},()=>{
+ const partition=creatorPartition(),b2=require(box2d);assert.equal(Physics.WELD_DISTANCE,.5*b2.b2_linearSlop*32);
+ assert.throws(()=>partition(regression),/null/);
+ for(const poly of Physics.fixtures(regression)){const pieces=partition(poly);assert.equal(pieces.length,1);const vertices=pieces[0].map(p=>new b2.b2Vec2(p.x/32,p.y/32)),shape=new b2.b2PolygonShape();shape.Set(vertices,vertices.length);assert.equal(shape.m_count,3,'a degenerate triangle would produce an unrelated four-vertex fallback box');assert(shape.m_vertices.slice(0,shape.m_count).every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));}
+});
+
+test('Stage 6 ships the authored map blockers and Creator 2.4.13 can partition them',{skip:!fs.existsSync(separator)},()=>{
+ const map=require('../../../authoring/worlds/maps/map-original-02-rebuilt.json');
+ const prefab=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallIconMap/Generated/Stages/A-6.prefab'),'utf8'));
+ const authored=Model.blockerFixtures(map).filter(fixture=>fixture.layerId==='map-blockers').map(fixture=>fixture.points);
+ const shipped=prefab.filter(record=>record.__type__==='cc.PhysicsPolygonCollider'&&prefab[record.node.__id__]._name==='Blocker map-blockers')
+  .map(collider=>collider.points.map(({x,y})=>({x,y})));
+ assert(authored.length>0);
+ assert.deepEqual(shipped,authored);
+ const partition=creatorPartition();
+ for(const points of shipped) {
+  const parts=partition(points);
+  assert(parts.every(part=>part.length>=3&&Math.abs(area(part))>Physics.MIN_AREA));
+  assert(Math.abs(sum(parts)-Math.abs(area(points)))<1e-6);
+ }
 });
