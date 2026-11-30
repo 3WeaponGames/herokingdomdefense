@@ -27800,20 +27800,16 @@
           9
         ],
         [
-          2,
-          6
-        ],
-        [
-          4,
-          14
-        ],
-        [
-          4,
-          13
-        ],
-        [
           4,
           25
+        ],
+        [
+          4,
+          28
+        ],
+        [
+          6,
+          29
         ]
       ],
       "HomeLevel2Unlock": [
@@ -27830,42 +27826,22 @@
           17
         ],
         [
-          6,
-          21
-        ],
-        [
           4,
           26
-        ],
-        [
-          2,
-          7
-        ],
-        [
-          4,
-          27
-        ],
-        [
-          4,
-          28
-        ]
-      ],
-      "HomeLevel3Unlock": [
-        [
-          2,
-          8
         ],
         [
           3,
           11
         ],
         [
-          6,
-          20
-        ],
-        [
           2,
           22
+        ]
+      ],
+      "HomeLevel3Unlock": [
+        [
+          6,
+          20
         ],
         [
           2,
@@ -27876,12 +27852,20 @@
           24
         ],
         [
-          6,
-          29
+          2,
+          30
         ],
         [
           2,
-          30
+          6
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          6,
+          21
         ]
       ],
       "ChallengeReward": [
@@ -28121,13 +28105,13 @@
             },
             {
               "unitId": 91091,
-              "spawnId": 12,
+              "spawnId": 2,
               "count": 7,
               "startSeconds": 3.5,
               "intervalSeconds": 1,
               "id": "legacy-1-0",
               "unitGroupId": "unit-group-1",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "id": "entry-6",
@@ -28347,20 +28331,21 @@
             {
               "id": "entry-9",
               "unitId": 101855,
-              "spawnId": 3,
+              "spawnId": 7,
               "count": 2,
               "startSeconds": 12,
               "intervalSeconds": 0.5,
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91091,
-              "spawnId": 2,
+              "spawnId": 8,
               "count": 4,
-              "startSeconds": 9.5,
+              "startSeconds": 2,
               "intervalSeconds": 0.5,
               "id": "entry-4",
-              "routeGraphId": "s07-g1-alternate"
+              "routeGraphId": null,
+              "editorManualTiming": true
             },
             {
               "id": "entry-10",
@@ -28382,8 +28367,8 @@
             {
               "id": "entry-12",
               "unitId": 100672,
-              "spawnId": 5,
-              "count": 1,
+              "spawnId": 7,
+              "count": 2,
               "startSeconds": 6,
               "intervalSeconds": 0.5
             }
@@ -28424,7 +28409,7 @@
             {
               "unitId": 91091,
               "spawnId": 2,
-              "count": 7,
+              "count": 8,
               "startSeconds": 0.5,
               "intervalSeconds": 1,
               "id": "legacy-2-0",
@@ -28434,7 +28419,7 @@
             {
               "unitId": 91091,
               "spawnId": 9,
-              "count": 6,
+              "count": 8,
               "startSeconds": 0.5,
               "intervalSeconds": 1,
               "id": "entry-9",
@@ -28469,16 +28454,6 @@
               "routeGraphId": "s07-g1-hall"
             },
             {
-              "unitId": 91091,
-              "spawnId": 12,
-              "count": 6,
-              "startSeconds": 7,
-              "intervalSeconds": 1,
-              "id": "entry-4",
-              "unitGroupId": "unit-group-0",
-              "routeGraphId": "s07-g4-hall"
-            },
-            {
               "id": "entry-12",
               "unitId": 101855,
               "spawnId": 4,
@@ -28505,7 +28480,7 @@
             {
               "unitId": 91091,
               "spawnId": 5,
-              "count": 7,
+              "count": 8,
               "startSeconds": 10.5,
               "intervalSeconds": 1,
               "id": "legacy-5-0",
@@ -28584,7 +28559,7 @@
             {
               "unitId": 91091,
               "spawnId": 10,
-              "count": 8,
+              "count": 5,
               "startSeconds": 3.5,
               "intervalSeconds": 2,
               "id": "entry-3",
@@ -28673,9 +28648,10 @@
               "id": "entry-15",
               "unitId": 91081,
               "spawnId": 8,
-              "count": 2,
+              "count": 4,
               "startSeconds": 22.5,
-              "intervalSeconds": 2
+              "intervalSeconds": 2,
+              "unitGroupId": "unit-group-1"
             },
             {
               "id": "entry-16",
@@ -28841,19 +28817,11 @@
               "id": "entry-15",
               "unitId": 91145,
               "spawnId": 10,
-              "count": 2,
-              "startSeconds": 17.5,
+              "count": 6,
+              "startSeconds": 15,
               "intervalSeconds": 1.5,
-              "routeGraphId": "s07-g4-hall"
-            },
-            {
-              "id": "entry-16",
-              "unitId": 1000021000,
-              "spawnId": 3,
-              "count": 2,
-              "startSeconds": 19,
-              "intervalSeconds": 1.5,
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g4-hall",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -28954,15 +28922,6 @@
               "id": "entry-20"
             },
             {
-              "unitId": 91091,
-              "spawnId": 2,
-              "count": 5,
-              "startSeconds": 10,
-              "intervalSeconds": 2,
-              "id": "entry-1",
-              "routeGraphId": "s07-g1-alternate"
-            },
-            {
               "id": "entry-5",
               "unitId": 91145,
               "spawnId": 2,
@@ -28990,19 +28949,10 @@
               "routeGraphId": "s07-g1-hall"
             },
             {
-              "id": "entry-7",
-              "unitId": 91091,
-              "spawnId": 10,
-              "count": 6,
-              "startSeconds": 15,
-              "intervalSeconds": 2,
-              "routeGraphId": "s07-g4-hall"
-            },
-            {
               "id": "entry-8",
               "unitId": 91145,
               "spawnId": 3,
-              "count": 2,
+              "count": 5,
               "startSeconds": 16.5,
               "intervalSeconds": 2,
               "routeGraphId": "s07-g1-alternate"
@@ -29011,7 +28961,7 @@
               "id": "entry-9",
               "unitId": 100672,
               "spawnId": 4,
-              "count": 2,
+              "count": 3,
               "startSeconds": 19.5,
               "intervalSeconds": 2
             },
@@ -29019,7 +28969,7 @@
               "id": "entry-10",
               "unitId": 100539,
               "spawnId": 11,
-              "count": 1,
+              "count": 3,
               "startSeconds": 21,
               "intervalSeconds": 0.5,
               "routeGraphId": "s07-g4-hall"
@@ -29028,7 +28978,7 @@
               "id": "entry-11",
               "unitId": 91081,
               "spawnId": 12,
-              "count": 2,
+              "count": 6,
               "startSeconds": 23,
               "intervalSeconds": 2,
               "routeGraphId": "s07-g4-hall"
@@ -29677,18 +29627,9 @@
               "routeGraphId": "s07-g4-hall"
             },
             {
-              "unitId": 91091,
-              "spawnId": 2,
-              "count": 7,
-              "startSeconds": 0.5,
-              "intervalSeconds": 2,
-              "id": "entry-12",
-              "routeGraphId": "s07-g1-alternate"
-            },
-            {
               "unitId": 91004,
               "spawnId": 11,
-              "count": 1,
+              "count": 4,
               "startSeconds": 10.5,
               "intervalSeconds": 0.5,
               "id": "entry-9",
@@ -29697,7 +29638,7 @@
             {
               "unitId": 91081,
               "spawnId": 3,
-              "count": 1,
+              "count": 5,
               "startSeconds": 10.5,
               "intervalSeconds": 0.5,
               "id": "entry-6",
@@ -29706,7 +29647,7 @@
             {
               "unitId": 100672,
               "spawnId": 1,
-              "count": 1,
+              "count": 3,
               "startSeconds": 11,
               "intervalSeconds": 0.5,
               "id": "entry-4",
@@ -29716,7 +29657,7 @@
             {
               "unitId": 91145,
               "spawnId": 12,
-              "count": 1,
+              "count": 3,
               "startSeconds": 13,
               "intervalSeconds": 0.5,
               "id": "entry-7",
@@ -29733,7 +29674,7 @@
             {
               "unitId": 91035,
               "spawnId": 4,
-              "count": 1,
+              "count": 3,
               "startSeconds": 15,
               "intervalSeconds": 0.5,
               "id": "entry-11"
@@ -29741,11 +29682,12 @@
             {
               "unitId": 1000021000,
               "spawnId": 2,
-              "count": 1,
+              "count": 3,
               "startSeconds": 15,
               "intervalSeconds": 0.5,
               "id": "entry-8",
-              "routeGraphId": "s07-g1-alternate"
+              "routeGraphId": "s07-g1-alternate",
+              "unitGroupId": "unit-group-2"
             },
             {
               "id": "entry-14",
@@ -29755,14 +29697,6 @@
               "startSeconds": 15.5,
               "intervalSeconds": 2,
               "routeGraphId": "s07-g1-alternate"
-            },
-            {
-              "id": "entry-15",
-              "unitId": 101855,
-              "spawnId": 5,
-              "count": 1,
-              "startSeconds": 17,
-              "intervalSeconds": 0.5
             },
             {
               "unitId": 91091,
@@ -29787,26 +29721,18 @@
               "id": "entry-16",
               "unitId": 101855,
               "spawnId": 6,
-              "count": 3,
+              "count": 4,
               "startSeconds": 18,
               "intervalSeconds": 2
             },
             {
-              "unitId": 91091,
-              "spawnId": 1,
-              "count": 8,
-              "startSeconds": 18.5,
-              "intervalSeconds": 2,
-              "id": "entry-1",
-              "routeGraphId": "s07-g1-hall"
-            },
-            {
               "unitId": 100734,
               "spawnId": 9,
-              "count": 2,
+              "count": 1,
               "startSeconds": 27.5,
               "intervalSeconds": 2.5,
-              "id": "entry-10"
+              "id": "entry-10",
+              "unitGroupId": "unit-group-1"
             },
             {
               "id": "entry-17",
@@ -29820,7 +29746,7 @@
             {
               "unitId": 100539,
               "spawnId": 2,
-              "count": 2,
+              "count": 4,
               "startSeconds": 28.5,
               "intervalSeconds": 2.5,
               "id": "entry-2",
@@ -29840,7 +29766,7 @@
               "id": "entry-19",
               "unitId": 100672,
               "spawnId": 3,
-              "count": 3,
+              "count": 5,
               "startSeconds": 30.5,
               "intervalSeconds": 2,
               "routeGraphId": "s07-g1-hall"
@@ -29858,7 +29784,7 @@
               "id": "entry-21",
               "unitId": 91081,
               "spawnId": 1,
-              "count": 2,
+              "count": 5,
               "startSeconds": 32.5,
               "intervalSeconds": 1.5,
               "routeGraphId": "s07-g1-alternate"
@@ -29867,7 +29793,7 @@
               "id": "entry-22",
               "unitId": 91145,
               "spawnId": 11,
-              "count": 2,
+              "count": 4,
               "startSeconds": 35,
               "intervalSeconds": 1.5,
               "routeGraphId": "s07-g4-hall"
@@ -29894,7 +29820,7 @@
               "id": "entry-24",
               "unitId": 1000021000,
               "spawnId": 12,
-              "count": 2,
+              "count": 3,
               "startSeconds": 39,
               "intervalSeconds": 2,
               "routeGraphId": "s07-g4-hall"
@@ -29903,9 +29829,29 @@
               "id": "entry-25",
               "unitId": 91145,
               "spawnId": 5,
-              "count": 3,
+              "count": 4,
               "startSeconds": 43.5,
               "intervalSeconds": 1.5
+            },
+            {
+              "count": 1,
+              "startSeconds": 20,
+              "intervalSeconds": 2.5,
+              "unitId": 100734,
+              "spawnId": 1,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-26",
+              "editorManualTiming": true
+            },
+            {
+              "count": 1,
+              "startSeconds": 15,
+              "intervalSeconds": 0.5,
+              "unitId": 100734,
+              "spawnId": 6,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-27",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -29948,7 +29894,25 @@
             "Speed": 268
           }
         }
-      }
+      },
+      "HomeLevel4Unlock": [
+        [
+          2,
+          7
+        ],
+        [
+          4,
+          14
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          27
+        ]
+      ]
     },
     {
       "Level": 8,
