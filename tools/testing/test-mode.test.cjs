@@ -300,20 +300,24 @@ test('Native F7 releases correctly and a release build cannot open the panel', (
   release.service._keyDown({ key: 'F7' });
   assert.equal(toggles, 2);
 });
-test('F4 opens in the lobby while F6 requires an active battle, and neither changes the F8 preference', () => {
-  let waves = 0, rewards = 0, closed = 0;
+test('F6 opens Stage Saves in the lobby and Wave Adjuster in battle without changing Test Mode', () => {
+  let waves = 0, rewards = 0, saves = 0, closed = 0;
   const wave = { toggle(target) {
     waves++;
     target._waveTestPanel = { close() { closed++; target._waveTestPanel = null; } };
     return true;
   } };
-  const reward = { toggle(mode) {
-    rewards++;
-    mode._rewardTestPanel = { close() { closed++; mode._rewardTestPanel = null; } };
+  const reward = { toggle(mode, _start, _pause, stageSaves) {
+    if (mode._rewardTestPanel) { mode._rewardTestPanel.close(); return true; }
+    if (stageSaves) saves++;
+    else rewards++;
+    mode._rewardTestPanel = { stageSaves, close() { closed++; mode._rewardTestPanel = null; } };
     return true;
   } };
   const env = environment({ preview: true, wave, rewards: reward });
   env.service.init();
+  down(env, 'F6'); down(env, 'F6', { repeat: true }); up(env, 'F6');
+  assert.equal(saves, 1);
   down(env, 'F6'); up(env, 'F6');
   down(env, 'F5'); up(env, 'F5');
   assert.equal(rewards, 0);
@@ -326,11 +330,12 @@ test('F4 opens in the lobby while F6 requires an active battle, and neither chan
   down(env, 'F6'); down(env, 'F6', { repeat: true }); up(env, 'F6');
   assert.equal(waves, 1);
   env.service.removeGameplayTarget(target);
-  assert.equal(closed, 2);
+  assert.equal(closed, 3);
   assert.equal(env.calls.writes, 0);
   const release = environment({ wave, rewards: reward });
   release.service._keyDown({ keyCode: 115 }); release.service._keyDown({ keyCode: 117 });
   assert.equal(rewards, 1);
+  assert.equal(saves, 1);
   assert.equal(waves, 1);
 });
 test('native F4 uses key code 115 and leaves the Simulator reload key alone', () => {

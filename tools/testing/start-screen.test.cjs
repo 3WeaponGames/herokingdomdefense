@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
 const root = path.resolve(__dirname, '../..');
-function fixture(resumeSavedProgress = false, toggleRewardTesting = () => false) {
+function fixture(resumeSavedProgress = false, toggleRewardTesting = () => false, toggleStageSaves = () => false) {
   const requests = [], listeners = [], imports = [];
   let pulseStopped = 0, size = { width: 750, height: 1334 };
   const language = { setCatalog(data) { this.catalog = data; }, t: key => key };
@@ -21,7 +21,7 @@ function fixture(resumeSavedProgress = false, toggleRewardTesting = () => false)
     if(name==='ProgressReset')return require('../../assets/_script/ProgressReset');
     if(name==='UnitTextureQuality')return{install(){}};
     if(name==='RewardTestProgress')return{prepareStartup:() => resumeSavedProgress};
-    if(name==='TestMode')return{TestMode:{getInstance:()=>({toggleRewardTesting})}};
+    if(name==='TestMode')return{TestMode:{getInstance:()=>({toggleRewardTesting,toggleStageSaves})}};
     assert.equal(name, 'LanguageMgr', 'title screen initializes only language and its presentation');
     return { LanguageMgr: { getInstance: () => language } };
   }, cc: { Component: function () {}, Node: {}, Label: {}, JsonAsset: {},
@@ -57,25 +57,26 @@ test('returning to saved progress loads it from the title screen without another
   h.owner.beginLoading();
   assert.equal(h.requests.length, 1);
 });
-test('F4 opens title-screen saves once per press and blocks starting until the panel closes', () => {
+for (const [key, keyCode] of [['F4', 115], ['F6', 117]]) test(`${key} opens title-screen saves and blocks starting until the panel closes`, () => {
   let toggles = 0, closed = 0, prevented = 0;
-  const h = fixture(false, owner => {
+  const toggle = owner => {
     toggles++;
     if (owner._saveSlotPanel) owner._saveSlotPanel.close();
     else owner._saveSlotPanel = { close() { closed++; owner._saveSlotPanel = null; } };
     return true;
-  });
-  const press = () => h.owner.onKeyDown({ keyCode: 115, preventDefault() { prevented++; } });
+  };
+  const h = key === 'F4' ? fixture(false, toggle) : fixture(false, undefined, toggle);
+  const press = () => h.owner.onKeyDown({ keyCode, preventDefault() { prevented++; } });
   press(); press();
   assert.equal(toggles, 1);
   h.owner.beginLoading();
   h.owner.onKeyDown({ keyCode: 13 });
   assert.equal(h.requests.length, 0);
-  h.owner.onKeyUp({ keyCode: 115 }); press();
+  h.owner.onKeyUp({ keyCode }); press();
   assert.equal(toggles, 2);
   assert.equal(closed, 1);
   assert.equal(prevented, 2);
-  h.owner.onKeyUp({ keyCode: 115 }); press();
+  h.owner.onKeyUp({ keyCode }); press();
   h.owner.onDestroy();
   assert.equal(closed, 2);
   assert.equal(h.listeners.length, 0);

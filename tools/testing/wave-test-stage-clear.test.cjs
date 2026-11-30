@@ -320,6 +320,35 @@ test('Reward Testing shares the existing battle pause and returns to it when clo
   assert.deepEqual(f.progress.persist(), f.saved);
 });
 
+test('Stage saves opens from Wave Adjuster and keeps the battle paused while browsing', () => {
+  const f = stageClear(phases.Prepare), { battle, modules, cc } = f;
+  const mode = modules.TestMode.TestMode.getInstance();
+  f.progress.modules.TestMode = modules.TestMode;
+  f.progress.globals.cc.sys = { localStorage: f.progress.globals.localStorage };
+  modules.Main = { default: { instance: {} } };
+  const scene = {};
+  cc.director.getScene = () => scene;
+  cc.director.on = cc.director.off = noop;
+  cc.Director = { EVENT_AFTER_UPDATE: 'update' };
+  mode._gameplayTarget = battle;
+  mode.toggleStageSaves = () => f.load('RewardTestPanel').toggle(mode, null, false, true);
+  assert(f.load('WaveTestPanel').toggle(battle));
+  f.flush();
+  let resumes = 0;
+  battle.ctrGame.onResumeGame = () => { resumes++; };
+  const wave = battle.node.getChildByName('WaveTestOverlay').getChildByName('WaveTestPanel');
+  wave.getChildByName('Stage saves').handlers.end({ stopPropagation: noop });
+  f.flush();
+  assert.equal(battle._waveTestPanel, null);
+  assert.equal(mode._rewardTestPanel?.stageSaves, true);
+  assert.deepEqual([...battle._pauseOwners], [mode._rewardTestPanel]);
+  assert.equal(resumes, 0);
+  assert.deepEqual(f.progress.persist(), f.saved);
+  mode._rewardTestPanel.close();
+  f.flush();
+  assert.equal(resumes, 1);
+});
+
 test('Complete Wave appears after Start Battle and enters the usual perk flow from the opening transition', () => {
   const f = stageClear(phases.Prepare), { battle } = f;
   const game = battle.ctrGame, data = game.gameData;

@@ -69,6 +69,14 @@ TestMode.prototype.toggleRewardTesting = function (startScreen, pause) {
   return true;
 };
 
+TestMode.prototype.toggleStageSaves = function (startScreen) {
+  if (!this.isAvailable() || this._startupActive && !startScreen ||
+      this._rewardTestPanel && !this._rewardTestPanel.stageSaves) return false;
+  if (!require("RewardTestPanel").toggle(this, startScreen, false, true)) return false;
+  this.clearGameplayInput(true);
+  return true;
+};
+
 TestMode.prototype.ownsBattlePause = function (pause) {
   if (!pause || pause.isclose || !cc.isValid(pause, true) || !this._hasGameplayTarget()) return false;
   var battle = this._gameplayTarget, dialog = battle._battleDialog, owners = battle._pauseOwners;
@@ -77,7 +85,10 @@ TestMode.prototype.ownsBattlePause = function (pause) {
 };
 
 TestMode.prototype.toggleBattleTesting = function (tool, pause) {
-  if (!this.isAvailable() || this._rewardTestPanel || !this._hasGameplayTarget()) return false;
+  if (!this.isAvailable()) return false;
+  var inBattle = this._hasGameplayTarget();
+  if (tool === "wave" && (!inBattle || this._rewardTestPanel && this._rewardTestPanel.stageSaves)) return this.toggleStageSaves();
+  if (this._rewardTestPanel || !inBattle) return false;
   var target = this._gameplayTarget;
   var opened = tool === "wave"
     ? require("WaveTestPanel").toggle(target, this.ownsBattlePause(pause))
@@ -161,10 +172,10 @@ TestMode.prototype._keyDown = function (event) {
     var latch = wave ? "_f6Down" : "_f7Down";
     if (this[latch]) return;
     this[latch] = true;
-    var target = this._gameplayTarget;
+    var target = this._gameplayTarget, rewardPanel = this._rewardTestPanel;
     if (event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
-        this._rewardTestPanel || !this._hasGameplayTarget() ||
-        !(wave ? target._waveTestPanel : target._unitTestPanel) && this._isEditing(event)) return;
+        rewardPanel && (!wave || !rewardPanel.stageSaves) || !wave && !this._hasGameplayTarget() ||
+        !(rewardPanel || target && (wave ? target._waveTestPanel : target._unitTestPanel)) && this._isEditing(event)) return;
     if (this.toggleBattleTesting(wave ? "wave" : "unit") && event.preventDefault) event.preventDefault();
     return;
   }

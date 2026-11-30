@@ -154,15 +154,19 @@ test('developer controls fit narrow Settings and open the right tool with a touc
  assert(reward.x + reward.width / 2 < wave.x - wave.width / 2);
  assert(group.y + toggle.height / 2 < lobby.node.getChildByName('root').getChildByName('IdleControlHelp').y - 28);
  const touch = { stopPropagation() {} };
- assert.equal(wave.getComponent(f.h.cc.Button).interactable, false);
- wave.handlers.end(touch);
- assert.deepEqual(calls, []);
+ assert.equal(wave.getComponent(f.h.cc.Button).interactable, true);
+ assert.equal(wave.getChildByName('Caption').getComponent(f.h.cc.Label).string, 'settings.developerStageSaves');
  toggle.handlers.end(touch);
  layouts.settings(lobby);
  assert.equal(toggle.getChildByName('Caption').getComponent(f.h.cc.Label).string, 'settings.controlsOn');
  reward.handlers.end(touch);
  assert.equal(lobby.isclose, true);
  assert.deepEqual(calls, [['test', true], ['reward', null, undefined]]);
+ const lobbySaves = panel();
+ layouts.settings(lobbySaves);
+ tools(lobbySaves).getChildByName('WaveAdjuster').handlers.end(touch);
+ assert.equal(lobbySaves.isclose, true);
+ assert.deepEqual(calls.at(-1), ['wave', undefined]);
 
  const campaign = panel();
  currentPause = campaign._pauseParent = { node: {}, _settingsUI: campaign, menuMetadata: { mode: 'campaign' } };

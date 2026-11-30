@@ -21,13 +21,19 @@ function decode(raw) {
       !Array.isArray(state.slots) || !state.slots.length || !Array.isArray(state.pendingDeletes)) {
     throw Error("The save slot list could not be read.");
   }
-  var ids = new Set(), numbers = new Set();
+  var ids = new Set(), numbers = new Set(), stages = new Set();
   state.slots.forEach(function (slot) {
     if (!slot || !validId(slot.id) || ids.has(slot.id) || numbers.has(slot.number) ||
         !Number.isSafeInteger(slot.number) || slot.number < 1 || slot.number >= state.nextNumber ||
         (slot.id === ORIGINAL) !== (slot.number === 1)) throw Error("The save slot list could not be read.");
     ids.add(slot.id);
     numbers.add(slot.number);
+    if (slot.stage !== undefined) {
+      if (slot.id === ORIGINAL || !Number.isSafeInteger(slot.stage) || slot.stage < 1 || stages.has(slot.stage)) {
+        throw Error("The stage save list could not be read.");
+      }
+      stages.add(slot.stage);
+    }
   });
   if (!ids.has(state.active) || new Set(state.pendingDeletes).size !== state.pendingDeletes.length ||
       state.pendingDeletes.some(function (id) { return !validId(id) || ids.has(id); })) {
@@ -41,7 +47,7 @@ function cleanName(value) {
   var text = typeof value === "string" ? value.trim() : "";
   return text.length <= MAX_NAME_LENGTH && !/[\u0000-\u001f\u007f]/.test(text) ? text : "";
 }
-function name(slot) { return cleanName(slot.name) || "Save " + slot.number; }
+function name(slot) { return slot.stage ? "Stage " + slot.stage + " save" : cleanName(slot.name) || "Save " + slot.number; }
 
 function create(storage, prefixes) {
   prefixes = prefixes.filter(Boolean);
@@ -81,6 +87,30 @@ function create(storage, prefixes) {
     return slot;
   }
 
+  function seed(view, id, records) {
+    if (read().revision !== view.revision) throw Error("The save slots changed. Refresh the list and try again.");
+    var keys = Object.keys(records), written = [];
+    if (id === ORIGINAL || !validId(id) || !keys.length || keys.some(function (key) {
+      return !owns(key) || typeof records[key] !== "string" || storage.getItem(namespace(id) + key) != null;
+    })) throw Error("Could not prepare the stage save.");
+    function discard() {
+      if (read().state.slots.some(function (slot) { return slot.id === id; })) return;
+      written.forEach(function (key) { storage.removeItem(key); });
+    }
+    try {
+      keys.forEach(function (key) {
+        var target = namespace(id) + key;
+        written.push(target);
+        storage.setItem(target, records[key]);
+        if (storage.getItem(target) !== records[key]) throw Error("Could not write the stage save.");
+      });
+    } catch (error) {
+      try { discard(); } catch (cleanupError) { console.warn("Could not clean up an unfinished stage save", cleanupError); }
+      throw error;
+    }
+    return discard;
+  }
+
   function collectDeleted() {
     var view = read(), state = view.state;
     if (!state.pendingDeletes.length) return;
@@ -109,7 +139,7 @@ function create(storage, prefixes) {
     };
   }
 
-  return { read: read, commit: commit, add: add, collectDeleted: collectDeleted, bind: bind };
+  return { read: read, commit: commit, add: add, seed: seed, collectDeleted: collectDeleted, bind: bind };
 }
 
 exports.create = create;

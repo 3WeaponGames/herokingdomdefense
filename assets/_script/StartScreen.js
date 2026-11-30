@@ -3,6 +3,7 @@ var LanguageMgr = require("LanguageMgr").LanguageMgr;
 var Startup = require("StartupPresentation");
 
 function isF4(event) { return event && (event.keyCode === 115 || event.code === "F4" || event.key === "F4"); }
+function isF6(event) { return event && (event.keyCode === 117 || event.code === "F6" || event.key === "F6"); }
 
 var StartScreen = cc.Class({
   extends: cc.Component,
@@ -46,10 +47,13 @@ var StartScreen = cc.Class({
 
   onKeyDown: function (event) {
     if (!event || event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
-    if (isF4(event)) {
-      if (this._f4Down || this._starting || event.shiftKey || event.isComposing) return;
-      this._f4Down = true;
-      if (require("TestMode").TestMode.getInstance().toggleRewardTesting(this) && event.preventDefault) event.preventDefault();
+    var stageSaves = isF6(event);
+    if (stageSaves || isF4(event)) {
+      var latch = stageSaves ? "_f6Down" : "_f4Down";
+      if (this[latch] || this._starting || event.shiftKey || event.isComposing) return;
+      this[latch] = true;
+      var mode = require("TestMode").TestMode.getInstance();
+      if ((stageSaves ? mode.toggleStageSaves(this) : mode.toggleRewardTesting(this)) && event.preventDefault) event.preventDefault();
       return;
     }
     if (event.keyCode === cc.macro.KEY.enter || event.keyCode === cc.macro.KEY.space) this.beginLoading();
@@ -57,6 +61,7 @@ var StartScreen = cc.Class({
 
   onKeyUp: function (event) {
     if (isF4(event)) this._f4Down = false;
+    if (isF6(event)) this._f6Down = false;
   },
 
   beginLoading: function () {

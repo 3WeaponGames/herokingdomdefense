@@ -165,7 +165,12 @@ function open(ui, fromPause) {
     }
   }
 
-  label(panel, "Title", "Wave Adjuster", 24, 17, 500, 50, 36, colors.text, true).enableBold = true;
+  label(panel, "Title", "Wave Adjuster", 24, 17, 344, 50, 36, colors.text, true).enableBold = true;
+  button(panel, "Stage saves", "Stage saves", 382, 20, 155, 46, function () {
+    if (!current()) return;
+    close();
+    require("TestMode").TestMode.getInstance().toggleStageSaves();
+  });
   label(panel, "Shortcut", "F6", 550, 20, 56, 46, 23, colors.muted);
   button(panel, "Close", "×", 626, 20, 54, 46, close);
   label(panel, "Wave", "Stage " + model.stage + " · Wave " + model.round + " · " + (fighting ? "Battle paused" : "Planning"),

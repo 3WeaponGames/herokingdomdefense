@@ -71,7 +71,21 @@ function listSaves() {
   return {
     revision: view.revision,
     current: currentSlot(view),
-    saves: view.state.slots.map(function (slot) { return { id: slot.id, name: SaveSlots.name(slot) }; })
+    saves: view.state.slots.filter(function (slot) { return !slot.stage; }).map(function (slot) {
+      return { id: slot.id, name: SaveSlots.name(slot) };
+    })
+  };
+}
+
+function listStageSaves() {
+  var view = slotView();
+  return {
+    revision: view.revision,
+    current: currentSlot(view),
+    saves: require("StageSavePresets").list().map(function (baseline) {
+      var slot = view.state.slots.find(function (entry) { return entry.stage === baseline.stage; });
+      return Object.assign(baseline, { id: slot ? slot.id : null, name: SaveSlots.name(baseline) });
+    })
   };
 }
 
@@ -96,10 +110,42 @@ function loadSave(id, player, revision) {
   commitAndRestart(view, "load:" + id);
 }
 
+function openStageSave(stage, player, revision, reset) {
+  var view = slotView(revision), slots = manager(), state = view.state, active = state.active;
+  var previous = state.slots.find(function (slot) { return slot.stage === stage; });
+  if (previous && !reset) { loadSave(previous.id, player, revision); return { restarting: true }; }
+  if (reset && !previous) return { restarting: false };
+  var restarting = !reset || previous.id === currentSlot(view);
+  if (restarting) readyToSwitch(view, player);
+  var prefix = require("Config").GameConfig.AppCacheName + require("KinghtFallConfig").KinghtFallParameter.AppCacheName;
+  var records = require("StageSavePresets").records(stage, prefix, Date.now());
+  var slot = slots.add(state);
+  slot.stage = stage;
+  if (previous) {
+    state.slots.splice(state.slots.indexOf(previous), 1);
+    state.pendingDeletes.push(previous.id);
+    if (!restarting && active !== previous.id) state.active = active;
+  }
+  // Seed an unused slot before publishing it. Reset retires the old ID, so
+  // a preview still holding its old records cannot write into the reset save.
+  var discard = slots.seed(view, slot.id, records);
+  try {
+    if (restarting) commitAndRestart(view, "load:" + slot.id);
+    else slots.commit(view, state);
+  } catch (error) {
+    try { discard(); } catch (cleanupError) { console.warn("Could not clean up an unfinished stage save", cleanupError); }
+    throw error;
+  }
+  if (restarting) return { restarting: true };
+  try { slots.collectDeleted(); return { restarting: false }; }
+  catch (error) { return { restarting: false, cleanupPending: true }; }
+}
+
 function renameSave(id, value, revision) {
   var view = slotView(revision);
   var slot = view.state.slots.find(function (slot) { return slot.id === id; });
   if (!slot) throw Error("This save slot no longer exists.");
+  if (slot.stage) throw Error("Stage saves have fixed names.");
   var name = SaveSlots.cleanName(value);
   if (!name) throw Error("Enter a name of 1–" + SaveSlots.MAX_NAME_LENGTH + " characters on one line.");
   if (name !== SaveSlots.name(slot)) {
@@ -113,6 +159,7 @@ function deleteSave(id, player, revision) {
   var view = slotView(revision), state = view.state;
   var index = state.slots.findIndex(function (slot) { return slot.id === id; });
   if (index < 0) throw Error("This save slot no longer exists.");
+  if (state.slots[index].stage) throw Error("Stage saves can be reset.");
   var deletingCurrent = id === currentSlot(view);
   if (deletingCurrent) recordsReady(player);
   state.slots.splice(index, 1);
@@ -133,8 +180,8 @@ function active() { return !!session; }
 
 function returnToSavedProgress() {
   if (!active() || !require("TestMode").TestMode.getInstance().isAvailable()) return;
-  var view = listSaves();
-  loadSave(view.current, undefined, view.revision);
+  var view = slotView();
+  loadSave(currentSlot(view), undefined, view.revision);
 }
 
 function prepareStartup() {
@@ -253,6 +300,8 @@ exports.run = run;
 exports.start = start;
 exports.active = active;
 exports.listSaves = listSaves;
+exports.listStageSaves = listStageSaves;
+exports.openStageSave = openStageSave;
 exports.requestNewPlayer = requestNewPlayer;
 exports.loadSave = loadSave;
 exports.renameSave = renameSave;

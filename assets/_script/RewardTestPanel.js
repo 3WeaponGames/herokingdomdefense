@@ -5,7 +5,7 @@ var controls = require("UnitTestPanel").controls;
 var node = controls.node, paint = controls.paint, label = controls.label, button = controls.button, input = controls.input, colors = controls.colors;
 var WIDTH = 704, SAVES_HEIGHT = 418, REWARDS_HEIGHT = 822, PAGE_SIZE = 4;
 
-exports.toggle = function (mode, startScreen, fromPause) {
+exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
   if (!mode.isAvailable()) return false;
   if (mode._rewardTestPanel) { mode._rewardTestPanel.close(); return true; }
   var scene = cc.director.getScene(), main, player, config, parent, battle;
@@ -20,7 +20,7 @@ exports.toggle = function (mode, startScreen, fromPause) {
         (!battle.canBreak || battle.isclose || battle.isPauset && !fromPause || battle._unitTestPanel || battle._waveTestPanel)) return false;
   }
   if (!scene || !parent || !cc.isValid(parent, true)) return false;
-  var height = startScreen ? SAVES_HEIGHT : REWARDS_HEIGHT;
+  var height = startScreen || stageSaves ? SAVES_HEIGHT : REWARDS_HEIGHT;
   var root = node(null, "RewardTestOverlay", 0, 0, 0, 0);
   root.active = false;
   root.group = parent.group;
@@ -30,9 +30,9 @@ exports.toggle = function (mode, startScreen, fromPause) {
   var shade = root.addComponent(cc.Graphics);
   var panel = node(root, "RewardTestPanel", 0, 0, WIDTH, height);
   paint(panel, colors.panel, colors.border);
-  var state = mode._rewardTestPanel = { close: close, battle: battle };
+  var state = mode._rewardTestPanel = { close: close, battle: battle, stageSaves: !!stageSaves };
   if (startScreen) startScreen._saveSlotPanel = state;
-  var viewport, restarting = false, page = 0, saveList, confirmDelete;
+  var viewport, restarting = false, page = 0, saveList, confirmation;
 
   function current() {
     return mode._rewardTestPanel === state && cc.isValid(root, true) && cc.director.getScene() === scene &&
@@ -67,7 +67,7 @@ exports.toggle = function (mode, startScreen, fromPause) {
   }
 
   function refreshRewards() {
-    if (!player) return;
+    if (!calendar) return;
     var daily = player.getDailyData(), date = new Date(daily.calendarTime()), days = config.getSignCfg().length;
     var day = daily.getSignDay();
     var sign = day >= days ? "Sign-in complete" : "Sign-in day " + (day + 1) + " / " + days +
@@ -83,7 +83,7 @@ exports.toggle = function (mode, startScreen, fromPause) {
   function run(action) {
     return function () {
       if (!current() || restarting) return;
-      confirmDelete = null;
+      confirmation = null;
       try { message.string = Progress.run(action, player, config, main, battle); }
       catch (error) { message.string = error.message; }
       if (current()) { drawSaves(); refreshRewards(); }
@@ -104,13 +104,13 @@ exports.toggle = function (mode, startScreen, fromPause) {
 
   function changePage(delta) {
     if (restarting) return;
-    confirmDelete = null;
+    confirmation = null;
     page += delta;
     refreshSaves();
   }
 
   function refreshSaves() {
-    try { saveList = Progress.listSaves(); }
+    try { saveList = stageSaves ? Progress.listStageSaves() : Progress.listSaves(); }
     catch (error) { saveList = null; message.string = error.message; }
     drawSaves();
   }
@@ -120,7 +120,8 @@ exports.toggle = function (mode, startScreen, fromPause) {
     var pages = Math.max(1, Math.ceil(saves.length / PAGE_SIZE));
     page = Math.min(Math.max(0, page), pages - 1);
     pageLabel.string = saveList ? (page + 1) + " / " + pages : "—";
-    reset.setEnabled(!!saveList && !restarting);
+    if (newSave) newSave.setEnabled(!!saveList && !restarting);
+    switchList.setEnabled(!restarting);
     previous.setEnabled(!restarting && page > 0);
     next.setEnabled(!restarting && page + 1 < pages);
     rows.forEach(function (row, index) {
@@ -129,17 +130,18 @@ exports.toggle = function (mode, startScreen, fromPause) {
       if (!save) return;
       var currentSave = saveList.current === save.id;
       row.caption.string = save.name + (currentSave ? "  ·  Current" : "");
+      if (row.balance) row.balance.string = "Starting " + save.gold.toLocaleString() + " gold  ·  " + save.gems.toLocaleString() + " gems";
       row.load.setEnabled(!restarting && (startScreen || !currentSave || Progress.active()));
-      row.rename.setEnabled(!restarting);
-      row.remove.caption.string = confirmDelete && confirmDelete.id === save.id ? "Confirm" : "Delete";
-      row.remove.setEnabled(!restarting);
+      if (row.rename) row.rename.setEnabled(!restarting);
+      row.remove.caption.string = confirmation && confirmation.id === save.id ? "Confirm" : stageSaves ? "Reset" : "Delete";
+      row.remove.setEnabled(!restarting && !!save.id);
     });
   }
 
   function rename(save) {
     if (!current() || restarting || !save) return;
     var revision = saveList.revision;
-    confirmDelete = null;
+    confirmation = null;
     drawSaves();
     var overlay = node(panel, "Rename overlay", 0, 0, WIDTH, height);
     overlay.addComponent(cc.BlockInputEvents);
@@ -167,17 +169,27 @@ exports.toggle = function (mode, startScreen, fromPause) {
     field.focus();
   }
 
-  label(panel, "Title", startScreen ? "Save Slots" : "Save Slots & Reward Testing", 24, 17, 500, 50, 36, colors.text, true).enableBold = true;
-  label(panel, "Shortcut", "F4", 550, 20, 56, 46, 23, colors.muted);
+  label(panel, "Title", stageSaves ? "Stage Saves" : startScreen ? "Save Slots" : "Save Slots & Reward Testing",
+    24, 17, 500, 50, 36, colors.text, true).enableBold = true;
+  label(panel, "Shortcut", stageSaves ? "F6" : "F4", 550, 20, 56, 46, 23, colors.muted);
   button(panel, "Close", "×", 626, 20, 54, 46, close);
-  var reset = button(panel, "New save", "New save (reset progress)", 24, 78, 368, 48, function () {
-    confirmDelete = null;
-    mutate(function () {
-      message.string = "Creating a fresh save slot…";
-      Progress.requestNewPlayer(player, saveList.revision);
-      return true;
-    });
-  }, true);
+  var newSave;
+  if (!stageSaves) {
+    newSave = button(panel, "New save", "New save", 24, 78, 164, 48, function () {
+      confirmation = null;
+      mutate(function () {
+        message.string = "Creating a fresh save slot…";
+        Progress.requestNewPlayer(player, saveList.revision);
+        return true;
+      });
+    }, true);
+  }
+  var switchList = button(panel, stageSaves ? "My saves" : "Stage saves", stageSaves ? "My saves" : "Stage saves",
+    stageSaves ? 24 : 198, 78, 194, 48, function () {
+      if (!current() || restarting) return;
+      close();
+      exports.toggle(mode, startScreen, fromPause, !stageSaves);
+  });
   var previous = button(panel, "Previous page", "‹", 422, 78, 56, 48, function () { changePage(-1); });
   var pageLabel = label(panel, "Save pages", "", 482, 78, 134, 48, 22, colors.muted);
   var next = button(panel, "Next page", "›", 624, 78, 56, 48, function () { changePage(1); });
@@ -185,31 +197,35 @@ exports.toggle = function (mode, startScreen, fromPause) {
   for (var i = 0; i < PAGE_SIZE; i++) {
     var row = { node: node(panel, "Save slot " + (i + 1), 24, 140 + i * 52, 656, 46) };
     paint(row.node, colors.field, colors.border);
-    row.caption = label(row.node, "Save name", "", 12, 0, 317, 46, 24, colors.text, true);
+    row.caption = label(row.node, "Save name", "", 12, 0, stageSaves ? 411 : 317, stageSaves ? 26 : 46, 24, colors.text, true);
+    if (stageSaves) row.balance = label(row.node, "Starting balance", "", 12, 26, 411, 18, 17, colors.muted, true);
     (function (row) {
-      row.load = button(row.node, "Load", "Load", 337, 3, 92, 40, function () {
-        confirmDelete = null;
+      row.load = button(row.node, "Load", "Load", stageSaves ? 437 : 337, 3, 92, 40, function () {
+        confirmation = null;
         mutate(function () {
           message.string = "Loading " + row.save.name + "…";
-          Progress.loadSave(row.save.id, player, saveList.revision);
+          if (stageSaves) Progress.openStageSave(row.save.stage, player, saveList.revision, false);
+          else Progress.loadSave(row.save.id, player, saveList.revision);
           return true;
         });
       });
-      row.rename = button(row.node, "Rename", "Rename", 437, 3, 100, 40, function () { rename(row.save); });
-      row.remove = button(row.node, "Delete", "Delete", 545, 3, 105, 40, function () {
-        if (!current() || restarting || !row.save) return;
-        if (!confirmDelete || confirmDelete.id !== row.save.id) {
-          confirmDelete = { id: row.save.id, revision: saveList.revision };
-          message.string = "Delete " + row.save.name + "? This removes its progress.";
+      if (!stageSaves) row.rename = button(row.node, "Rename", "Rename", 437, 3, 100, 40, function () { rename(row.save); });
+      var action = stageSaves ? "Reset" : "Delete";
+      row.remove = button(row.node, action, action, 545, 3, 105, 40, function () {
+        var save = row.save;
+        if (!current() || restarting || !save || !save.id) return;
+        if (!confirmation || confirmation.id !== save.id) {
+          confirmation = { id: save.id, revision: saveList.revision };
+          message.string = stageSaves ? "Restore " + save.name + " to its starting gear and balance?" : "Delete " + save.name + "? This removes its progress.";
           drawSaves();
           return;
         }
-        var requested = confirmDelete;
-        confirmDelete = null;
+        var requested = confirmation;
+        confirmation = null;
         mutate(function () {
-          var name = row.save.name;
-          var result = Progress.deleteSave(requested.id, player, requested.revision);
-          message.string = result.restarting ? "Switching saves…" : name + " deleted.";
+          var result = stageSaves ? Progress.openStageSave(save.stage, player, requested.revision, true) :
+            Progress.deleteSave(requested.id, player, requested.revision);
+          message.string = result.restarting ? "Switching saves…" : save.name + (stageSaves ? " reset." : " deleted.");
           if (result.cleanupPending) message.string += " Storage cleanup will retry on restart.";
           return result.restarting;
         });
@@ -217,9 +233,10 @@ exports.toggle = function (mode, startScreen, fromPause) {
     })(row);
     rows.push(row);
   }
-  var message = label(panel, "Message", "A new save keeps your other slots.", 24, 356, 656, 48, 22, colors.muted, true);
+  var message = label(panel, "Message", stageSaves ? "Each save starts after the named stage is cleared." : "A new save keeps your other slots.",
+    24, 356, 656, 48, 22, colors.muted, true);
   var profile, calendar, advisor, restore;
-  if (player) {
+  if (player && !stageSaves) {
     profile = label(panel, "Profile", "", 24, 417, 656, 33, 22, colors.muted, true);
     calendar = label(panel, "Day", "", 24, 457, 656, 42, 25, colors.text, true);
     button(panel, "Advance one day", "Advance 1 day", 24, 512, 656, 52, run("day"), true);
@@ -229,7 +246,7 @@ exports.toggle = function (mode, startScreen, fromPause) {
     button(panel, "Playtime", "Unlock next playtime reward", 358, 645, 322, 48, run("playtime"));
     restore = button(panel, "Return to saved progress", "Return to saved progress", 24, 735, 656, 48, function () {
       if (!Progress.active()) return;
-      confirmDelete = null;
+      confirmation = null;
       mutate(function () {
         message.string = "Loading your saved progress…";
         Progress.returnToSavedProgress();

@@ -120,7 +120,7 @@ function developerControls(owner, root, width, y, mode, enabled, rewardReady, wa
   var buttonWidth = (width - 12) / 2, x = width / 2 - buttonWidth / 2;
   optionButton(group, "RewardTesting", "settings.developerRewards", -x, -66, buttonWidth, rewardReady, false,
     function () { owner.openDeveloperTool("reward"); });
-  optionButton(group, "WaveAdjuster", "settings.developerWave", x, -66, buttonWidth, waveReady, false,
+  optionButton(group, "WaveAdjuster", owner._pauseParent ? "settings.developerWave" : "settings.developerStageSaves", x, -66, buttonWidth, waveReady, false,
     function () { owner.openDeveloperTool("wave"); });
 }
 exports.settings = function (owner) {
@@ -130,7 +130,7 @@ exports.settings = function (owner) {
   var rewardReady = developer && owner.canOpenDeveloperTool("reward"), waveReady = developer && owner.canOpenDeveloperTool("wave");
   var quality = TextureQuality.available() ? TextureQuality.current() : null, qualitySpace = quality ? 148 : 0;
   var height = (owner.btnExchangeCode.active ? 788 : 698) + (developer ? 156 : 0) + qualitySpace, language = Language.getInstance();
-  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, quality].join(":");
+  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, !!owner._pauseParent, quality].join(":");
   if (owner._settingsLayout === signature) return;
   owner._settingsLayout = signature;
   panel(root, width, height); fit(root, owner, height, 64);

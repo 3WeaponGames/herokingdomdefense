@@ -221,6 +221,11 @@
       "zh": "波次调整（F6）",
       "context": "Settings · opens the campaign wave testing panel"
     },
+    "settings.developerStageSaves": {
+      "en": "Stage Saves (F6)",
+      "zh": "关卡存档（F6）",
+      "context": "Lobby settings · opens the stage difficulty test saves"
+    },
     "settings.textureQuality": {
       "en": "Graphics quality",
       "zh": "画质",

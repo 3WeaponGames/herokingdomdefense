@@ -91,7 +91,7 @@ var def_KinghtFallUISetting = function (t) {
   _ctor.prototype.canOpenDeveloperTool = function (tool) {
     var mode = TestMode.getInstance(), pause = this._pauseParent;
     if (this.isclose || !mode.isAvailable()) return false;
-    if (!pause) return tool === "reward";
+    if (!pause) return tool === "reward" || tool === "wave";
     if (!cc.isValid(pause, true) || pause.isclose || pause._settingsUI !== this) return false;
     var context = pause.menuMetadata && pause.menuMetadata.mode;
     var ownsPause = mode.ownsBattlePause(pause);

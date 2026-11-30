@@ -196,6 +196,108 @@ for (const isNative of [false, true]) {
   });
 }
 
+test('the 14 stage baselines load their earned rewards and unspent balances with level 1 gear', () => {
+  const presets = harness().load('StageSavePresets');
+  const now = Date.now();
+  let kills = 0, points = 0;
+  assert.equal(presets.list().length, config.GameTools.campaignStageLimit);
+  for (const summary of presets.list()) {
+    const { stage, gold, gems } = summary, level = config.LevelCfg[stage - 1];
+    const records = presets.records(stage, 'testgame', now), h = harness(records, ({ modules }) => {
+      modules.Utils = require('../../assets/_script/Utils');
+    });
+    const { udata: user, missionData: mission, dailyData: daily, gameData: game } = h.player;
+    kills += level.WaveCfg.flatMap(wave => wave.SpawnTimeline).reduce((count, group) => count + (group.unitId > 0 ? group.count : 0), 0);
+    points += level.WaveCfg.flatMap(wave => wave.WaveReward).reduce((sum, [id, amount]) => sum + (id === 2004 ? amount * 2 : 0), 0);
+    points += level.ChallengeReward.flat().reduce((sum, [id, amount]) => sum + (id === 2004 ? amount : 0), 0);
+    assert.equal(user.getMaxStage(), stage + 1);
+    assert.equal(user.getStage(), stage + 1);
+    assert.equal(user.getGoldNum(), gold);
+    assert.equal(user.getDiamondNum(), gems);
+    assert.deepEqual(config.EquipCfg.map(equip => user.getPersonLevel(equip.id)), config.EquipCfg.map(() => 1));
+    for (let cleared = 1; cleared <= stage; cleared++) {
+      assert.equal(user.getStageInfo(cleared), 7);
+      for (const star of [1, 2, 3]) assert(user.getStageReward(cleared, star));
+    }
+    assert.equal(game.hasSave(stage + 1), false);
+    assert.equal(mission.getTaskNum('Kill'), kills);
+    assert.equal(mission.getAchInfoByType(1).num, stage);
+    for (const [type, count] of [[1, stage], [10, kills]]) {
+      const claimed = mission.getAchInfoByType(type)?.reward || [];
+      for (const achievement of config.AchievementCfg.filter(row => row.Type === type)) {
+        assert.equal(claimed.includes(achievement.ID), achievement.Argument <= count);
+      }
+    }
+    assert.equal(mission.getAchPoint(), points);
+    let threshold = 0;
+    for (const tier of config.BpCfg) {
+      threshold += tier.LevelCost;
+      assert.equal(mission.getAchReward(tier.ID), threshold <= points ? 3 : 0);
+    }
+    assert.equal(daily.getSignDay(), Math.min(stage - 1, config.SignCfg.length));
+    assert.equal(user.data.shopState.dailyClaimed, true);
+    assert(![...h.storage.keys()].some(key => key.includes('.corrupt.')), 'baseline must load without repair or data loss');
+  }
+});
+
+for (const native of [true, false]) test(`stage saves isolate purchases and reset to their baseline (${native ? 'native' : 'web'})`, () => {
+  const { boot, events } = preview(native);
+  const initial = boot({ testOther: 'player account' }), progress = initial.load('RewardTestProgress');
+  const start = initial.persist(), catalogue = progress.listStageSaves();
+  assert.equal(catalogue.saves.length, 14);
+  assert.equal(catalogue.saves[0].name, 'Stage 1 save');
+  assert.equal(catalogue.saves[13].name, 'Stage 14 save');
+  assert(catalogue.saves.every(slot => slot.id === null));
+  assert.deepEqual(initial.persist(), start);
+  assert(progress.openStageSave(1, initial.player, catalogue.revision).restarting);
+
+  const first = boot(initial.persist(), true), firstProgress = first.load('RewardTestProgress');
+  const firstView = firstProgress.listStageSaves(), firstId = firstView.current, base = firstView.saves[0];
+  const cost = config.EquipCfg[0].levelInfo[1].GoldCost;
+  assert.equal(first.Cache.isPreviewProgress(first.player.udata.gameKey), true);
+  assert(first.player.purchase([{ id: 2001, num: cost }], () => first.player.udata.setPersonLevel(1, 2)));
+  assert(first.player.gameData.setCheckpoint({ levelNum: 2, roundNum: 4, coin: 0 }));
+  assert.throws(() => firstProgress.deleteSave(firstId, first.player), /Stage saves can be reset/);
+  assert.throws(() => firstProgress.renameSave(firstId, 'other'), /fixed names/);
+  firstProgress.openStageSave(2, first.player, firstView.revision);
+
+  const second = boot(first.persist(), true), secondProgress = second.load('RewardTestProgress');
+  const secondView = secondProgress.listStageSaves(), secondId = secondView.current;
+  assert.equal(second.player.udata.getGoldNum(), secondView.saves[1].gold);
+  assert.equal(second.player.udata.getPersonLevel(1), 1);
+  secondProgress.openStageSave(1, second.player, secondView.revision);
+
+  const returned = boot(second.persist(), true), returnedProgress = returned.load('RewardTestProgress');
+  assert.equal(returned.player.udata.getGoldNum(), base.gold - cost);
+  assert.equal(returned.player.udata.getPersonLevel(1), 2);
+  assert.equal(returned.player.gameData.getRoundNum(2), 4);
+  assert.throws(() => returnedProgress.openStageSave(1, returned.player, catalogue.revision, true), /changed/);
+  const beforeReset = returned.persist();
+  const registry = 'project-cocos.preview.save-slots';
+  returned.state.failKeys.add(registry);
+  assert.throws(() => returnedProgress.openStageSave(1, returned.player, undefined, true), /quota exceeded/);
+  assert.deepEqual(returned.persist(), beforeReset);
+  returned.state.failKeys.delete(registry);
+  assert(returnedProgress.openStageSave(1, returned.player, undefined, true).restarting);
+  assert.equal(returned.Cache.saveData('testOther', 'late save from before reset'), false);
+
+  const reset = boot(returned.persist(), true), resetProgress = reset.load('RewardTestProgress'), resetView = resetProgress.listStageSaves();
+  assert.notEqual(resetView.current, firstId);
+  assert.equal(resetView.saves[1].id, secondId);
+  assert.equal(reset.player.udata.getPersonLevel(1), 1);
+  assert.equal(reset.player.udata.getGoldNum(), base.gold);
+  assert.equal(reset.player.udata.getDiamondNum(), base.gems);
+  assert.equal(reset.player.udata.getStageInfo(1), 7);
+  assert.equal(reset.player.udata.getStageReward(1, 3), true);
+  assert.equal(reset.player.gameData.hasSave(2), false);
+  assert(![...reset.storage.keys()].some(key => key.includes(firstId + '/')));
+  const restarts = events.length;
+  assert.equal(resetProgress.openStageSave(2, reset.player, resetView.revision, true).restarting, false);
+  assert.equal(resetProgress.listStageSaves().current, resetView.current);
+  assert.equal(events.length, restarts);
+  assert.equal(reset.storage.get('testOther'), 'player account');
+});
+
 test('deleting inactive and active saves clears only their records, and the last deletion starts fresh', () => {
   const { boot } = preview(true);
   const before = boot({ testOther: 'original data', MUSIC: '0' }), original = before.load('RewardTestProgress');
@@ -334,6 +436,20 @@ test('the title save panel can browse, confirm deletion, rename, and load anothe
   assert.equal(loaded.saves.find(save => save.id === loaded.current).name, 'Vanguard test');
   panel.child('Close').click();
   assert.equal(screen._saveSlotPanel, null);
+
+  assert(h.load('RewardTestPanel').toggle(mode, screen, false, true));
+  const stages = screen.node.child('RewardTestOverlay').child('RewardTestPanel');
+  const beforeBrowsing = h.persist();
+  for (let i = 0; i < 3; i++) stages.child('Next page').click();
+  const lastStage = stages.child('Save slot 2');
+  assert.equal(lastStage.child('Save name').caption.string, 'Stage 14 save');
+  assert.equal(lastStage.child('Delete'), undefined);
+  assert(lastStage.child('Reset'));
+  assert.deepEqual(h.persist(), beforeBrowsing);
+  lastStage.child('Load').click();
+  const final = boot(h.persist(), true);
+  assert.equal(final.player.udata.getStageInfo(14), 7);
+  assert.equal(final.player.udata.getStage(), 15);
 });
 
 test('a failed restart clears the new profile request and unlocks audio for a retry', () => {
