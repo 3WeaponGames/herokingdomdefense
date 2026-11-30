@@ -209,7 +209,24 @@ test('native destruction clocks reveal debris after combat updates stop, includi
  const e=setup();e.owner.ndAniMain.skeletonData={skeletonJson:{animations:{destroy:{slots:{fx:{attachment:[{time:.4,name:'fx'}]}}}}}};let elapsed=.2;e.owner.ndAniMain.getCurrent=()=>({animation:{name:'destroy'},trackTime:elapsed});e.api.capture(e.owner);e.owner.isDestroyed=true;for(const fn of e.listeners)fn();assert(!e.owner._sharedBuildingDebris.building.node.active);elapsed=.41;for(const fn of e.listeners)fn();assert(e.owner._sharedBuildingDebris.building.node.active);e.api.destroy(e.owner);
 });
 test('retiring a tower native rubble renderer cannot hide or flicker the shared replacement',()=>{
- const e=setup();e.owner._buildingAppearance.deathRubbleFx=new e.Node('native rubble');e.owner._buildingAppearance.deathRubbleSpine={getCurrent:()=>({animation:{name:'destroy'},trackTime:.25})};e.api.capture(e.owner);e.owner.isDestroyed=true;e.api.update(e.owner,.3);assert(e.owner._sharedBuildingDebris.building.node.active);assert(!e.owner._buildingAppearance.deathRubbleFx.active);for(let i=0;i<10;i++)for(const fn of e.listeners)fn();assert(e.owner._sharedBuildingDebris.building.node.active);e.api.destroy(e.owner);
+ const e = setup(200, true), art = e.owner._buildingAppearance;
+ const nativeRubble = art.deathRubbleFx = new e.Node('Native rubble');
+ const nativeSmoke = art.deathSmokeFx = new e.Node('Native smoke');
+ const noNativeSlotAccess = () => assert.fail('split tower destruction must not borrow native slot or attachment handles');
+ e.owner.ndAniMain._skeleton = { findSlot: noNativeSlotAccess };
+ art.deathRubbleSpine = {
+  getCurrent: () => ({ animation: { name: 'destroy' }, trackTime: .4 }),
+  setSlotsRange() {}, _skeleton: { findSlot: noNativeSlotAccess }
+ };
+ e.api.capture(e.owner);
+ e.owner.isDestroyed = true;
+ e.api.update(e.owner, .3);
+ const sharedRubble = e.owner._sharedBuildingDebris.building.node;
+ assert(!sharedRubble.active && nativeRubble.active && nativeSmoke.active);
+ e.requests[0].done(e.frame);
+ for (let i = 0; i < 10; i++) for (const draw of e.listeners) draw();
+ assert(sharedRubble.active && !nativeRubble.active && nativeSmoke.active);
+ e.api.destroy(e.owner);
 });
 test('late authored ruins replace the shared rubble in the same draw', () => {
  const e=setup();

@@ -325,7 +325,9 @@ function nativeDestruction(owner, state, appearance) {
     state.node.color = cc.Color.WHITE; state.node.opacity = 255;
   }
   quietSkeletons(owner, state);
-  nativeEffects(owner, state, "deathRubbleFx", "deathRubbleSpine", "destroy", 0, 1, -1);
+  // Slot 0 is the primary rubble. The shared debris replaces this renderer
+  // once ready, so the duplicate rubble in slot 1 never needs a color override.
+  nativeEffects(owner, state, "deathRubbleFx", "deathRubbleSpine", "destroy", 0, 0, -1);
   nativeEffects(owner, state, "deathSmokeFx", "deathSmokeSpine", "destroy", 36, 36, 1);
   var operation = state.destruction = { key: key(appearance), generation: state.generation, elapsed: 0, duration: Placement.duration("destroy") };
   preloadDestroyed(owner, state, appearance);

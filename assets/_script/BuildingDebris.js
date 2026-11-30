@@ -186,6 +186,13 @@ function hideNative(owner) {
     if (!owner.isDestroyed) return;
     var replacement = custom || record.node.active;
     var nativeEffects = art && art.deathRubbleFx;
+    var rubbleSpine = art && art.deathRubbleSpine;
+    if (valid(nativeEffects) && valid(rubbleSpine) && rubbleSpine.setSlotsRange) {
+        // Tower rubble is already isolated from the smoke and hidden body rig.
+        // JSB slot and attachment colors borrow storage from their native owner.
+        if (replacement && nativeEffects.active) nativeEffects.active = false;
+        return;
+    }
     var fallback = valid(nativeEffects) && nativeEffects.active ? art.deathRubbleSpine : owner.ndAniMain;
     [owner.ndAniMain, owner.ndAniDown, art && art.deathRubbleSpine].concat(owner.ndAniOther || []).forEach(function (source) {
         if (!valid(source) || source.node && !valid(source.node)) return;

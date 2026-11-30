@@ -87,7 +87,7 @@ test('redesigned tower destruction keeps native rubble and smoke, hides the body
   h.api.apply(h.owner);h.resolveAll();const state=h.owner._buildingAppearance;
   h.owner.isDestroyed=true;h.api.onDead(h.owner);
   const operation=state.destruction,first=operation.tween,hideAt=archer.animations.destroy.slots.jt_1_3.attachment[0].time;
-  assert.deepEqual(state.deathRubbleSpine.slots,[0,1]);assert.deepEqual(state.deathSmokeSpine.slots,[36,36]);
+  assert.deepEqual(state.deathRubbleSpine.slots,[0,0]);assert.deepEqual(state.deathSmokeSpine.slots,[36,36]);
   assert.equal(state.deathRubbleSpine.skin,'default');assert.equal(h.source.enabled,false);
   assert.equal(state.weaponPivot.active,false);
   first.update((hideAt-.00001)/operation.duration);assert.equal(state.node.active,true);
