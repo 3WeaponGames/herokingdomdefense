@@ -1678,7 +1678,8 @@
             "y": 0
           },
           "globalShadow": false,
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-168",
@@ -1727,7 +1728,8 @@
             "y": 0
           },
           "globalShadow": false,
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-165",
@@ -1744,7 +1746,8 @@
             "y": 0
           },
           "globalShadow": false,
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-166",
@@ -1761,7 +1764,8 @@
             "y": 0
           },
           "globalShadow": false,
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-167",
@@ -2418,7 +2422,8 @@
               "opacity": 0.43,
               "op": "erase"
             }
-          ]
+          ],
+          "renderDepth": "ground"
         },
         {
           "id": "object-169",
@@ -2755,7 +2760,8 @@
               "opacity": 1,
               "op": "paint"
             }
-          ]
+          ],
+          "renderDepth": "ground"
         }
       ],
       "blockers": []
@@ -2927,7 +2933,8 @@
               "opacity": 1,
               "op": "erase"
             }
-          ]
+          ],
+          "renderDepth": "ground"
         }
       ],
       "blockers": []
@@ -2958,7 +2965,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-172",
@@ -2975,14 +2983,15 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-173",
           "assetId": "env-a5fdbcf956be3954cb2bad46fe7d8247",
           "name": "Tree Snow Green 7",
-          "x": -718.0341792128895,
-          "y": 17.375971341784293,
+          "x": -745.1927295846048,
+          "y": 16.018043823198525,
           "scale": 1.38,
           "angle": 0,
           "flipX": true,
@@ -2992,7 +3001,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-174",
@@ -3009,7 +3019,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-175",
@@ -3026,7 +3037,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-176",
@@ -3043,7 +3055,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-177",
@@ -3060,7 +3073,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-178",
@@ -3077,7 +3091,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-179",
@@ -3094,7 +3109,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-180",
@@ -3111,7 +3127,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-181",
@@ -3128,7 +3145,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-182",
@@ -3145,7 +3163,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-183",
@@ -3162,7 +3181,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-184",
@@ -3179,7 +3199,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-185",
@@ -3196,7 +3217,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-186",
@@ -3213,7 +3235,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-187",
@@ -3230,7 +3253,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-188",
@@ -3247,7 +3271,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-189",
@@ -3264,13 +3289,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-190",
           "assetId": "env-af4cf667fc9908f44b63b417e6dd32f5",
           "name": "Tree Snow Teal 5",
-          "x": -305.92,
+          "x": -306.92597744813344,
           "y": 997.63,
           "scale": 0.907,
           "angle": 0,
@@ -3281,7 +3307,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-191",
@@ -3298,7 +3325,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-192",
@@ -3315,7 +3343,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-193",
@@ -3332,7 +3361,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-194",
@@ -3349,7 +3379,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-195",
@@ -3366,7 +3397,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-196",
@@ -3383,7 +3415,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-197",
@@ -3400,7 +3433,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-198",
@@ -3417,7 +3451,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-199",
@@ -3434,7 +3469,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-200",
@@ -3451,7 +3487,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-201",
@@ -3468,13 +3505,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-202",
           "assetId": "env-76b1723ace2a01f4f80ec62af3bc160d",
           "name": "Tree Snow Teal 4",
-          "x": 596.2511004497825,
+          "x": 595.2451230016491,
           "y": 177.68001260132473,
           "scale": 0.944,
           "angle": 0,
@@ -3485,7 +3523,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-203",
@@ -3502,7 +3541,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-204",
@@ -3519,7 +3559,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-205",
@@ -3536,7 +3577,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-206",
@@ -3553,7 +3595,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-207",
@@ -3570,7 +3613,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-208",
@@ -3587,7 +3631,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-209",
@@ -3604,7 +3649,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-210",
@@ -3621,7 +3667,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-211",
@@ -3638,7 +3685,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-212",
@@ -3655,7 +3703,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-213",
@@ -3672,7 +3721,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-214",
@@ -3689,7 +3739,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-215",
@@ -3706,7 +3757,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-216",
@@ -3723,13 +3775,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-217",
           "assetId": "env-ecf0a5eae96b40d43bdabc78b693b0c2",
           "name": "Tree Snow Teal 6",
-          "x": -353.16143475614535,
+          "x": -354.1674122042788,
           "y": 924.8854070741937,
           "scale": 0.846,
           "angle": 0,
@@ -3740,7 +3793,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-218",
@@ -3757,7 +3811,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-219",
@@ -3774,7 +3829,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-220",
@@ -3791,7 +3847,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-221",
@@ -3808,7 +3865,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-222",
@@ -3825,13 +3883,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-223",
           "assetId": "env-46b9af7fab6387f4abc8bae86df4531e",
           "name": "Tree Snow Green 6",
-          "x": 332.57106045231774,
+          "x": 331.5650830041843,
           "y": 501.9871281201385,
           "scale": 0.896,
           "angle": 0,
@@ -3842,13 +3901,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-224",
           "assetId": "env-41c1f33859300444ba9a4dbc7276bb03",
           "name": "Tree Snow Green 4",
-          "x": 371.52521992228,
+          "x": 370.51924247414655,
           "y": 469.5832821484131,
           "scale": 0.789,
           "angle": 0,
@@ -3859,7 +3919,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-225",
@@ -3876,7 +3937,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-226",
@@ -3893,7 +3955,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-227",
@@ -3910,7 +3973,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-228",
@@ -3927,7 +3991,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-229",
@@ -3944,7 +4009,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-230",
@@ -3961,7 +4027,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-231",
@@ -3978,7 +4045,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-232",
@@ -3995,7 +4063,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-233",
@@ -4012,7 +4081,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-234",
@@ -4029,7 +4099,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-235",
@@ -4046,13 +4117,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-236",
           "assetId": "env-a5fdbcf956be3954cb2bad46fe7d8247",
           "name": "Tree Snow Green 7",
-          "x": -284.6542226431237,
+          "x": -285.66020009125714,
           "y": -519.2257037738539,
           "scale": 1.017,
           "angle": 0,
@@ -4063,14 +4135,15 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-237",
           "assetId": "env-16374cea168f7f34faacaac9dfc9875f",
           "name": "Tree Snow Green 2",
-          "x": -485.90748160424437,
-          "y": -240.1173848339296,
+          "x": -487.26540912283014,
+          "y": -226.53810964807195,
           "scale": 1.019,
           "angle": 0,
           "flipX": true,
@@ -4080,7 +4153,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-238",
@@ -4097,7 +4171,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-239",
@@ -4114,7 +4189,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-240",
@@ -4131,7 +4207,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-241",
@@ -4148,7 +4225,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-242",
@@ -4165,7 +4243,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-243",
@@ -4182,7 +4261,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-244",
@@ -4199,7 +4279,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-245",
@@ -4216,7 +4297,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-246",
@@ -4233,7 +4315,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-247",
@@ -4250,7 +4333,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-248",
@@ -4267,7 +4351,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-249",
@@ -4284,7 +4369,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-250",
@@ -4301,7 +4387,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-251",
@@ -4318,7 +4405,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-252",
@@ -4335,7 +4423,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-253",
@@ -4352,7 +4441,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-254",
@@ -4369,7 +4459,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-255",
@@ -4386,7 +4477,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-256",
@@ -4403,7 +4495,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-257",
@@ -4420,7 +4513,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-258",
@@ -4437,7 +4531,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-259",
@@ -4454,7 +4549,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-260",
@@ -4471,7 +4567,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-261",
@@ -4488,7 +4585,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-262",
@@ -4505,7 +4603,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-263",
@@ -4522,7 +4621,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-264",
@@ -4539,7 +4639,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-265",
@@ -4556,7 +4657,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-266",
@@ -4573,7 +4675,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-267",
@@ -4590,13 +4693,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-268",
           "assetId": "env-8711e413efb7123498a150757ac50b0b",
           "name": "Tree Snow Green 5",
-          "x": 448.16314220942235,
+          "x": 447.1571647612889,
           "y": -617.4267817865834,
           "scale": 0.845,
           "angle": 0,
@@ -4607,13 +4711,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-269",
           "assetId": "env-dddc257af55ea2345b330aa933b40102",
           "name": "Tree Snow Teal 3",
-          "x": 238.87,
+          "x": 237.86402255186658,
           "y": -916.17,
           "scale": 1.069,
           "angle": 0,
@@ -4624,7 +4729,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-270",
@@ -4641,7 +4747,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-271",
@@ -4658,7 +4765,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-272",
@@ -4675,7 +4783,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-273",
@@ -4692,7 +4801,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-274",
@@ -4709,7 +4819,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-275",
@@ -4726,7 +4837,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-276",
@@ -4743,7 +4855,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-277",
@@ -4760,13 +4873,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-278",
           "assetId": "env-60fc033c18f73014dbd93a170a817a89",
           "name": "Tree Snow Teal 1",
-          "x": 26.803740534796347,
+          "x": 25.797763086662926,
           "y": -1347.3094422029458,
           "scale": 1.04,
           "angle": 0,
@@ -4777,7 +4891,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-279",
@@ -4794,7 +4909,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-280",
@@ -4811,7 +4927,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-281",
@@ -4828,13 +4945,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-282",
           "assetId": "env-dddc257af55ea2345b330aa933b40102",
           "name": "Tree Snow Teal 3",
-          "x": -73.37755679122179,
+          "x": -74.38353423935521,
           "y": -699.6836042358641,
           "scale": 1.053,
           "angle": 0,
@@ -4845,7 +4963,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-283",
@@ -4862,7 +4981,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-284",
@@ -4879,7 +4999,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-285",
@@ -4896,7 +5017,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-286",
@@ -4913,7 +5035,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-287",
@@ -4930,7 +5053,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-288",
@@ -4947,7 +5071,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-289",
@@ -4964,7 +5089,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-290",
@@ -4981,7 +5107,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-291",
@@ -4998,7 +5125,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-292",
@@ -5015,7 +5143,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-293",
@@ -5032,7 +5161,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-294",
@@ -5049,7 +5179,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-295",
@@ -5066,7 +5197,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-296",
@@ -5083,7 +5215,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-297",
@@ -5100,7 +5233,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-298",
@@ -5117,7 +5251,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-299",
@@ -5134,7 +5269,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-300",
@@ -5151,7 +5287,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-301",
@@ -5168,7 +5305,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-302",
@@ -5185,7 +5323,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-303",
@@ -5202,7 +5341,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-304",
@@ -5219,7 +5359,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-305",
@@ -5236,7 +5377,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-306",
@@ -5253,7 +5395,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-307",
@@ -5270,7 +5413,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-308",
@@ -5287,7 +5431,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-309",
@@ -5304,7 +5449,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-310",
@@ -5321,7 +5467,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-311",
@@ -5338,7 +5485,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-312",
@@ -5355,7 +5503,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-313",
@@ -5372,7 +5521,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-314",
@@ -5389,7 +5539,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-315",
@@ -5406,7 +5557,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-316",
@@ -5423,7 +5575,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-317",
@@ -5440,7 +5593,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-318",
@@ -5457,7 +5611,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-319",
@@ -5474,7 +5629,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-320",
@@ -5491,7 +5647,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-321",
@@ -5508,7 +5665,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-322",
@@ -5525,7 +5683,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-323",
@@ -5542,7 +5701,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-324",
@@ -5559,7 +5719,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-325",
@@ -5576,7 +5737,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-326",
@@ -5593,7 +5755,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-327",
@@ -5610,7 +5773,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-328",
@@ -5627,7 +5791,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-329",
@@ -5644,7 +5809,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-330",
@@ -5661,7 +5827,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-331",
@@ -5678,7 +5845,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-332",
@@ -5695,7 +5863,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-333",
@@ -5712,7 +5881,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-334",
@@ -5729,7 +5899,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-335",
@@ -5746,7 +5917,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-336",
@@ -5763,7 +5935,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-337",
@@ -5780,7 +5953,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-338",
@@ -5797,7 +5971,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-339",
@@ -5814,7 +5989,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-340",
@@ -5831,7 +6007,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-341",
@@ -5848,7 +6025,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-342",
@@ -5865,7 +6043,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-343",
@@ -5882,7 +6061,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-344",
@@ -5899,7 +6079,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-345",
@@ -5916,7 +6097,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-346",
@@ -5933,7 +6115,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-347",
@@ -5950,7 +6133,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-348",
@@ -5967,7 +6151,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-349",
@@ -5984,7 +6169,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-350",
@@ -6001,7 +6187,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-351",
@@ -6018,7 +6205,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-352",
@@ -6035,7 +6223,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-353",
@@ -6052,7 +6241,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-354",
@@ -6069,7 +6259,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-355",
@@ -6086,7 +6277,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-356",
@@ -6103,7 +6295,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-357",
@@ -6120,7 +6313,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-358",
@@ -6137,7 +6331,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-359",
@@ -6154,7 +6349,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-360",
@@ -6171,7 +6367,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-361",
@@ -6188,7 +6385,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-362",
@@ -6205,7 +6403,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-363",
@@ -6222,7 +6421,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-364",
@@ -6239,7 +6439,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-365",
@@ -6256,7 +6457,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-366",
@@ -6273,7 +6475,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-367",
@@ -6290,7 +6493,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-368",
@@ -6307,7 +6511,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-369",
@@ -6324,7 +6529,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-370",
@@ -6341,7 +6547,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-371",
@@ -6358,7 +6565,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-372",
@@ -6375,7 +6583,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-373",
@@ -6392,7 +6601,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-374",
@@ -6409,7 +6619,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-375",
@@ -6426,7 +6637,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-376",
@@ -6443,7 +6655,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-377",
@@ -6460,7 +6673,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-378",
@@ -6477,7 +6691,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-379",
@@ -6494,7 +6709,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-380",
@@ -6511,7 +6727,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-381",
@@ -6528,7 +6745,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-382",
@@ -6545,7 +6763,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-383",
@@ -6562,7 +6781,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-384",
@@ -6579,7 +6799,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-385",
@@ -6596,13 +6817,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-386",
           "assetId": "env-0b70b270ad0d8594788bafd0e9cd097f",
           "name": "Small Tree Snow LightBrown 1",
-          "x": 54.91009086595484,
+          "x": 53.90411341782142,
           "y": -931.6125340747329,
           "scale": 0.775,
           "angle": 0,
@@ -6613,7 +6835,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-387",
@@ -6630,13 +6853,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-388",
           "assetId": "env-4a2a70cb3242943419b2f1e5a4d5b590",
           "name": "Small Tree Snow LightBrown 2",
-          "x": -61.366259465203655,
+          "x": -62.372236913337076,
           "y": -1169.0894422029457,
           "scale": 1.084,
           "angle": 0,
@@ -6647,7 +6871,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "world"
         },
         {
           "id": "object-389",
@@ -6664,7 +6889,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-390",
@@ -6681,7 +6907,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-391",
@@ -6698,7 +6925,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-392",
@@ -6715,7 +6943,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-465",
@@ -6732,7 +6961,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-466",
@@ -6749,7 +6979,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-467",
@@ -6766,7 +6997,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-468",
@@ -6783,7 +7015,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-475",
@@ -6800,7 +7033,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-476",
@@ -6817,7 +7051,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-477",
@@ -6834,7 +7069,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-481",
@@ -6851,7 +7087,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-482",
@@ -6868,7 +7105,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-483",
@@ -6885,7 +7123,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-484",
@@ -6902,7 +7141,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-492",
@@ -6919,7 +7159,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-493",
@@ -6936,7 +7177,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-494",
@@ -6953,7 +7195,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-495",
@@ -6970,7 +7213,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-501",
@@ -6987,7 +7231,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-502",
@@ -7004,7 +7249,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-504",
@@ -7021,7 +7267,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-505",
@@ -7038,7 +7285,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-506",
@@ -7055,7 +7303,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-507",
@@ -7072,7 +7321,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-514",
@@ -7089,7 +7339,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-515",
@@ -7106,7 +7357,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-516",
@@ -7123,7 +7375,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-517",
@@ -7140,7 +7393,8 @@
             "y": 0
           },
           "nativeSize": true,
-          "globalShadow": false
+          "globalShadow": false,
+          "renderDepth": "ground"
         },
         {
           "id": "object-604",
@@ -7156,7 +7410,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-605",
@@ -7172,7 +7427,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-606",
@@ -7188,7 +7444,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-607",
@@ -7204,7 +7461,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-608",
@@ -7220,13 +7478,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-609",
           "assetId": "env-16374cea168f7f34faacaac9dfc9875f",
           "name": "Tree Snow Green 2",
-          "x": -535.7225122761599,
+          "x": -536.7284897242934,
           "y": -1346.4138430391386,
           "scale": 0.9374020003745073,
           "angle": 0,
@@ -7236,7 +7495,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-610",
@@ -7252,7 +7512,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-611",
@@ -7268,7 +7529,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-612",
@@ -7284,7 +7546,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-613",
@@ -7300,7 +7563,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-614",
@@ -7316,13 +7580,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-615",
           "assetId": "env-76b1723ace2a01f4f80ec62af3bc160d",
           "name": "Tree Snow Teal 4",
-          "x": -853.4173723256181,
+          "x": -854.4233497737515,
           "y": -660.7326586080686,
           "scale": 0.992775938507056,
           "angle": 0,
@@ -7332,7 +7597,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-616",
@@ -7348,7 +7614,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-617",
@@ -7364,7 +7631,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-618",
@@ -7380,14 +7648,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-619",
           "assetId": "env-06ea9c7e4ba3ccd4194fe937cab98082",
           "name": "Tree Snow Dead LightBrown 3",
-          "x": -405.7006776613237,
-          "y": -124.69924609218735,
+          "x": -434.2171555516247,
+          "y": -120.62546353643006,
           "scale": 0.9348101401748258,
           "angle": 0,
           "flipX": false,
@@ -7396,13 +7665,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-620",
           "assetId": "env-3bfffa93008c46345966a42a702e20c0",
           "name": "Tree Snow Bare LightBrown 7",
-          "x": -636.3054409404672,
+          "x": -637.3114183886006,
           "y": 104.67889610568402,
           "scale": 1.0786745709181147,
           "angle": 0,
@@ -7412,13 +7682,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-621",
           "assetId": "env-3bfffa93008c46345966a42a702e20c0",
           "name": "Tree Snow Bare LightBrown 7",
-          "x": 519.9595716070318,
+          "x": 518.9535941588983,
           "y": 340.620126013444,
           "scale": 0.7385416860495073,
           "angle": 0,
@@ -7428,7 +7699,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-622",
@@ -7444,7 +7716,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-623",
@@ -7460,7 +7733,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-624",
@@ -7476,7 +7750,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-625",
@@ -7492,7 +7767,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-626",
@@ -7508,7 +7784,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-627",
@@ -7524,7 +7801,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-628",
@@ -7540,7 +7818,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-629",
@@ -7556,7 +7835,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-630",
@@ -7572,7 +7852,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-631",
@@ -7588,7 +7869,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-632",
@@ -7604,7 +7886,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-633",
@@ -7620,7 +7903,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-634",
@@ -7636,7 +7920,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-635",
@@ -7652,7 +7937,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-636",
@@ -7668,7 +7954,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-637",
@@ -7684,7 +7971,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-638",
@@ -7700,7 +7988,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-639",
@@ -7716,7 +8005,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-640",
@@ -7732,7 +8022,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-641",
@@ -7748,7 +8039,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-642",
@@ -7764,7 +8056,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-643",
@@ -7780,7 +8073,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-644",
@@ -7796,7 +8090,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-645",
@@ -7812,7 +8107,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-646",
@@ -7828,7 +8124,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-647",
@@ -7844,7 +8141,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-648",
@@ -7860,7 +8158,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-649",
@@ -7876,7 +8175,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-650",
@@ -7892,7 +8192,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-651",
@@ -7908,7 +8209,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-652",
@@ -7924,7 +8226,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-653",
@@ -7940,7 +8243,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-654",
@@ -7956,7 +8260,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-655",
@@ -7972,7 +8277,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-656",
@@ -7988,7 +8294,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-657",
@@ -8004,7 +8311,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-658",
@@ -8020,7 +8328,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-659",
@@ -8036,7 +8345,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-660",
@@ -8052,7 +8362,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-661",
@@ -8068,7 +8379,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-662",
@@ -8084,7 +8396,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-663",
@@ -8100,14 +8413,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-664",
           "assetId": "env-16374cea168f7f34faacaac9dfc9875f",
           "name": "Tree Snow Green 2",
-          "x": 784.4799778657341,
-          "y": -219.21228863038655,
+          "x": 804.8488906445206,
+          "y": -200.20130337018585,
           "scale": 0.8411825625341194,
           "angle": 0,
           "flipX": true,
@@ -8116,7 +8430,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-665",
@@ -8132,7 +8447,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-666",
@@ -8148,14 +8464,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-667",
           "assetId": "env-2a48cf1b1ed9e294a90eedb043028845",
           "name": "Stone Snow 2",
           "x": 652.920293254669,
-          "y": -160.96448933693787,
+          "y": -159.6065618183521,
           "scale": 1.0445875588955398,
           "angle": 0,
           "flipX": true,
@@ -8164,7 +8481,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-668",
@@ -8180,7 +8498,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-669",
@@ -8196,13 +8515,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-670",
           "assetId": "env-4a2a70cb3242943419b2f1e5a4d5b590",
           "name": "Small Tree Snow LightBrown 2",
-          "x": 604.7152179773321,
+          "x": 603.7092405291987,
           "y": 5.744729330518736,
           "scale": 1.0530270064281944,
           "angle": 0,
@@ -8212,7 +8532,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-671",
@@ -8228,7 +8549,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-672",
@@ -8244,13 +8566,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-673",
           "assetId": "env-71bfb2580b1146849810414cfb01276d",
           "name": "Small Tree Snow LightBrown 3",
-          "x": 692.0869169175052,
+          "x": 691.0809394693717,
           "y": -162.97303414016022,
           "scale": 0.9485250178032726,
           "angle": 0,
@@ -8260,13 +8583,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-674",
           "assetId": "env-71bfb2580b1146849810414cfb01276d",
           "name": "Small Tree Snow LightBrown 3",
-          "x": 609.7365799853881,
+          "x": 608.7306025372546,
           "y": -167.99439614821617,
           "scale": 0.9103273937980184,
           "angle": 0,
@@ -8276,13 +8600,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-675",
           "assetId": "env-71bfb2580b1146849810414cfb01276d",
           "name": "Small Tree Snow LightBrown 3",
-          "x": 518.3477914387703,
+          "x": 517.3418139906369,
           "y": -286.49853953833593,
           "scale": 1.029175081199232,
           "angle": 0,
@@ -8292,7 +8617,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-676",
@@ -8308,7 +8634,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -8486,8 +8813,60 @@
           -1630.6652464605572
         ],
         [
+          976.4110898669144,
+          -346.5646507616299
+        ],
+        [
+          1124.6944325215986,
+          -393.6975703911545
+        ],
+        [
+          1193.9487359694726,
+          171.200277340523
+        ],
+        [
+          972.7627607756887,
+          210.93428486036444
+        ],
+        [
           968.8066231394728,
-          -265.05010391133453
+          325.0029200379204
+        ],
+        [
+          646.9595191671519,
+          284.77203204138027
+        ],
+        [
+          383.22369785650005,
+          577.5634946828667
+        ],
+        [
+          309.4670698628432,
+          568.6232973503022
+        ],
+        [
+          298.2918231971376,
+          412.169844030424
+        ],
+        [
+          374.2835005239356,
+          325.0029200379204
+        ],
+        [
+          541.9122005095194,
+          190.89996004945334
+        ],
+        [
+          678.2502098311276,
+          38.91660539585735
+        ],
+        [
+          742.2220803128887,
+          17.74944236880406
+        ],
+        [
+          744.2070531984665,
+          -238.31205987073855
         ],
         [
           593.318335171765,
@@ -8540,50 +8919,6 @@
         [
           -21.320231442042193,
           -1342.343882485353
-        ]
-      ]
-    ],
-    [
-      [
-        [
-          298.2918231971376,
-          412.169844030424
-        ],
-        [
-          374.2835005239356,
-          325.0029200379204
-        ],
-        [
-          541.9122005095194,
-          190.89996004945334
-        ],
-        [
-          678.2502098311276,
-          38.91660539585735
-        ],
-        [
-          982.2169191383196,
-          -61.66061459549293
-        ],
-        [
-          968.8066231394728,
-          325.0029200379204
-        ],
-        [
-          646.9595191671519,
-          284.77203204138027
-        ],
-        [
-          383.22369785650005,
-          577.5634946828667
-        ],
-        [
-          309.4670698628432,
-          568.6232973503022
-        ],
-        [
-          298.2918231971376,
-          412.169844030424
         ]
       ]
     ],
