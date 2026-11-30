@@ -24,12 +24,21 @@ function install() {
   if (active) return;
   var resources = cc.resources, manager = cc.assetManager;
   if (!resources || !manager || !resources.getInfoWithPath || !manager.transformPipeline ||
-      !manager.utils || !manager.utils.getUrlWithUuid || typeof sp === "undefined" || !sp.SkeletonData) return;
+      !manager.utils || !manager.utils.getUrlWithUuid) return;
+
+  // Hold both choices for this launch so shared assets keep one GPU image.
+  active = current();
+  var environment = require("EnvironmentTextureQuality").install(active);
+  available = installUnits(resources, manager) || environment;
+}
+
+function installUnits(resources, manager) {
+  if (typeof sp === "undefined" || !sp.SkeletonData) return false;
   var rig = sp.SkeletonData.prototype, method = cc.sys.isNative ? "init" : "_getAtlas";
-  if (typeof rig[method] !== "function") return;
+  if (typeof rig[method] !== "function") return false;
 
   var paths = { medium: {}, low: {} };
-  available = pageNames.every(function (name) {
+  var complete = pageNames.every(function (name) {
     var original = resources.getInfoWithPath("unit-library/" + name.split("-")[0] + "/Units/" + name, cc.Texture2D);
     return !!original && ["medium", "low"].every(function (quality) {
       var variant = resources.getInfoWithPath("unit-textures/" + quality + "/" + name, cc.Texture2D);
@@ -39,10 +48,7 @@ function install() {
       return !!url;
     });
   });
-  if (!available) return;
-  // Hold the choice for this launch so all rigs sharing an atlas use one GPU image.
-  active = current();
-  if (active === "high") return;
+  if (!complete || active === "high") return complete;
   var urls = paths[active], edge = sizes[active], parse = rig[method];
   manager.transformPipeline.append(function (task) {
     task.output = task.input;
@@ -63,6 +69,7 @@ function install() {
     try { return parse.apply(this, arguments); }
     finally { restored.forEach(function (texture) { texture.width = texture.height = edge; }); }
   };
+  return true;
 }
 
 exports.install = install;

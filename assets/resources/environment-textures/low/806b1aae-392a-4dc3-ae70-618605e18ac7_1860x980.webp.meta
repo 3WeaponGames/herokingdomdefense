@@ -1,0 +1,15 @@
+{
+  "ver": "2.3.7",
+  "uuid": "6c3535ab-829b-5705-b6a4-ae58e2aeb718",
+  "importer": "texture",
+  "type": "raw",
+  "wrapMode": "clamp",
+  "filterMode": "bilinear",
+  "premultiplyAlpha": false,
+  "genMipmaps": false,
+  "packable": false,
+  "width": 930,
+  "height": 490,
+  "platformSettings": {},
+  "subMetas": {}
+}

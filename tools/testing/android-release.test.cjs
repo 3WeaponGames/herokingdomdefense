@@ -91,6 +91,8 @@ test('Android stages only the active campaign and its generated map dependencies
   };
   writeJson('project.json', { version: '2.4.13' });
   writeJson(configFile, config);
+  const variants = stage => ['medium', 'low'].map(preset =>
+    `assets/resources/environment-textures/${preset}/e8ef74c7-7697-4ec7-93ac-b2fae22cac8${stage.Level}_2048x1024.webp`);
   for (const stage of [active, parked]) {
     const uuid = `e8ef74c7-7697-4ec7-93ac-b2fae22cac8${stage.Level}`;
     const atlas = path.posix.dirname(stage.Map) + '/atlas.json';
@@ -99,6 +101,10 @@ test('Android stages only the active campaign and its generated map dependencies
     writeJson(mapBundle + stage.Map + '.png', {});
     writeJson(mapBundle + atlas, {});
     writeJson(mapBundle + atlas + '.meta', { uuid });
+    for (const variant of variants(stage)) {
+      writeJson(variant, {});
+      writeJson(variant + '.meta', {});
+    }
   }
   const result = prepareRelease(fs.realpathSync(source), output);
   assert.deepEqual(result.campaignStages, { included: [1], excluded: [2, 3] });
@@ -108,6 +114,10 @@ test('Android stages only the active campaign and its generated map dependencies
     for (const resource of [stage.prefab + '.prefab', stage.prefab + '.prefab.meta', stage.Map + '.png', path.posix.dirname(stage.Map) + '/atlas.json']) {
       assert.equal(fs.existsSync(path.join(output, mapBundle, resource)), included, resource);
       assert(fs.existsSync(path.join(source, mapBundle, resource)));
+    }
+    for (const variant of variants(stage)) {
+      assert.equal(fs.existsSync(path.join(output, variant)), included, variant);
+      assert.equal(fs.existsSync(path.join(output, variant + '.meta')), included, variant);
     }
   }
   writeJson('assets/resources/invalid-stage-reference.json', { prefab: parked.prefab });

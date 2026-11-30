@@ -9,13 +9,15 @@ const { activeStages } = require('../../packages/game-data-editor/lib/campaign-s
 const projectRoot = path.resolve(__dirname, '../..');
 const campaignFile = 'KinghtFallConfig/GameJsonCfg.json';
 const iconLibraryFolders = ['resources/icons/2d-minimal/', 'resources/icons/Pictograms/'];
-// These libraries also serve the Creator panels. Keep entries reached from the
-// shipped scenes, prefabs, game data, and appearance catalogs.
+const environmentTextureFolder = 'resources/environment-textures/';
+const environmentVariant = /^resources\/environment-textures\/(?:medium|low)\/([\da-f-]{36})_\d+x\d+\.webp$/;
+// Keep only entries reached from the shipped scenes, prefabs, catalogs and textures.
 const optionalFolders = [
   'resources/unit-library/',
   'resources/hero-items/baked/',
   'resources/character-parts/Thumbnail/',
   'KinghtFallIconMap/Generated/Maps/',
+  environmentTextureFolder,
   ...iconLibraryFolders,
 ];
 const generatedMountIconPrefix = 'resources/unit-library/mount-icons/';
@@ -134,6 +136,7 @@ function planRelease(assetRoot) {
   }
   const included = new Set();
   const pending = [];
+  const environmentVariants = new Map();
   function include(file) {
     if (assets.has(file) && !included.has(file)) {
       if (disabledPrefabs.has(file)) throw new Error('An active release asset references a disabled stage prefab: ' + file);
@@ -142,6 +145,13 @@ function planRelease(assetRoot) {
     }
   }
   for (const file of assets.keys()) {
+    const match = environmentVariant.exec(file);
+    const source = match && byUuid.get(match[1]);
+    if (source) {
+      const variants = environmentVariants.get(source) || [];
+      variants.push(file);
+      environmentVariants.set(source, variants);
+    }
     if (disabledPrefabs.has(file)) continue;
     if (!optionalFolders.some(prefix => file.startsWith(prefix)) || file.startsWith(generatedMountIconPrefix)) include(file);
   }
@@ -149,6 +159,7 @@ function planRelease(assetRoot) {
   for (let index = 0; index < pending.length; index++) {
     const file = pending[index];
     const { metadata } = assets.get(file);
+    environmentVariants.get(file)?.forEach(include);
     function reference(value) {
       const id = byUuid.get(value.toLowerCase());
       if (id) include(id);

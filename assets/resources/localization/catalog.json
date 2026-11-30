@@ -224,26 +224,26 @@
     "settings.textureQuality": {
       "en": "Graphics quality",
       "zh": "画质",
-      "context": "Settings · quality of large monster textures"
+      "context": "Settings · quality of battlefield and shared monster textures"
     },
     "settings.textureQuality.high": {
       "en": "High",
       "zh": "高",
-      "context": "Settings · full monster texture resolution"
+      "context": "Settings · full texture resolution"
     },
     "settings.textureQuality.medium": {
       "en": "Medium",
       "zh": "中",
-      "context": "Settings · medium monster texture resolution"
+      "context": "Settings · medium texture resolution"
     },
     "settings.textureQuality.low": {
       "en": "Low",
       "zh": "低",
-      "context": "Settings · low monster texture resolution"
+      "context": "Settings · low texture resolution"
     },
     "settings.textureQuality.help": {
-      "en": "Monster textures · Applies after restarting the game",
-      "zh": "怪物纹理 · 重启游戏后生效",
+      "en": "Map and monster textures · Restart to apply",
+      "zh": "地图和怪物纹理 · 重启游戏后生效",
       "context": "Settings · quality changes load on the next launch"
     },
     "lobby.rewardTesting": {
