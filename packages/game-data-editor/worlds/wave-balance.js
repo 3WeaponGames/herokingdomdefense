@@ -131,7 +131,7 @@ function canFit(fixed,row,start,gap,rate,cap,travel){
 }
 
 function fitsBossTail(fixed,choice,finale,rate,cap,limit,travel){
- const startSeconds=Math.max(fixed.at(-1)?.time??0,finalSpawn(choice));
+ const startSeconds=Math.max(fixed[fixed.length-1]?.time??0,finalSpawn(choice));
  if(finale.start!==null&&!coincident(startSeconds,finale.start))return false;
  const last=startSeconds+finale.span;
  if(!Number.isFinite(last)||!atMost(last,limit)||!Number.isSafeInteger(defeatTick(last,rate)))return false;

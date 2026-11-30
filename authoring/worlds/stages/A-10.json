@@ -531,92 +531,45 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 6,
+            "unitId": 91136,
+            "spawnId": 2,
+            "count": 9,
             "startSeconds": 1,
-            "intervalSeconds": 0.5,
-            "id": "entry-4",
-            "unitGroupId": "unit-group-1"
+            "intervalSeconds": 2,
+            "id": "wave-6-2-91136",
+            "routeGraphId": "path-1"
+          },
+          {
+            "unitId": 91139,
+            "spawnId": 2,
+            "count": 9,
+            "startSeconds": 3,
+            "intervalSeconds": 1.75,
+            "id": "wave-6-2-91139",
+            "routeGraphId": "path-1"
+          },
+          {
+            "unitId": 100701,
+            "spawnId": 14,
+            "count": 9,
+            "startSeconds": 3.5,
+            "intervalSeconds": 1.5,
+            "id": "wave-6-14-100701",
+            "routeGraphId": "s10-g5-hall"
           },
           {
             "unitId": 91128,
             "spawnId": 14,
-            "count": 6,
-            "startSeconds": 6,
-            "intervalSeconds": 0.5,
+            "count": 3,
+            "startSeconds": 4,
+            "intervalSeconds": 2,
             "id": "entry-3",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 1.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-7"
-          },
-          {
-            "id": "entry-1",
-            "unitId": 101856,
-            "spawnId": 14,
-            "count": 2,
-            "startSeconds": 6.5,
-            "intervalSeconds": 0.5
-          },
-          {
-            "id": "entry-10",
-            "unitId": 101856,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 6,
-            "intervalSeconds": 0.5
-          },
-          {
-            "id": "entry-11",
-            "unitId": 91139,
-            "spawnId": 15,
-            "count": 2,
-            "startSeconds": 11,
-            "intervalSeconds": 0.5
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 5,
-            "startSeconds": 11.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-8",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "id": "entry-12",
-            "unitId": 91128,
-            "spawnId": 2,
-            "count": 6,
-            "startSeconds": 7,
-            "intervalSeconds": 0.5
-          },
-          {
-            "id": "entry-13",
-            "unitId": 91136,
-            "spawnId": 13,
-            "count": 1,
-            "startSeconds": 1,
-            "intervalSeconds": 0.5
-          },
-          {
-            "id": "entry-14",
-            "unitId": 91139,
-            "spawnId": 3,
-            "count": 1,
-            "startSeconds": 11,
-            "intervalSeconds": 0.5
+            "routeGraphId": "s10-g5-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 33,
-          "totalUnits": 33
+          "totalUnits": 30
         }
       },
       {
@@ -646,150 +599,54 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 2,
-            "count": 5,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-4",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 12,
-            "count": 5,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-11",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 7,
-            "count": 5,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-3",
-            "unitGroupId": "unit-group-1"
-          },
-          {
             "unitId": 91136,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 5,
-            "intervalSeconds": 2,
-            "id": "entry-2"
-          },
-          {
-            "unitId": 101856,
-            "spawnId": 7,
-            "count": 2,
-            "startSeconds": 5.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-6"
-          },
-          {
-            "id": "entry-14",
-            "unitId": 101772,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 6.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-15",
-            "unitId": 101856,
-            "spawnId": 10,
-            "count": 1,
-            "startSeconds": 7.5,
-            "intervalSeconds": 0.5
+            "spawnId": 8,
+            "count": 7,
+            "startSeconds": 1,
+            "intervalSeconds": 2.5,
+            "id": "wave-7-8-91136",
+            "routeGraphId": "s10-g3-hall"
           },
           {
             "unitId": 91139,
             "spawnId": 8,
-            "count": 1,
-            "startSeconds": 8,
-            "intervalSeconds": 0.5,
-            "id": "entry-12"
-          },
-          {
-            "id": "entry-16",
-            "unitId": 101772,
-            "spawnId": 3,
-            "count": 2,
-            "startSeconds": 9,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 10,
-            "count": 4,
-            "startSeconds": 9.5,
+            "count": 11,
+            "startSeconds": 1.5,
             "intervalSeconds": 1.5,
-            "id": "entry-13",
-            "unitGroupId": "unit-group-1"
+            "id": "entry-12",
+            "routeGraphId": "s10-g3-hall"
+          },
+          {
+            "unitId": 1000030000,
+            "spawnId": 5,
+            "count": 10,
+            "startSeconds": 3.5,
+            "intervalSeconds": 2.5,
+            "id": "wave-7-5-1000030000",
+            "routeGraphId": "s10-g2-hall"
           },
           {
             "unitId": 91128,
-            "spawnId": 8,
-            "count": 4,
-            "startSeconds": 9.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-8",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "id": "entry-17",
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 5,
-            "startSeconds": 10.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 9,
-            "count": 1,
-            "startSeconds": 12.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-10"
-          },
-          {
-            "unitId": 101704,
-            "spawnId": 11,
-            "count": 1,
-            "startSeconds": 14,
-            "intervalSeconds": 0.5,
-            "id": "entry-9"
-          },
-          {
-            "unitId": 91139,
-            "spawnId": 11,
-            "count": 1,
-            "startSeconds": 14.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-5"
+            "spawnId": 5,
+            "count": 6,
+            "startSeconds": 4.5,
+            "intervalSeconds": 1.75,
+            "id": "wave-7-5-91128",
+            "routeGraphId": "s10-g2-hall"
           },
           {
             "unitId": 91127,
-            "spawnId": 1,
-            "count": 1,
-            "startSeconds": 16,
-            "intervalSeconds": 0.5,
-            "id": "entry-7"
-          },
-          {
-            "id": "entry-18",
-            "unitId": 101856,
-            "spawnId": 1,
-            "count": 1,
-            "startSeconds": 16.5,
-            "intervalSeconds": 0.5
+            "spawnId": 8,
+            "count": 2,
+            "startSeconds": 9,
+            "intervalSeconds": 5,
+            "id": "wave-7-8-91127",
+            "routeGraphId": "s10-g3-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 34,
-          "totalUnits": 43
+          "totalUnits": 36
         }
       },
       {
@@ -819,133 +676,56 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1,
-            "id": "legacy-10-0",
-            "unitGroupId": "unit-group-0"
+            "unitId": 91136,
+            "spawnId": 2,
+            "count": 5,
+            "startSeconds": 1,
+            "intervalSeconds": 3,
+            "id": "wave-8-2-91136",
+            "routeGraphId": "path-1"
           },
           {
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1,
-            "id": "entry-7",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-4",
             "unitId": 91139,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 4.5,
-            "intervalSeconds": 1
+            "spawnId": 2,
+            "count": 9,
+            "startSeconds": 2,
+            "intervalSeconds": 2,
+            "id": "wave-8-2-91139",
+            "routeGraphId": "path-1"
           },
           {
             "unitId": 101772,
-            "spawnId": 3,
-            "count": 2,
-            "startSeconds": 5,
-            "intervalSeconds": 1,
-            "id": "entry-8"
+            "spawnId": 11,
+            "count": 9,
+            "startSeconds": 2.5,
+            "intervalSeconds": 1.75,
+            "id": "wave-8-11-101772",
+            "routeGraphId": "s10-g4-hall",
+            "unitGroupId": "unit-101772"
           },
           {
-            "id": "entry-12",
-            "unitId": 91139,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 5.5,
-            "intervalSeconds": 1
+            "unitId": 100701,
+            "spawnId": 2,
+            "count": 9,
+            "startSeconds": 3,
+            "intervalSeconds": 2,
+            "id": "wave-8-2-100701",
+            "routeGraphId": "path-1"
           },
           {
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 7,
-            "startSeconds": 7,
-            "intervalSeconds": 1,
-            "id": "entry-3",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 1000030000,
-            "spawnId": 14,
-            "count": 2,
-            "startSeconds": 7,
-            "intervalSeconds": 1,
-            "id": "entry-6"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 6,
-            "startSeconds": 7.5,
-            "intervalSeconds": 1,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91127,
-            "spawnId": 15,
-            "count": 1,
-            "startSeconds": 11,
-            "intervalSeconds": 0.5,
-            "id": "entry-11"
-          },
-          {
-            "id": "entry-13",
-            "unitId": 101856,
-            "spawnId": 15,
-            "count": 2,
-            "startSeconds": 11.5,
-            "intervalSeconds": 1
-          },
-          {
-            "id": "entry-14",
             "unitId": 101772,
-            "spawnId": 13,
-            "count": 1,
-            "startSeconds": 12.5,
-            "intervalSeconds": 0.5
-          },
-          {
-            "id": "entry-15",
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 6,
-            "startSeconds": 13,
-            "intervalSeconds": 1
-          },
-          {
-            "id": "entry-16",
-            "unitId": 1000030000,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 14.5,
-            "intervalSeconds": 1
-          },
-          {
-            "id": "entry-17",
-            "unitId": 101856,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 15,
-            "intervalSeconds": 1
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 6,
-            "startSeconds": 15.5,
-            "intervalSeconds": 1
+            "spawnId": 15,
+            "count": 7,
+            "startSeconds": 8.5,
+            "intervalSeconds": 1.75,
+            "id": "wave-8-15-101772",
+            "routeGraphId": "path-5",
+            "unitGroupId": "unit-101772"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 39,
-          "totalUnits": 55
+          "totalUnits": 39
         }
       },
       {
@@ -975,142 +755,65 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 4,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "legacy-12-0",
-            "unitGroupId": "unit-group-1"
+            "unitId": 101856,
+            "spawnId": 14,
+            "count": 10,
+            "startSeconds": 1,
+            "intervalSeconds": 2.25,
+            "id": "wave-9-14-101856",
+            "routeGraphId": "s10-g5-hall",
+            "unitGroupId": "unit-101856"
           },
           {
-            "unitId": 91128,
-            "spawnId": 2,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-6",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-4",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "id": "entry-13",
-            "unitId": 91139,
-            "spawnId": 2,
-            "count": 3,
+            "unitId": 91124,
+            "spawnId": 8,
+            "count": 9,
             "startSeconds": 4,
-            "intervalSeconds": 1.5
+            "intervalSeconds": 2.25,
+            "id": "wave-9-8-91124",
+            "routeGraphId": "s10-g3-hall"
           },
           {
-            "unitId": 91136,
-            "spawnId": 4,
-            "count": 3,
-            "startSeconds": 4.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-3"
-          },
-          {
-            "id": "entry-14",
             "unitId": 91139,
-            "spawnId": 5,
-            "count": 2,
-            "startSeconds": 7,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 1000030000,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 7,
-            "intervalSeconds": 1.5,
-            "id": "entry-7"
+            "spawnId": 8,
+            "count": 10,
+            "startSeconds": 5,
+            "intervalSeconds": 2,
+            "id": "wave-9-8-91139",
+            "routeGraphId": "s10-g3-hall"
           },
           {
             "unitId": 101856,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 7.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-11"
-          },
-          {
-            "unitId": 91128,
             "spawnId": 5,
-            "count": 5,
-            "startSeconds": 9,
-            "intervalSeconds": 1.5,
-            "id": "entry-2",
-            "unitGroupId": "unit-group-1"
+            "count": 10,
+            "startSeconds": 5.5,
+            "intervalSeconds": 2.25,
+            "id": "wave-9-5-101856",
+            "routeGraphId": "s10-g2-hall",
+            "unitGroupId": "unit-101856"
           },
           {
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 6,
-            "startSeconds": 9.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-9"
+            "unitId": 100701,
+            "spawnId": 11,
+            "count": 8,
+            "startSeconds": 6,
+            "intervalSeconds": 2,
+            "id": "wave-9-11-100701",
+            "routeGraphId": "s10-g4-hall"
           },
           {
-            "id": "entry-15",
-            "unitId": 1000030000,
-            "spawnId": 3,
-            "count": 3,
-            "startSeconds": 10,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 6,
-            "startSeconds": 10.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-12",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 101856,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 12.5,
-            "intervalSeconds": 1.5,
-            "id": "legacy-11-0"
-          },
-          {
-            "unitId": 91136,
+            "unitId": 101704,
             "spawnId": 14,
             "count": 2,
-            "startSeconds": 13,
-            "intervalSeconds": 1.5,
-            "id": "entry-10"
-          },
-          {
-            "id": "entry-16",
-            "unitId": 1000030000,
-            "spawnId": 6,
-            "count": 2,
-            "startSeconds": 13.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-17",
-            "unitId": 91139,
-            "spawnId": 14,
-            "count": 2,
-            "startSeconds": 14.5,
-            "intervalSeconds": 1.5
+            "startSeconds": 12,
+            "intervalSeconds": 6,
+            "id": "wave-9-14-101704",
+            "routeGraphId": "s10-g5-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 46,
-          "totalUnits": 60
+          "totalUnits": 49
         }
       },
       {
@@ -1140,173 +843,56 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-6",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 12,
-            "count": 5,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "legacy-3-0",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-8",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 8,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-2",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 101856,
-            "spawnId": 12,
-            "count": 3,
-            "startSeconds": 5,
-            "intervalSeconds": 1.5,
-            "id": "entry-9"
-          },
-          {
             "unitId": 91136,
             "spawnId": 14,
-            "count": 3,
-            "startSeconds": 8,
-            "intervalSeconds": 2,
-            "id": "entry-11"
-          },
-          {
-            "unitId": 91139,
-            "spawnId": 8,
-            "count": 3,
-            "startSeconds": 9,
-            "intervalSeconds": 1.5,
-            "id": "entry-4"
-          },
-          {
-            "id": "entry-12",
-            "unitId": 101772,
-            "spawnId": 10,
-            "count": 2,
-            "startSeconds": 10,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-13",
-            "unitId": 101772,
-            "spawnId": 1,
-            "count": 3,
-            "startSeconds": 10,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-14",
-            "unitId": 101856,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 11.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 11.5,
-            "intervalSeconds": 2,
-            "id": "entry-5"
-          },
-          {
-            "id": "entry-15",
-            "unitId": 91128,
-            "spawnId": 10,
-            "count": 4,
-            "startSeconds": 12,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91139,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 12.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-3"
-          },
-          {
-            "id": "entry-16",
-            "unitId": 91136,
-            "spawnId": 2,
-            "count": 2,
-            "startSeconds": 14,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-17",
-            "unitId": 101856,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 14,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 6,
-            "startSeconds": 15.5,
-            "intervalSeconds": 1.5
+            "count": 9,
+            "startSeconds": 1,
+            "intervalSeconds": 2.5,
+            "id": "entry-11",
+            "routeGraphId": "s10-g5-hall"
           },
           {
             "id": "entry-19",
             "unitId": 91139,
             "spawnId": 11,
-            "count": 2,
-            "startSeconds": 16,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91127,
-            "spawnId": 13,
-            "count": 1,
-            "startSeconds": 22.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-10"
-          },
-          {
-            "id": "entry-20",
-            "unitId": 101772,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 23.5,
-            "intervalSeconds": 1.5
+            "count": 15,
+            "startSeconds": 1.5,
+            "intervalSeconds": 2.25,
+            "routeGraphId": "s10-g4-hall",
+            "unitGroupId": "unit-91139"
           },
           {
             "id": "entry-21",
             "unitId": 91139,
             "spawnId": 14,
-            "count": 2,
-            "startSeconds": 25,
-            "intervalSeconds": 1.5
+            "count": 13,
+            "startSeconds": 1.5,
+            "intervalSeconds": 2,
+            "routeGraphId": "s10-g5-hall",
+            "unitGroupId": "unit-91139"
+          },
+          {
+            "unitId": 100701,
+            "spawnId": 2,
+            "count": 12,
+            "startSeconds": 3,
+            "intervalSeconds": 2,
+            "id": "wave-10-2-100701",
+            "routeGraphId": "path-1"
+          },
+          {
+            "unitId": 101772,
+            "spawnId": 8,
+            "count": 9,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.25,
+            "id": "wave-10-8-101772",
+            "routeGraphId": "s10-g3-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 49,
-          "totalUnits": 70
+          "totalUnits": 58
         }
       },
       {
@@ -1335,181 +921,74 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 10,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "legacy-10-0",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 8,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-4",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 6,
-            "count": 5,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-7",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-2",
-            "unitId": 91139,
-            "spawnId": 6,
-            "count": 2,
-            "startSeconds": 5.5,
-            "intervalSeconds": 2
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 10,
-            "count": 3,
-            "startSeconds": 6.5,
-            "intervalSeconds": 2.5,
-            "id": "entry-1"
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 7,
-            "intervalSeconds": 2,
-            "id": "entry-8"
-          },
-          {
-            "id": "entry-3",
-            "unitId": 101772,
-            "spawnId": 8,
-            "count": 3,
-            "startSeconds": 7,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-13",
-            "unitId": 101772,
-            "spawnId": 4,
-            "count": 2,
-            "startSeconds": 7.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-14",
-            "unitId": 91139,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 9,
-            "intervalSeconds": 2
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 9.5,
-            "intervalSeconds": 2.5,
-            "id": "entry-6"
-          },
-          {
-            "id": "entry-15",
-            "unitId": 91128,
-            "spawnId": 4,
-            "count": 5,
-            "startSeconds": 9.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-16",
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 5,
-            "startSeconds": 12,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-17",
-            "unitId": 101772,
-            "spawnId": 11,
-            "count": 3,
-            "startSeconds": 12,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 9,
-            "count": 5,
-            "startSeconds": 12,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-19",
-            "unitId": 91128,
-            "spawnId": 11,
-            "count": 6,
-            "startSeconds": 14.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-20",
-            "unitId": 91136,
-            "spawnId": 5,
-            "count": 2,
-            "startSeconds": 15,
-            "intervalSeconds": 2.5
-          },
-          {
-            "id": "entry-21",
-            "unitId": 91136,
-            "spawnId": 7,
-            "count": 2,
-            "startSeconds": 16.5,
-            "intervalSeconds": 2.5
-          },
-          {
-            "unitId": 101704,
+            "unitId": 101856,
             "spawnId": 14,
-            "count": 1,
-            "startSeconds": 17.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-11"
+            "count": 11,
+            "startSeconds": 1,
+            "intervalSeconds": 2.5,
+            "id": "wave-11-14-101856",
+            "routeGraphId": "s10-g5-hall"
+          },
+          {
+            "unitId": 91124,
+            "spawnId": 5,
+            "count": 12,
+            "startSeconds": 3,
+            "intervalSeconds": 2.25,
+            "id": "wave-11-5-91124",
+            "routeGraphId": "s10-g2-hall"
           },
           {
             "id": "entry-22",
             "unitId": 91139,
             "spawnId": 14,
-            "count": 2,
-            "startSeconds": 18,
-            "intervalSeconds": 2
+            "count": 11,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.5,
+            "routeGraphId": "s10-g5-hall"
           },
           {
-            "id": "entry-23",
-            "unitId": 91139,
-            "spawnId": 12,
-            "count": 3,
-            "startSeconds": 19.5,
-            "intervalSeconds": 2
+            "unitId": 1000030000,
+            "spawnId": 2,
+            "count": 10,
+            "startSeconds": 5,
+            "intervalSeconds": 3,
+            "id": "wave-11-2-1000030000",
+            "routeGraphId": "path-1",
+            "unitGroupId": "unit-1000030000"
+          },
+          {
+            "unitId": 100701,
+            "spawnId": 8,
+            "count": 7,
+            "startSeconds": 5.5,
+            "intervalSeconds": 2,
+            "id": "wave-11-8-100701",
+            "routeGraphId": "s10-g3-hall"
+          },
+          {
+            "unitId": 1000030000,
+            "spawnId": 11,
+            "count": 9,
+            "startSeconds": 6,
+            "intervalSeconds": 3.5,
+            "id": "wave-11-11-1000030000",
+            "routeGraphId": "s10-g4-hall",
+            "unitGroupId": "unit-1000030000"
+          },
+          {
+            "unitId": 91127,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 13,
+            "intervalSeconds": 6,
+            "id": "wave-11-5-91127",
+            "routeGraphId": "s10-g2-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 54,
-          "totalUnits": 75
+          "totalUnits": 62
         }
       },
       {
@@ -1539,190 +1018,72 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 7,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-2",
-            "unitGroupId": "unit-group-0"
+            "unitId": 91136,
+            "spawnId": 11,
+            "count": 12,
+            "startSeconds": 1,
+            "intervalSeconds": 2.25,
+            "id": "wave-12-11-91136",
+            "routeGraphId": "s10-g4-hall"
           },
           {
             "unitId": 91128,
-            "spawnId": 5,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-5",
-            "unitGroupId": "unit-group-0"
+            "spawnId": 2,
+            "count": 10,
+            "startSeconds": 2.5,
+            "intervalSeconds": 2.25,
+            "id": "wave-12-2-91128",
+            "routeGraphId": "path-1"
           },
           {
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-7",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-13",
             "unitId": 91139,
-            "spawnId": 7,
-            "count": 3,
-            "startSeconds": 8,
-            "intervalSeconds": 2
-          },
-          {
-            "unitId": 1000030000,
-            "spawnId": 5,
-            "count": 3,
-            "startSeconds": 9.5,
-            "intervalSeconds": 2,
-            "id": "entry-3"
+            "spawnId": 11,
+            "count": 11,
+            "startSeconds": 3.5,
+            "intervalSeconds": 2.5,
+            "id": "wave-12-11-91139",
+            "routeGraphId": "s10-g4-hall"
           },
           {
             "unitId": 101772,
-            "spawnId": 13,
-            "count": 3,
-            "startSeconds": 10,
-            "intervalSeconds": 2,
-            "id": "entry-12"
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 3,
-            "count": 3,
-            "startSeconds": 10.5,
-            "intervalSeconds": 2,
-            "id": "legacy-3-0"
-          },
-          {
-            "id": "entry-14",
-            "unitId": 101772,
-            "spawnId": 6,
-            "count": 2,
-            "startSeconds": 13,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-15",
-            "unitId": 91139,
-            "spawnId": 1,
-            "count": 3,
-            "startSeconds": 13,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-16",
-            "unitId": 91139,
             "spawnId": 14,
-            "count": 3,
-            "startSeconds": 13.5,
-            "intervalSeconds": 2
+            "count": 11,
+            "startSeconds": 3.5,
+            "intervalSeconds": 2.75,
+            "id": "wave-12-14-101772",
+            "routeGraphId": "s10-g5-hall"
           },
           {
-            "id": "entry-17",
-            "unitId": 1000030000,
-            "spawnId": 8,
-            "count": 3,
-            "startSeconds": 15,
-            "intervalSeconds": 2
+            "unitId": 101856,
+            "spawnId": 5,
+            "count": 11,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.75,
+            "id": "wave-12-5-101856",
+            "routeGraphId": "s10-g2-hall"
           },
           {
-            "unitId": 91128,
-            "spawnId": 6,
-            "count": 5,
-            "startSeconds": 15.5,
-            "intervalSeconds": 2,
-            "id": "entry-11",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 8,
-            "count": 6,
-            "startSeconds": 17,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-19",
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 7,
-            "startSeconds": 18,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-20",
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 6,
-            "startSeconds": 18,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-21",
-            "unitId": 91139,
-            "spawnId": 4,
-            "count": 2,
-            "startSeconds": 21.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-22",
-            "unitId": 101772,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 25,
-            "intervalSeconds": 2
+            "unitId": 91124,
+            "spawnId": 11,
+            "count": 10,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.75,
+            "id": "wave-12-11-91124",
+            "routeGraphId": "s10-g4-hall"
           },
           {
             "unitId": 91127,
-            "spawnId": 15,
-            "count": 1,
-            "startSeconds": 26.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-10"
-          },
-          {
-            "unitId": 101704,
-            "spawnId": 2,
-            "count": 1,
-            "startSeconds": 27,
-            "intervalSeconds": 0.5,
-            "id": "entry-8"
-          },
-          {
-            "id": "entry-23",
-            "unitId": 1000030000,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 29,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-24",
-            "unitId": 1000030000,
-            "spawnId": 2,
-            "count": 3,
-            "startSeconds": 32,
-            "intervalSeconds": 2
+            "spawnId": 11,
+            "count": 2,
+            "startSeconds": 9,
+            "intervalSeconds": 7,
+            "id": "wave-12-11-91127",
+            "routeGraphId": "s10-g4-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 54,
-          "totalUnits": 85
+          "totalUnits": 67
         }
       },
       {
@@ -1752,214 +1113,72 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-2",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 12,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-5",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 7,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 2,
-            "count": 6,
-            "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
-            "id": "entry-12",
-            "unitGroupId": "unit-group-1"
-          },
-          {
             "unitId": 91136,
-            "spawnId": 7,
-            "count": 3,
-            "startSeconds": 8,
-            "intervalSeconds": 2,
-            "id": "entry-1"
-          },
-          {
-            "unitId": 91139,
             "spawnId": 2,
-            "count": 3,
-            "startSeconds": 8,
-            "intervalSeconds": 1.5,
-            "id": "entry-6"
+            "count": 12,
+            "startSeconds": 1,
+            "intervalSeconds": 2.5,
+            "id": "wave-13-2-91136",
+            "routeGraphId": "path-1"
           },
           {
-            "id": "entry-3",
             "unitId": 101856,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 9,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-13",
-            "unitId": 101772,
-            "spawnId": 14,
-            "count": 3,
-            "startSeconds": 10.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 10,
-            "count": 2,
-            "startSeconds": 11.5,
-            "intervalSeconds": 2,
-            "id": "entry-4"
-          },
-          {
-            "id": "entry-14",
-            "unitId": 91139,
             "spawnId": 8,
-            "count": 3,
-            "startSeconds": 12.5,
-            "intervalSeconds": 1.5
+            "count": 13,
+            "startSeconds": 2.5,
+            "intervalSeconds": 2.5,
+            "id": "wave-13-8-101856",
+            "routeGraphId": "s10-g3-hall"
           },
           {
-            "id": "entry-15",
-            "unitId": 101772,
-            "spawnId": 3,
-            "count": 3,
-            "startSeconds": 13,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-16",
-            "unitId": 101856,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 14,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 10,
-            "count": 6,
-            "startSeconds": 15.5,
-            "intervalSeconds": 1.5,
-            "id": "legacy-10-0",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "id": "entry-17",
-            "unitId": 91128,
-            "spawnId": 8,
-            "count": 6,
-            "startSeconds": 17,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 3,
-            "count": 6,
-            "startSeconds": 17,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-19",
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 6,
-            "startSeconds": 18.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "unitId": 91127,
-            "spawnId": 11,
-            "count": 1,
-            "startSeconds": 24,
-            "intervalSeconds": 0.5,
-            "id": "entry-11"
-          },
-          {
-            "id": "entry-20",
-            "unitId": 101856,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 24,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-21",
             "unitId": 91139,
-            "spawnId": 11,
-            "count": 2,
-            "startSeconds": 24.5,
-            "intervalSeconds": 1.5
+            "spawnId": 15,
+            "count": 14,
+            "startSeconds": 2.5,
+            "intervalSeconds": 2.5,
+            "id": "wave-13-15-91139",
+            "routeGraphId": "path-5"
           },
           {
-            "id": "entry-22",
             "unitId": 101772,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 25,
-            "intervalSeconds": 1.5
+            "spawnId": 11,
+            "count": 13,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.5,
+            "id": "wave-13-11-101772",
+            "routeGraphId": "s10-g4-hall"
+          },
+          {
+            "unitId": 100701,
+            "spawnId": 5,
+            "count": 12,
+            "startSeconds": 5.5,
+            "intervalSeconds": 2.25,
+            "id": "wave-13-5-100701",
+            "routeGraphId": "s10-g2-hall"
           },
           {
             "unitId": 101704,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 26.5,
-            "intervalSeconds": 2.5,
-            "id": "entry-7"
-          },
-          {
-            "id": "entry-23",
-            "unitId": 101772,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 28.5,
-            "intervalSeconds": 1.5
-          },
-          {
-            "id": "entry-24",
-            "unitId": 91136,
-            "spawnId": 13,
-            "count": 3,
-            "startSeconds": 29,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-25",
-            "unitId": 91139,
             "spawnId": 14,
             "count": 3,
-            "startSeconds": 33,
-            "intervalSeconds": 1.5
+            "startSeconds": 14,
+            "intervalSeconds": 7,
+            "id": "wave-13-14-101704",
+            "routeGraphId": "s10-g5-hall"
           },
           {
-            "id": "entry-26",
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 6,
-            "startSeconds": 37.5,
-            "intervalSeconds": 1.5
+            "unitId": 1000030000,
+            "spawnId": 2,
+            "count": 8,
+            "startSeconds": 15,
+            "intervalSeconds": 3.5,
+            "id": "wave-13-2-1000030000",
+            "routeGraphId": "path-1"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 59,
-          "totalUnits": 95
+          "totalUnits": 75
         }
       },
       {
@@ -1989,221 +1208,83 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 6,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-5",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-7",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 12,
-            "count": 8,
-            "startSeconds": 0.5,
-            "intervalSeconds": 2,
-            "id": "entry-12",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-4",
-            "unitId": 101856,
-            "spawnId": 12,
-            "count": 3,
-            "startSeconds": 14.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-14",
-            "unitId": 91139,
-            "spawnId": 14,
-            "count": 3,
-            "startSeconds": 15.5,
-            "intervalSeconds": 2
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 1,
-            "count": 3,
-            "startSeconds": 16,
-            "intervalSeconds": 2,
-            "id": "entry-8"
-          },
-          {
-            "unitId": 1000030000,
-            "spawnId": 6,
-            "count": 3,
-            "startSeconds": 16.5,
-            "intervalSeconds": 2,
-            "id": "legacy-12-0"
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 4,
-            "count": 3,
-            "startSeconds": 21,
-            "intervalSeconds": 2,
-            "id": "entry-2"
-          },
-          {
-            "id": "entry-15",
-            "unitId": 91139,
+            "unitId": 91136,
             "spawnId": 2,
-            "count": 3,
-            "startSeconds": 21,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-16",
-            "unitId": 101856,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 21,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-17",
-            "unitId": 1000030000,
-            "spawnId": 10,
-            "count": 3,
-            "startSeconds": 25,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91128,
-            "spawnId": 4,
-            "count": 8,
-            "startSeconds": 26.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-19",
-            "unitId": 91128,
-            "spawnId": 2,
-            "count": 7,
-            "startSeconds": 27,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-20",
-            "unitId": 91128,
-            "spawnId": 15,
-            "count": 8,
-            "startSeconds": 27,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-21",
-            "unitId": 91128,
-            "spawnId": 10,
-            "count": 8,
-            "startSeconds": 27,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-22",
-            "unitId": 101856,
-            "spawnId": 3,
-            "count": 2,
-            "startSeconds": 39.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-23",
-            "unitId": 91139,
-            "spawnId": 5,
-            "count": 3,
-            "startSeconds": 42,
-            "intervalSeconds": 2
-          },
-          {
-            "unitId": 101704,
-            "spawnId": 11,
-            "count": 1,
-            "startSeconds": 42,
-            "intervalSeconds": 0.5,
-            "id": "entry-11"
-          },
-          {
-            "unitId": 91127,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 42.5,
-            "intervalSeconds": 3,
-            "id": "entry-13"
-          },
-          {
-            "id": "entry-24",
-            "unitId": 101772,
-            "spawnId": 11,
-            "count": 3,
-            "startSeconds": 45,
-            "intervalSeconds": 2
+            "count": 13,
+            "startSeconds": 1,
+            "intervalSeconds": 2.75,
+            "id": "wave-14-2-91136",
+            "routeGraphId": "path-1"
           },
           {
             "id": "entry-25",
             "unitId": 101856,
             "spawnId": 5,
-            "count": 2,
-            "startSeconds": 47.5,
-            "intervalSeconds": 2
+            "count": 14,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.75,
+            "routeGraphId": "s10-g2-hall",
+            "unitGroupId": "unit-101856"
           },
           {
-            "id": "entry-26",
-            "unitId": 1000030000,
-            "spawnId": 3,
-            "count": 2,
-            "startSeconds": 47.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-27",
-            "unitId": 1000030000,
-            "spawnId": 13,
-            "count": 3,
-            "startSeconds": 47.5,
-            "intervalSeconds": 2
-          },
-          {
-            "id": "entry-28",
             "unitId": 91139,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 49,
-            "intervalSeconds": 2
+            "spawnId": 15,
+            "count": 13,
+            "startSeconds": 4.5,
+            "intervalSeconds": 2.75,
+            "id": "wave-14-15-91139",
+            "routeGraphId": "path-5"
           },
           {
-            "id": "entry-29",
+            "unitId": 101856,
+            "spawnId": 8,
+            "count": 11,
+            "startSeconds": 5.5,
+            "intervalSeconds": 2.75,
+            "id": "wave-14-8-101856",
+            "routeGraphId": "s10-g3-hall",
+            "unitGroupId": "unit-101856"
+          },
+          {
+            "id": "entry-24",
             "unitId": 101772,
+            "spawnId": 11,
+            "count": 13,
+            "startSeconds": 5.5,
+            "intervalSeconds": 2.75,
+            "routeGraphId": "s10-g4-hall"
+          },
+          {
+            "unitId": 91124,
+            "spawnId": 8,
+            "count": 12,
+            "startSeconds": 6,
+            "intervalSeconds": 2.75,
+            "id": "wave-14-8-91124",
+            "routeGraphId": "s10-g3-hall"
+          },
+          {
+            "unitId": 91127,
+            "spawnId": 2,
+            "count": 3,
+            "startSeconds": 13.5,
+            "intervalSeconds": 7,
+            "id": "wave-14-2-91127",
+            "routeGraphId": "path-1"
+          },
+          {
+            "unitId": 101704,
             "spawnId": 14,
             "count": 2,
-            "startSeconds": 52,
-            "intervalSeconds": 2
+            "startSeconds": 19,
+            "intervalSeconds": 8,
+            "id": "wave-14-14-101704",
+            "routeGraphId": "s10-g5-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 60,
-          "totalUnits": 109
+          "totalUnits": 81
         }
       },
       {
@@ -2233,335 +1314,108 @@
         ],
         "SpawnTimeline": [
           {
-            "unitId": 91128,
-            "spawnId": 1,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 4.5,
-            "id": "legacy-2-0",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 14,
-            "count": 7,
-            "startSeconds": 0.5,
-            "intervalSeconds": 4.5,
-            "id": "entry-7",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 12,
-            "count": 7,
+            "unitId": 101772,
+            "spawnId": 11,
+            "count": 12,
             "startSeconds": 1,
-            "intervalSeconds": 4.5,
-            "id": "entry-9",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 7,
-            "count": 7,
-            "startSeconds": 1,
-            "intervalSeconds": 4.5,
-            "id": "entry-17",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91128,
-            "spawnId": 5,
-            "count": 6,
-            "startSeconds": 1,
-            "intervalSeconds": 4.5,
-            "id": "entry-12",
-            "unitGroupId": "unit-group-0"
+            "intervalSeconds": 3,
+            "id": "wave-15-11-101772",
+            "routeGraphId": "s10-g4-hall"
           },
           {
             "unitId": 100701,
-            "spawnId": 5,
-            "count": 1,
-            "startSeconds": 17,
-            "intervalSeconds": 0.5,
-            "id": "entry-3",
-            "unitGroupId": "unit-group-0"
+            "spawnId": 2,
+            "count": 10,
+            "startSeconds": 1.5,
+            "intervalSeconds": 3,
+            "id": "wave-15-2-100701",
+            "routeGraphId": "path-1"
+          },
+          {
+            "unitId": 91139,
+            "spawnId": 8,
+            "count": 11,
+            "startSeconds": 2.5,
+            "intervalSeconds": 3,
+            "id": "wave-15-8-91139",
+            "routeGraphId": "s10-g3-hall"
           },
           {
             "unitId": 91136,
-            "spawnId": 1,
-            "count": 1,
-            "startSeconds": 17.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-4",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 91124,
             "spawnId": 14,
-            "count": 1,
-            "startSeconds": 18.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-10",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "unitId": 91139,
-            "spawnId": 7,
-            "count": 1,
-            "startSeconds": 19,
-            "intervalSeconds": 0.5,
-            "id": "entry-11",
-            "unitGroupId": "unit-group-0"
-          },
-          {
-            "id": "entry-18",
-            "unitId": 91139,
-            "spawnId": 6,
-            "count": 3,
-            "startSeconds": 19.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 12,
-            "count": 1,
-            "startSeconds": 20,
-            "intervalSeconds": 0.5,
-            "id": "entry-5",
-            "unitGroupId": "unit-group-2"
-          },
-          {
-            "unitId": 101856,
-            "spawnId": 2,
-            "count": 1,
-            "startSeconds": 20.5,
-            "intervalSeconds": 0.5,
-            "id": "entry-6"
-          },
-          {
-            "unitId": 101772,
-            "spawnId": 15,
-            "count": 3,
-            "startSeconds": 22,
-            "intervalSeconds": 4,
-            "id": "entry-1",
-            "unitGroupId": "unit-group-2"
-          },
-          {
-            "id": "entry-19",
-            "unitId": 100701,
-            "spawnId": 10,
-            "count": 3,
-            "startSeconds": 22.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "unitId": 1000030000,
-            "spawnId": 8,
-            "count": 1,
-            "startSeconds": 24,
-            "intervalSeconds": 0.5,
-            "id": "entry-13"
+            "count": 10,
+            "startSeconds": 2.5,
+            "intervalSeconds": 3,
+            "id": "wave-15-14-91136",
+            "routeGraphId": "s10-g5-hall"
           },
           {
             "id": "entry-20",
             "unitId": 101856,
             "spawnId": 8,
-            "count": 2,
-            "startSeconds": 24.5,
-            "intervalSeconds": 4.5
+            "count": 12,
+            "startSeconds": 3,
+            "intervalSeconds": 3,
+            "routeGraphId": "s10-g3-hall"
+          },
+          {
+            "unitId": 91128,
+            "spawnId": 5,
+            "count": 9,
+            "startSeconds": 3.5,
+            "intervalSeconds": 2.75,
+            "id": "entry-12",
+            "routeGraphId": "s10-g2-hall"
+          },
+          {
+            "unitId": 91124,
+            "spawnId": 15,
+            "count": 11,
+            "startSeconds": 6,
+            "intervalSeconds": 3,
+            "id": "wave-15-15-91124",
+            "routeGraphId": "path-5"
           },
           {
             "id": "entry-21",
             "unitId": 1000030000,
             "spawnId": 2,
-            "count": 3,
-            "startSeconds": 27.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-22",
-            "unitId": 91128,
-            "spawnId": 6,
-            "count": 5,
-            "startSeconds": 27.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-23",
-            "unitId": 101856,
-            "spawnId": 10,
-            "count": 2,
-            "startSeconds": 29,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-24",
-            "unitId": 100701,
-            "spawnId": 15,
-            "count": 2,
-            "startSeconds": 29.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-25",
-            "unitId": 91128,
-            "spawnId": 9,
-            "count": 6,
-            "startSeconds": 29.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-26",
-            "unitId": 91128,
-            "spawnId": 3,
             "count": 7,
-            "startSeconds": 32,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-27",
-            "unitId": 91128,
-            "spawnId": 13,
-            "count": 6,
-            "startSeconds": 35,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-28",
-            "unitId": 91128,
-            "spawnId": 11,
-            "count": 6,
-            "startSeconds": 35.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 4,
-            "count": 3,
-            "startSeconds": 39.5,
-            "intervalSeconds": 5,
-            "id": "entry-16",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "id": "entry-29",
-            "unitId": 91139,
-            "spawnId": 9,
-            "count": 2,
-            "startSeconds": 44.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-30",
-            "unitId": 101772,
-            "spawnId": 4,
-            "count": 2,
-            "startSeconds": 48,
-            "intervalSeconds": 4
-          },
-          {
-            "unitId": 91136,
-            "spawnId": 7,
-            "count": 2,
-            "startSeconds": 50,
-            "intervalSeconds": 5,
-            "id": "entry-2",
-            "unitGroupId": "unit-group-1"
-          },
-          {
-            "unitId": 101704,
-            "spawnId": 13,
-            "count": 2,
-            "startSeconds": 50.5,
-            "intervalSeconds": 6.5,
-            "id": "entry-8"
-          },
-          {
-            "id": "entry-31",
-            "unitId": 101772,
-            "spawnId": 3,
-            "count": 3,
-            "startSeconds": 51,
-            "intervalSeconds": 4
+            "startSeconds": 10.5,
+            "intervalSeconds": 3.75,
+            "routeGraphId": "path-1"
           },
           {
             "unitId": 91127,
-            "spawnId": 11,
-            "count": 2,
-            "startSeconds": 51,
-            "intervalSeconds": 6.5,
-            "id": "entry-14"
-          },
-          {
-            "id": "entry-32",
-            "unitId": 101856,
             "spawnId": 14,
-            "count": 2,
-            "startSeconds": 55,
-            "intervalSeconds": 4.5
+            "count": 3,
+            "startSeconds": 13,
+            "intervalSeconds": 8,
+            "id": "wave-15-14-91127",
+            "routeGraphId": "s10-g5-hall"
           },
           {
-            "id": "entry-33",
-            "unitId": 91139,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 55,
-            "intervalSeconds": 4.5
+            "unitId": 101704,
+            "spawnId": 8,
+            "count": 3,
+            "startSeconds": 13.5,
+            "intervalSeconds": 8,
+            "id": "wave-15-8-101704",
+            "routeGraphId": "s10-g3-hall"
           },
           {
-            "id": "entry-34",
-            "unitId": 101772,
-            "spawnId": 7,
-            "count": 2,
-            "startSeconds": 56.5,
-            "intervalSeconds": 4
-          },
-          {
-            "id": "entry-15",
-            "spawnId": 1,
             "unitId": 91125,
-            "count": 1,
-            "startSeconds": 57.5,
-            "intervalSeconds": 0.5,
-            "editorManualTiming": true
-          },
-          {
-            "id": "entry-35",
-            "unitId": 100701,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 58.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-36",
-            "unitId": 91136,
-            "spawnId": 12,
-            "count": 2,
-            "startSeconds": 60,
-            "intervalSeconds": 5
-          },
-          {
-            "id": "entry-37",
-            "unitId": 91139,
             "spawnId": 14,
-            "count": 2,
-            "startSeconds": 60.5,
-            "intervalSeconds": 4.5
-          },
-          {
-            "id": "entry-38",
-            "unitId": 101856,
-            "spawnId": 1,
-            "count": 2,
-            "startSeconds": 62.5,
-            "intervalSeconds": 4.5
+            "count": 1,
+            "startSeconds": 27.5,
+            "intervalSeconds": 0.5,
+            "id": "wave-15-14-91125",
+            "routeGraphId": "s10-g5-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 60,
-          "totalUnits": 120
+          "totalUnits": 89
         }
       }
     ],
@@ -10419,7 +9273,7 @@
   "nextBuilding": 72,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "727be2d0ff0c7f2fb778c867168f67a913626128beec931ed127e8da8719c8d5",
+  "sourceRevision": "15d4451245e821aa40b3253457a313e3e5541e345f3b9ec713d639a3f53e290b",
   "templates": {
     "Map02": [
       {

@@ -68,7 +68,7 @@ function median(samples){
   }
   if(cumulative>=halfway)return sample.length;
  }
- return sorted.at(-1).length;
+ return sorted[sorted.length-1].length;
 }
 
 function create(stage,units){

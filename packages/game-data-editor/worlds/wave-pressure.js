@@ -181,7 +181,7 @@ function travelProjection(rows,seconds){
   if(spawned>before)updatePeaks(peaks,live,time);
   checkpoints.push({time,live});
  }
- return {peaks,timelineEnd:checkpoints.at(-1).time,at(time){
+ return {peaks,timelineEnd:checkpoints[checkpoints.length-1].time,at(time){
   const index=lastReached(checkpoints.length,time,(index,target)=>reached(checkpoints[index].time,target));
   return index<0?{units:0,health:0,damage:0}:checkpoints[index].live;
  }};

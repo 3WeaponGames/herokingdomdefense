@@ -936,7 +936,14 @@ test('a path chokepoint draft updates the wave overview without editing the wave
  assert.equal(f.edits(),1);
  assert.deepEqual(f.state.snap.value.graphs[0],{...before.graphs[0],chokepoint:'goal'});
  draw('Waves');
- f.panels.top();
+ // Cocos Creator 2.4's editor runtime does not provide Array.prototype.at.
+ const arrayAt=Object.getOwnPropertyDescriptor(Array.prototype,'at');
+ try{
+  delete Array.prototype.at;
+  f.panels.top();
+ }finally{
+  if(arrayAt)Object.defineProperty(Array.prototype,'at',arrayAt);
+ }
  assert.match(f.context.top.textContent,/First contact ~2 s · First defeat ~6 s/);
  assert.deepEqual(f.state.snap.value.config,before.config);
  assert.equal(f.edits(),1);
