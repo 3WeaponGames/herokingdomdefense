@@ -2,6 +2,8 @@
 
 CP estimates the combat strength of a unit or the equipped hero. Unit Editor cards and the Waves picker use the full-precision score for the selected profile and show it rounded to a whole number. The picker uses a stage-local profile’s own base stats when selected. Gear shows the equipped hero’s account CP. Wave HP and damage multipliers, enemy class, fighting type, counter rules, Wrecker’s building damage bonus, and target priorities carry zero CP weight. That class exclusion covers the 1.5× elite and 2× boss model scales and boss flinch immunity. A profile’s actual stats and abilities contribute regardless of its labels.
 
+Campaign wave tuning changes the HP and damage of spawned enemies through the wave multipliers. A unit with 50 base HP and 10 base damage has 100 HP and 17 damage per hit at 2× health and 1.7× attack, before battle buffs. Ten such units have 1,000 combined HP. The unit profile's solo and group CP still use its base stats.
+
 ## Encounter weights
 
 | Encounter | Weight | Maximum extra opponents | Allies at radius 200 | Splash density | Pierce alignment per extra hit | Chain availability per jump | Volley occupancy |

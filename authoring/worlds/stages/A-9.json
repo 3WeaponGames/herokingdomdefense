@@ -895,8 +895,8 @@
       {
         "id": 9,
         "Wave": 11,
-        "HealthCoefficient": 4.2,
-        "AttackCoefficient": 3.6,
+        "HealthCoefficient": 6.1,
+        "AttackCoefficient": 4.9,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -992,8 +992,8 @@
       {
         "id": 9,
         "Wave": 12,
-        "HealthCoefficient": 4.6,
-        "AttackCoefficient": 3.8,
+        "HealthCoefficient": 5.9,
+        "AttackCoefficient": 4.55,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1193,8 +1193,8 @@
       {
         "id": 9,
         "Wave": 14,
-        "HealthCoefficient": 5.7,
-        "AttackCoefficient": 4.2,
+        "HealthCoefficient": 9.2,
+        "AttackCoefficient": 6.3,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1307,8 +1307,8 @@
       {
         "id": 9,
         "Wave": 15,
-        "HealthCoefficient": 6.4,
-        "AttackCoefficient": 4.4,
+        "HealthCoefficient": 10.35,
+        "AttackCoefficient": 6.65,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [

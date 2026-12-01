@@ -533,8 +533,8 @@
       {
         "id": 14,
         "Wave": 7,
-        "HealthCoefficient": 4.6,
-        "AttackCoefficient": 4.4,
+        "HealthCoefficient": 9.25,
+        "AttackCoefficient": 7.5,
         "StartSliver": 8,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
@@ -612,8 +612,8 @@
       {
         "id": 14,
         "Wave": 8,
-        "HealthCoefficient": 4.6,
-        "AttackCoefficient": 4.4,
+        "HealthCoefficient": 5.6,
+        "AttackCoefficient": 5,
         "StartSliver": 9,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -771,8 +771,8 @@
       {
         "id": 14,
         "Wave": 10,
-        "HealthCoefficient": 4.7,
-        "AttackCoefficient": 4.5,
+        "HealthCoefficient": 5.65,
+        "AttackCoefficient": 5.1,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -860,8 +860,8 @@
       {
         "id": 14,
         "Wave": 11,
-        "HealthCoefficient": 5.5,
-        "AttackCoefficient": 4.8,
+        "HealthCoefficient": 6.85,
+        "AttackCoefficient": 5.6,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -947,8 +947,8 @@
       {
         "id": 14,
         "Wave": 12,
-        "HealthCoefficient": 6,
-        "AttackCoefficient": 5,
+        "HealthCoefficient": 12.05,
+        "AttackCoefficient": 9.6,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1046,8 +1046,8 @@
       {
         "id": 14,
         "Wave": 13,
-        "HealthCoefficient": 6.5,
-        "AttackCoefficient": 5.2,
+        "HealthCoefficient": 7.75,
+        "AttackCoefficient": 5.8,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1145,8 +1145,8 @@
       {
         "id": 14,
         "Wave": 14,
-        "HealthCoefficient": 7.3,
-        "AttackCoefficient": 5.4,
+        "HealthCoefficient": 11.8,
+        "AttackCoefficient": 8.15,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1261,8 +1261,8 @@
       {
         "id": 14,
         "Wave": 15,
-        "HealthCoefficient": 8.2,
-        "AttackCoefficient": 5.7,
+        "HealthCoefficient": 9.95,
+        "AttackCoefficient": 6.5,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [

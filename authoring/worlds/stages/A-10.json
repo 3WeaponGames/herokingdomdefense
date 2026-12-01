@@ -697,8 +697,8 @@
       {
         "id": 10,
         "Wave": 9,
-        "HealthCoefficient": 3.9,
-        "AttackCoefficient": 3.7,
+        "HealthCoefficient": 4.8,
+        "AttackCoefficient": 4.25,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -785,8 +785,8 @@
       {
         "id": 10,
         "Wave": 10,
-        "HealthCoefficient": 3.9,
-        "AttackCoefficient": 3.7,
+        "HealthCoefficient": 7.8,
+        "AttackCoefficient": 7.1,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -864,8 +864,8 @@
       {
         "id": 10,
         "Wave": 11,
-        "HealthCoefficient": 4.6,
-        "AttackCoefficient": 4,
+        "HealthCoefficient": 7.45,
+        "AttackCoefficient": 6,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -960,8 +960,8 @@
       {
         "id": 10,
         "Wave": 12,
-        "HealthCoefficient": 5,
-        "AttackCoefficient": 4.2,
+        "HealthCoefficient": 6.4,
+        "AttackCoefficient": 5.05,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1055,8 +1055,8 @@
       {
         "id": 10,
         "Wave": 13,
-        "HealthCoefficient": 5.5,
-        "AttackCoefficient": 4.4,
+        "HealthCoefficient": 8.9,
+        "AttackCoefficient": 6.65,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1150,8 +1150,8 @@
       {
         "id": 10,
         "Wave": 14,
-        "HealthCoefficient": 6.2,
-        "AttackCoefficient": 4.6,
+        "HealthCoefficient": 10,
+        "AttackCoefficient": 6.9,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1256,8 +1256,8 @@
       {
         "id": 10,
         "Wave": 15,
-        "HealthCoefficient": 7,
-        "AttackCoefficient": 4.8,
+        "HealthCoefficient": 8,
+        "AttackCoefficient": 5.3,
         "StartSliver": 6,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [

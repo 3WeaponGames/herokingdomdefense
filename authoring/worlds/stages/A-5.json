@@ -837,8 +837,8 @@
       {
         "id": 5,
         "Wave": 10,
-        "HealthCoefficient": 2.2,
-        "AttackCoefficient": 2,
+        "HealthCoefficient": 4.3,
+        "AttackCoefficient": 3.8,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "WaveReward": [
