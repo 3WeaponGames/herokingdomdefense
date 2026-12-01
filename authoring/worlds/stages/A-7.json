@@ -52,10 +52,6 @@
         17
       ],
       [
-        4,
-        26
-      ],
-      [
         3,
         11
       ],
@@ -92,6 +88,10 @@
       [
         6,
         21
+      ],
+      [
+        4,
+        26
       ]
     ],
     "ChallengeReward": [
@@ -5372,7 +5372,7 @@
       "y": 545.831131172859,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -7403,7 +7403,7 @@
   "nextBuilding": 31,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "4bd7d7153eb3544fe1852b4bc09c53de47c2dc895ef4cf604ea539c75ad0c610",
+  "sourceRevision": "99ccca9f61d80b851c3cf8cb6b17b3346bff84e73d4d797217f056e5538e09b0",
   "templates": {
     "Map07": [
       {

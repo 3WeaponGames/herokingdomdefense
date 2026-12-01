@@ -231,9 +231,6 @@
       },
       {
         "__id__": 5284
-      },
-      {
-        "__id__": 5319
       }
     ],
     "_components": [],
@@ -288,49 +285,49 @@
     },
     "_children": [
       {
-        "__id__": 5364
+        "__id__": 5329
       },
       {
-        "__id__": 5365
+        "__id__": 5330
       },
       {
-        "__id__": 5366
+        "__id__": 5331
       },
       {
-        "__id__": 5367
+        "__id__": 5332
       },
       {
-        "__id__": 5368
+        "__id__": 5333
       },
       {
-        "__id__": 5369
+        "__id__": 5334
       },
       {
-        "__id__": 5370
+        "__id__": 5335
       },
       {
-        "__id__": 5371
+        "__id__": 5336
       },
       {
-        "__id__": 5372
+        "__id__": 5337
       },
       {
-        "__id__": 5373
+        "__id__": 5338
       },
       {
-        "__id__": 5374
+        "__id__": 5339
       },
       {
-        "__id__": 5375
+        "__id__": 5340
       },
       {
-        "__id__": 5376
+        "__id__": 5341
       },
       {
-        "__id__": 5377
+        "__id__": 5342
       },
       {
-        "__id__": 5378
+        "__id__": 5343
       }
     ],
     "_components": [],
@@ -2395,10 +2392,7 @@
         "__id__": 5308
       },
       {
-        "__id__": 5343
-      },
-      {
-        "__id__": 5354
+        "__id__": 5319
       }
     ],
     "_components": [],
@@ -166623,8 +166617,8 @@
     "renderAfter": "top",
     "renderLayerOrder": 11,
     "squadSpawnPosition": {
-      "x": -84.39072789405306,
-      "y": -183.45816840209756,
+      "x": 61.54121610329693,
+      "y": -173.63582601766052,
       "__type__": "cc.Vec2"
     }
   },
@@ -169519,8 +169513,8 @@
       "__type__": "TypedArray",
       "ctor": "Float64Array",
       "array": [
-        119.39410604371409,
-        792.8960595983426,
+        138.24659131219894,
+        791.1821973012076,
         0,
         0,
         0,
@@ -169740,17 +169734,17 @@
     "__type__": "cc.PolygonCollider",
     "points": [
       {
-        "y": 49.5,
+        "y": 49.500000000000114,
         "x": 6.300000000000011,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -1.099999999999909,
+        "y": -1.1000000000000227,
         "x": -81.69999999999999,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -9.599999999999909,
+        "y": -9.600000000000023,
         "x": -82.5,
         "__type__": "cc.Vec2"
       },
@@ -169765,7 +169759,7 @@
         "__type__": "cc.Vec2"
       },
       {
-        "y": 14,
+        "y": 14.000000000000114,
         "x": 82.5,
         "__type__": "cc.Vec2"
       }
@@ -169923,17 +169917,17 @@
     "__type__": "cc.PolygonCollider",
     "points": [
       {
-        "y": 49.5,
+        "y": 49.500000000000114,
         "x": 6.300000000000011,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -1.099999999999909,
+        "y": -1.1000000000000227,
         "x": -81.69999999999999,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -9.599999999999909,
+        "y": -9.600000000000023,
         "x": -82.5,
         "__type__": "cc.Vec2"
       },
@@ -169948,7 +169942,7 @@
         "__type__": "cc.Vec2"
       },
       {
-        "y": 14,
+        "y": 14.000000000000114,
         "x": 82.5,
         "__type__": "cc.Vec2"
       }
@@ -170106,17 +170100,17 @@
     "__type__": "cc.PolygonCollider",
     "points": [
       {
-        "y": 49.5,
+        "y": 49.500000000000114,
         "x": 6.300000000000011,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -1.099999999999909,
+        "y": -1.1000000000000227,
         "x": -81.69999999999999,
         "__type__": "cc.Vec2"
       },
       {
-        "y": -9.599999999999909,
+        "y": -9.600000000000023,
         "x": -82.5,
         "__type__": "cc.Vec2"
       },
@@ -170131,7 +170125,7 @@
         "__type__": "cc.Vec2"
       },
       {
-        "y": 14,
+        "y": 14.000000000000114,
         "x": 82.5,
         "__type__": "cc.Vec2"
       }
@@ -170162,8 +170156,8 @@
       "__type__": "TypedArray",
       "ctor": "Float64Array",
       "array": [
-        134.81269463094912,
-        898.7855070910525,
+        153.66517989943398,
+        897.0716447939176,
         0,
         0,
         0,
@@ -170250,8 +170244,8 @@
       "__type__": "TypedArray",
       "ctor": "Float64Array",
       "array": [
-        138.50969463094913,
-        900.1675070910526,
+        157.36217989943398,
+        898.4536447939175,
         0,
         0,
         0,
@@ -175844,8 +175838,8 @@
     "renderAfter": "top",
     "renderLayerOrder": 11,
     "squadSpawnPosition": {
-      "x": 100.11346627975587,
-      "y": -137.31026864481174,
+      "x": 90.29112389531883,
+      "y": -133.10069333719588,
       "__type__": "cc.Vec2"
     }
   },
@@ -181870,8 +181864,8 @@
     "renderAfter": "top",
     "renderLayerOrder": 11,
     "squadSpawnPosition": {
-      "x": 176.68392185768064,
-      "y": -90.28178275949392,
+      "x": 102.31475808980035,
+      "y": -150.61902883532133,
       "__type__": "cc.Vec2"
     }
   },
@@ -186878,7 +186872,7 @@
       "ctor": "Float64Array",
       "array": [
         180.99863209532262,
-        -392.5307850685124,
+        -391.4912750387745,
         0,
         0,
         0,
@@ -187529,7 +187523,7 @@
       "ctor": "Float64Array",
       "array": [
         240.79663060059002,
-        -240.63643630306427,
+        -239.5969262733264,
         0,
         0,
         0,
@@ -187920,7 +187914,7 @@
       "ctor": "Float64Array",
       "array": [
         110.07763060059008,
-        -343.7994363030642,
+        -342.75992627332636,
         0,
         0,
         0,
@@ -188351,7 +188345,7 @@
       "ctor": "Float64Array",
       "array": [
         -25.90336939940991,
-        -375.9364363030643,
+        -374.8969262733264,
         0,
         0,
         0,
@@ -188745,7 +188739,7 @@
       "ctor": "Float64Array",
       "array": [
         117.40563060059006,
-        -353.15443630306424,
+        -352.1149262733264,
         0,
         0,
         0,
@@ -194661,7 +194655,7 @@
       "__type__": "TypedArray",
       "ctor": "Float64Array",
       "array": [
-        -381.48941233358653,
+        -380.4499023038486,
         -487.51727372710025,
         0,
         0,
@@ -195971,7 +195965,7 @@
     "purchaseSide": "flip",
     "purchaseOffset": {
       "__type__": "cc.Vec2",
-      "x": 28.562327500569637,
+      "x": 29.601837530307563,
       "y": 58.04033442693947
     },
     "wallRotation": 0,
@@ -198654,962 +198648,6 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "14",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 3
-    },
-    "_children": [
-      {
-        "__id__": 5320
-      },
-      {
-        "__id__": 5329
-      },
-      {
-        "__id__": 5336
-      }
-    ],
-    "_prefab": null,
-    "_trs": {
-      "__type__": "TypedArray",
-      "ctor": "Float64Array",
-      "array": [
-        282.06066162927766,
-        651.2527113564959,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ]
-    },
-    "groupIndex": 1,
-    "_eulerAngles": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndLv0",
-    "_groupIndex": 1,
-    "_children": [
-      {
-        "__id__": 5321
-      },
-      {
-        "__id__": 5323
-      },
-      {
-        "__id__": 5325
-      }
-    ],
-    "_components": [
-      {
-        "__id__": 5327
-      },
-      {
-        "__id__": 5328
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 171,
-      "height": 100
-    },
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    },
-    "_parent": {
-      "__id__": 5319
-    },
-    "groupIndex": 1,
-    "_eulerAngles": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "sprPro",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5320
-    },
-    "_components": [
-      {
-        "__id__": 5322
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 165,
-      "height": 94
-    },
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_type": 3,
-    "_fillType": 1,
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "cc7b2c38-a240-4451-95ad-7924ed3f8025"
-    },
-    "node": {
-      "__id__": 5321
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndLock",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5320
-    },
-    "_components": [
-      {
-        "__id__": 5324
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 171,
-      "height": 100
-    },
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        -91.28,
-        53.554,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    },
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "de5efb11-6931-4bdf-8bf8-428b171ce96b"
-    },
-    "node": {
-      "__id__": 5323
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "spAni",
-    "_active": false,
-    "_parent": {
-      "__id__": 5320
-    },
-    "_components": [
-      {
-        "__id__": 5326
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 187,
-      "height": 134
-    }
-  },
-  {
-    "__type__": "sp.Skeleton",
-    "defaultSkin": "default",
-    "defaultAnimation": "animation",
-    "_preCacheMode": 0,
-    "loop": false,
-    "premultipliedAlpha": false,
-    "_animationName": "animation",
-    "_playTimes": 1,
-    "_N$enableBatch": true,
-    "_materials": [
-      {
-        "__uuid__": "7afd064b-113f-480e-b793-8817d19f63c3"
-      }
-    ],
-    "_N$skeletonData": {
-      "__uuid__": "0ce4990d-5cf4-4bbc-b132-6d35eae49f64"
-    },
-    "node": {
-      "__id__": 5325
-    }
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "15ff80d1-cb19-4992-9636-7e6d3ba584d3"
-    },
-    "node": {
-      "__id__": 5320
-    }
-  },
-  {
-    "__type__": "cc.PolygonCollider",
-    "points": [
-      {
-        "y": 49.5,
-        "x": 6.2999999999999545,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -1.1000000000000227,
-        "x": -81.70000000000005,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -9.600000000000023,
-        "x": -82.50000000000003,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -51.5,
-        "x": -9.200000000000045,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -3,
-        "x": 81.5,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 14,
-        "x": 82.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5320
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndLv1",
-    "_active": false,
-    "_groupIndex": 1,
-    "_children": [
-      {
-        "__id__": 5330
-      },
-      {
-        "__id__": 5332
-      }
-    ],
-    "_components": [
-      {
-        "__id__": 5334
-      },
-      {
-        "__id__": 5335
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 171,
-      "height": 100
-    },
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    },
-    "_parent": {
-      "__id__": 5319
-    },
-    "groupIndex": 1,
-    "_eulerAngles": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "sprPro",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5329
-    },
-    "_components": [
-      {
-        "__id__": 5331
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 165,
-      "height": 94
-    },
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_type": 3,
-    "_fillType": 1,
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "cc7b2c38-a240-4451-95ad-7924ed3f8025"
-    },
-    "node": {
-      "__id__": 5330
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "spAni",
-    "_active": false,
-    "_parent": {
-      "__id__": 5329
-    },
-    "_components": [
-      {
-        "__id__": 5333
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 187,
-      "height": 134
-    }
-  },
-  {
-    "__type__": "sp.Skeleton",
-    "defaultSkin": "default",
-    "defaultAnimation": "animation",
-    "_preCacheMode": 0,
-    "loop": false,
-    "premultipliedAlpha": false,
-    "_animationName": "animation",
-    "_playTimes": 1,
-    "_N$enableBatch": true,
-    "_materials": [
-      {
-        "__uuid__": "7afd064b-113f-480e-b793-8817d19f63c3"
-      }
-    ],
-    "_N$skeletonData": {
-      "__uuid__": "0ce4990d-5cf4-4bbc-b132-6d35eae49f64"
-    },
-    "node": {
-      "__id__": 5332
-    }
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "15ff80d1-cb19-4992-9636-7e6d3ba584d3"
-    },
-    "node": {
-      "__id__": 5329
-    }
-  },
-  {
-    "__type__": "cc.PolygonCollider",
-    "points": [
-      {
-        "y": 49.5,
-        "x": 6.2999999999999545,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -1.1000000000000227,
-        "x": -81.70000000000005,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -9.600000000000023,
-        "x": -82.50000000000003,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -51.5,
-        "x": -9.200000000000045,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -3,
-        "x": 81.5,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 14,
-        "x": 82.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5329
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndLv2",
-    "_active": false,
-    "_groupIndex": 1,
-    "_children": [
-      {
-        "__id__": 5337
-      },
-      {
-        "__id__": 5339
-      }
-    ],
-    "_components": [
-      {
-        "__id__": 5341
-      },
-      {
-        "__id__": 5342
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 171,
-      "height": 100
-    },
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    },
-    "_parent": {
-      "__id__": 5319
-    },
-    "groupIndex": 1,
-    "_eulerAngles": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "sprPro",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5336
-    },
-    "_components": [
-      {
-        "__id__": 5338
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 165,
-      "height": 94
-    },
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_type": 3,
-    "_fillType": 1,
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "cc7b2c38-a240-4451-95ad-7924ed3f8025"
-    },
-    "node": {
-      "__id__": 5337
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "spAni",
-    "_active": false,
-    "_parent": {
-      "__id__": 5336
-    },
-    "_components": [
-      {
-        "__id__": 5340
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 187,
-      "height": 134
-    }
-  },
-  {
-    "__type__": "sp.Skeleton",
-    "defaultSkin": "default",
-    "defaultAnimation": "animation",
-    "_preCacheMode": 0,
-    "loop": false,
-    "premultipliedAlpha": false,
-    "_animationName": "animation",
-    "_playTimes": 1,
-    "_N$enableBatch": true,
-    "_materials": [
-      {
-        "__uuid__": "7afd064b-113f-480e-b793-8817d19f63c3"
-      }
-    ],
-    "_N$skeletonData": {
-      "__uuid__": "0ce4990d-5cf4-4bbc-b132-6d35eae49f64"
-    },
-    "node": {
-      "__id__": 5339
-    }
-  },
-  {
-    "__type__": "cc.Sprite",
-    "_materials": [
-      {
-        "__uuid__": "eca5d2f2-8ef6-41c2-bbe6-f9c79d09c432"
-      }
-    ],
-    "_spriteFrame": {
-      "__uuid__": "15ff80d1-cb19-4992-9636-7e6d3ba584d3"
-    },
-    "node": {
-      "__id__": 5336
-    }
-  },
-  {
-    "__type__": "cc.PolygonCollider",
-    "points": [
-      {
-        "y": 49.5,
-        "x": 6.2999999999999545,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -1.1000000000000227,
-        "x": -81.70000000000005,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -9.600000000000023,
-        "x": -82.50000000000003,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -51.5,
-        "x": -9.200000000000045,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -3,
-        "x": 81.5,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 14,
-        "x": 82.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5336
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "House 8",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 6
-    },
-    "_children": [
-      {
-        "__id__": 5344
-      },
-      {
-        "__id__": 5345
-      },
-      {
-        "__id__": 5346
-      },
-      {
-        "__id__": 5347
-      }
-    ],
-    "_components": [
-      {
-        "__id__": 5348
-      },
-      {
-        "__id__": 5349
-      },
-      {
-        "__id__": 5350
-      },
-      {
-        "__id__": 5351
-      },
-      {
-        "__id__": 5352
-      },
-      {
-        "__id__": 5353
-      }
-    ],
-    "_prefab": null,
-    "_contentSize": {
-      "__type__": "cc.Size",
-      "width": 191.5,
-      "height": 158
-    },
-    "_trs": {
-      "__type__": "TypedArray",
-      "ctor": "Float64Array",
-      "array": [
-        201.2899869899852,
-        701.3933859957883,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ]
-    },
-    "groupIndex": 1,
-    "_eulerAngles": {
-      "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
-      "z": 0
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndHP",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5343
-    },
-    "_prefab": null,
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        0,
-        111.85,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    },
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "ndEffect",
-    "_groupIndex": 1,
-    "_parent": {
-      "__id__": 5343
-    },
-    "_prefab": null,
-    "groupIndex": 1
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "New Node",
-    "_parent": {
-      "__id__": 5343
-    },
-    "_prefab": null,
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        -101.851,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    }
-  },
-  {
-    "__type__": "cc.Node",
-    "_name": "New Node",
-    "_parent": {
-      "__id__": 5343
-    },
-    "_prefab": null,
-    "_trs": {
-      "ctor": "Float64Array",
-      "array": [
-        115.169,
-        0,
-        0,
-        0,
-        0,
-        0,
-        1,
-        1,
-        1,
-        1
-      ],
-      "__type__": "TypedArray"
-    }
-  },
-  {
-    "__type__": "sp.Skeleton",
-    "defaultSkin": "mz-1",
-    "_preCacheMode": 0,
-    "premultipliedAlpha": false,
-    "node": {
-      "__id__": 5343
-    },
-    "_materials": [
-      {
-        "__uuid__": "7afd064b-113f-480e-b793-8817d19f63c3"
-      }
-    ],
-    "_N$skeletonData": {
-      "__uuid__": "7dcbcaf2-5061-42ae-a78a-92dc8e22774a"
-    }
-  },
-  {
-    "__type__": "cc.RigidBody",
-    "_type": 0,
-    "node": {
-      "__id__": 5343
-    }
-  },
-  {
-    "__type__": "cc.PhysicsPolygonCollider",
-    "tag": 1,
-    "points": [
-      {
-        "y": -10,
-        "x": -60.9,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -48.8,
-        "x": 4.4,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 3.2,
-        "x": 89.1,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 37.4,
-        "x": 21.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5343
-    }
-  },
-  {
-    "__type__": "cc.PhysicsPolygonCollider",
-    "_enabled": false,
-    "tag": 2,
-    "points": [
-      {
-        "y": -10,
-        "x": -60.9,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -48.8,
-        "x": 4.4,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 3.2,
-        "x": 89.1,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 37.4,
-        "x": 21.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5343
-    }
-  },
-  {
-    "__type__": "cc.PhysicsPolygonCollider",
-    "_enabled": false,
-    "tag": 3,
-    "points": [
-      {
-        "y": -10,
-        "x": -60.9,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": -48.8,
-        "x": 4.4,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 3.2,
-        "x": 89.1,
-        "__type__": "cc.Vec2"
-      },
-      {
-        "y": 37.4,
-        "x": 21.5,
-        "__type__": "cc.Vec2"
-      }
-    ],
-    "node": {
-      "__id__": 5343
-    }
-  },
-  {
-    "__type__": "b2aad3bNc5PDKfEF0+JtNiz",
-    "ID": 42,
-    "ndMove": [
-      {
-        "__id__": 5346
-      },
-      {
-        "__id__": 5347
-      }
-    ],
-    "ndLockList": [
-      {
-        "__id__": 5320
-      },
-      {
-        "__id__": 5329
-      },
-      {
-        "__id__": 5336
-      }
-    ],
-    "ndAniMain": {
-      "__id__": 5348
-    },
-    "ndHp": {
-      "__id__": 5344
-    },
-    "ndEffect": {
-      "__id__": 5345
-    },
-    "node": {
-      "__id__": 5343
-    },
-    "purchaseSide": "default",
-    "purchaseOffset": {
-      "__type__": "cc.Vec2",
-      "x": -5.11,
-      "y": 35.74
-    },
-    "purchaseOverride": false,
-    "renderAfter": "top",
-    "renderLayerOrder": 11
-  },
-  {
-    "__type__": "cc.Node",
     "_name": "Silver offer",
     "_groupIndex": 1,
     "_parent": {
@@ -199617,21 +198655,21 @@
     },
     "_children": [
       {
-        "__id__": 5355
+        "__id__": 5320
       },
       {
-        "__id__": 5357
+        "__id__": 5322
       },
       {
-        "__id__": 5359
+        "__id__": 5324
       },
       {
-        "__id__": 5361
+        "__id__": 5326
       }
     ],
     "_components": [
       {
-        "__id__": 5363
+        "__id__": 5328
       }
     ],
     "_prefab": null,
@@ -199674,11 +198712,11 @@
     "_name": "wg_syh4_jdd",
     "_groupIndex": 1,
     "_parent": {
-      "__id__": 5354
+      "__id__": 5319
     },
     "_components": [
       {
-        "__id__": 5356
+        "__id__": 5321
       }
     ],
     "_prefab": null,
@@ -199717,7 +198755,7 @@
       "__uuid__": "a4a468ad-1d70-4997-91d1-293c8c54fe90"
     },
     "node": {
-      "__id__": 5355
+      "__id__": 5320
     }
   },
   {
@@ -199725,11 +198763,11 @@
     "_name": "sprPro",
     "_groupIndex": 1,
     "_parent": {
-      "__id__": 5354
+      "__id__": 5319
     },
     "_components": [
       {
-        "__id__": 5358
+        "__id__": 5323
       }
     ],
     "_prefab": null,
@@ -199762,7 +198800,7 @@
     "_sizeMode": 0,
     "_fillType": 1,
     "node": {
-      "__id__": 5357
+      "__id__": 5322
     },
     "_materials": [
       {
@@ -199783,11 +198821,11 @@
     "_name": "wqyl_qbdj",
     "_groupIndex": 1,
     "_parent": {
-      "__id__": 5354
+      "__id__": 5319
     },
     "_components": [
       {
-        "__id__": 5360
+        "__id__": 5325
       }
     ],
     "_prefab": null,
@@ -199830,7 +198868,7 @@
       "__uuid__": "54ee97f5-58ae-47d4-abfa-9cb7c1a1e82f"
     },
     "node": {
-      "__id__": 5359
+      "__id__": 5324
     }
   },
   {
@@ -199838,11 +198876,11 @@
     "_name": "wg_zy_sp",
     "_groupIndex": 1,
     "_parent": {
-      "__id__": 5354
+      "__id__": 5319
     },
     "_components": [
       {
-        "__id__": 5362
+        "__id__": 5327
       }
     ],
     "_prefab": null,
@@ -199880,16 +198918,16 @@
       "__uuid__": "483baacd-6c97-4c7b-9248-139f4a8b852e"
     },
     "node": {
-      "__id__": 5361
+      "__id__": 5326
     }
   },
   {
     "__type__": "5d4beCxEsRPw7bYr67m5myu",
     "sprPro": {
-      "__id__": 5358
+      "__id__": 5323
     },
     "node": {
-      "__id__": 5354
+      "__id__": 5319
     }
   },
   {
@@ -200614,6 +199652,111 @@
     },
     "_children": [
       {
+        "__id__": 5345
+      },
+      {
+        "__id__": 5346
+      },
+      {
+        "__id__": 5347
+      },
+      {
+        "__id__": 5348
+      },
+      {
+        "__id__": 5349
+      },
+      {
+        "__id__": 5350
+      },
+      {
+        "__id__": 5351
+      },
+      {
+        "__id__": 5352
+      },
+      {
+        "__id__": 5353
+      },
+      {
+        "__id__": 5354
+      },
+      {
+        "__id__": 5355
+      },
+      {
+        "__id__": 5356
+      },
+      {
+        "__id__": 5357
+      },
+      {
+        "__id__": 5358
+      },
+      {
+        "__id__": 5359
+      },
+      {
+        "__id__": 5360
+      },
+      {
+        "__id__": 5361
+      },
+      {
+        "__id__": 5362
+      },
+      {
+        "__id__": 5363
+      },
+      {
+        "__id__": 5364
+      },
+      {
+        "__id__": 5365
+      },
+      {
+        "__id__": 5366
+      },
+      {
+        "__id__": 5367
+      },
+      {
+        "__id__": 5368
+      },
+      {
+        "__id__": 5369
+      },
+      {
+        "__id__": 5370
+      },
+      {
+        "__id__": 5371
+      },
+      {
+        "__id__": 5372
+      },
+      {
+        "__id__": 5373
+      },
+      {
+        "__id__": 5374
+      },
+      {
+        "__id__": 5375
+      },
+      {
+        "__id__": 5376
+      },
+      {
+        "__id__": 5377
+      },
+      {
+        "__id__": 5378
+      },
+      {
+        "__id__": 5379
+      },
+      {
         "__id__": 5380
       },
       {
@@ -200732,116 +199875,11 @@
       },
       {
         "__id__": 5419
-      },
-      {
-        "__id__": 5420
-      },
-      {
-        "__id__": 5421
-      },
-      {
-        "__id__": 5422
-      },
-      {
-        "__id__": 5423
-      },
-      {
-        "__id__": 5424
-      },
-      {
-        "__id__": 5425
-      },
-      {
-        "__id__": 5426
-      },
-      {
-        "__id__": 5427
-      },
-      {
-        "__id__": 5428
-      },
-      {
-        "__id__": 5429
-      },
-      {
-        "__id__": 5430
-      },
-      {
-        "__id__": 5431
-      },
-      {
-        "__id__": 5432
-      },
-      {
-        "__id__": 5433
-      },
-      {
-        "__id__": 5434
-      },
-      {
-        "__id__": 5435
-      },
-      {
-        "__id__": 5436
-      },
-      {
-        "__id__": 5437
-      },
-      {
-        "__id__": 5438
-      },
-      {
-        "__id__": 5439
-      },
-      {
-        "__id__": 5440
-      },
-      {
-        "__id__": 5441
-      },
-      {
-        "__id__": 5442
-      },
-      {
-        "__id__": 5443
-      },
-      {
-        "__id__": 5444
-      },
-      {
-        "__id__": 5445
-      },
-      {
-        "__id__": 5446
-      },
-      {
-        "__id__": 5447
-      },
-      {
-        "__id__": 5448
-      },
-      {
-        "__id__": 5449
-      },
-      {
-        "__id__": 5450
-      },
-      {
-        "__id__": 5451
-      },
-      {
-        "__id__": 5452
-      },
-      {
-        "__id__": 5453
-      },
-      {
-        "__id__": 5454
       }
     ],
     "_components": [
       {
-        "__id__": 5379
+        "__id__": 5344
       }
     ],
     "_active": true,
@@ -200892,14 +199930,14 @@
     "graphs": "[{\"id\":\"s09-g1-hall\",\"name\":\"Spawns 1–3 · Route 1\",\"nameFromSpawns\":true,\"spawnIds\":[1,2,3],\"requiresAnyBuilding\":[],\"weight\":5,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":208.52495335801257,\"y\":-1156,\"goal\":false},{\"id\":\"p2\",\"x\":228.52495335801254,\"y\":-416.3727103120046,\"goal\":false},{\"id\":\"p3\",\"x\":12.965887890005703,\"y\":-232.67719640402052,\"goal\":false},{\"id\":\"p4\",\"x\":-17.034112109994293,\"y\":-127.14972014807529,\"goal\":false},{\"id\":\"p5\",\"x\":14.099813432050198,\"y\":72.1048592279156,\"goal\":false},{\"id\":\"p6\",\"x\":-110.37271031200457,\"y\":357.33859820201025,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":0},{\"id\":\"s09-g2-hall\",\"name\":\"Spawns 4–6 · Route 1\",\"nameFromSpawns\":true,\"spawnIds\":[4,5,6],\"requiresAnyBuilding\":[],\"weight\":5,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":-648.1364484399772,\"y\":-989.7113085140148,\"goal\":false},{\"id\":\"p2\",\"x\":-517.3910278159681,\"y\":-704.493364145951,\"goal\":false},{\"id\":\"p3\",\"x\":-628.5249533580126,\"y\":-427.47504664198743,\"goal\":false},{\"id\":\"p4\",\"x\":-642.593177578001,\"y\":-171.9159811739806,\"goal\":false},{\"id\":\"node-1\",\"x\":-529.8788057741056,\"y\":-39.06130031869627,\"goal\":false},{\"id\":\"p5\",\"x\":-551.4908412480182,\"y\":86.59317757800115,\"goal\":false},{\"id\":\"p6\",\"x\":-193.32280359597948,\"y\":367.3385982020103,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"node-1\",\"weight\":1},{\"id\":\"edge-1\",\"from\":\"node-1\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":3},{\"id\":\"s09-g3-hall\",\"name\":\"Spawns 7–9 · Route 1\",\"nameFromSpawns\":true,\"spawnIds\":[7,8,9],\"requiresAnyBuilding\":[],\"weight\":5,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":685.5590654680069,\"y\":84,\"goal\":false},{\"id\":\"p2\",\"x\":495.57486007403764,\"y\":223.67467350608786,\"goal\":false},{\"id\":\"p3\",\"x\":180.38850491803535,\"y\":342.5249533580125,\"goal\":false},{\"id\":\"p4\",\"x\":-92.22046726599658,\"y\":357.3385982020103,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1}],\"editorOrder\":5},{\"id\":\"s09-g4-hall\",\"name\":\"Spawns 10–12 · Route 1\",\"nameFromSpawns\":true,\"spawnIds\":[10,11,12],\"requiresAnyBuilding\":[],\"weight\":5,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":650,\"y\":1204,\"goal\":false},{\"id\":\"p2\",\"x\":434.8452340560593,\"y\":879.2495335801256,\"goal\":false},{\"id\":\"p3\",\"x\":383.7271031200456,\"y\":702.9450474881096,\"goal\":false},{\"id\":\"p4\",\"x\":254.115608038081,\"y\":616.2836456901198,\"goal\":false},{\"id\":\"p5\",\"x\":-68.15224304600798,\"y\":465.1339255420445,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1}],\"editorOrder\":8},{\"id\":\"s09-g1-b22\",\"name\":\"Spawns 1–3 · Route 2\",\"nameFromSpawns\":true,\"spawnIds\":[1,2,3],\"requiresAnyBuilding\":[26,25],\"weight\":2,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":180,\"y\":-1156,\"goal\":false},{\"id\":\"p2\",\"x\":223.33859820201025,\"y\":-408.59317757800113,\"goal\":false},{\"id\":\"p3\",\"x\":-28.52495335801255,\"y\":-188.59317757800113,\"goal\":false},{\"id\":\"p4\",\"x\":-514.9400016922441,\"y\":118.08401882601939,\"goal\":false},{\"id\":\"p5\",\"x\":-128.52495335801257,\"y\":375.4908412480183,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1}],\"editorOrder\":1},{\"id\":\"s09-g4-b23\",\"name\":\"Spawns 10–12 · Route 2\",\"nameFromSpawns\":true,\"spawnIds\":[10,11,12],\"requiresAnyBuilding\":[41,13,12],\"weight\":2,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":650,\"y\":1204,\"goal\":false},{\"id\":\"p2\",\"x\":408.8818690639863,\"y\":882.8976636700172,\"goal\":false},{\"id\":\"p3\",\"x\":97.32784939184484,\"y\":866.2362618720274,\"goal\":false},{\"id\":\"p4\",\"x\":-223.8218707562305,\"y\":872.1996268641004,\"goal\":false},{\"id\":\"p5\",\"x\":-374.2261702802966,\"y\":709.6064492860992,\"goal\":false},{\"id\":\"p6\",\"x\":-396.80355325226697,\"y\":565.5224304600799,\"goal\":false},{\"id\":\"p7\",\"x\":-218.55654257007416,\"y\":465.1339255420445,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1},{\"id\":\"e6\",\"from\":\"p6\",\"to\":\"p7\",\"weight\":1}],\"editorOrder\":9},{\"id\":\"s09-g1-b30\",\"name\":\"Spawns 1–3 · Route 3\",\"nameFromSpawns\":true,\"weight\":2,\"spread\":28,\"spawnIds\":[1,2,3],\"requiresAnyBuilding\":[],\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":180,\"y\":-1156,\"goal\":false},{\"id\":\"p2\",\"x\":200,\"y\":-406,\"goal\":false},{\"id\":\"p3\",\"x\":64.0682242199886,\"y\":-278.22046726599655,\"goal\":false},{\"id\":\"p4\",\"x\":-57.81112194606504,\"y\":-181.54327086197603,\"goal\":false},{\"id\":\"p5\",\"x\":24.79785023796692,\"y\":-75.9684107879384,\"goal\":false},{\"id\":\"p6\",\"x\":2.577382971970323,\"y\":59.2495335801255,\"goal\":false},{\"id\":\"p7\",\"x\":241.1655147541061,\"y\":209.63803849816088,\"goal\":false},{\"id\":\"p8\",\"x\":158.18383225806957,\"y\":324.84018826019394,\"goal\":false},{\"id\":\"p9\",\"x\":-100,\"y\":334,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1},{\"id\":\"e6\",\"from\":\"p6\",\"to\":\"p7\",\"weight\":1},{\"id\":\"e7\",\"from\":\"p7\",\"to\":\"p8\",\"weight\":1},{\"id\":\"e8\",\"from\":\"p8\",\"to\":\"p9\",\"weight\":1}],\"editorOrder\":2},{\"id\":\"s09-g2-b25\",\"name\":\"Spawns 4–6 · Route 2\",\"nameFromSpawns\":true,\"weight\":2,\"spread\":28,\"spawnIds\":[4,5,6],\"requiresAnyBuilding\":[13,12,27],\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":-700,\"y\":-956,\"goal\":false},{\"id\":\"p2\",\"x\":-590,\"y\":-816,\"goal\":false},{\"id\":\"p3\",\"x\":-600,\"y\":-456,\"goal\":false},{\"id\":\"p4\",\"x\":-640,\"y\":-216,\"goal\":false},{\"id\":\"p5\",\"x\":-570.7612152300399,\"y\":36.9342986779441,\"goal\":false},{\"id\":\"node-1\",\"x\":-671.2129490790068,\"y\":190.30535827241462,\"goal\":false},{\"id\":\"node-2\",\"x\":-628.8192739102085,\"y\":353.81049797643055,\"goal\":false},{\"id\":\"node-3\",\"x\":-639.1805825728374,\"y\":455.6735830812258,\"goal\":false},{\"id\":\"node-4\",\"x\":-289.5199746386098,\"y\":638.0956876971736,\"goal\":false},{\"id\":\"node-5\",\"x\":-272.89258850511095,\"y\":760.1975852004163,\"goal\":false},{\"id\":\"node-6\",\"x\":-65.53035932196501,\"y\":899.3967953027967,\"goal\":false},{\"id\":\"node-7\",\"x\":246.29820319011301,\"y\":629.2125524431806,\"goal\":false},{\"id\":\"p6\",\"x\":-27.359438603906426,\"y\":406.23626187202734,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"node-1\",\"weight\":1},{\"id\":\"edge-1\",\"from\":\"node-1\",\"to\":\"node-2\",\"weight\":1},{\"id\":\"edge-2\",\"from\":\"node-2\",\"to\":\"node-3\",\"weight\":1},{\"id\":\"edge-3\",\"from\":\"node-3\",\"to\":\"node-4\",\"weight\":1},{\"id\":\"edge-4\",\"from\":\"node-4\",\"to\":\"node-5\",\"weight\":1},{\"id\":\"edge-5\",\"from\":\"node-5\",\"to\":\"node-6\",\"weight\":1},{\"id\":\"edge-6\",\"from\":\"node-6\",\"to\":\"node-7\",\"weight\":1},{\"id\":\"edge-7\",\"from\":\"node-7\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":4},{\"id\":\"s09-g4-b32\",\"name\":\"Spawns 10–12 · Route 3\",\"nameFromSpawns\":true,\"spawnIds\":[10,11,12],\"requiresAnyBuilding\":[4],\"weight\":2,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":587.7637381279726,\"y\":1040.6298125859282,\"goal\":false},{\"id\":\"p2\",\"x\":408.9134582760479,\"y\":879.2495335801254,\"goal\":false},{\"id\":\"p3\",\"x\":394.0840188260194,\"y\":717.3701874140719,\"goal\":false},{\"id\":\"node-1\",\"x\":262.43490847155255,\"y\":603.6064619019182,\"goal\":false},{\"id\":\"p4\",\"x\":465.94757038604223,\"y\":351.73214891591095,\"goal\":false},{\"id\":\"p5\",\"x\":201.84775695399202,\"y\":288.05242961395777,\"goal\":false},{\"id\":\"p6\",\"x\":-50,\"y\":364,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"node-1\",\"weight\":1},{\"id\":\"edge-1\",\"from\":\"node-1\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":10},{\"id\":\"s09-g3-b4\",\"name\":\"Spawns 7–9 · Route 2\",\"nameFromSpawns\":true,\"spawnIds\":[7,8,9],\"requiresAnyBuilding\":[],\"weight\":2,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":701.1181309360137,\"y\":19.170560549971484,\"goal\":false},{\"id\":\"p2\",\"x\":399.6272896879954,\"y\":21.40682242199886,\"goal\":false},{\"id\":\"p3\",\"x\":247.76373812797257,\"y\":154.74542062400914,\"goal\":false},{\"id\":\"p4\",\"x\":265.91598117398064,\"y\":239.9317757800114,\"goal\":false},{\"id\":\"p5\",\"x\":139.95261618190762,\"y\":332.16803765203883,\"goal\":false},{\"id\":\"p6\",\"x\":-100,\"y\":334,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":6},{\"id\":\"path-1\",\"name\":\"Spawns 7–9 · Route 3\",\"nameFromSpawns\":true,\"spawnIds\":[7,8,9],\"requiresAnyBuilding\":[],\"weight\":2,\"spread\":28,\"entry\":\"p1\",\"nodes\":[{\"id\":\"p1\",\"x\":701.1181309360137,\"y\":19.170560549971484,\"goal\":false},{\"id\":\"p2\",\"x\":399.6272896879954,\"y\":21.40682242199886,\"goal\":false},{\"id\":\"p3\",\"x\":247.76373812797257,\"y\":154.74542062400914,\"goal\":false},{\"id\":\"p4\",\"x\":-19.33355240614486,\"y\":81.7479435219418,\"goal\":false},{\"id\":\"p5\",\"x\":-344.97159090430574,\"y\":197.32280359597948,\"goal\":false},{\"id\":\"p6\",\"x\":-198.54074796404336,\"y\":359.9317757800114,\"goal\":true}],\"edges\":[{\"id\":\"e1\",\"from\":\"p1\",\"to\":\"p2\",\"weight\":1},{\"id\":\"e2\",\"from\":\"p2\",\"to\":\"p3\",\"weight\":1},{\"id\":\"e3\",\"from\":\"p3\",\"to\":\"p4\",\"weight\":1},{\"id\":\"e4\",\"from\":\"p4\",\"to\":\"p5\",\"weight\":1},{\"id\":\"e5\",\"from\":\"p5\",\"to\":\"p6\",\"weight\":1}],\"editorOrder\":7}]",
     "spawns": "[{\"id\":1,\"name\":\"Spawn 1\",\"x\":232.58838887926055,\"y\":-1308.4766691977575,\"enabled\":true,\"radius\":150},{\"id\":2,\"name\":\"Spawn 2\",\"x\":171.5349459289764,\"y\":-1308.4766691977575,\"enabled\":true,\"radius\":150},{\"id\":3,\"name\":\"Spawn 3\",\"x\":208.47936654953727,\"y\":-1308.4766691977575,\"enabled\":true,\"radius\":150},{\"id\":4,\"name\":\"Spawn 4\",\"x\":-780,\"y\":-1074.5609215723669,\"enabled\":true,\"radius\":150},{\"id\":5,\"name\":\"Spawn 5\",\"x\":-780,\"y\":-1104.8409215723668,\"enabled\":true,\"radius\":150},{\"id\":6,\"name\":\"Spawn 6\",\"x\":-780,\"y\":-1056.392921572367,\"enabled\":true,\"radius\":150},{\"id\":7,\"name\":\"Spawn 7\",\"x\":788.3,\"y\":7.009806077380176,\"enabled\":true,\"radius\":141.7},{\"id\":8,\"name\":\"Spawn 8\",\"x\":780,\"y\":72.0307092896893,\"enabled\":true,\"radius\":150},{\"id\":9,\"name\":\"Spawn 9\",\"x\":780,\"y\":93.36780607738012,\"enabled\":true,\"radius\":150},{\"id\":10,\"name\":\"Spawn 10\",\"x\":721.43414988998,\"y\":1364,\"enabled\":true,\"radius\":150},{\"id\":11,\"name\":\"Spawn 11\",\"x\":752.8909840327208,\"y\":1364,\"enabled\":true,\"radius\":150},{\"id\":12,\"name\":\"Spawn 12\",\"x\":776.4836096397764,\"y\":1364,\"enabled\":true,\"radius\":150}]",
     "node": {
-      "__id__": 5378
+      "__id__": 5343
     }
   },
   {
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -200950,7 +199988,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201001,7 +200039,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201052,7 +200090,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201103,7 +200141,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201154,7 +200192,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g1-hall-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201205,7 +200243,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201256,7 +200294,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201307,7 +200345,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201358,7 +200396,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201409,7 +200447,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-node-1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201460,7 +200498,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201511,7 +200549,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g2-hall-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201562,7 +200600,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g3-hall-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201613,7 +200651,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g3-hall-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201664,7 +200702,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g3-hall-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201715,7 +200753,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g3-hall-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201766,7 +200804,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g4-hall-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201817,7 +200855,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g4-hall-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201868,7 +200906,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g4-hall-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201919,7 +200957,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g4-hall-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -201970,7 +201008,7 @@
     "__type__": "cc.Node",
     "_name": "point-11-s09-g4-hall-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202021,7 +201059,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b22-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202072,7 +201110,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b22-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202123,7 +201161,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b22-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202174,7 +201212,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b22-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202225,7 +201263,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b22-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202276,7 +201314,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202327,7 +201365,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202378,7 +201416,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202429,7 +201467,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202480,7 +201518,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202531,7 +201569,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202582,7 +201620,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b23-p7",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202633,7 +201671,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202684,7 +201722,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202735,7 +201773,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202786,7 +201824,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202837,7 +201875,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202888,7 +201926,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202939,7 +201977,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p7",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -202990,7 +202028,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p8",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203041,7 +202079,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g1-b30-p9",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203092,7 +202130,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203143,7 +202181,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203194,7 +202232,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203245,7 +202283,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203296,7 +202334,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203347,7 +202385,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203398,7 +202436,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203449,7 +202487,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203500,7 +202538,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203551,7 +202589,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203602,7 +202640,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203653,7 +202691,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-node-7",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203704,7 +202742,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g2-b25-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203755,7 +202793,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203806,7 +202844,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203857,7 +202895,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203908,7 +202946,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-node-1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -203959,7 +202997,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204010,7 +203048,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204061,7 +203099,7 @@
     "__type__": "cc.Node",
     "_name": "point-10-s09-g4-b32-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204112,7 +203150,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204163,7 +203201,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204214,7 +203252,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204265,7 +203303,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204316,7 +203354,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204367,7 +203405,7 @@
     "__type__": "cc.Node",
     "_name": "point-9-s09-g3-b4-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204418,7 +203456,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p1",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204469,7 +203507,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p2",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204520,7 +203558,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p3",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204571,7 +203609,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p4",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204622,7 +203660,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p5",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],
@@ -204673,7 +203711,7 @@
     "__type__": "cc.Node",
     "_name": "point-6-path-1-p6",
     "_parent": {
-      "__id__": 5378
+      "__id__": 5343
     },
     "_children": [],
     "_components": [],

@@ -23450,18 +23450,6 @@
       ],
       "HomeLevel1Unlock": [
         [
-          3,
-          8
-        ],
-        [
-          4,
-          15
-        ],
-        [
-          4,
-          16
-        ],
-        [
           2,
           3
         ],
@@ -23470,8 +23458,12 @@
           21
         ],
         [
+          3,
+          8
+        ],
+        [
           4,
-          22
+          15
         ]
       ],
       "HomeLevel2Unlock": [
@@ -23480,27 +23472,23 @@
           4
         ],
         [
-          4,
-          13
-        ],
-        [
           5,
           18
         ],
         [
           6,
           19
-        ]
-      ],
-      "HomeLevel3Unlock": [
+        ],
         [
           3,
           9
         ],
         [
           4,
-          14
-        ],
+          16
+        ]
+      ],
+      "HomeLevel3Unlock": [
         [
           5,
           17
@@ -23516,6 +23504,18 @@
         [
           6,
           20
+        ],
+        [
+          4,
+          13
+        ],
+        [
+          3,
+          24
+        ],
+        [
+          4,
+          14
         ]
       ],
       "ChallengeReward": [
@@ -24700,6 +24700,10 @@
         [
           2,
           23
+        ],
+        [
+          4,
+          22
         ]
       ]
     },
@@ -24750,10 +24754,6 @@
           17
         ],
         [
-          4,
-          26
-        ],
-        [
           3,
           11
         ],
@@ -24790,6 +24790,10 @@
         [
           6,
           21
+        ],
+        [
+          4,
+          26
         ]
       ],
       "ChallengeReward": [
@@ -26130,8 +26134,8 @@
           27
         ],
         [
-          4,
-          14
+          3,
+          31
         ]
       ],
       "HomeLevel3Unlock": [
@@ -26154,6 +26158,10 @@
         [
           4,
           13
+        ],
+        [
+          4,
+          14
         ]
       ],
       "ChallengeReward": [
@@ -27568,10 +27576,6 @@
           8
         ],
         [
-          3,
-          31
-        ],
-        [
           2,
           32
         ]
@@ -27607,10 +27611,6 @@
           9
         ],
         [
-          2,
-          6
-        ],
-        [
           4,
           12
         ],
@@ -27629,22 +27629,6 @@
         [
           6,
           35
-        ],
-        [
-          6,
-          36
-        ],
-        [
-          6,
-          37
-        ],
-        [
-          6,
-          38
-        ],
-        [
-          6,
-          39
         ]
       ],
       "HomeLevel2Unlock": [
@@ -27662,11 +27646,23 @@
         ],
         [
           4,
-          25
+          26
         ],
         [
-          4,
-          26
+          2,
+          6
+        ],
+        [
+          6,
+          36
+        ],
+        [
+          6,
+          37
+        ],
+        [
+          6,
+          39
         ]
       ],
       "HomeLevel3Unlock": [
@@ -27691,16 +27687,16 @@
           14
         ],
         [
-          4,
-          27
-        ],
-        [
           5,
           40
         ],
         [
           4,
-          41
+          25
+        ],
+        [
+          6,
+          38
         ]
       ],
       "ChallengeReward": [
@@ -29079,7 +29075,11 @@
         ],
         [
           4,
-          42
+          27
+        ],
+        [
+          4,
+          41
         ]
       ],
       "EnemyProfiles": {
@@ -29110,39 +29110,7 @@
       "HomeLevel1Unlock": [
         [
           2,
-          44
-        ],
-        [
-          2,
-          45
-        ],
-        [
-          2,
           46
-        ],
-        [
-          2,
-          47
-        ],
-        [
-          2,
-          48
-        ],
-        [
-          2,
-          49
-        ],
-        [
-          2,
-          50
-        ],
-        [
-          2,
-          51
-        ],
-        [
-          5,
-          52
         ],
         [
           5,
@@ -29153,14 +29121,6 @@
           54
         ],
         [
-          3,
-          55
-        ],
-        [
-          3,
-          56
-        ],
-        [
           4,
           58
         ],
@@ -29169,56 +29129,50 @@
           59
         ],
         [
-          4,
-          60
+          2,
+          72
         ],
         [
-          4,
-          61
-        ],
-        [
-          4,
-          62
-        ],
-        [
-          4,
-          63
-        ],
-        [
-          4,
-          64
-        ],
-        [
-          4,
-          65
-        ],
-        [
-          4,
-          66
+          2,
+          74
         ],
         [
           3,
-          67
-        ],
-        [
-          2,
-          68
-        ],
-        [
-          2,
-          69
-        ],
-        [
-          2,
-          70
-        ],
-        [
-          4,
-          71
+          75
         ]
       ],
-      "HomeLevel2Unlock": [],
-      "HomeLevel3Unlock": [],
+      "HomeLevel2Unlock": [ [
+          2,
+          44
+        ], [
+          2,
+          50
+        ], [
+          5,
+          52
+        ], [
+          4,
+          60
+        ], [
+          2,
+          69
+        ] ],
+      "HomeLevel3Unlock": [ [
+          2,
+          45
+        ], [
+          2,
+          51
+        ], [
+          4,
+          61
+        ], [
+          4,
+          62
+        ], [
+          2,
+          70
+        ] ],
       "ChallengeReward": [
         [
           [
@@ -30537,7 +30491,32 @@
         ]
       ],
       "StageLayoutId": "A-10",
-      "HomeLevel4Unlock": [],
+      "HomeLevel4Unlock": [
+        [
+          2,
+          47
+        ],
+        [
+          2,
+          48
+        ],
+        [
+          2,
+          49
+        ],
+        [
+          4,
+          63
+        ],
+        [
+          4,
+          64
+        ],
+        [
+          2,
+          68
+        ]
+      ],
       "EnemyProfiles": {
         "1000030000": {
           "baseId": 91133,
@@ -49394,8 +49373,8 @@
       "EnemySkills": {
         "haste": false,
         "heal": {
-          "interval": 5.5,
-          "percent": 18,
+          "interval": 12,
+          "percent": 14,
           "radius": 230,
           "maxTargets": 3
         }
@@ -49409,7 +49388,7 @@
       "loadIcon": "@icon/icons/monster-roster/monster2/walker-stump",
       "AttackType": 1,
       "Health": 380,
-      "AttackDamage": 25.2,
+      "AttackDamage": 21,
       "AttackInterval": 0.58,
       "AttackRange": 68,
       "SearchRange": 185,
@@ -49433,9 +49412,9 @@
         "mode": "priority",
         "order": [
           "tower",
-          "building",
+          "hero",
           "wall",
-          "castle"
+          "building"
         ]
       },
       "UnitAttack": {
@@ -49444,14 +49423,14 @@
       },
       "EnemySkills": {
         "weaken": {
-          "interval": 6,
+          "interval": 16,
           "percent": 20,
           "radius": 228,
           "maxTargets": 4,
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03,
+      "HealthRegenPercent": 0.01,
       "IsBoss": true,
       "TransformSkill": {
         "unitId": 91082,
@@ -69253,7 +69232,7 @@
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03,
+      "HealthRegenPercent": 0.01,
       "IsBoss": true,
       "TransformSkill": {
         "unitId": 91082,
@@ -69310,7 +69289,7 @@
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03,
+      "HealthRegenPercent": 0.01,
       "IsBoss": true,
       "TransformSkill": {
         "unitId": 91082,
@@ -69367,7 +69346,7 @@
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03,
+      "HealthRegenPercent": 0.01,
       "IsBoss": true,
       "TransformSkill": {
         "unitId": 91082,
@@ -69424,7 +69403,7 @@
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03
+      "HealthRegenPercent": 0.01
     },
     "100559": {
       "ID": 100559,
@@ -69474,7 +69453,7 @@
           "duration": 3
         }
       },
-      "HealthRegenPercent": 0.03,
+      "HealthRegenPercent": 0.01,
       "IsBoss": true,
       "TransformSkill": {
         "unitId": 91082,

@@ -3834,7 +3834,7 @@
           },
           "globalShadow": false,
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-223",
@@ -4559,8 +4559,8 @@
           "id": "object-483",
           "assetId": "env-ea666b9083945fd41a480b494da793d2",
           "name": "Mushroom Pink 1",
-          "x": 549.65,
-          "y": 53.92,
+          "x": 585.5118672681201,
+          "y": -46.493228350736345,
           "scale": 0.957,
           "angle": 0,
           "flipX": true,
@@ -4826,24 +4826,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-498",
-          "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
-          "name": "Mushroom Yellow 1",
-          "x": 358.08,
-          "y": -856.6,
-          "scale": 0.657,
-          "angle": 0,
-          "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-499",
           "assetId": "env-6b8d11e530739664eb4129b9044326ee",
           "name": "Mushroom Yellow 2",
@@ -4940,24 +4922,6 @@
           "x": 174.86388525371513,
           "y": -981.1190071499818,
           "scale": 0.846,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-505",
-          "assetId": "env-5219dc974e4ae1149a97694f017e9236",
-          "name": "Mushroom Pink 2",
-          "x": 380.62,
-          "y": -857.11,
-          "scale": 0.912,
           "angle": 0,
           "flipX": false,
           "depth": "ground",
@@ -5549,8 +5513,8 @@
           "id": "object-554",
           "assetId": "env-c97d17e65114c0e439189c734b3aa155",
           "name": "Mushroom Yellow 3",
-          "x": 585.0537912006396,
-          "y": -730.1401563701656,
+          "x": 593.0879082224794,
+          "y": -101.39751189540254,
           "scale": 0.609,
           "angle": 0,
           "flipX": false,
@@ -5618,60 +5582,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-562",
-          "assetId": "env-c97d17e65114c0e439189c734b3aa155",
-          "name": "Mushroom Yellow 3",
-          "x": 438.92,
-          "y": -758.04,
-          "scale": 0.767,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-563",
-          "assetId": "env-c97d17e65114c0e439189c734b3aa155",
-          "name": "Mushroom Yellow 3",
-          "x": 474.32,
-          "y": -818.42,
-          "scale": 0.716,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-564",
-          "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
-          "name": "Mushroom Yellow 1",
-          "x": 429.68,
-          "y": -872.44,
-          "scale": 0.646,
-          "angle": 0,
-          "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-565",
           "assetId": "env-345bbbf21399bf74a9245fe65543a4ae",
           "name": "DeepForest Flower 1",
@@ -5693,27 +5603,9 @@
           "id": "object-566",
           "assetId": "env-5219dc974e4ae1149a97694f017e9236",
           "name": "Mushroom Pink 2",
-          "x": 349.76,
-          "y": -930.41,
+          "x": 376.99130281739,
+          "y": -921.1115063550376,
           "scale": 0.609,
-          "angle": 0,
-          "flipX": true,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-567",
-          "assetId": "env-bfcf3d481e9dd744ca1e034c193ad694",
-          "name": "Mushroom Yellow 1",
-          "x": 431.08,
-          "y": -931.03,
-          "scale": 0.82,
           "angle": 0,
           "flipX": true,
           "depth": "ground",
@@ -9704,8 +9596,8 @@
           "id": "object-328",
           "assetId": "env-087def4e9e2ecc74d86011413b2b4d30",
           "name": "Tree Green 8",
-          "x": 235.0359708000078,
-          "y": -951.6811009058714,
+          "x": 214.44644915759096,
+          "y": -957.6587039633473,
           "scale": 0.969,
           "angle": 0,
           "flipX": false,
@@ -11414,8 +11306,8 @@
           "id": "object-425",
           "assetId": "env-a4c4265cd9fe3df4d924d50c4634e071",
           "name": "Small Tree Green 3",
-          "x": 242.10917923657672,
-          "y": -783.8601238132824,
+          "x": 495.8252201205518,
+          "y": -752.6437522909084,
           "scale": 1.004,
           "angle": 0,
           "flipX": true,
@@ -11486,8 +11378,8 @@
           "id": "object-429",
           "assetId": "env-42227bf2bc0b1b14badfaf4252bf8eac",
           "name": "Stone Gray2 8",
-          "x": 509.3602597191882,
-          "y": -1032.1939342669448,
+          "x": 498.06923172173384,
+          "y": -972.4179036921862,
           "scale": 0.845,
           "angle": 0,
           "flipX": false,
@@ -11576,8 +11468,8 @@
           "id": "object-434",
           "assetId": "env-2cc2b12fc7e21754881091121d700363",
           "name": "Small Tree Yellow Green 2",
-          "x": 191.54061135164673,
-          "y": -1085.3897483467713,
+          "x": -46.23515471239277,
+          "y": -329.5550506348246,
           "scale": 0.99,
           "angle": 0,
           "flipX": true,
@@ -11594,8 +11486,8 @@
           "id": "object-435",
           "assetId": "env-1df52abf3baf68c479ae4f648574fa6e",
           "name": "Bush Green 2",
-          "x": 333.8110279058905,
-          "y": -912.2169225647214,
+          "x": 302.59465638351656,
+          "y": -358.29237257195894,
           "scale": 0.861,
           "angle": 0,
           "flipX": false,
@@ -11606,7 +11498,7 @@
           },
           "nativeSize": true,
           "globalShadow": false,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-436",
@@ -11630,8 +11522,8 @@
           "id": "object-437",
           "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
           "name": "Small Tree Green 1",
-          "x": 304.86045684706244,
-          "y": -974.1785853728726,
+          "x": 130.18161194526803,
+          "y": -546.4478777046004,
           "scale": 0.89,
           "angle": 0,
           "flipX": false,
@@ -11987,24 +11879,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-546",
-          "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
-          "name": "Small Tree Green 1",
-          "x": 333.01994972504457,
-          "y": -726.3389741576584,
-          "scale": 0.749,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-547",
           "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
           "name": "Small Tree Green 1",
@@ -12026,27 +11900,9 @@
           "id": "object-548",
           "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
           "name": "Small Tree Green 1",
-          "x": 602.49,
+          "x": 603.1541781174973,
           "y": -544.4217770199169,
           "scale": 0.79,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-549",
-          "assetId": "env-78dfe8bec2b1e3640b65325e0b42b703",
-          "name": "Small Tree Green 1",
-          "x": 478.11,
-          "y": -710.5417770199169,
-          "scale": 0.752,
           "angle": 0,
           "flipX": false,
           "depth": "world",
@@ -12093,24 +11949,6 @@
           "nativeSize": true,
           "globalShadow": false,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-559",
-          "assetId": "env-2cc2b12fc7e21754881091121d700363",
-          "name": "Small Tree Yellow Green 2",
-          "x": 407.51,
-          "y": -898.371777019917,
-          "scale": 0.744,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "world"
         },
         {
           "id": "object-560",
@@ -12327,8 +12165,8 @@
           "id": "object-762",
           "assetId": "env-293c9013848d92940b02c27eb09fdf25",
           "name": "Stone Gray2 3",
-          "x": 49.93273784708714,
-          "y": -94.2679179877835,
+          "x": 401.94714012066515,
+          "y": -393.8122489790735,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -12817,27 +12655,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-796",
-          "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
-          "name": "Dead Tree Brown 2",
-          "x": 406.3519732323478,
-          "y": -788.820998712059,
-          "scale": 0.9453518210086096,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
-        },
-        {
           "id": "object-800",
           "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
           "name": "Dead Tree Brown 2",
-          "x": 472.74648480915516,
-          "y": -959.8371648947448,
+          "x": 254.23188415253787,
+          "y": -985.7401114771402,
           "scale": 0.817394746324509,
           "angle": 0,
           "flipX": true,
@@ -12852,7 +12674,7 @@
           "id": "object-803",
           "assetId": "env-754fe0205d141b84da3ff492417a3ea0",
           "name": "Dead Tree Brown 1",
-          "x": 460.0987539565783,
+          "x": 460.7629320740756,
           "y": -577.1118492850859,
           "scale": 0.9402076050733417,
           "angle": 0,
@@ -12862,7 +12684,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         }
       ],
       "blockers": [],
@@ -13034,57 +12857,6 @@
           "renderDepth": "world"
         },
         {
-          "id": "object-726",
-          "assetId": "env-3a6638cebc1d1634bb21605b4c726f16",
-          "name": "Dead Tree Brown 2",
-          "x": 349.2795851012332,
-          "y": -1089.4101986052028,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-727",
-          "assetId": "env-f9d3a7413f16d1547ae507170d548b50",
-          "name": "Bush Green 4",
-          "x": 401.7386973692678,
-          "y": -842.2377567824038,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-728",
-          "assetId": "env-f9d3a7413f16d1547ae507170d548b50",
-          "name": "Bush Green 4",
-          "x": 468.1247977633984,
-          "y": -900.6971586220113,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-729",
           "assetId": "env-f9d3a7413f16d1547ae507170d548b50",
           "name": "Bush Green 4",
@@ -13170,79 +12942,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-734",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 418.5829317976293,
-          "y": -874.9353883198114,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-735",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
           "x": 502.8041039394368,
           "y": -858.09115389145,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-736",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 459.20726188956,
-          "y": -1004.7350771501265,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-737",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 374.9860897477525,
-          "y": -1039.4143833261649,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-738",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 325.4442237819834,
-          "y": -903.6696705799575,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13323,23 +13027,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-743",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 337.334271613768,
-          "y": -813.5034745222578,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-744",
           "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
           "name": "DeepForest Grass",
@@ -13357,45 +13044,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-745",
-          "assetId": "env-c059b5ac1ffb50041844f3300e4fc31d",
-          "name": "DeepForest Grass",
-          "x": 430.4729796294139,
-          "y": -869.9812017232344,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-746",
           "assetId": "env-889db5c0ae8279c48ad8b0ad49d28c7e",
           "name": "Bush Green 5",
           "x": 506.7674532166983,
           "y": -1014.6434503432803,
-          "scale": 1,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-747",
-          "assetId": "env-889db5c0ae8279c48ad8b0ad49d28c7e",
-          "name": "Bush Green 5",
-          "x": 433.4579301417984,
-          "y": -921.3872838997621,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13445,7 +13098,7 @@
           "id": "object-750",
           "assetId": "env-77ed84a8dc206fe459e41f8e5214d717",
           "name": "Bush Green 1",
-          "x": 358.1418553193909,
+          "x": 325.59712756202237,
           "y": -668.8412259022116,
           "scale": 1,
           "angle": 0,
@@ -13456,7 +13109,7 @@
             "y": 0
           },
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-751",
@@ -13473,14 +13126,14 @@
             "y": 0
           },
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-752",
           "assetId": "env-77ed84a8dc206fe459e41f8e5214d717",
           "name": "Bush Green 1",
-          "x": 288.78324296731427,
-          "y": -984.9183307638189,
+          "x": 165.91029123031063,
+          "y": -630.9113941377489,
           "scale": 1,
           "angle": 0,
           "flipX": false,
@@ -13490,7 +13143,7 @@
             "y": 0
           },
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-753",
@@ -13507,7 +13160,7 @@
             "y": 0
           },
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         }
       ],
       "blockers": []
@@ -13663,16 +13316,24 @@
           446.0858273556088
         ],
         [
-          -630.0468900013674,
-          562.3528340186177
+          -599.7320011916797,
+          483.22583610858544
         ],
         [
-          -565.0420807231112,
-          611.1064409773098
+          -609.4230667152061,
+          491.94779507975926
         ],
         [
-          -632.5754708309138,
-          696.6487351138599
+          -646.1814806650293,
+          596.8437568390106
+        ],
+        [
+          -680.2502545697434,
+          648.8434643777848
+        ],
+        [
+          -682.9868925333791,
+          657.224418141419
         ],
         [
           -702.9396886940393,

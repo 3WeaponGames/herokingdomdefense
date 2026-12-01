@@ -60,8 +60,8 @@
         27
       ],
       [
-        4,
-        14
+        3,
+        31
       ]
     ],
     "HomeLevel3Unlock": [
@@ -84,6 +84,10 @@
       [
         4,
         13
+      ],
+      [
+        4,
+        14
       ]
     ],
     "ChallengeReward": [
@@ -1496,10 +1500,6 @@
       [
         2,
         8
-      ],
-      [
-        3,
-        31
       ],
       [
         2,
@@ -3144,7 +3144,7 @@
       "y": 130.37232118723176,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map03",
@@ -4926,7 +4926,7 @@
         "y": 525.515
       },
       "x": 192.83970054697383,
-      "y": -18.924482695183684,
+      "y": -16.83185787808443,
       "scale": 1,
       "angle": 0,
       "unlock": 1,
@@ -5526,7 +5526,7 @@
       "y": -989.6311708057627,
       "scale": 1,
       "angle": 0,
-      "unlock": 4,
+      "unlock": 2,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -6096,8 +6096,8 @@
         "x": 328.653,
         "y": -141.016
       },
-      "x": 258.7423620881638,
-      "y": 1237.8102400431835,
+      "x": 266.3578087532412,
+      "y": 637.4591946129128,
       "scale": 1,
       "angle": 0,
       "enabled": true,
@@ -7456,7 +7456,7 @@
   "nextBuilding": 33,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "06cc701ee66afd4987b1616ed2f88ea8667621b58471f9cd47ca811111cde519",
+  "sourceRevision": "bf6485ea7ba37ccc8f991b70e959fad04ce7a232718dba1d5aaeb1d2dc82f92b",
   "templates": {
     "Map04": [
       {

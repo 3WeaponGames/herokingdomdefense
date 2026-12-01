@@ -957,6 +957,32 @@
           "edgeSmoothing": 0.6,
           "edgeStyle": "textured",
           "edgeWidthMode": "fixed"
+        },
+        {
+          "nativeSize": true,
+          "points": [
+            {
+              "x": 298.8617332839776,
+              "y": 672.9173587833994
+            },
+            {
+              "x": 137.74277459534753,
+              "y": 785.2571831901507
+            }
+          ],
+          "size": 85.07,
+          "shape": "round",
+          "hardness": 1,
+          "opacity": 1,
+          "assetId": "env-8981b0f67968e10478825b35372cf717",
+          "textureScale": 1,
+          "op": "paint",
+          "mode": "road",
+          "edgeAssetId": "env-32433a601e577ff48b87bcaa6f4b8238",
+          "edgeScale": 1,
+          "edgeSmoothing": 0.6,
+          "edgeStyle": "textured",
+          "edgeWidthMode": "fixed"
         }
       ]
     },

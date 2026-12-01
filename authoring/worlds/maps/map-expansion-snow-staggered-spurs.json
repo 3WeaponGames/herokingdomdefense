@@ -2440,7 +2440,8 @@
             "y": 0
           },
           "globalShadow": false,
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
