@@ -104,7 +104,7 @@ test('one-time Rally does not capture future troops and Follow immediately clear
  assert(unit._followSelected&&unit.isAgg);assert.equal(unit._rallyOrder,null);assert.equal(unit.rallyPoint,null);assert.equal(unit.pathList,null);assert.equal(unit._followPickupBlocked,false);
  game.ctrPlay.node.setPosition(-200,0);e.tick([unit,later],35);assert(unit.node.x<0,'old Rally destination overrode Follow');
 });
-test('a selected casualty respawns at its barracks and walks to its last released post without rejoining Follow',()=>{
+function barracksFollower() {
  const e=setup();e.stubs.TestMode={TestMode:{getInstance:()=>({shouldBypassAdLimits:()=>false})}};
  e.load('KinghtFallUIGame').default.instance.ctrEffect.onSoldierDead=()=>{};
  const barracks=new(e.load('KinghtFallBuildBarracks').default)(),unit=e.soldier(-35);
@@ -112,9 +112,33 @@ test('a selected casualty respawns at its barracks and walks to its last release
  delete unit.isDead;barracks.enemyList=[unit];unit.setParent(barracks);
  Object.assign(barracks,{node:new Node('barracks',e.game.ndMain,-150,-20),getIsWork:()=>true,canAddVideoSoldier:()=>false,_testAdLimitBypass:false,ndVideoSoldier:{},
   time:{Reborn:0,RebornMax:1},ndPro:{active:false,getChildByName:()=>({getComponent:()=>({fillRange:0})})},getPos:()=>new Vec2(-150,-20)});
- e.game.changeAge();e.game.selectFollower(unit);unit.node.setPosition(20,20);e.game.ctrPlay.node.setPosition(20,20);e.game.changeAge();
- e.game.ctrPlay.node.setPosition(20,20);e.game.changeAge();e.game.selectFollower(unit);unit.node.setPosition(70,25);
- unit.onAttacked(1000);assert(!unit._followSelected&&!unit.isAgg);assert.equal(barracks.waitEnemy.length,1);
+ e.game.followCommand();
+ assert(unit._followSelected&&unit.isAgg);
+ return {e,game:e.game,barracks,unit};
+}
+test('a casualty rejoins Follow from the barracks and heads toward the live hero position',()=>{
+ const {e,game,barracks,unit}=barracksFollower();
+ unit.onAttacked(1000);
+ assert(unit.isDead()&&unit._followSelected&&!unit.isAgg);
+ assert.equal(barracks.waitEnemy.length,1);
+ const heroPosition={x:245,y:70};
+ game.ctrPlay.node.setPosition(heroPosition);
+ assert.deepEqual({...unit.getDeploymentDestination(game)},heroPosition);
+ barracks.doTime(1.1);
+ assert(unit.node.active&&unit._followSelected&&unit.isAgg);
+ assert.equal(unit.rallyPoint,null);
+ const startingDistance=distance(unit.node,heroPosition);
+ e.tick([unit],30);
+ assert(distance(unit.node,heroPosition)<startingDistance,'the soldier did not move toward the hero');
+});
+test('releasing Follow while a unit is dead sends it to the release spot after respawn',()=>{
+ const {e,game,barracks,unit}=barracksFollower();
+ unit.onAttacked(1000);
+ game.ctrPlay.node.setPosition(20,20);
+ game.followCommand();
+ assert(!unit._followSelected&&!game.isAgg);
+ assert.deepEqual({...barracks.getSoldierRallyPoint(unit)},{x:20,y:20});
+ game.followCommand();
  barracks.doTime(1.1);assert(unit.node.active);near(unit.node.x,-150);assert(!unit.isAgg);
  near(unit.rallyPoint.pos.x,20);near(unit.rallyPoint.pos.y,20);e.tick([unit],110);
  const navigation=e.nav.get(e.game),rest=unit.node.position;
@@ -122,6 +146,28 @@ test('a selected casualty respawns at its barracks and walks to its last release
  assert(distance(rest,e.game.ctrPlay.node)>=navigation.radius(unit)+navigation.radius(e.game.ctrPlay),'revived unit tried to stand inside the hero');
  assert.equal(unit.state,0);e.tick([unit],60);near(distance(unit.node,rest),0);
  near(unit.rallyPoint.pos.x,20);near(unit.rallyPoint.pos.y,20);
+});
+test('a newer Rally orders a waiting casualty to the new post while living followers continue following',()=>{
+ const {e,game,barracks,unit}=barracksFollower();
+ const living=e.soldier(40);
+ game.collectFollowers();
+ assert(living.isAgg);
+ unit.onAttacked(1000);
+ game.ctrPlay.node.setPosition(140,65);
+ game.rallyCommand();
+ const post={x:-30,y:110};
+ game.ctrPlay.node.setPosition(post);
+ game.rallyCommand();
+ assert(game.isAgg&&living.isAgg&&!unit._followSelected);
+ assert.deepEqual({...barracks.getSoldierRallyPoint(unit)},post);
+ barracks.doTime(1.1);
+ assert(unit.node.active&&!unit.isAgg);
+ assert.equal(unit._rallyOrder,game.rallyPoint);
+ assert.deepEqual({...unit.rallyPoint.pos},post);
+ const startingDistance=distance(unit.node,post);
+ e.tick([unit],35);
+ assert(distance(unit.node,post)<startingDistance,'the soldier did not move toward the latest Rally');
+ assert(!unit.isAgg);
 });
 test('barracks checkpoint and replacement roster slots retain posts without changing legacy save fields',()=>{
  const e=setup(),B=e.load('KinghtFallBuildBarracks').default,b=new B(),unit=e.soldier(-20);

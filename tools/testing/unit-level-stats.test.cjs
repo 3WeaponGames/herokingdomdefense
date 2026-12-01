@@ -113,7 +113,7 @@ test('the shipped barracks roster refresh upgrades existing same-ID soldiers wit
   assert.equal(build._rosterSignature,'90001:1','unchanged ID/count does not prevent a tier stat refresh');
 });
 
-test('a dead soldier upgraded while respawning clears Follow pickup state before new tier HP restores it',()=>{
+test('a dead soldier retains Follow when a tier upgrade coincides with respawn',()=>{
   const f=fixture(),u=f.actor,observed=[];
   f.settings.unitLevels={'ally:90001:level:2':{Health:240,AttackDamage:24}};
   Object.assign(f.game,{_separateArmyCommands:true,isAgg:true});
@@ -122,7 +122,7 @@ test('a dead soldier upgraded while respawning clears Follow pickup state before
   u.setNew();
   assert.equal(observed[0],0,'respawn state must be captured before applying upgraded HP');
   assert.equal(u.hp,240);assert.equal(u.hpMax,240);assert.equal(u.getAttack(),24);
-  assert.equal(u._followSelected,false);assert.equal(u._followPickupBlocked,true);assert.equal(u.isAgg,false);
+  assert.equal(u._followSelected,true);assert.equal(u._followPickupBlocked,false);assert.equal(u.isAgg,true);
   assert.deepEqual(u._personalRallyPoint,{pos:{x:11,y:12}});
 });
 

@@ -598,7 +598,7 @@ var def_KinghtFallSoldierBase = function (t) {
       if (this.hp <= 0) {
         Navigation.reset(this);
         this.state = s.Dead;
-        this._followSelected = false;
+        // The barracks can revive this roster slot with its current order.
         this.isAgg = false;
         this._syncFollowMarker();
         this.delAllBuff();
@@ -756,14 +756,13 @@ var def_KinghtFallSoldierBase = function (t) {
     if (respawning) {
       if (BattleSounds.effect) BattleSounds.effect("barracks-squad-spawn", this, { allowDead: true });
       if (!setupCurrent(this, life)) return false;
-      this._followSelected = false;
       if (this._initialBarracksPost) {
         this._initialBarracksPost = false;
         this._personalRallyPoint = null;
       }
       // Returning casualties keep their saved post. A stationary ring along
       // that return route must not immediately recruit them again.
-      this._followPickupBlocked = !!this._personalRallyPoint;
+      this._followPickupBlocked = !this._followSelected && !!this._personalRallyPoint;
     }
     GameToolsOverrides.cancel(this);
     var t;
@@ -802,6 +801,7 @@ var def_KinghtFallSoldierBase = function (t) {
   _ctor.prototype.getDeploymentDestination = function (game, initialPost) {
     var legacyRally = game.rallyPoint && game.rallyPoint.pos;
     if (game._separateArmyCommands || $z1KinghtFallConfig.KinghtFallParameter.FollowMode === 2) {
+      if (game.isAgg && this._followSelected) return Navigation.positionOf(game.ctrPlay.node, game);
       var retained = !this._initialBarracksPost && this._personalRallyPoint;
       return this._savedRallyPoint() || (retained && retained.pos) || initialPost || (!game._separateArmyCommands && legacyRally);
     }

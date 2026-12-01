@@ -703,12 +703,15 @@ var def_KinghtFallGameCtrl = function (t) {
     if (animation) { animation.setAnimation(0, "click", false); animation.addAnimation(0, "idle", true); }
     var game = this, responders = [];
     this.gameData.getSoldierList().forEach(function (unit) {
-      if (unit.isDead() || unit._isPooled || !unit.node.activeInHierarchy) return;
-      if (unit._followSelected && game.isAgg) return;
+      if (unit._isPooled) return;
+      var dead = unit.isDead();
+      if (!dead && (!unit.node.activeInHierarchy || unit._followSelected && game.isAgg)) return;
+      // Rally redirects the casualty's next deployment.
+      if (dead) unit._followSelected = false;
       unit._followPickupBlocked = false;
       unit.setPersonalRallyPoint(game.rallyPoint.pos, true);
       unit._rallyOrder = game.rallyPoint;
-      responders.push(unit);
+      if (!dead) responders.push(unit);
     });
     this.applyArmyOrder();
     if (this.gameData.levelCfg) this.saveGame();
@@ -788,7 +791,7 @@ var def_KinghtFallGameCtrl = function (t) {
     this.gameData.getSoldierList().forEach(function (unit) {
       if (!unit._followSelected) return;
       unit._followSelected = false;
-      if (!unit.isDead() && !unit._isPooled && unit.node.activeInHierarchy) {
+      if (!unit._isPooled && (destination || !unit.isDead() && unit.node.activeInHierarchy)) {
         unit.setPersonalRallyPoint(destination || Navigation.positionOf(unit.node, game), true);
         changed = true;
       }
