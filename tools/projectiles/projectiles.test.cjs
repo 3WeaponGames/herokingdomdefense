@@ -131,12 +131,36 @@ test('missing overrides retain original rendering and scene disposal cancels pen
 test('bounded launch/impact effects expire in game time and cannot cross a battle epoch',()=>{const f=visualFixture(visualData());f.api.prepare(f.shot,f.owner,'ally:90003');f.shot._launchProjectileLook();f.flush();const bank=f.owner._projectileLooks;assert.equal(bank.effects.length,1);f.shot._projectileVisual.impact();assert.equal(bank.effects.length,2);bank.update(.01);assert.equal(bank.effects.length,2);f.owner._combatEpoch++;bank.update(.01);assert.equal(bank.effects.length,0);bank.dispose();});
 test('pooled shots reuse their visual node and releasing a shot drops its owner reference',()=>{const f=visualFixture(visualData());f.api.prepare(f.shot,f.owner,'ally:90003');f.shot._launchProjectileLook();f.flush();const view=f.shot._projectileVisual,node=view.node;for(let i=0;i<100;i++){view.reset();f.shot._shot={};f.shot._launchProjectileLook();f.flush();assert.equal(view.node,node);}assert.equal(f.owner._projectileLooks.views.size,1);f.api.release(f.shot);assert.equal(f.owner._projectileLooks.views.size,0);assert(node.destroyed);f.owner._projectileLooks.dispose();});
 
-test('mixed projectile effects reuse exactly one enabled renderer and replace disposed pooled nodes',()=>{
- const f=visualFixture(visualData()),bank=new f.api.Bank(f.owner),parent=f.shot.node.parent,position={x:0,y:0},spine={id:'spine-fx',kind:'spine',resource:'spine-fx',animation:'hit'},sprite={id:'sprite-fx',kind:'sprite',resource:'arrow'};
- const effect=descriptor=>{bank.effect(descriptor,parent,position,0,{size:64},()=>true);f.flush();return bank.effects.at(-1).node;};
- const node=effect(spine),skeleton=node.getComponent(f.Skeleton);bank.update(1);assert.equal(effect(sprite),node);assert.equal(skeleton.enabled,false);assert.equal(node.getComponent(f.cc.Sprite).enabled,true);
- bank.update(1);assert.equal(effect(spine),node);assert.equal(skeleton.enabled,true);assert.equal(node.getComponent(f.cc.Sprite).enabled,false);
- bank.update(1);node.destroy();const replacement=effect(sprite);assert.notEqual(replacement,node);assert(!replacement.destroyed);bank.dispose();
+test('pooled projectile effects keep a single renderer type on each node across reuse', () => {
+  const f = visualFixture(visualData());
+  const bank = new f.api.Bank(f.owner);
+  const spine = { id: 'spine-fx', kind: 'spine', resource: 'spine-fx', animation: 'hit' };
+  const sprite = { id: 'sprite-fx', kind: 'sprite', resource: 'arrow' };
+  function effect(descriptor) {
+    bank.effect(descriptor, f.shot.node.parent, { x: 0, y: 0 }, 0, { size: 64 }, () => true);
+    f.flush();
+    return bank.effects.at(-1).node;
+  }
+
+  const spineNode = effect(spine);
+  bank.update(1);
+  const spriteNode = effect(sprite);
+  assert.notEqual(spriteNode, spineNode, 'Creator shares one native assembler on a node');
+  assert.equal(spriteNode.getComponent(f.Skeleton), undefined);
+  assert.equal(spineNode.getComponent(f.cc.Sprite), undefined);
+
+  bank.update(1);
+  assert.equal(effect(spine), spineNode);
+  bank.update(1);
+  assert.equal(effect(sprite), spriteNode);
+  bank.update(1);
+  spriteNode.destroy();
+  const replacement = effect(sprite);
+  assert.notEqual(replacement, spriteNode);
+  assert(!replacement.destroyed);
+  bank.dispose();
+  assert(spineNode.destroyed);
+  assert(replacement.destroyed);
 });
 
 test('additive clip blending resets when flight nodes and effect pools return to normal artwork',()=>{

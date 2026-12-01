@@ -108,7 +108,18 @@ function adjustLaunchPoint(point, key, facing, space, parent, actor) {
   var base = convert(point, parent, space);
   return convert({x: base.x + offset.x, y: base.y + offset.y}, space, parent);
 }
-function Bank(owner) { this.owner = owner; this.cache = Object.create(null); this.effects = []; this.pendingEffects = 0; this.pool = []; this.views = new Set(); this.launches = []; this.dead = false; }
+function Bank(owner) {
+  this.owner = owner;
+  this.cache = Object.create(null);
+  this.effects = [];
+  this.pendingEffects = 0;
+  // JSB stores one native assembler per node. Adding a sprite replaces the
+  // Spine assembler, and re-enabling the Spine component does not restore it.
+  this.effectPools = { sprite: [], spine: [], prefab: [] };
+  this.views = new Set();
+  this.launches = [];
+  this.dead = false;
+}
 Bank.prototype.get = function (descriptor, callback) {
   var bank = this, cached = this.cache[descriptor.id];
   if (bank.dead) { callback(null); return; }
@@ -166,8 +177,8 @@ function drawTrail(record,parent,trail,texture,position,opacity) {
 function draw(node, clip, options) {
   var descriptor = clip.descriptor, renderer;
   if (node._projectilePrefab) { node._projectilePrefab.destroy(); node._projectilePrefab = null; }
-  // One shared pool serves both sprite/flipbook and Spine effects. Retire the
-  // other renderer before rebinding this checkout so old artwork cannot linger.
+  // A flight can switch between a prefab and inline artwork. Hide its inline
+  // renderer while the prefab child owns the presentation.
   var sprite = node.getComponent(cc.Sprite), skeleton = typeof sp !== "undefined" && node.getComponent(sp.Skeleton);
   if (valid(sprite)) sprite.enabled = !descriptor.visualPrefab && descriptor.kind !== "spine";
   if (valid(skeleton)) skeleton.enabled = !descriptor.visualPrefab && descriptor.kind === "spine";
@@ -207,12 +218,14 @@ Bank.prototype.effect = function (descriptor, parent, position, angle, options, 
   var cancel = this.get(descriptor, function (clip) {
     if (!settle()) return;
     if (!clip || bank.dead || !valid(parent) || !guard() || bank.effects.length >= 128) return;
-    var node = bank.pool.pop();
-    while (node && !valid(node)) node = bank.pool.pop();
+    var kind = clip.descriptor.kind === "spine" ? "spine" : "sprite";
+    var pool = bank.effectPools[clip.descriptor.visualPrefab ? "prefab" : kind];
+    var node = pool.pop();
+    while (node && !valid(node)) node = pool.pop();
     node = node || new cc.Node("Projectile effect"); node.active = true; node.setParent(parent); node.group = parent.group; node.setPosition(position); node.angle = 0; node.setScale(1);
     try {
       var renderer = draw(node, clip, options); node.angle += angle;
-      bank.effects.push({ node: node, renderer: renderer, clip: clip, age: 0, epoch: bank.owner._combatEpoch });
+      bank.effects.push({ node: node, renderer: renderer, clip: clip, pool: pool, age: 0, epoch: bank.owner._combatEpoch });
     } catch (error) { node.destroy(); if (bank.cache[descriptor.id]) bank.cache[descriptor.id].failedUntil = Infinity; if (!bank.warned && cc.warn) cc.warn("Projectile effect unavailable.", error); bank.warned = true; }
   });
   return function () { if (settle() && cancel) cancel(); };
@@ -251,7 +264,12 @@ Bank.prototype.update = function (dt) {
       continue;
     }
     this.effects.splice(i, 1);
-    if (valid(effect.node)) { effect.node.active = false; if (this.pool.length < 64) this.pool.push(effect.node); else effect.node.destroy(); }
+    if (valid(effect.node)) {
+      effect.node.active = false;
+      var pools = this.effectPools;
+      if (pools.sprite.length + pools.spine.length + pools.prefab.length < 64) effect.pool.push(effect.node);
+      else effect.node.destroy();
+    }
   }
 };
 Bank.prototype.dispose = function () {
@@ -259,7 +277,10 @@ Bank.prototype.dispose = function () {
   this.launches=[];
   this.views.forEach(function (view) { view.release(); }); this.views.clear();
   this.effects.forEach(function (effect) { if (valid(effect.node)) effect.node.destroy(); }); this.effects = [];
-  this.pool.forEach(function (node) { if (valid(node)) node.destroy(); }); this.pool = [];
+  Object.values(this.effectPools).forEach(function (pool) {
+    pool.forEach(function (node) { if (valid(node)) node.destroy(); });
+    pool.length = 0;
+  });
   Object.keys(this.cache).forEach(function (key) { var clip = this.cache[key]; clip.callbacks = []; if (clip.descriptor && clip.descriptor.kind === "flipbook") clip.frames.forEach(function (frame) { frame.destroy(); }); if (clip.asset && clip.asset.decRef) clip.asset.decRef(); }, this);
   this.cache = Object.create(null); this.owner = null;
   this.pendingEffects = 0;

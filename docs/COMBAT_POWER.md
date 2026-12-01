@@ -6,6 +6,8 @@ Campaign wave tuning changes the HP and damage of spawned enemies through the wa
 
 Wave composition changes encounter pressure through the number of enemies, their profiles and when they reach a defense. For example, Stage 7 Wave 8 trades two Grave Gobies for one Reaper Death and swaps two Skeleton Soldiers for two Corsair Wraiths. At 2.9× HP and 2.7× damage, the wave has 39 enemies and about 2% more combined base HP. The selected profiles still have their own solo and group CP.
 
+Stage 10 Wave 10 replaces eight normal enemies with five elite reinforcements and sends part of the wave along the northern and southern routes from the east entrance. At 3.9× HP and 3.7× damage, the 53 enemies have 21% more combined base HP than the previous 56. Summing the unchanged profile scores across the roster gives about 10% more CP in each of the solo, loose group, and clustered group encounters. Arrival times and routes affect the encounter in play.
+
 ## Encounter weights
 
 | Encounter | Weight | Maximum extra opponents | Allies at radius 200 | Splash density | Pierce alignment per extra hit | Chain availability per jump | Volley occupancy |
