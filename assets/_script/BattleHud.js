@@ -109,12 +109,13 @@ function install(ui) {
     collectButton: collectButton, collectControl: collectControl, collectArt: collectArt, collectLabel: collectLabel,
     closeControl: closeControl, closeArt: closeArt, advisorControl: advisorControl,
     questMarker: questMarker, markerControl: markerControl, markerArt: markerArt, markerGlyph: markerGlyph,
-    rewardAnchor: rewardAnchor, rewardHint: rewardHint, hasTasks: false, popupClosed: true, taskCompletion: null
+    rewardAnchor: rewardAnchor, rewardHint: rewardHint, hasTasks: false, popupClosed: true, drawerOpen: false, taskCompletion: null
   };
   function setPopupClosed(closed, control) {
     if (ui._battleHud !== state || !control.node.activeInHierarchy || !control.interactable ||
         ui.ctrGame.gameStatus !== GameStage.Prepare) return;
     state.popupClosed = closed;
+    if (closed) state.drawerOpen = false;
     layout(ui);
   }
   closeButton.on("click", function () { setPopupClosed(true, closeControl); });
@@ -146,6 +147,7 @@ function mountTaskSpeaker(ui) {
   king.parent = main; king.group = main.group;
   king.setPosition(main.convertToNodeSpaceAR(path.convertToWorldSpaceAR(cc.v2(position.x, position.y))));
   king.setScale(.5);
+  state.drawerOpen = false;
   state.speakerOpacity = game.gameStatus === GameStage.Prepare ? 255 : 0;
   if (state.kingData) showKing(king, state.kingData);
   layout(ui);
@@ -154,6 +156,7 @@ function fadeTaskSpeaker(ui, dt) {
   var state = ui._battleHud, speaker = state.king;
   if (!speaker) return;
   var planning = ui.ctrGame.gameStatus === GameStage.Prepare;
+  if (!planning) state.drawerOpen = false;
   if (!planning && state.taskCompletion === "shown") state.taskCompletion = "fading";
   var showSpeaker = planning && (state.hasTasks || state.taskCompletion === "shown");
   var opacity = state.speakerOpacity, target = showSpeaker ? 255 : 0;
@@ -528,7 +531,7 @@ function paintQuestMarker(state, opacity) {
   state.markerGlyph.node.color = tint;
   state.markerGlyph.node.opacity = opacity;
 }
-function createAdvisorIndicator(ui, data) {
+function createAdvisorIndicator(ui, state) {
   var node = cc.instantiate(ui.ndEnemyIcon);
   node.name = "AdvisorPortraitIndicator";
   node.active = false;
@@ -543,17 +546,27 @@ function createAdvisorIndicator(ui, data) {
   var scale = .48;
   portrait.setScale(scale);
   portrait.y = -ADVISOR_HEIGHT * scale / 2;
-  showKing(portrait, data);
+  showKing(portrait, state.kingData);
+
+  var control = component(node, cc.Button) || node.addComponent(cc.Button);
+  control.transition = cc.Button.Transition.NONE;
+  node.on("click", function () {
+    if (ui._battleHud !== state || ui.isclose || ui.isPauset || !node.activeInHierarchy || !control.interactable ||
+        ui.ctrGame.gameStatus !== GameStage.Prepare) return;
+    state.drawerOpen = !state.drawerOpen;
+    state.popupClosed = !state.drawerOpen;
+    layout(ui);
+  });
 
   var badge = node.getChildByName("wg_zd_drsl"), check = new cc.Node("QuestComplete");
   badge.color = cc.color(34, 124, 72);
   check.parent = badge;
   check.active = false;
-  return { node: node, glyph: component(node.getChildByName("labNum"), cc.Label), checkArt: check.addComponent(cc.Graphics) };
+  return { node: node, control: control, glyph: component(node.getChildByName("labNum"), cc.Label), checkArt: check.addComponent(cc.Graphics) };
 }
 function layoutAdvisorIndicator(ui, state, bounds, target) {
   if (!state.kingData) return;
-  var indicator = state.advisorIndicator || (state.advisorIndicator = createAdvisorIndicator(ui, state.kingData));
+  var indicator = state.advisorIndicator || (state.advisorIndicator = createAdvisorIndicator(ui, state));
   var status = questStatus(state), opacity = state.king.opacity;
   if (status !== indicator.status || opacity !== indicator.node.opacity) {
     var complete = status === "complete", check = indicator.checkArt;
@@ -571,7 +584,27 @@ function layoutAdvisorIndicator(ui, state, bounds, target) {
   var viewport = { minX: bounds.left, maxX: bounds.right, minY: bounds.bottom, maxY: bounds.top };
   var edge = { x: left ? bounds.left : bounds.right, y: target.y };
   indicator.bounds = ui._placeEnemyIndicator(indicator.node, target, ui._enemyIndicatorObstacles(true), viewport, edge, 2, left ? "left" : "right");
+  indicator.left = left;
+  indicator.control.interactable = state.advisorControl.interactable;
   indicator.node.active = true;
+  return indicator;
+}
+function taskCeiling(ui, bounds, margin) {
+  var wave = ui.ndLevelInfo.getChildByName("labOrder");
+  return Math.min(bounds.top - margin, ui.ndLevelInfo.y + wave.y - wave.height * Math.abs(wave.scaleY) / 2 - 12);
+}
+function layoutTaskDrawer(ui, state, bounds, indicator) {
+  var task = ui.ndTask, margin = 16, left = indicator.left;
+  var edge = left ? indicator.bounds.maxX + margin : indicator.bounds.minX - margin;
+  var width = Math.min(440, left ? bounds.right - margin - edge : edge - bounds.left - margin);
+  var top = taskCeiling(ui, bounds, margin), bottom = bounds.bottom + margin;
+  var start = ui.btnStartFight;
+  if (shown(start)) bottom = Math.max(bottom, start.y + (1 - start.anchorY) * start.height * Math.abs(start.scaleY) + margin);
+  sizeTaskBubble(task, state, width);
+  var halfHeight = task.height / 2;
+  task.setPosition(edge + (left ? width / 2 : -width / 2),
+    Math.max(bottom + halfHeight, Math.min(top - halfHeight, indicator.node.y)));
+  paintTaskBubble(task, state, state.king.opacity, 0);
 }
 function layoutTaskPrompt(ui, bounds) {
   var state = ui._battleHud, task = ui.ndTask, marker = state.questMarker, king = state.king, game = ui.ctrGame;
@@ -591,7 +624,9 @@ function layoutTaskPrompt(ui, bounds) {
   var halfWidth = ADVISOR_WIDTH * scale / 2, height = ADVISOR_HEIGHT * scale;
   var visible = feet.x + halfWidth >= bounds.left && feet.x - halfWidth <= bounds.right &&
     feet.y + height >= bounds.bottom && feet.y <= bounds.top;
-  task.active = visible && !state.popupClosed;
+  var drawer = !visible && state.drawerOpen && state.advisorControl.interactable && !!state.kingData;
+  task.active = drawer || visible && !state.popupClosed;
+  state.tail.active = !drawer;
   marker.active = visible && state.popupClosed;
   tap.active = visible && state.advisorControl.interactable && !!state.kingData && scale > 0 && Number.isFinite(scale);
   if (tap.active) {
@@ -600,7 +635,8 @@ function layoutTaskPrompt(ui, bounds) {
     if (tap.x !== feet.x || tap.y !== centerY) tap.setPosition(feet.x, centerY);
   }
   if (!visible) {
-    layoutAdvisorIndicator(ui, state, bounds, { x: feet.x, y: feet.y + height / 2 });
+    indicator = layoutAdvisorIndicator(ui, state, bounds, { x: feet.x, y: feet.y + height / 2 });
+    if (drawer && indicator) layoutTaskDrawer(ui, state, bounds, indicator);
     return;
   }
   if (indicator) indicator.node.active = false;
@@ -610,8 +646,7 @@ function layoutTaskPrompt(ui, bounds) {
   var prompt = task.active ? task : marker;
   var hw = prompt.width / 2, hh = prompt.height / 2;
   var x = Math.max(bounds.left + margin + hw, Math.min(bounds.right - margin - hw, head.x));
-  var wave = ui.ndLevelInfo.getChildByName("labOrder");
-  var top = Math.min(bounds.top - margin, ui.ndLevelInfo.y + wave.y - wave.height * Math.abs(wave.scaleY) / 2 - 12);
+  var top = taskCeiling(ui, bounds, margin);
   var below = head.y + gap + prompt.height > top && feet.y - gap - prompt.height >= bounds.bottom + margin;
   var y = below ? feet.y - gap - hh : head.y + gap + hh;
   y = Math.max(bounds.bottom + margin + hh, Math.min(top - hh, y));

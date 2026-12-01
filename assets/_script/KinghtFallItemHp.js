@@ -54,7 +54,8 @@ var def_KinghtFallItemHp = function (t) {
       if (this.sprPro2) this.setFillProgress(this.sprPro2, this.sprPro2.fillRange);
     }
   };
-  _ctor.prototype.setType = function (t, actor) {
+  _ctor.prototype.setType = function (t, actor, showWhenFull) {
+    this._showWhenFull = showWhenFull === true;
     if (actor && actor !== this.actor) {
       this.actor = actor;
       this._poseReady = false;
@@ -102,9 +103,8 @@ var def_KinghtFallItemHp = function (t) {
       this._poseReady && this._poseParent === parent && (frame + this._posePhase) % cadence !== 0) return;
     var heroBar = game && game.ctrPlay && game.ctrPlay.ctrHp && game.ctrPlay.ctrHp.node;
     if (heroBar && !cc.isValid(heroBar, true)) heroBar = null;
-    // All combat units share the hero's GUI Pro bar size, including when the
-    // hero bar is hidden at full health. Measuring through the unit's parent
-    // cancels inherited model scales for enemies and mounted allies alike.
+    // All combat units share the hero's GUI Pro bar size. Measuring through
+    // the unit's parent cancels inherited model scales.
     var Depth = depthView(), scratch = this._hpSizeScratch || (this._hpSizeScratch = {});
     var reference = Depth.unitReferenceSize(heroBar, parent, heroBar ? heroBar.width : 64, heroBar ? heroBar.height : 10, scratch);
     var referenceWidth = reference.width, referenceHeight = reference.height;
@@ -227,17 +227,17 @@ var def_KinghtFallItemHp = function (t) {
   };
   _ctor.prototype.setProgress = function (t) {
     if (this.sprPro) {
-      if (t >= 1 || t <= 0) {
+      if (t <= 0 || (t >= 1 && !this._showWhenFull)) {
         this.node.active = false;
       } else {
         this.node.active = true;
-        this.setFillProgress(this.sprPro, t);
+        this.setFillProgress(this.sprPro, Math.min(1, t));
       }
     }
   };
   _ctor.prototype.setHp = function (t, e) {
     if (this.sprPro) {
-      if (!(t > 0 && t < e)) {
+      if (!(t > 0 && e > 0 && (t < e || this._showWhenFull))) {
         this.node.active = false;
       } else {
         this.node.active = true;

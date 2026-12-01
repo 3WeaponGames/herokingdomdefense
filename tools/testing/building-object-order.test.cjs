@@ -175,6 +175,58 @@ test('every stage keeps damaged units’ HP bars in front without allocating ove
   }
 });
 
+test('income labels stay in the map overlay and follow the building anchor at every depth', () => {
+  class SceneNode extends Node {
+    set parent(value) {
+      if (this._parent) this._parent.children.splice(this._parent.children.indexOf(this), 1);
+      this._parent = value;
+      if (value) value.children.push(this);
+    }
+    get parent() { return this._parent; }
+    setParent(parent) { this.parent = parent; }
+    setScale(x, y) { this.scaleX = x; this.scaleY = y; }
+    destroy() { this.destroyed = true; this.parent = null; }
+  }
+  const { DepthView, Skeleton } = load({ Node: SceneNode, macro: { MAX_ZINDEX: 32767 }, director: { on() {}, off() {} } });
+  const map = new SceneNode('Map', null, 40, 100), main = new SceneNode('ndMain', map, -20, 30);
+  const ui = new SceneNode('ndUI', map, 60, 30), house = new SceneNode('House', main, 120, 80);
+  const hp = new SceneNode('Anchor', house, 0, 60), label = new SceneNode('+3', hp, 0, 20);
+  const owner = { node: house, ndHp: hp, ndAddCoin: label, ndAniMain: house.addComponent(Skeleton), renderLayerOrder: 0 };
+  const view = new DepthView({ ndMain: main, ndUI: ui, gameData: { bulidPointMap: { house: owner } } });
+  const world = () => label.convertToWorldSpaceAR(new Vec2(0, 0));
+  const before = world();
+  view.updateIncomeLabels();
+  const layer = view._incomeLayer, wrapper = label.parent;
+  assert.equal(wrapper.parent, layer);
+  assert.equal(layer.parent, ui);
+  assert.equal(layer.zIndex, 32767);
+  assert.deepEqual(world(), before);
+  house.zIndex = -300;
+  hp.y += 10;
+  view.updateIncomeLabels();
+  assert.equal(label.parent, wrapper);
+  assert.deepEqual(world(), hp.convertToWorldSpaceAR(new Vec2(0, 20)));
+  hp.active = false;
+  view.updateIncomeLabels();
+  assert.equal(label.activeInHierarchy, false);
+  assert.equal(label.active, true);
+  hp.active = true;
+  owner.isDestroyed = true;
+  view.updateIncomeLabels();
+  assert.equal(label.activeInHierarchy, false);
+  owner.isDestroyed = false;
+  label.active = false;
+  view.updateIncomeLabels();
+  assert.equal(label.activeInHierarchy, false);
+  label.active = true;
+  view.updateIncomeLabels();
+  assert.equal(label.activeInHierarchy, true);
+  view.destroy();
+  assert.equal(label.parent, hp);
+  assert.equal(wrapper.destroyed, true);
+  assert.equal(layer.destroyed, true);
+});
+
 
 test('building models and wings share authored object-layer slots while ground art stays below units',()=>{
  const {DepthView,Skeleton}=load(),main=new Node('ndMain'),down=new Node('ndDown'),hero=new Node('Hero',main,0,1000),owner=new Node('Building',main,0,50),wing=new Node('Door wing',main,10,-90),shadow=new Node('Shadow',down,0,50),fieldParent=new Node('Purchase fields',down,0,-50),field=new Node('Level 0',fieldParent),tree=new Node('Trees',main,0,-500),cliff=new Node('Cliffs',main,0,500);

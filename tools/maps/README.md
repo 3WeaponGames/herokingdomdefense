@@ -2,10 +2,10 @@
 
 ## Battlefield texture quality
 
-Graphics quality takes effect on the next launch. High uses the authored map
-textures. Medium uses 75% of each dimension and Low uses 50% for generated ground
-tiles, scenery atlas pages, and large legacy map sprites. Sprite frames keep the
-authored map coordinates at every preset.
+Graphics quality updates the loaded textures when the preset is selected in
+Settings. High uses the authored map textures. Medium uses 75% of each dimension
+and Low uses 50% for generated ground tiles, scenery atlas pages, and large legacy
+map sprites. Sprite frames use the authored map coordinates at every preset.
 
 After changing the source map art, rebuild its shipped WebP variants with Python
 and Pillow. Run the same command without `--write` to check the existing variants.

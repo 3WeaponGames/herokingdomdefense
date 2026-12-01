@@ -101,14 +101,20 @@ test('Android Settings displays the installed APK version instead of analytics m
  assert.equal(calls.length, 1);
  assert.equal(panel.version.string, 'Version 1.0.6 · 1.0.6 · 0');
 });
-test('Graphics quality fits narrow Settings and only writes a preset when tapped', () => {
+test('Graphics quality fits narrow Settings and applies a preset when tapped', async () => {
  const f = settings(), ui = f.owner(540, 820), layouts = f.load('SettingsPanelLayout');
  const quality = f.load('UnitTextureQuality');
- quality.available = () => true;
+  f.h.modules.EnvironmentTextureQuality = { install(_resources, _manager, textures) { textures.example = {}; } };
+  f.h.cc.resources = {};
+  f.h.cc.assetManager = {
+   assets: new Map(), loadAny() { assert.fail('there are no loaded textures'); },
+   transformPipeline: { append() {} }, parser: { parse() {} }, utils: { getUrlWithUuid() {} }
+  };
  f.h.cc.sys = { localStorage: {
    getItem: () => null,
    setItem: (key, value) => f.writes.push([key, value])
  } };
+  quality.install();
  layouts.settings(ui);
  f.start(ui.node);
  const root = ui.node.getChildByName('root'), group = root.getChildByName('TextureQuality');
@@ -119,6 +125,11 @@ test('Graphics quality fits narrow Settings and only writes a preset when tapped
  assert.deepEqual(f.writes, []);
  low.handlers.end({ stopPropagation() {} });
  layouts.settings(ui);
+  assert.equal(high.getComponent(f.h.cc.Button).interactable, false);
+  assert.equal(group.getChildByName('Help').getComponent(f.h.cc.Label).string, 'settings.textureQuality.applying');
+  await new Promise(resolve => setImmediate(resolve));
+  layouts.settings(ui);
+  assert.equal(low.getComponent(f.h.cc.Button).interactable, true);
  assert.equal(low.getChildByName('Caption').color, '#fff8e8');
  assert.deepEqual(f.writes, [['project-cocos.unitTextureQuality', 'low']]);
 });

@@ -246,6 +246,58 @@ test('the green offscreen Advisor portrait points to the world character and fol
  hud.layout(ui,.2);assert(!node.active && !ui._enemyIndicatorObstacles().includes(state.advisorIndicator.bounds));
  hud.dispose(ui);assert(node.destroyed);
 });
+test('the offscreen Advisor portrait opens the current quest and yields to the world bubble', () => {
+ const {ui, cc, camera, hud, loadKing} = fixture();
+ const state = ui._battleHud, task = ui.ndTask, data = ui.ctrGame.gameData, info = data.taskInfo;
+ const name = state.taskName.getComponent(cc.Label), close = state.closeControl.node;
+ loadKing();
+ camera.offset.x = 800;
+ hud.layout(ui);
+ const indicator = state.advisorIndicator;
+ const portrait = indicator.node;
+ assert(portrait.activeInHierarchy && !task.active);
+ const saved = structuredClone(info);
+ portrait.emit('click');
+ assert(task.active && !state.tail.active && !state.questMarker.active);
+ assert.equal(name.string, 'Build 1 Mill');
+ assert(state.pendingLabel.active && state.rewardPreview.active);
+ assert(task.x - task.width / 2 > indicator.bounds.maxX);
+ assert.deepEqual(info, saved);
+ const placement = portrait.getPosition();
+ hud.layout(ui);
+ assert.deepEqual(portrait.getPosition(), placement);
+
+ data.structureTaskReady = () => true;
+ ui.initView();
+ assert(task.active && state.collectButton.activeInHierarchy);
+ assert.equal(state.collectLabel.getComponent(cc.Label).string, 'Collect');
+ camera.offset.x = 0;
+ hud.layout(ui);
+ assert(!portrait.active && task.active && state.tail.active);
+ camera.offset.x = -800;
+ hud.layout(ui);
+ assert(portrait.active && task.active && !state.tail.active);
+ assert(task.x + task.width / 2 < indicator.bounds.minX);
+
+ info.index++;
+ info.claimedRound = data.round;
+ ui.initView();
+ assert.equal(name.string, 'Task complete');
+ assert(task.active && !state.collectButton.active && indicator.checkArt.node.active);
+ close.emit('click');
+ assert(!task.active && !state.drawerOpen);
+ camera.offset.x = 0;
+ hud.layout(ui);
+ assert(!portrait.active && state.questMarker.active);
+ camera.offset.x = 800;
+ hud.layout(ui);
+ assert(portrait.active && !task.active);
+ portrait.emit('click');
+ assert(task.active && !state.tail.active);
+ ui.ctrGame.gameStatus = GameStage.Transition;
+ hud.layout(ui, .2);
+ assert(!task.active && !indicator.control.interactable);
+});
 test('only Collect claims the ready task during planning',()=>{
  const {ui,cc}=fixture(),collect=ui._battleHud.collectButton;
  for (const button of ['btnStartFight','btnAgg','btnReviveBreak','btnRevive','btnTest']) ui[button]=new cc.Node(button);

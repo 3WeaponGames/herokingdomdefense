@@ -125,6 +125,25 @@ test('partial health uses the correct team fill while death and full health hide
   }
 });
 
+test('the hero opts into a full bar and ordinary units hide at full health', () => {
+  const hp = fixture(64);
+  hp.guiProStyle = true;
+  hp.setType(army.Friend, { node: {} }, true);
+  hp.setHp(100, 100);
+  assert.equal(hp.node.active, true);
+  assert.equal(hp.sprPro1.node.width, 60);
+  hp.setHp(0, 100);
+  assert.equal(hp.node.active, false);
+  hp.setHp(50, 100);
+  assert.equal(hp.sprPro1.node.width, 30);
+  hp.setProgress(1);
+  assert.equal(hp.node.active, true);
+  assert.equal(hp.sprPro1.node.width, 60);
+  hp.setType(army.Friend, { node: {} });
+  hp.setHp(100, 100);
+  assert.equal(hp.node.active, false);
+});
+
 test('health pose resolves its modules lazily and reads the current UI export and depth methods', () => {
   let uiLoads = 0, depthLoads = 0;
   const ui = {}, depth = {
@@ -250,7 +269,7 @@ test('foreground unit bars track movement between pose samples and return to the
     [17, 31, 7, 2.25, .75, 2]);
 });
 
-test('the foreground pass only enrolls injured enemies, allies and hero', () => {
+test('the foreground pass enrolls the living hero and injured troops', () => {
   const cc = { director: { getTotalFrames: () => 1 }, v2: (x, y) => ({ x, y }), isValid: value => !!value };
   const depth = { exports: {}, cc, sp: {} };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/_script/KinghtFallDepthView.js'), 'utf8'), depth);
@@ -278,20 +297,29 @@ test('the foreground pass only enrolls injured enemies, allies and hero', () => 
   };
   const update = () => depth.exports.DepthView.prototype.updateUnitHealthBars.call(view);
   update();
-  assert.equal(view._unitHealthBars.size, 0);
-  assert.equal(referenceReads, 0);
+  assert.equal(view._unitHealthBars.size, 1);
+  assert.equal(view._unitHealthBars.get(hero), hero.ctrHp);
+  assert.deepEqual([hero.ctrHp.moves, hero.ctrHp.updates, referenceReads], [1, 1, 1]);
   for (const actor of [hero, enemies[0], allies[0]]) actor.hp = 80;
   update();
   assert.equal(view._unitHealthBars.size, 3);
-  assert.equal(referenceReads, 1);
-  for (const bar of view._unitHealthBars.values()) assert.deepEqual([bar.moves, bar.updates], [1, 1]);
+  assert.deepEqual([hero.ctrHp.moves, hero.ctrHp.updates, referenceReads], [1, 2, 2]);
+  for (const bar of [enemies[0].hpctrl, allies[0].hpctrl]) assert.deepEqual([bar.moves, bar.updates], [1, 1]);
   hero.hp = 100;
   enemies[0].hp = 0;
   allies[0].node.activeInHierarchy = false;
   update();
+  assert.equal(view._unitHealthBars.size, 1);
+  assert.deepEqual([hero.ctrHp.restores, hero.ctrHp.updates, referenceReads], [0, 3, 3]);
+  for (const bar of [enemies[0].hpctrl, allies[0].hpctrl]) assert.deepEqual([bar.restores, bar.updates], [1, 1]);
+  hero.hp = 0;
+  update();
   assert.equal(view._unitHealthBars.size, 0);
-  assert.equal(referenceReads, 1);
-  for (const bar of [hero.ctrHp, enemies[0].hpctrl, allies[0].hpctrl]) assert.deepEqual([bar.restores, bar.updates], [1, 1]);
+  assert.equal(hero.ctrHp.restores, 1);
+  hero.hp = hero.hpMax;
+  update();
+  assert.equal(view._unitHealthBars.get(hero), hero.ctrHp);
+  assert.deepEqual([hero.ctrHp.moves, hero.ctrHp.updates, referenceReads], [2, 4, 4]);
 });
 
 function bar(file) {

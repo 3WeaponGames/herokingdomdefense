@@ -1831,6 +1831,16 @@ function DepthView(game) {
   healthLayer.zIndex = cc.macro.MAX_ZINDEX;
   healthLayer.parent = game.ndUI || this.main;
   this._unitHealthBars = new Map();
+  var buildings = game.gameData.bulidPointMap;
+  this._incomeLabels = Object.keys(buildings).map(function (id) { return buildings[id]; })
+    .filter(function (building) { return "ndAddCoin" in building; })
+    .map(function (building) { return { building: building }; });
+  if (this._incomeLabels.length) {
+    var incomeLayer = this._incomeLayer = new cc.Node("Battle income labels");
+    incomeLayer.zIndex = cc.macro.MAX_ZINDEX;
+    incomeLayer.parent = healthLayer.parent;
+    this._incomeTransforms = {};
+  }
   cc.director.on(cc.Director.EVENT_BEFORE_DRAW, this.update, this);
 }
 DepthView.prototype.prepareObjects = function () {
@@ -3017,10 +3027,12 @@ function hideEmptyForeground(view, object, entry, drawId, mask, coverage, alpha,
 
 DepthView.prototype.updateUnitHealthBars = function () {
   var layer = this._unitHealthLayer, bars = this._unitHealthBars, game = this.game;
-  var roster = [game.ctrPlay].concat(game.gameData.getSoldierList(), game.gameData.getEnemyList());
+  var hero = game.ctrPlay;
+  var roster = [hero].concat(game.gameData.getSoldierList(), game.gameData.getEnemyList());
   if (game._unitTest) game._unitTest.actors.forEach(function (actor) { roster.push(actor); });
   var active = new Set(roster.filter(function (actor) {
-    return actor.hp > 0 && actor.hp < actor.hpMax && actor.node.activeInHierarchy && !(actor.isDead && actor.isDead());
+    return actor.hp > 0 && actor.hpMax > 0 && (actor === hero || actor.hp < actor.hpMax) &&
+      actor.node.activeInHierarchy && !(actor.isDead && actor.isDead());
   }));
   bars.forEach(function (bar, actor) {
     if (!active.has(actor) || (actor.hpctrl || actor.ctrHp) !== bar) {
@@ -3029,10 +3041,10 @@ DepthView.prototype.updateUnitHealthBars = function () {
     }
   });
   if (!active.size) return;
-  var heroBar = game.ctrPlay.ctrHp;
+  var heroBar = hero.ctrHp;
   if (!heroBar) return;
   var reference = heroBar.battleReferenceSize(layer);
-  var population = active.size - (active.has(game.ctrPlay) ? 1 : 0);
+  var population = active.size - (active.has(hero) ? 1 : 0);
   var cadence = population >= 64 ? 4 : population >= 32 ? 2 : 1;
   var frame = cc.director.getTotalFrames();
   var main = this.main;
@@ -3048,11 +3060,49 @@ DepthView.prototype.updateUnitHealthBars = function () {
   });
 };
 
+function restoreIncomeLabel(record) {
+  if (cc.isValid(record.label, true) && record.label.parent === record.overlay && cc.isValid(record.anchor, true)) {
+    record.label.parent = record.anchor;
+  }
+  if (cc.isValid(record.overlay, true)) record.overlay.destroy();
+  record.label = record.anchor = record.overlay = null;
+}
+
+DepthView.prototype.updateIncomeLabels = function () {
+  var layer = this._incomeLayer, transforms = this._incomeTransforms;
+  if (!layer) return;
+  this._incomeLabels.forEach(function (record) {
+    var owner = record.building, label = owner.ndAddCoin, anchor = owner.ndHp;
+    var valid = cc.isValid(owner, true) && cc.isValid(label, true) && cc.isValid(anchor, true);
+    if (record.overlay && (!valid || record.label !== label || record.anchor !== anchor)) restoreIncomeLabel(record);
+    if (!valid) return;
+    var visible = label.active && anchor.activeInHierarchy && !owner.isDestroyed;
+    if (!record.overlay) {
+      if (!visible) return;
+      // The wrapper tracks the authored anchor and its visibility while the
+      // building still owns the label's active state and local offset.
+      var overlay = record.overlay = new cc.Node("Building income anchor");
+      overlay.parent = layer;
+      record.anchor = anchor;
+      record.label = label;
+      label.parent = overlay;
+    }
+    var node = record.overlay;
+    if (node.active !== visible) node.active = visible;
+    if (!visible) return;
+    var pose = nodeTransform(anchor, layer, transforms);
+    if (node.x !== pose.x || node.y !== pose.y) node.setPosition(pose.x, pose.y);
+    if (node.angle !== pose.angle) node.angle = pose.angle;
+    if (node.scaleX !== pose.scaleX || node.scaleY !== pose.scaleY) node.setScale(pose.scaleX, pose.scaleY);
+  });
+};
+
 DepthView.prototype.update = function () {
   if (this._destroyed || !this.main.activeInHierarchy) return;
   var cache = { transforms: new Map(), bounds: new Map(), poses: new Set() };
   this.sort(new Map(), cache);
   this.updateUnitHealthBars();
+  this.updateIncomeLabels();
 };
 DepthView.prototype.destroy = function () {
   if (this._destroyed) return;
@@ -3066,6 +3116,11 @@ DepthView.prototype.destroy = function () {
     this._unitHealthBars.clear();
     if (cc.isValid(this._unitHealthLayer, true)) this._unitHealthLayer.destroy();
     this._unitHealthLayer = null;
+  }
+  if (this._incomeLayer) {
+    this._incomeLabels.forEach(restoreIncomeLabel);
+    if (cc.isValid(this._incomeLayer, true)) this._incomeLayer.destroy();
+    this._incomeLayer = this._incomeLabels = this._incomeTransforms = null;
   }
   if(this._nativeCaptureScope)this._nativeCaptureScope.finish();
   cachedCaptureAlternates.delete(this);

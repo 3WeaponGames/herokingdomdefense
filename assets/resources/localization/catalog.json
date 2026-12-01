@@ -247,9 +247,19 @@
       "context": "Settings · low texture resolution"
     },
     "settings.textureQuality.help": {
-      "en": "Map and monster textures · Restart to apply",
-      "zh": "地图和怪物纹理 · 重启游戏后生效",
-      "context": "Settings · quality changes load on the next launch"
+      "en": "Map and monster textures",
+      "zh": "地图和怪物纹理",
+      "context": "Settings · graphics quality affects map and shared monster textures"
+    },
+    "settings.textureQuality.applying": {
+      "en": "Applying graphics quality…",
+      "zh": "正在应用画质设置…",
+      "context": "Settings · status while the new textures load"
+    },
+    "settings.textureQuality.failed": {
+      "en": "Couldn’t apply graphics quality. Try again.",
+      "zh": "无法应用画质设置，请重试。",
+      "context": "Settings · status when loading the new textures fails"
     },
     "lobby.rewardTesting": {
       "en": "Reward Testing",

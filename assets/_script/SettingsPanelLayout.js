@@ -78,7 +78,7 @@ function optionButton(root, name, key, x, y, width, enabled, highlighted, action
   Language.getInstance().bindLabel(caption, key);
   caption.node.setContentSize(width - 16, 54);
 }
-function textureControls(owner, root, width, y, current) {
+function textureControls(owner, root, width, y, current, status) {
   var group = root.getChildByName("TextureQuality");
   if (!group) { group = new cc.Node("TextureQuality"); group.parent = root; }
   function text(name, key, offset, height, size, bold) {
@@ -96,9 +96,10 @@ function textureControls(owner, root, width, y, current) {
   var buttonWidth = (width - 24) / 3;
   TextureQuality.levels.forEach(function (quality, index) {
     optionButton(group, quality, "settings.textureQuality." + quality, (index - 1) * (buttonWidth + 12), -51,
-      buttonWidth, true, current === quality, function () { if (!owner.isclose) TextureQuality.set(quality); });
+      buttonWidth, status !== "applying", current === quality, function () { if (!owner.isclose) TextureQuality.set(quality); });
   });
-  text("Help", "settings.textureQuality.help", -96, 34, 20, false);
+  var message = status === "ready" ? "help" : status;
+  text("Help", "settings.textureQuality." + message, -96, 34, 20, false);
 }
 function developerControls(owner, root, width, y, mode, enabled, rewardReady, waveReady) {
   var group = root.getChildByName("DeveloperTools");
@@ -129,8 +130,9 @@ exports.settings = function (owner) {
   var mode = TestMode.getInstance(), developer = mode.isAvailable(), enabled = developer && mode.isEnabled();
   var rewardReady = developer && owner.canOpenDeveloperTool("reward"), waveReady = developer && owner.canOpenDeveloperTool("wave");
   var quality = TextureQuality.available() ? TextureQuality.current() : null, qualitySpace = quality ? 148 : 0;
+  var qualityStatus = quality && TextureQuality.status();
   var height = (owner.btnExchangeCode.active ? 788 : 698) + (developer ? 156 : 0) + qualitySpace, language = Language.getInstance();
-  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, !!owner._pauseParent, quality].join(":");
+  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, !!owner._pauseParent, quality, qualityStatus].join(":");
   if (owner._settingsLayout === signature) return;
   owner._settingsLayout = signature;
   panel(root, width, height); fit(root, owner, height, 64);
@@ -141,7 +143,7 @@ exports.settings = function (owner) {
   divider(root, "AudioDivider", inner, first - 140);
   require("LanguageOptions").attach(owner.node, first - 204, inner);
   require("ControlIndicatorOptions").attach(owner.node, { width: inner, rowY: first - 376, helpY: first - 414 });
-  if (quality) textureControls(owner, root, inner, first - 484, quality);
+  if (quality) textureControls(owner, root, inner, first - 484, quality, qualityStatus);
   if (developer) developerControls(owner, root, inner, first - 496 - qualitySpace, mode, enabled, rewardReady, waveReady);
   owner.version.node.setScale(1); owner.version.node.setPosition(0, -height / 2 + 39);
   Style.body(owner.version, 20, false, "#796e5b"); owner.version.enableWrapText = false; owner.version.overflow = cc.Label.Overflow.SHRINK;

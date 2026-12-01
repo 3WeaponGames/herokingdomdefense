@@ -1189,7 +1189,7 @@ var def_KinghtFallUIGame = function (t) {
   _ctor.prototype._enemyIndicatorObstacles = function (placingAdvisor) {
     var ui = this.ctrUI.node;
     var hero = this.ctrGame && this.ctrGame.ctrPlay, skill = hero && hero._skillHUD;
-    var obstacles = [this.btnBuildInfo, this.ndTask, this.btnSuspend, this.ndCoin, this.ndLevelInfo,
+    var obstacles = [this.btnBuildInfo, !placingAdvisor && this.ndTask, this.btnSuspend, this.ndCoin, this.ndLevelInfo,
       this.btnStartFight, this.btnAddCoin, this.btnAgg, this.btnFollow, skill && skill.button, placingAdvisor && this.ctrUI.ndRod].filter(function (node) {
       return node && cc.isValid(node) && node.active && node.activeInHierarchy !== false;
     }).map(function (node) { return enemyIndicatorBounds(node, ui); });
