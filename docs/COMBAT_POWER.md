@@ -4,6 +4,8 @@ CP estimates the combat strength of a unit or the equipped hero. Unit Editor car
 
 Campaign wave tuning changes the HP and damage of spawned enemies through the wave multipliers. A unit with 50 base HP and 10 base damage has 100 HP and 17 damage per hit at 2× health and 1.7× attack, before battle buffs. Ten such units have 1,000 combined HP. The unit profile's solo and group CP still use its base stats.
 
+Wave composition changes encounter pressure through the number of enemies, their profiles and when they reach a defense. For example, Stage 7 Wave 8 trades two Grave Gobies for one Reaper Death and swaps two Skeleton Soldiers for two Corsair Wraiths. At 2.9× HP and 2.7× damage, the wave has 39 enemies and about 2% more combined base HP. The selected profiles still have their own solo and group CP.
+
 ## Encounter weights
 
 | Encounter | Weight | Maximum extra opponents | Allies at radius 200 | Splash density | Pierce alignment per extra hit | Chain availability per jump | Volley occupancy |

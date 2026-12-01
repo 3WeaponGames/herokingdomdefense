@@ -533,8 +533,8 @@
       {
         "id": 14,
         "Wave": 7,
-        "HealthCoefficient": 9.25,
-        "AttackCoefficient": 7.5,
+        "HealthCoefficient": 4.6,
+        "AttackCoefficient": 4.4,
         "StartSliver": 8,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
@@ -579,7 +579,7 @@
           {
             "unitId": 91119,
             "spawnId": 4,
-            "count": 7,
+            "count": 5,
             "startSeconds": 2,
             "intervalSeconds": 2.25,
             "id": "wave-7-4-91119",
@@ -588,7 +588,7 @@
           {
             "unitId": 100779,
             "spawnId": 12,
-            "count": 7,
+            "count": 4,
             "startSeconds": 2.5,
             "intervalSeconds": 2.25,
             "id": "wave-7-12-100779",
@@ -602,18 +602,36 @@
             "intervalSeconds": 6.5,
             "id": "wave-7-4-100638",
             "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 2,
+            "count": 1,
+            "startSeconds": 10,
+            "intervalSeconds": 0.5,
+            "id": "wave-7-reinforcement-1",
+            "routeGraphId": "s14-g1-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 8,
+            "intervalSeconds": 4,
+            "id": "wave-7-reinforcement-2",
+            "routeGraphId": "s14-g2-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 32,
-          "totalUnits": 33
+          "totalUnits": 31
         }
       },
       {
         "id": 14,
         "Wave": 8,
-        "HealthCoefficient": 5.6,
-        "AttackCoefficient": 5,
+        "HealthCoefficient": 4.6,
+        "AttackCoefficient": 4.4,
         "StartSliver": 9,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -650,7 +668,7 @@
             "id": "entry-10",
             "unitId": 91060,
             "spawnId": 12,
-            "count": 12,
+            "count": 9,
             "startSeconds": 1.5,
             "intervalSeconds": 2.25,
             "routeGraphId": "s14-g4-hall"
@@ -659,7 +677,7 @@
             "id": "entry-11",
             "unitId": 100779,
             "spawnId": 1,
-            "count": 10,
+            "count": 8,
             "startSeconds": 2.5,
             "intervalSeconds": 2.25,
             "routeGraphId": "s14-g1-hall"
@@ -672,11 +690,29 @@
             "intervalSeconds": 2.5,
             "id": "wave-8-4-91031",
             "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 11,
+            "count": 2,
+            "startSeconds": 9,
+            "intervalSeconds": 8,
+            "id": "wave-8-reinforcement-1",
+            "routeGraphId": "s14-g4-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 2,
+            "count": 2,
+            "startSeconds": 9,
+            "intervalSeconds": 4,
+            "id": "wave-8-reinforcement-2",
+            "routeGraphId": "s14-g1-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 31,
-          "totalUnits": 39
+          "totalUnits": 38
         }
       },
       {
@@ -771,8 +807,8 @@
       {
         "id": 14,
         "Wave": 10,
-        "HealthCoefficient": 5.65,
-        "AttackCoefficient": 5.1,
+        "HealthCoefficient": 4.7,
+        "AttackCoefficient": 4.5,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -818,7 +854,7 @@
           {
             "unitId": 100779,
             "spawnId": 1,
-            "count": 8,
+            "count": 6,
             "startSeconds": 4,
             "intervalSeconds": 2.75,
             "id": "wave-10-1-100779",
@@ -836,7 +872,7 @@
           {
             "unitId": 1000042000,
             "spawnId": 4,
-            "count": 9,
+            "count": 6,
             "startSeconds": 7,
             "intervalSeconds": 3.75,
             "id": "wave-10-4-1000042000",
@@ -845,23 +881,50 @@
           {
             "unitId": 91060,
             "spawnId": 12,
-            "count": 10,
+            "count": 7,
             "startSeconds": 9,
             "intervalSeconds": 2.75,
             "id": "wave-10-12-91060",
             "routeGraphId": "s14-g4-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 8,
+            "intervalSeconds": 8,
+            "id": "wave-10-reinforcement-1",
+            "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 91185,
+            "spawnId": 8,
+            "count": 1,
+            "startSeconds": 3,
+            "intervalSeconds": 0.5,
+            "id": "wave-10-reinforcement-2",
+            "routeGraphId": "s14-g3-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 2,
+            "count": 2,
+            "startSeconds": 8,
+            "intervalSeconds": 4,
+            "id": "wave-10-reinforcement-3",
+            "routeGraphId": "s14-g1-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 41,
-          "totalUnits": 56
+          "totalUnits": 53
         }
       },
       {
         "id": 14,
         "Wave": 11,
-        "HealthCoefficient": 6.85,
-        "AttackCoefficient": 5.6,
+        "HealthCoefficient": 5.5,
+        "AttackCoefficient": 4.8,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -914,7 +977,7 @@
           {
             "unitId": 91119,
             "spawnId": 1,
-            "count": 9,
+            "count": 6,
             "startSeconds": 3.5,
             "intervalSeconds": 2.5,
             "id": "wave-11-1-91119",
@@ -923,7 +986,7 @@
           {
             "unitId": 91060,
             "spawnId": 12,
-            "count": 12,
+            "count": 10,
             "startSeconds": 5.5,
             "intervalSeconds": 2.75,
             "id": "wave-11-12-91060",
@@ -937,18 +1000,36 @@
             "intervalSeconds": 9,
             "id": "wave-11-4-91185",
             "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 2,
+            "count": 2,
+            "startSeconds": 10,
+            "intervalSeconds": 9,
+            "id": "wave-11-reinforcement-1",
+            "routeGraphId": "s14-g1-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 11,
+            "count": 2,
+            "startSeconds": 10,
+            "intervalSeconds": 4,
+            "id": "wave-11-reinforcement-2",
+            "routeGraphId": "s14-g4-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 44,
-          "totalUnits": 60
+          "totalUnits": 59
         }
       },
       {
         "id": 14,
         "Wave": 12,
-        "HealthCoefficient": 12.05,
-        "AttackCoefficient": 9.6,
+        "HealthCoefficient": 6,
+        "AttackCoefficient": 5,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -993,7 +1074,7 @@
           {
             "unitId": 91119,
             "spawnId": 1,
-            "count": 13,
+            "count": 11,
             "startSeconds": 4,
             "intervalSeconds": 2.75,
             "id": "wave-12-1-91119",
@@ -1021,7 +1102,7 @@
             "id": "entry-12",
             "unitId": 1000042000,
             "spawnId": 12,
-            "count": 10,
+            "count": 7,
             "startSeconds": 7,
             "intervalSeconds": 3.75,
             "routeGraphId": "s14-g4-hall",
@@ -1030,24 +1111,51 @@
           {
             "unitId": 1000042000,
             "spawnId": 4,
-            "count": 10,
+            "count": 7,
             "startSeconds": 8,
             "intervalSeconds": 4.25,
             "id": "wave-12-4-1000042000",
             "routeGraphId": "s14-g2-hall",
             "unitGroupId": "unit-1000042000"
+          },
+          {
+            "unitId": 91185,
+            "spawnId": 11,
+            "count": 2,
+            "startSeconds": 11,
+            "intervalSeconds": 9,
+            "id": "wave-12-reinforcement-1",
+            "routeGraphId": "s14-g4-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 12,
+            "intervalSeconds": 9,
+            "id": "wave-12-reinforcement-2",
+            "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 2,
+            "count": 2,
+            "startSeconds": 10,
+            "intervalSeconds": 4,
+            "id": "wave-12-reinforcement-3",
+            "routeGraphId": "s14-g1-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 48,
-          "totalUnits": 72
+          "totalUnits": 70
         }
       },
       {
         "id": 14,
         "Wave": 13,
-        "HealthCoefficient": 7.75,
-        "AttackCoefficient": 5.8,
+        "HealthCoefficient": 6.5,
+        "AttackCoefficient": 5.2,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1103,7 +1211,7 @@
           {
             "unitId": 91119,
             "spawnId": 4,
-            "count": 13,
+            "count": 9,
             "startSeconds": 4,
             "intervalSeconds": 2.75,
             "id": "wave-13-4-91119",
@@ -1112,7 +1220,7 @@
           {
             "unitId": 100779,
             "spawnId": 12,
-            "count": 14,
+            "count": 11,
             "startSeconds": 4.5,
             "intervalSeconds": 3,
             "id": "wave-13-12-100779",
@@ -1121,7 +1229,7 @@
           {
             "unitId": 91060,
             "spawnId": 12,
-            "count": 10,
+            "count": 7,
             "startSeconds": 10,
             "intervalSeconds": 3.25,
             "id": "wave-13-12-91060",
@@ -1135,18 +1243,45 @@
             "intervalSeconds": 10,
             "id": "wave-13-1-91185",
             "routeGraphId": "s14-g1-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 8,
+            "intervalSeconds": 9,
+            "id": "wave-13-reinforcement-1",
+            "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 91185,
+            "spawnId": 8,
+            "count": 2,
+            "startSeconds": 5,
+            "intervalSeconds": 10,
+            "id": "wave-13-reinforcement-2",
+            "routeGraphId": "s14-g3-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 11,
+            "count": 3,
+            "startSeconds": 10,
+            "intervalSeconds": 4,
+            "id": "wave-13-reinforcement-3",
+            "routeGraphId": "s14-g4-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 52,
-          "totalUnits": 78
+          "totalUnits": 75
         }
       },
       {
         "id": 14,
         "Wave": 14,
-        "HealthCoefficient": 11.8,
-        "AttackCoefficient": 8.15,
+        "HealthCoefficient": 7.3,
+        "AttackCoefficient": 5.4,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1201,7 +1336,7 @@
           {
             "unitId": 91119,
             "spawnId": 1,
-            "count": 10,
+            "count": 8,
             "startSeconds": 4,
             "intervalSeconds": 3,
             "id": "wave-14-1-91119",
@@ -1228,7 +1363,7 @@
           {
             "unitId": 91060,
             "spawnId": 12,
-            "count": 12,
+            "count": 9,
             "startSeconds": 12,
             "intervalSeconds": 3.25,
             "id": "wave-14-12-91060",
@@ -1237,7 +1372,7 @@
           {
             "unitId": 1000042000,
             "spawnId": 4,
-            "count": 9,
+            "count": 6,
             "startSeconds": 13,
             "intervalSeconds": 4.25,
             "id": "wave-14-4-1000042000",
@@ -1251,18 +1386,45 @@
             "intervalSeconds": 9,
             "id": "wave-14-1-100638",
             "routeGraphId": "s14-g1-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 10,
+            "intervalSeconds": 9,
+            "id": "wave-14-reinforcement-1",
+            "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 91185,
+            "spawnId": 11,
+            "count": 1,
+            "startSeconds": 13,
+            "intervalSeconds": 0.5,
+            "id": "wave-14-reinforcement-2",
+            "routeGraphId": "s14-g4-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 2,
+            "count": 2,
+            "startSeconds": 12,
+            "intervalSeconds": 4,
+            "id": "wave-14-reinforcement-3",
+            "routeGraphId": "s14-g1-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 55,
-          "totalUnits": 84
+          "totalUnits": 81
         }
       },
       {
         "id": 14,
         "Wave": 15,
-        "HealthCoefficient": 9.95,
-        "AttackCoefficient": 6.5,
+        "HealthCoefficient": 8.2,
+        "AttackCoefficient": 5.7,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1317,7 +1479,7 @@
           {
             "unitId": 100575,
             "spawnId": 4,
-            "count": 11,
+            "count": 8,
             "startSeconds": 3,
             "intervalSeconds": 2.75,
             "id": "entry-12",
@@ -1353,7 +1515,7 @@
           {
             "unitId": 91060,
             "spawnId": 12,
-            "count": 10,
+            "count": 7,
             "startSeconds": 10,
             "intervalSeconds": 3.5,
             "id": "wave-15-12-91060",
@@ -1362,7 +1524,7 @@
           {
             "unitId": 1000042000,
             "spawnId": 4,
-            "count": 9,
+            "count": 7,
             "startSeconds": 13,
             "intervalSeconds": 4.25,
             "id": "wave-15-4-1000042000",
@@ -1385,11 +1547,38 @@
             "intervalSeconds": 0.5,
             "id": "wave-15-9-91025",
             "routeGraphId": "s14-g3-hall"
+          },
+          {
+            "unitId": 100638,
+            "spawnId": 5,
+            "count": 1,
+            "startSeconds": 8,
+            "intervalSeconds": 0.5,
+            "id": "wave-15-reinforcement-1",
+            "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "unitId": 91185,
+            "spawnId": 11,
+            "count": 1,
+            "startSeconds": 11,
+            "intervalSeconds": 0.5,
+            "id": "wave-15-reinforcement-2",
+            "routeGraphId": "s14-g4-hall"
+          },
+          {
+            "unitId": 101851,
+            "spawnId": 5,
+            "count": 2,
+            "startSeconds": 12,
+            "intervalSeconds": 4,
+            "id": "wave-15-reinforcement-3",
+            "routeGraphId": "s14-g2-hall"
           }
         ],
         "editorTimingBalance": {
           "peakCap": 57,
-          "totalUnits": 89
+          "totalUnits": 85
         }
       }
     ],
