@@ -123,10 +123,9 @@ function ground(ctx,map,images,viewport,cache,options){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=layer.opacity===undefined?1:layer.opacity;ctx.globalCompositeOperation=layer.blend||'source-over';ctx.drawImage(c,0,0);ctx.restore();
  }
  for(var key of map.ground.order||['foundation','roads','grass']){var layer=map.ground[key]||(map.ground.custom||[]).find(function(l){return l.id===key;});if(layer&&layer.purpose==='shadow-paint')shadows.push({layer,key});else composite(layer,key);}
- for(var item of (options&&options.objectOrder||objectOrder(map)))if(item.ground)object(ctx,item.o,item.layer,images);
- // Ground artwork includes connected river/bridge images. Painted shadows sit
- // over those surfaces while upright scenery and gameplay objects stay above.
+ // Painted shadows cover the ground and roads before any object artwork.
  for(var shadow of shadows)composite(shadow.layer,shadow.key);
+ for(var item of (options&&options.objectOrder||objectOrder(map)))if(item.ground)object(ctx,item.o,item.layer,images);
 }
 async function loadImages(spec){var images={};for(var id of Object.keys(spec.images)){var record=spec.images[id],img=new Image();await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=function(){reject(Error('Unable to load '+id));};img.src=record.url;});images[id]=Object.assign({},record,{image:prepareImage(img,record)});}return images;}
 function atlasPlan(items){
