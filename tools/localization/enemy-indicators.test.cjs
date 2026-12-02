@@ -13,6 +13,7 @@ const markerFrames = new Map(['wg_zd_drts', 'wg_zd_drtsj'].map(name => {
 function functionAt(marker){const start=source.indexOf('function',source.indexOf(marker)),open=source.indexOf('{',start);let depth=1,end=open+1;for(;depth;end++){if(source[end]==='{')depth++;else if(source[end]==='}')depth--;}return source.slice(start,end);}
 class Label{_forceUpdateRenderData(){}}Label.Overflow={CLAMP:1,NONE:0};class Sprite{}
 Label.HorizontalAlign=Label.VerticalAlign={CENTER:1};
+Sprite.SizeMode={CUSTOM:0};
 class Graphics{roundRect(){} fill(){} stroke(){}}
 class Node{
   constructor(name='node',parent=null){this.name=name;this.parent=parent;this.children=[];if(parent)parent.children.push(this);this.active=true;this.x=0;this.y=0;this.width=0;this.height=0;this.anchorX=this.anchorY=0.5;this.scaleX=this.scaleY=1;this.angle=0;this.components=[];}
@@ -39,7 +40,7 @@ context.resolveEnemyPictogram=vm.runInNewContext('('+functionAt('function resolv
 const loadPictogram=vm.runInNewContext('('+functionAt('_ctor.prototype._loadEnemyPictogram =')+')',context);
 context.placeEnemyIndicator=vm.runInNewContext('('+functionAt('function placeEnemyIndicator')+')',context);
 context.enemyIndicatorBounds=vm.runInNewContext('('+functionAt('function enemyIndicatorBounds')+')',context);
-for(const name of ['tintUpcomingEnemyIndicator','enemyIndicatorSpriteRect','enemyIndicatorFootprint','reserveEnemyIndicator','positionEnemyIndicator','upcomingIndicatorGroups','scaleUpcomingPortrait']){
+for(const name of ['tintUpcomingEnemyIndicator','enemyIndicatorSpriteRect','enemyIndicatorFootprint','reserveEnemyIndicator','positionEnemyIndicator','upcomingSpawnUnits','upcomingIndicatorGroups','scaleUpcomingPortrait']){
  context[name]=vm.runInNewContext('('+functionAt('function '+name)+')',context);
 }
 const getObstacles=vm.runInNewContext('('+functionAt('_ctor.prototype._enemyIndicatorObstacles')+')',context);
@@ -47,6 +48,8 @@ const place=vm.runInNewContext('('+functionAt('_ctor.prototype._placeEnemyIndica
 const update=vm.runInNewContext('('+functionAt('_ctor.prototype.update =')+')',context);
 const updateLive=vm.runInNewContext('('+functionAt('_ctor.prototype._updateOffscreenEnemies =')+')',context);
 const updateUpcoming=vm.runInNewContext('('+functionAt('_ctor.prototype._placeUpcomingEnemyIndicators =')+')',context);
+const showUpcomingPortrait=vm.runInNewContext('('+functionAt('_ctor.prototype._showUpcomingPortrait =')+')',context);
+const showUpcomingSpawn=vm.runInNewContext('('+functionAt('_ctor.prototype._showUpcomingSpawn =')+')',context);
 function authored(index, parent, english = true, paintFrames = false) {
  const source = data[index], node = new Node(source._name, parent), trs = source._trs?.array;
  node.width = source._contentSize?.width ?? 0;
@@ -75,7 +78,7 @@ function authored(index, parent, english = true, paintFrames = false) {
  return node;
 }
 // This fixture supplies fixed HUD obstacles; joystick/footer arrangement has its own layout coverage.
-function fixture(english=true){const canvas=new Node('Canvas'),ui=new Node('UI',canvas);ui.width=750;ui.height=1334;const definition=data.find(x=>x.ndEnemyIcon&&x.btnBuildInfo);const state={_updateTestControls(){},_layoutBattleFooter(){},_loadEnemyPictogram:loadPictogram,ctrUI:{node:ui,upGuide(){}},_enemyIndicatorObstacles:getObstacles,_placeEnemyIndicator:place,_updateOffscreenEnemies:updateLive,_placeUpcomingEnemyIndicators:updateUpcoming};for(const key of['btnBuildInfo','ndTask','btnSuspend','ndCoin','ndLevelInfo','btnStartFight','btnAddCoin','btnAgg'])state[key]=authored(definition[key].__id__,ui,english);state.ndTask.getChildByName('ndAni').active=false;state.ndEnemyIcon=authored(118,ui,english);state.ndEnemyIcon.active=false;return{state,ui,canvas,indicator:()=>authored(118,ui,english)};}
+function fixture(english=true){const canvas=new Node('Canvas'),ui=new Node('UI',canvas);ui.width=750;ui.height=1334;const definition=data.find(x=>x.ndEnemyIcon&&x.btnBuildInfo);const state={_updateTestControls(){},_layoutBattleFooter(){},_loadEnemyPictogram:loadPictogram,ctrUI:{node:ui,upGuide(){}},_enemyIndicatorObstacles:getObstacles,_placeEnemyIndicator:place,_updateOffscreenEnemies:updateLive,_placeUpcomingEnemyIndicators:updateUpcoming,_showUpcomingPortrait:showUpcomingPortrait,_showUpcomingSpawn:showUpcomingSpawn};for(const key of['btnBuildInfo','ndTask','btnSuspend','ndCoin','ndLevelInfo','btnStartFight','btnAddCoin','btnAgg'])state[key]=authored(definition[key].__id__,ui,english);state.ndTask.getChildByName('ndAni').active=false;state.ndEnemyIcon=authored(118,ui,english);state.ndEnemyIcon.active=false;return{state,ui,canvas,indicator:()=>authored(118,ui,english)};}
 function near(a,b){assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);}
 function clear(a,b,gap=0){return a.maxX+gap<=b.minX+1e-6||a.minX-gap>=b.maxX-1e-6||a.maxY+gap<=b.minY+1e-6||a.minY-gap>=b.maxY-1e-6;}
 function bounds(node,ui){return context.enemyIndicatorBounds(node,ui);}
@@ -103,6 +106,12 @@ function upcomingFixture(groups,spawns,width){
  Object.assign(s.ctrGame.gameData,{enemyQueue,baseBuild:{getLevel:()=>1},levelCfg:{SpawnGroups:groups},round:4});
  f.paint=()=>{f.tick();return Object.keys(s.enemyIconInfo).filter(id=>s.enemyIconInfo[id].ndItem.active).map(Number);};
  f.portrait=id=>s.enemyIconInfo[id].ndItem;
+ f.composition=id=>{
+  const record=s.enemyIconInfo[id], badges=record._additionalPortraits||[];
+  return [record,...badges].filter(badge=>badge.ndItem.activeInHierarchy).map(badge=>[
+   badge.id,Number(badge.ndItem.getChildByName('labNum').getComponent(Label).string)
+  ]);
+ };
  f.painted=id=>{const node=f.portrait(id);return context.enemyIndicatorBounds(node,f.ui,node.getChildByName('ndArr'),true);};
  f.toggle=id=>s.enemyIconInfo[id].groupToggle;
  f.tap=(id,travel=0)=>f.toggle(id).node.emit(Node.EventType.TOUCH_END,{
@@ -366,6 +375,63 @@ test('Crowded next-wave previews fall back to spawn order and open one row at a 
  assert.equal(f.toggle(4).node.active,false);
  assert.equal(f.portrait(5).getChildByName('labName').active,true);
 });
+test('Stage 4 wave 12 displays each scheduled enemy at its physical spawn with a separate count',()=>{
+ const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+ const stage=config.LevelCfg.find(row=>row.Level===4),wave=stage.WaveCfg[11];
+ const plan=require('../../assets/_script/AuthoredSpawnPlan');
+ const queue=wave.SpawnTimeline?new plan.Timeline(wave.SpawnTimeline).queue():plan.legacyQueue(wave.RefreshSoldierKind);
+ const spawns=Object.entries(queue).map(([id,entries],i)=>[Number(id),i%2===0?-1250:1180,420-185*i,entries]);
+ const f=upcomingFixture(stage.SpawnGroups,spawns);
+ f.state.loadSpriteFrame=(_bundle,key,done)=>done({key});
+ const before=JSON.stringify(queue);
+ assert(spawns.every(spawn=>new Set(spawn[3].map(entry=>entry.id)).size>1));
+ assert.deepEqual(f.paint(),spawns.map(spawn=>spawn[0]));
+ for(const [id,,,entries] of spawns) {
+  const counts=new Map();
+  for(const entry of entries)counts.set(entry.id,(counts.get(entry.id)||0)+entry.num);
+  assert.deepEqual(f.composition(id),Array.from(counts.entries()));
+  const marker=f.state.enemyIconInfo[id];
+  assert.deepEqual(Array.from(marker._guideIds),Array.from(counts.keys()));
+  const caption=bounds(marker.ndItem.getChildByName('labName'),f.ui);
+  const badgeBounds=marker._additionalPortraits.map(badge=>bounds(badge.ndItem,f.ui));
+  for(let index=0;index<badgeBounds.length;index++) {
+   assert(clear(caption,badgeBounds[index],4));
+   for(let previous=0;previous<index;previous++)assert(clear(badgeBounds[previous],badgeBounds[index],4));
+  }
+  for(const badge of marker._additionalPortraits) {
+   assert.equal(badge.ndItem.getChildByName('ndArr').active,false);
+   assert.equal(badge.ndItem.getChildByName('labName').active,false);
+   assert.equal(badge.ndItem.getChildByName('sprIcon').getComponent(Sprite).spriteFrame.key,'icon/'+badge.id);
+  }
+ }
+ assert.equal(JSON.stringify(queue),before);
+});
+test('a single spawn sums repeated batches and retires spare portraits when its next wave is simpler',()=>{
+ const entries=[{id:7,num:2},{id:8,num:3},{id:7,num:5},{id:9,num:1},{id:8,num:4},{id:-1,num:4},{id:10,num:0}];
+ const f=upcomingFixture([],[[3,1000,480,entries]]),state=f.state,battle=state.ctrGame.gameData;
+ const loads=[];
+ state.loadSpriteFrame=(_bundle,key,done)=>loads.push({key,done});
+ f.paint();
+ assert.deepEqual(f.composition(3),[[7,7],[8,7],[9,1]]);
+ const marker=state.enemyIconInfo[3],extra=marker._additionalPortraits[0],caption=marker.ndItem.getChildByName('labName');
+ assert(caption.y<marker._upcomingCaptionY);
+ battle.enemyQueue={3:[{id:7,num:1},{id:11,num:5}]};
+ battle.round++;
+ f.paint();
+ assert.equal(marker._additionalPortraits[0],extra);
+ assert.deepEqual(f.composition(3),[[7,1],[11,5]]);
+ const icon=extra.ndItem.getChildByName('sprIcon').getComponent(Sprite);
+ loads.find(load=>load.key==='icon/8').done({key:'stale'});
+ assert.equal(icon.spriteFrame,null);
+ loads.find(load=>load.key==='icon/11').done({key:'current'});
+ assert.equal(icon.spriteFrame.key,'current');
+ assert.equal(marker._additionalPortraits[1].ndItem.active,false);
+ battle.enemyQueue={3:[{id:7,num:1}]};
+ battle.round++;
+ f.paint();
+ assert.deepEqual(f.composition(3),[[7,1]]);
+ assert.equal(caption.y,marker._upcomingCaptionY);
+});
 test('Drawers lead with the highest per-unit CP across all batches and keep their spawn arrows',()=>{
  const bossProfile=1000000000;
  const stats = (ID, Health, AttackDamage) => ({ID, Health, AttackDamage, AttackInterval:1});
@@ -379,7 +445,7 @@ test('Drawers lead with the highest per-unit CP across all batches and keep thei
   const f=upcomingFixture([[1,3,2],[4,5]],[
    [1,-1000,240,[{id:7,num:80}]],
    [2,-1000,320,[{id:9,num:5},{id:bossProfile,num:1}]],
-   [3,-1000,400,[{id:8,num:7}]],
+   [3,-1000,400,[{id:8,num:7},{id:7,num:4}]],
    [4,1000,150,[{id:10,num:12}]],
    [5,1000,220,[{id:11,num:2}]]
   ]);
@@ -390,9 +456,13 @@ test('Drawers lead with the highest per-unit CP across all batches and keep thei
   assert.equal(f.portrait(2).getChildByName('sprIcon').getComponent(Sprite).spriteFrame.key,'icon/'+bossProfile);
   assert.equal(f.portrait(2).getChildByName('labNum').getComponent(Label).string,'1');
   assert.deepEqual(Array.from(state.enemyIconInfo[2]._guideIds),[9,bossProfile]);
+  assert.deepEqual(f.composition(2),[[bossProfile,1],[9,5]]);
+  assert.deepEqual(f.composition(3),[]);
   arrowPoints(f.portrait(2),{x:-1000,y:320});
   f.tap(2);
   assert.deepEqual(f.paint(),[1,2,3,5]);
+  assert.deepEqual(f.composition(2),[[bossProfile,1],[9,5]]);
+  assert.deepEqual(f.composition(3),[[8,7],[7,4]]);
   assert(f.portrait(2).x<f.portrait(1).x && f.portrait(1).x<f.portrait(3).x);
   near(f.portrait(2).y,f.portrait(1).y);
   arrowPoints(f.portrait(3),{x:-1000,y:400});

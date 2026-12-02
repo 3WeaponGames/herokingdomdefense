@@ -24,6 +24,21 @@ var EarnedAds = require("GlobalAdReward");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
+function defeatLabel(parent, name, key, size, display, params) {
+  var node = new cc.Node(name);
+  node.parent = parent;
+  var label = node.addComponent(cc.Label);
+  label._localizedFontRole = display ? "display" : "body";
+  if (display) label._uiTypography = { fontRole: "display", outlineWidth: 3, outlineColor: "#122230", shadowDepth: 2 };
+  label.fontSize = size;
+  label.lineHeight = size + 7;
+  label.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
+  label.verticalAlign = cc.Label.VerticalAlign.CENTER;
+  label.overflow = cc.Label.Overflow.SHRINK;
+  label.enableWrapText = true;
+  require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, key, params);
+  return node;
+}
 var def_KinghtFallUIGameEnd = function (t) {
   function _ctor() {
     var e = null !== t && t.apply(this, arguments) || this;
@@ -43,6 +58,7 @@ var def_KinghtFallUIGameEnd = function (t) {
   _ctor.prototype.lateUpdate = function () {
     require("BattleResultTitle").sync(this, this.spAni, this.btnBreak, this.isWin);
     this._layoutRewards();
+    if (this._defeatActions && this._defeatActions.panel.active && !this.isclose) this._layoutDefeatActions();
   };
   _ctor.prototype._layoutRewards = function () {
     if (!this._rewardNodes || !this.node || this.isclose) return;
@@ -165,17 +181,76 @@ var def_KinghtFallUIGameEnd = function (t) {
       this.index == this.getSkillList.length && (this.time = 1);
     }
   };
-  _ctor.prototype.initBtnView = function (t) {
-    if (t) {
-      this.btnBreak.active = true;
-      this.btnBreak.x = this.isWin ? -this.btnVideo.x : 0;
-      this.btnVideo.active = this.isWin;
-      this.btnNewGame.active = false;
-    } else {
-      this.btnBreak.active = false;
-      this.btnVideo.active = false;
-      this.btnNewGame.active = false;
+  _ctor.prototype.initBtnView = function (visible) {
+    this.btnBreak.active = visible;
+    this.btnVideo.active = visible && this.isWin;
+    this.btnNewGame.active = false;
+    if (visible && this.isWin) this.btnBreak.x = -this.btnVideo.x;
+    if (visible && !this.isWin) {
+      this._showDefeatActions();
+      this._layoutDefeatActions();
     }
+    if (this._defeatActions) this._defeatActions.panel.active = visible && !this.isWin;
+  };
+  _ctor.prototype._showDefeatActions = function () {
+    if (this._defeatActions) return;
+    var panel = new cc.Node("DefeatActions");
+    panel.parent = this.btnBreak.parent;
+    var tip = defeatLabel(panel, "StrengthTip", "battle.defeat.strengthTip", 30, false);
+    tip.color = cc.color("#fff3dc");
+    var blue = this.btnBreak.getComponent(cc.Sprite).spriteFrame;
+    var green = this.btnNewGame.getComponent(cc.Sprite).spriteFrame;
+    var handlers = this._defeatHandlers;
+    var buttons = ["equipment", "lobby", "restart"].map(function (action, index) {
+      var node = new cc.Node(action);
+      node.parent = panel;
+      var sprite = node.addComponent(cc.Sprite);
+      sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
+      sprite.type = cc.Sprite.Type.SLICED;
+      sprite.spriteFrame = index === 0 ? green : blue;
+      var button = node.addComponent(require("BaseButton").BaseButton);
+      button.transition = cc.Button.Transition.SCALE;
+      button.zoomScale = .96;
+      node.on(cc.Node.EventType.TOUCH_END, handlers[action]);
+      return { node: node, caption: defeatLabel(node, "Caption", "battle.defeat." + action, 28, true) };
+    });
+    var cost = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost), 10);
+    var costLabel = defeatLabel(buttons[2].node, "EnergyCost", "battle.defeat.energyCost", 20, false, [cost]);
+    costLabel.color = cc.color("#153750");
+    this._defeatActions = { panel: panel, tip: tip, buttons: buttons, costLabel: costLabel, cost: cost };
+  };
+  _ctor.prototype._layoutDefeatActions = function () {
+    var view = this._defeatActions, parent = this.btnBreak.parent;
+    var origin = cc.view.getVisibleOrigin(), size = cc.view.getVisibleSize();
+    var safe = cc.sys.getSafeAreaRect ? cc.sys.getSafeAreaRect() : { x: origin.x, y: origin.y, width: size.width, height: size.height };
+    var min = parent.convertToNodeSpaceAR(cc.v2(Math.max(origin.x, safe.x), Math.max(origin.y, safe.y)));
+    var max = parent.convertToNodeSpaceAR(cc.v2(Math.min(origin.x + size.width, safe.x + safe.width), Math.min(origin.y + size.height, safe.y + safe.height)));
+    var availableWidth = Math.max(1, max.x - min.x - 48);
+    var width = Math.max(240, Math.min(660, availableWidth));
+    var rewards = this.ndReward.node, rewardsBottom = rewards.y - rewards.height * rewards.anchorY * Math.abs(rewards.scaleY);
+    var center = (min.x + max.x) / 2, top = Math.min(-parent.height / 2, rewardsBottom) - 18, bottom = min.y + 30;
+    var tipHeight = 88, buttonHeight = 86, gap = 12, continueGap = 24;
+    var controlsHeight = tipHeight + gap + buttonHeight + continueGap;
+    var scale = Math.min(1, availableWidth / Math.max(width, this.btnBreak.width),
+      Math.max(1, top - bottom) / (controlsHeight + this.btnBreak.height));
+    var signature = [width, center, top, scale, this.btnBreak.height].join(":");
+    if (signature === view.signature) return;
+    view.signature = signature;
+    view.panel.setPosition(center, top);
+    view.panel.setScale(scale);
+    view.tip.setContentSize(width, tipHeight);
+    view.tip.setPosition(0, -tipHeight / 2);
+    var buttonWidth = (width - 2 * gap) / 3;
+    view.buttons.forEach(function (entry, index) {
+      entry.node.setContentSize(buttonWidth, buttonHeight);
+      entry.node.setPosition((index - 1) * (buttonWidth + gap), -tipHeight - gap - buttonHeight / 2);
+      entry.caption.setContentSize(buttonWidth - 18, index === 2 ? 42 : buttonHeight - 12);
+      entry.caption.y = index === 2 ? 14 : 1;
+    });
+    view.costLabel.setContentSize(buttonWidth - 18, 25);
+    view.costLabel.y = -20;
+    this.btnBreak.setScale(scale);
+    this.btnBreak.setPosition(center, top - (controlsHeight + this.btnBreak.height / 2) * scale);
   };
   _ctor.prototype.aniNormal = function (t, e) {
     var n = this;
@@ -213,18 +288,22 @@ var def_KinghtFallUIGameEnd = function (t) {
     var battleUI = manager.getUIById(fromId), battleNode = battleUI && battleUI.node;
     var battleGeneration = battleUI && battleUI._resourceGeneration, controller = battleUI && battleUI.ctrGame;
     var epoch = controller && controller._combatEpoch, battleData = controller && controller.gameData;
-    function closeBattle() {
-      if (battleUI && !battleUI.isclose && manager.getUIById(fromId) === battleUI && battleUI.node === battleNode &&
+    function ownsBattle() {
+      return battleUI && !battleUI.isclose && manager.getUIById(fromId) === battleUI && battleUI.node === battleNode &&
           battleUI._resourceGeneration === battleGeneration && battleUI.ctrGame === controller &&
           (!controller || controller._combatEpoch === epoch && controller.gameData === battleData) &&
-          (!cc.isValid || cc.isValid(battleUI, true) && cc.isValid(battleNode, true))) manager.closeUI(battleNode);
+          (!cc.isValid || cc.isValid(battleUI, true) && cc.isValid(battleNode, true));
     }
-    this.btnBreak.on(cc.Node.EventType.TOUCH_END, function () {
-      if (t.finished || t.adPending) return;
+    function closeBattle() { if (ownsBattle()) manager.closeUI(battleNode); }
+    function canChoose() { return !t.isclose && !t.finished && !t.adPending; }
+    function returnToLobby() {
+      if (!canChoose()) return false;
       t.finished = true;
       closeBattle();
       if (!t.isclose) t.closeUI();
-    }, this);
+      return true;
+    }
+    this.btnBreak.on(cc.Node.EventType.TOUCH_END, returnToLobby, this);
     this.btnVideo.on(cc.Node.EventType.TOUCH_END, function () {
       if (t.isclose || t.finished) return;
       var pending = EarnedAds.get(t, "_victoryAdReward");
@@ -256,16 +335,30 @@ var def_KinghtFallUIGameEnd = function (t) {
       try { $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, cancel, "battle.victory.double"); }
       catch (error) { cancel(); throw error; }
     }, this);
-    this.btnNewGame.on(cc.Node.EventType.TOUCH_END, function () {
-      if (!$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getGameData().readyForNewBattle()) return;
-      var e = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost));
-      if ($z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().subPowerNum(e)) {
-        t.sendEvent($z1KinghtFallConfig.KinghtFallEventName.GameRestart, true);
-        t.closeUI();
-      } else {
-        $z1UIMgr.UIMgr.getInstance().openUI($z1KinghtFallConfig.KinghtFallUIID.UIAddStrength, $z1Config.UIID.UINONE);
+    if (!this.isWin) this._defeatHandlers = {
+      equipment: function () {
+        if (!canChoose() || !ownsBattle()) return;
+        var home = manager.getUIById($z1KinghtFallConfig.KinghtFallUIID.UIHome);
+        var tab = home && !home.isclose && home.togCon && home.togCon.toggleItems[0];
+        if (!tab) return;
+        if (!home.isLock(0)) returnToLobby();
+        tab.isChecked = true;
+        home.showView(tab);
+      },
+      lobby: returnToLobby,
+      restart: function () {
+        if (!canChoose() || !ownsBattle()) return;
+        var dialog = battleUI._battleDialog;
+        if (!dialog || dialog.node !== t.node || !dialog.isCurrent()) return;
+        var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), cost = t._defeatActions.cost;
+        if (player.getUserData().getPowerNum() < cost) {
+          manager.openUI($z1KinghtFallConfig.KinghtFallUIID.UIAddStrength, $z1Config.UIID.UINONE);
+          return;
+        }
+        t.finished = true;
+        if (!battleUI.restartPausedBattle(dialog, "stage", undefined, { cost: cost })) t.finished = false;
       }
-    }, this);
+    };
   };
   cc__decorate([ccp_property(sp.Skeleton)], _ctor.prototype, "spAni", undefined);
   cc__decorate([ccp_property($z1KinghtFallUtilLayout.KinghtFallUtilLayout)], _ctor.prototype, "ndReward", undefined);

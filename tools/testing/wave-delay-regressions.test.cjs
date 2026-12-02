@@ -51,10 +51,11 @@ function actualUI() {
   function Base(){}
   const cc={_decorator:{ccclass:x=>x,property:()=>()=>{}},v2:()=>({x:0,y:0}),
     Camera:{main:{getWorldToScreenPoint:p=>p}},Sprite:function(){},Label:function(){}};
+  cc.Label.Overflow={NONE:0};
   const guideBindings=[];
   const context={cc,exports:{},require:name=>name==='KinghtFallModle'?{KinghtFallGameStage:{Prepare:0,Fight:2}}:name==='EnemyGuide'?{bind(_ui,record){guideBindings.push({id:record.id,ids:Array.from(record._guideIds||[]),live:record._guideLive});}}:{default:Base},__extends:(C,B)=>{C.prototype=Object.create(B.prototype);C.prototype.constructor=C;},__decorate:(_ds,t)=>t};
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../../assets/_script/KinghtFallUIGame.js'),'utf8'),context);
-  const ui=Object.create(context.exports.default.prototype),label={string:''};
+  const ui=Object.create(context.exports.default.prototype),label={string:'',node:{width:32,scaleX:.5},_forceUpdateRenderData(){}};
   const item={active:true,getChildByName:()=>({getComponent:()=>label})};
   Object.assign(ui,{speed:1,isPauset:false,_updateTestControls(){},_layoutBattleFooter(){},_enemyIndicatorObstacles:()=>[],_placeEnemyIndicator(){},_placeUpcomingEnemyIndicators(){},
     ctrUI:{upGuide(){},node:{convertToNodeSpaceAR:p=>p}},ctrGame:{gameStatus:0,onUpdate(){},ndPath:{convertToWorldSpaceAR:p=>p},gameData:{baseBuild:{getLevel:()=>1},enemyQueue:{}}},

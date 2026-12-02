@@ -155,6 +155,17 @@ function positionEnemyIndicator(node, target, x, y) {
     if (arrow.active) arrow.angle = 180 * Math.atan2(dy, dx) / Math.PI - 90;
   }
 }
+function upcomingSpawnUnits(entries) {
+  var totals = new Map();
+  entries.forEach(function (entry) {
+    var id = Number(entry && entry.id), count = Number(entry && entry.num);
+    if (!Number.isFinite(id) || id <= 0 || !Number.isFinite(count) || count <= 0) return;
+    var unit = totals.get(id);
+    if (unit) unit.num += count;
+    else totals.set(id, { id: id, num: count });
+  });
+  return Array.from(totals.values());
+}
 function upcomingIndicatorGroups(markers, spawnGroups, powerFor) {
   if (markers.length <= 4 || !Array.isArray(spawnGroups)) {
     return markers.map(function (marker) { return { members: [marker] }; });
@@ -615,7 +626,7 @@ var def_KinghtFallUIGame = function (t) {
     this.finishPausedTestVictory(dialog, function () { ui.onGameOver(true, mask); });
     return this._battleDialog !== dialog;
   };
-  _ctor.prototype.restartPausedBattle = function (dialog, mode, waveTest) {
+  _ctor.prototype.restartPausedBattle = function (dialog, mode, waveTest, freshEntry) {
     if (!dialog || !dialog.isCurrent() || this._restartPending) return false;
     mode = mode || "stage";
     if (mode !== "stage" && mode !== "wave" || mode === "wave" && !this.isWaveInProgress()) return false;
@@ -628,6 +639,10 @@ var def_KinghtFallUIGame = function (t) {
       var reserved = player.getUserData().data.wallDefenseAdmission;
       if (!reserved || reserved.id !== run.admissionId || reserved.used) return false;
       entry = { mode: "endless", cost: reserved.cost, admissionId: reserved.id };
+    } else if (freshEntry) {
+      var checkpoint = player.getGameData();
+      if (mode !== "stage" || !checkpoint.readyForNewBattle() || checkpoint.hasSave(stage) || !dialog.isCurrent()) return false;
+      entry = freshEntry;
     } else {
       var record = player.getGameData();
       test = mode === "wave" ? (waveTest === undefined ? game.gameData._waveTest : waveTest) : null;
@@ -648,7 +663,7 @@ var def_KinghtFallUIGame = function (t) {
     var generation = manager._campaignRestartGeneration = (manager._campaignRestartGeneration || 0) + 1;
     // Recreate the entire game prefab. Typed barracks, actors, queues, timers,
     // projectiles and callbacks belong to the discarded controller, not the new run.
-    // Endless reuses its reserved admission. Campaign reopens the checkpoint.
+    // A paid retry after settlement uses the normal fresh campaign admission.
     this.cache = false;
     var previousNode = this.node;
     if (manager.uichace && manager.uichace.get(this.uid) === this) manager.uichace.delete(this.uid);
@@ -1225,6 +1240,72 @@ var def_KinghtFallUIGame = function (t) {
     positionEnemyIndicator(node, target, position.x, position.y);
     return obstacles[obstacles.length - 1];
   };
+  _ctor.prototype._showUpcomingPortrait = function (record, unit, ids, level) {
+    var item = record.ndItem;
+    if (record.id !== unit.id) {
+      record.id = unit.id;
+      var config = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data;
+      tintUpcomingEnemyIndicator(item, EnemyStageProfiles.enemyClass(unit.id, config, level));
+      item.getChildByName("sprIcon").getComponent(cc.Sprite).spriteFrame = null;
+      this._loadEnemyPictogram(record, unit.id);
+    }
+    var count = item.getChildByName("labNum").getComponent(cc.Label), text = String(unit.num);
+    if (count.string !== text) {
+      count.string = text;
+      count.enableWrapText = false;
+      count.overflow = cc.Label.Overflow.NONE;
+      count._forceUpdateRenderData();
+      item.getChildByName("wg_zd_drsl").width = Math.max(38, count.node.width * Math.abs(count.node.scaleX) + 10);
+    }
+    record._guideLive = false;
+    record._guideIds = ids;
+    record.tag = true;
+    if (this._bindEnemyGuide) this._bindEnemyGuide(record);
+  };
+  _ctor.prototype._showUpcomingSpawn = function (marker, level) {
+    var record = marker.record, item = record.ndItem, self = this;
+    var ids = marker.units.map(function (unit) { return unit.id; });
+    this._showUpcomingPortrait(record, marker.unit, ids, level);
+
+    var extraCount = marker.units.length - 1, rows = Math.ceil(extraCount / 2);
+    var firstRowY = -82, rowSpacing = 64, columnSpacing = 76;
+    var caption = item.getChildByName("labName");
+    if (caption.y !== record._upcomingCaptionLayoutY) record._upcomingCaptionY = caption.y;
+    var captionTop = caption.height * (1 - caption.anchorY) * Math.abs(caption.scaleY);
+    caption.y = rows ? firstRowY - (rows - 1) * rowSpacing - 40 - captionTop : record._upcomingCaptionY;
+    record._upcomingCaptionLayoutY = caption.y;
+    if (!extraCount && !record._additionalPortraits) return;
+    var extras = record._additionalPortraits || (record._additionalPortraits = []), index = 0;
+    marker.units.forEach(function (unit) {
+      if (unit === marker.unit) return;
+      var portrait = extras[index];
+      if (!portrait) {
+        var badge = cc.instantiate(self.ndEnemyIcon);
+        badge.name = "UpcomingEnemyType";
+        badge.getChildByName("ndArr").active = false;
+        badge.getChildByName("labName").active = false;
+        var rect = enemyIndicatorSpriteRect(badge);
+        if (rect) {
+          var sprite = badge.getComponent(cc.Sprite);
+          sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
+          sprite.trim = true;
+          badge.setContentSize(rect.width, rect.height);
+        }
+        badge.scaleX = badge.scaleY = .7;
+        badge.setParent(item);
+        portrait = extras[index] = { ndItem: badge };
+      }
+      var row = Math.floor(index / 2), columns = Math.min(2, extraCount - row * 2);
+      portrait.ndItem.setPosition((index % 2 - (columns - 1) / 2) * columnSpacing, firstRowY - row * rowSpacing);
+      self._showUpcomingPortrait(portrait, unit, ids, level);
+      portrait.ndItem.active = true;
+      index++;
+    });
+    for (; index < extras.length; index++) {
+      extras[index].tag = false;
+      extras[index].ndItem.active = false;
+    }
+  };
   _ctor.prototype._upcomingGroupToggle = function (record) {
     if (record.groupToggle) return record.groupToggle;
     var self = this, node = new cc.Node("UpcomingWaveGroupToggle");
@@ -1275,7 +1356,10 @@ var def_KinghtFallUIGame = function (t) {
     width += fromLeft ? first.body.minX - first.outer.minX + last.outer.maxX - last.body.maxX
       : first.outer.maxX - first.body.maxX + last.body.minX - last.outer.minX;
     var available = viewport.maxX - viewport.minX - 32 - toggle.node.width - toggleGap - portraitGap * (portraits.length - 1);
-    var scale = Math.min(1, Math.max(1, available) / width);
+    var bottom = Math.min.apply(null, shapes.map(function (shape) { return shape.outer.minY; }));
+    var top = Math.max.apply(null, shapes.map(function (shape) { return shape.outer.maxY; }));
+    var scale = Math.min(1, Math.max(1, available) / width,
+      Math.max(1, viewport.maxY - viewport.minY - 32) / (top - bottom));
     var cursor = scale * (fromLeft ? first.body.minX : first.body.maxX);
     var halfToggleWidth = toggle.node.width / 2, halfToggleHeight = toggle.node.height / 2;
     var footprint = { minX: Infinity, maxX: -Infinity, minY: -halfToggleHeight, maxY: halfToggleHeight };
@@ -1339,7 +1423,13 @@ var def_KinghtFallUIGame = function (t) {
         else {
           var node = head.record.ndItem;
           node.getChildByName("labName").active = true;
-          scaleUpcomingPortrait(head.record, 1);
+          var scale = 1;
+          if (head.units && head.units.length > 1) {
+            var footprint = enemyIndicatorFootprint(node, ui), previous = head.record._upcomingScale || 1;
+            scale = Math.min(1, Math.max(1, viewport.maxY - viewport.minY - 32) * previous / (footprint.maxY - footprint.minY),
+              Math.max(1, viewport.maxX - viewport.minX - 32) * previous / (footprint.maxX - footprint.minX));
+          }
+          scaleUpcomingPortrait(head.record, scale);
           self._placeEnemyIndicator(node, head.target, obstacles, viewport, target, 2, side);
         }
       });
@@ -1525,7 +1615,7 @@ var def_KinghtFallUIGame = function (t) {
         var queue = data.enemyQueue || {}, path = this.ctrGame.ndPath, camera = this.ctrGame.camera || cc.Camera.main;
         var upcomingMarkers = [];
         Object.keys(queue).forEach(function (spawnId) {
-          var units = queue[spawnId].filter(function (entry) { return entry.id > 0 && entry.num > 0; });
+          var units = upcomingSpawnUnits(queue[spawnId]);
           if (!units.length) return;
           var record = self.enemyIconInfo[spawnId];
           if (!record) {
@@ -1557,18 +1647,7 @@ var def_KinghtFallUIGame = function (t) {
           return powers.get(id);
         });
         upcomingMarkers.forEach(function (marker) {
-          var record = marker.record, unit = marker.unit;
-          if (record.id !== unit.id) {
-            record.id = unit.id;
-            var config = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data;
-            tintUpcomingEnemyIndicator(record.ndItem, EnemyStageProfiles.enemyClass(unit.id, config, data.levelCfg));
-            self._loadEnemyPictogram(record, unit.id);
-          }
-          record.ndItem.getChildByName("labNum").getComponent(cc.Label).string = String(unit.num);
-          record._guideLive = false;
-          record._guideIds = marker.units.map(function (entry) { return entry.id; });
-          if (self._bindEnemyGuide) self._bindEnemyGuide(record);
-          record.tag = true;
+          self._showUpcomingSpawn(marker, data.levelCfg);
         });
       }
       this._placeUpcomingEnemyIndicators(portraitGroups, indicatorObstacles);
