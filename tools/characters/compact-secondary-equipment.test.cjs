@@ -12,6 +12,12 @@ test('published offhands expose 25 upgrades and the old final bonuses with half 
  const mirror=require('../../assets/configs/GameJsonCfg.json');assert.deepEqual(Config.EquipCfg.find(row=>row.id===3),mirror.EquipCfg.find(row=>row.id===3),'offhand compaction stays consistent independently of later regen/mount authoring');
  const gear=Config.EquipCfg.find(row=>row.id===3),rule=Config.HeroEquipment.secondaryProgression;assert.equal(gear.levelInfo.length,25);assert.deepEqual(Tiers.tiers(gear).map(tier=>tier.levels.length),[5,5,5,5,5]);assert.equal(gear.levelInfo.reduce((sum,row)=>sum+row.GoldCost,0),rule.originalTotalGold/2);assert.equal(rule.totalGold,4138875);
  for(const [style,expected]of Object.entries({fighter:{healthRegenPercent:.05},skirmisher:{range:200,criticalChance:.1},vanguard:{move:.2,attackRate:.1},bruiser:{lifeSteal:.1},guardian:{damageReduction:.2},mystic:{splashDamage:.5}})){const actual=Stats.secondary(Config,style,25);for(const [key,value]of Object.entries(expected))assert.equal(actual[key],value);}
+ const charm = gear.levelInfo.map(row => Stats.secondary(Config, 'bruiser', row.Level).lifeSteal);
+ assert.equal(charm[0], .06);
+ charm.slice(1).forEach((value, index) => assert(value > charm[index]));
+ const shield = gear.levelInfo.map(row => Stats.secondary(Config, 'guardian', row.Level).damageReduction);
+ assert.equal(shield[0], .10);
+ shield.slice(1).forEach((value, index) => assert(value > shield[index]));
  assert.equal(Config.EquipCfg.find(row=>row.id===4).levelInfo.length,50);assert.equal(Config.EquipCfg.find(row=>row.id===1).levelInfo.length,50);assert.equal(Compact.plan(path.resolve(__dirname,'../..')).files.size,0);
 });
 test('all old offhand levels migrate once without weaker bonuses, currency changes or unknown-field loss',()=>{

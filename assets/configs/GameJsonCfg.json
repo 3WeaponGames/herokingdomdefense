@@ -2754,7 +2754,7 @@
           "level": 1,
           "Name": "[[loc:data.buildenum.2.name]]",
           "BuildSliverCost": 5,
-          "LevelUpDescribe": "[[loc:data.buildenum.2.levellist.1.levelupdescribe]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.air]] [[loc:data.buildenum.2.levellist.1.levelupdescribe]]",
           "Icon": "painted-archer-1",
           "Zoom": 0.4,
           "Skin": "jt-1",
@@ -2767,7 +2767,7 @@
             29
           ],
           "Data": [
-            5,
+            8,
             1,
             300
           ],
@@ -2775,7 +2775,9 @@
             "attackType": "arrow",
             "shotsPerVolley": 1,
             "projectileSpeed": 700,
-            "targeting": "nearest"
+            "targeting": "nearest",
+            "targetPriority": "air",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/archer-1",
@@ -3283,7 +3285,7 @@
           "level": 2,
           "Name": "[[loc:data.buildenum.2.levellist.2.name]]",
           "BuildSliverCost": 5,
-          "LevelUpDescribe": "[[loc:data.buildenum.2.levellist.2.levelupdescribe]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.air]] [[loc:data.buildenum.2.levellist.2.levelupdescribe]]",
           "Icon": "painted-archer-2",
           "Zoom": 0.4,
           "Skin": "jt-2-1",
@@ -3293,7 +3295,7 @@
             29
           ],
           "Data": [
-            12,
+            14,
             1.25,
             325
           ],
@@ -3304,7 +3306,9 @@
             "attackType": "arrow",
             "shotsPerVolley": 2,
             "projectileSpeed": 700,
-            "targeting": "nearest"
+            "targeting": "nearest",
+            "targetPriority": "air",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/archer-2",
@@ -3575,7 +3579,7 @@
           "level": 3,
           "Name": "[[loc:data.buildenum.2.levellist.3.name]]",
           "VedioCount": 0,
-          "LevelUpDescribe": "[[loc:data.buildenum.2.levellist.3.levelupdescribe]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.air]] [[loc:data.buildenum.2.levellist.3.levelupdescribe]]",
           "Icon": "painted-archer-3",
           "Zoom": 0.4,
           "Skin": "jt-2-2",
@@ -3596,7 +3600,9 @@
             "attackType": "arrow",
             "shotsPerVolley": 3,
             "projectileSpeed": 700,
-            "targeting": "nearest"
+            "targeting": "nearest",
+            "targetPriority": "air",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/archer-3",
@@ -3819,7 +3825,7 @@
           ],
           "Data": [
             15,
-            0.25,
+            0.5,
             200
           ],
           "Tower": {
@@ -3827,7 +3833,9 @@
             "targeting": "nearest",
             "projectileSpeed": 375,
             "splashRadius": 40,
-            "splashFalloff": 0.25
+            "splashFalloff": 0.25,
+            "targetPriority": "melee",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/cannon-1",
@@ -3927,7 +3935,7 @@
             "muzzleY": 106.19253227434976,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.cannon-1.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.melee]] [[loc:data.building.cannon-1.description]]",
           "BuildSliverCost": 8,
           "BranchBuild": [
             5
@@ -4044,7 +4052,7 @@
           ],
           "Data": [
             25.5,
-            0.28,
+            0.65,
             225
           ],
           "Tower": {
@@ -4052,7 +4060,9 @@
             "targeting": "nearest",
             "projectileSpeed": 375,
             "splashRadius": 50,
-            "splashFalloff": 0.35
+            "splashFalloff": 0.35,
+            "targetPriority": "melee",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/cannon-2",
@@ -4152,7 +4162,7 @@
             "muzzleY": 141.3055525645841,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.cannon-2.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.melee]] [[loc:data.building.cannon-2.description]]",
           "BuildSliverCost": 16,
           "BranchBuild": [
             6
@@ -4269,7 +4279,7 @@
           ],
           "Data": [
             43.35,
-            0.35,
+            0.8,
             250
           ],
           "Tower": {
@@ -4277,7 +4287,9 @@
             "targeting": "nearest",
             "projectileSpeed": 375,
             "splashRadius": 60,
-            "splashFalloff": 0.45
+            "splashFalloff": 0.45,
+            "targetPriority": "melee",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/cannon-3",
@@ -4377,7 +4389,7 @@
             "muzzleY": 160.61278886413228,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.cannon-3.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.melee]] [[loc:data.building.cannon-3.description]]",
           "BranchBuild": [
             11
           ],
@@ -4493,16 +4505,18 @@
           ],
           "Data": [
             20,
-            0.25,
+            0.5,
             450
           ],
           "Tower": {
             "attackType": "sniper",
-            "targeting": "highestHp",
+            "targeting": "farthest",
             "projectileSpeed": 2100,
             "pierceTargets": 2,
             "splashRadius": 0,
-            "splashFalloff": 1
+            "splashFalloff": 1,
+            "targetPriority": "ranged",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/sniper-1",
@@ -4607,7 +4621,7 @@
             "muzzleY": 120.26326542586392,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.sniper-1.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.ranged]] [[loc:data.building.sniper-1.description]]",
           "BuildSliverCost": 8,
           "BranchBuild": [
             8
@@ -4721,16 +4735,18 @@
           ],
           "Data": [
             34,
-            0.3,
+            0.65,
             500
           ],
           "Tower": {
             "attackType": "sniper",
-            "targeting": "highestHp",
+            "targeting": "farthest",
             "projectileSpeed": 2100,
             "pierceTargets": 3,
             "splashRadius": 0,
-            "splashFalloff": 1
+            "splashFalloff": 1,
+            "targetPriority": "ranged",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/sniper-2",
@@ -4835,7 +4851,7 @@
             "muzzleY": 171.08554708941622,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.sniper-2.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.ranged]] [[loc:data.building.sniper-2.description]]",
           "BuildSliverCost": 16,
           "BranchBuild": [
             9
@@ -4943,16 +4959,18 @@
           ],
           "Data": [
             57.8,
-            0.35,
+            0.8,
             550
           ],
           "Tower": {
             "attackType": "sniper",
-            "targeting": "highestHp",
+            "targeting": "farthest",
             "projectileSpeed": 2100,
             "pierceTargets": 4,
             "splashRadius": 0,
-            "splashFalloff": 1
+            "splashFalloff": 1,
+            "targetPriority": "ranged",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/sniper-3",
@@ -5057,7 +5075,7 @@
             "muzzleY": 176.81084613172322,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.sniper-3.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.ranged]] [[loc:data.building.sniper-3.description]]",
           "BranchBuild": [
             12
           ],
@@ -5162,7 +5180,7 @@
           "level": 4,
           "Name": "[[loc:data.building.archer-4.name]]",
           "VedioCount": 0,
-          "LevelUpDescribe": "[[loc:data.building.archer-4.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.air]] [[loc:data.building.archer-4.description]]",
           "Icon": "painted-archer-4",
           "Zoom": 0.4,
           "Skin": "jt-2-2",
@@ -5182,7 +5200,9 @@
             "attackType": "arrow",
             "shotsPerVolley": 4,
             "projectileSpeed": 700,
-            "targeting": "nearest"
+            "targeting": "nearest",
+            "targetPriority": "air",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/archer-4",
@@ -5403,7 +5423,7 @@
           ],
           "Data": [
             56,
-            0.42,
+            0.95,
             275
           ],
           "Tower": {
@@ -5411,7 +5431,9 @@
             "targeting": "nearest",
             "projectileSpeed": 375,
             "splashRadius": 70,
-            "splashFalloff": 0.55
+            "splashFalloff": 0.55,
+            "targetPriority": "melee",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/cannon-4",
@@ -5511,7 +5533,7 @@
             "muzzleY": 159.6615169151511,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.cannon-4.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.melee]] [[loc:data.building.cannon-4.description]]",
           "BuildCost": 24,
           "VedioCount": 0,
           "WorldScale": 0.7996017392058284,
@@ -5606,17 +5628,19 @@
             34
           ],
           "Data": [
-            98.26,
-            0.4,
+            78,
+            0.95,
             600
           ],
           "Tower": {
             "attackType": "sniper",
-            "targeting": "highestHp",
+            "targeting": "farthest",
             "projectileSpeed": 2100,
             "pierceTargets": 5,
             "splashRadius": 0,
-            "splashFalloff": 1
+            "splashFalloff": 1,
+            "targetPriority": "ranged",
+            "priorityDamageMultiplier": 1.2
           },
           "Appearance": {
             "sprite": "buildings/redesign/towers/sniper-4",
@@ -5721,7 +5745,7 @@
             "muzzleY": 176.13753892080305,
             "lifecycle": "native-tower"
           },
-          "LevelUpDescribe": "[[loc:data.building.sniper-4.description]]",
+          "LevelUpDescribe": "[[loc:data.building.tower-priority.ranged]] [[loc:data.building.sniper-4.description]]",
           "BuildCost": 24,
           "VedioCount": 0,
           "WorldScale": 0.78940877015086,
@@ -11953,10 +11977,10 @@
               "attackRate": 0.004
             },
             "bruiser": {
-              "lifeSteal": 0.004
+              "lifeSteal": 0.06
             },
             "guardian": {
-              "damageReduction": 0.008
+              "damageReduction": 0.1
             },
             "mystic": {
               "splashDamage": 0.02
@@ -11986,10 +12010,10 @@
               "attackRate": 0.008
             },
             "bruiser": {
-              "lifeSteal": 0.008
+              "lifeSteal": 0.061667
             },
             "guardian": {
-              "damageReduction": 0.016
+              "damageReduction": 0.104167
             },
             "mystic": {
               "splashDamage": 0.04
@@ -12019,10 +12043,10 @@
               "attackRate": 0.012
             },
             "bruiser": {
-              "lifeSteal": 0.012
+              "lifeSteal": 0.063333
             },
             "guardian": {
-              "damageReduction": 0.024
+              "damageReduction": 0.108333
             },
             "mystic": {
               "splashDamage": 0.06
@@ -12052,10 +12076,10 @@
               "attackRate": 0.016
             },
             "bruiser": {
-              "lifeSteal": 0.016
+              "lifeSteal": 0.065
             },
             "guardian": {
-              "damageReduction": 0.032
+              "damageReduction": 0.1125
             },
             "mystic": {
               "splashDamage": 0.08
@@ -12085,10 +12109,10 @@
               "attackRate": 0.02
             },
             "bruiser": {
-              "lifeSteal": 0.02
+              "lifeSteal": 0.066667
             },
             "guardian": {
-              "damageReduction": 0.04
+              "damageReduction": 0.116667
             },
             "mystic": {
               "splashDamage": 0.1
@@ -12118,10 +12142,10 @@
               "attackRate": 0.024
             },
             "bruiser": {
-              "lifeSteal": 0.024
+              "lifeSteal": 0.068333
             },
             "guardian": {
-              "damageReduction": 0.048
+              "damageReduction": 0.120833
             },
             "mystic": {
               "splashDamage": 0.12
@@ -12151,10 +12175,10 @@
               "attackRate": 0.028
             },
             "bruiser": {
-              "lifeSteal": 0.028
+              "lifeSteal": 0.07
             },
             "guardian": {
-              "damageReduction": 0.056
+              "damageReduction": 0.125
             },
             "mystic": {
               "splashDamage": 0.14
@@ -12184,10 +12208,10 @@
               "attackRate": 0.032
             },
             "bruiser": {
-              "lifeSteal": 0.032
+              "lifeSteal": 0.071667
             },
             "guardian": {
-              "damageReduction": 0.064
+              "damageReduction": 0.129167
             },
             "mystic": {
               "splashDamage": 0.16
@@ -12217,10 +12241,10 @@
               "attackRate": 0.036
             },
             "bruiser": {
-              "lifeSteal": 0.036
+              "lifeSteal": 0.073333
             },
             "guardian": {
-              "damageReduction": 0.072
+              "damageReduction": 0.133333
             },
             "mystic": {
               "splashDamage": 0.18
@@ -12250,10 +12274,10 @@
               "attackRate": 0.04
             },
             "bruiser": {
-              "lifeSteal": 0.04
+              "lifeSteal": 0.075
             },
             "guardian": {
-              "damageReduction": 0.08
+              "damageReduction": 0.1375
             },
             "mystic": {
               "splashDamage": 0.2
@@ -12283,10 +12307,10 @@
               "attackRate": 0.044
             },
             "bruiser": {
-              "lifeSteal": 0.044
+              "lifeSteal": 0.076667
             },
             "guardian": {
-              "damageReduction": 0.088
+              "damageReduction": 0.141667
             },
             "mystic": {
               "splashDamage": 0.22
@@ -12316,10 +12340,10 @@
               "attackRate": 0.048
             },
             "bruiser": {
-              "lifeSteal": 0.048
+              "lifeSteal": 0.078333
             },
             "guardian": {
-              "damageReduction": 0.096
+              "damageReduction": 0.145833
             },
             "mystic": {
               "splashDamage": 0.24
@@ -12349,10 +12373,10 @@
               "attackRate": 0.052
             },
             "bruiser": {
-              "lifeSteal": 0.052
+              "lifeSteal": 0.08
             },
             "guardian": {
-              "damageReduction": 0.104
+              "damageReduction": 0.15
             },
             "mystic": {
               "splashDamage": 0.26
@@ -12382,10 +12406,10 @@
               "attackRate": 0.056
             },
             "bruiser": {
-              "lifeSteal": 0.056
+              "lifeSteal": 0.081667
             },
             "guardian": {
-              "damageReduction": 0.112
+              "damageReduction": 0.154167
             },
             "mystic": {
               "splashDamage": 0.28
@@ -12415,10 +12439,10 @@
               "attackRate": 0.06
             },
             "bruiser": {
-              "lifeSteal": 0.06
+              "lifeSteal": 0.083333
             },
             "guardian": {
-              "damageReduction": 0.12
+              "damageReduction": 0.158333
             },
             "mystic": {
               "splashDamage": 0.3
@@ -12448,10 +12472,10 @@
               "attackRate": 0.064
             },
             "bruiser": {
-              "lifeSteal": 0.064
+              "lifeSteal": 0.085
             },
             "guardian": {
-              "damageReduction": 0.128
+              "damageReduction": 0.1625
             },
             "mystic": {
               "splashDamage": 0.32
@@ -12481,10 +12505,10 @@
               "attackRate": 0.068
             },
             "bruiser": {
-              "lifeSteal": 0.068
+              "lifeSteal": 0.086667
             },
             "guardian": {
-              "damageReduction": 0.136
+              "damageReduction": 0.166667
             },
             "mystic": {
               "splashDamage": 0.34
@@ -12514,10 +12538,10 @@
               "attackRate": 0.072
             },
             "bruiser": {
-              "lifeSteal": 0.072
+              "lifeSteal": 0.088333
             },
             "guardian": {
-              "damageReduction": 0.144
+              "damageReduction": 0.170833
             },
             "mystic": {
               "splashDamage": 0.36
@@ -12547,10 +12571,10 @@
               "attackRate": 0.076
             },
             "bruiser": {
-              "lifeSteal": 0.076
+              "lifeSteal": 0.09
             },
             "guardian": {
-              "damageReduction": 0.152
+              "damageReduction": 0.175
             },
             "mystic": {
               "splashDamage": 0.38
@@ -12580,10 +12604,10 @@
               "attackRate": 0.08
             },
             "bruiser": {
-              "lifeSteal": 0.08
+              "lifeSteal": 0.091667
             },
             "guardian": {
-              "damageReduction": 0.16
+              "damageReduction": 0.179167
             },
             "mystic": {
               "splashDamage": 0.4
@@ -12613,10 +12637,10 @@
               "attackRate": 0.084
             },
             "bruiser": {
-              "lifeSteal": 0.084
+              "lifeSteal": 0.093333
             },
             "guardian": {
-              "damageReduction": 0.168
+              "damageReduction": 0.183333
             },
             "mystic": {
               "splashDamage": 0.42
@@ -12646,10 +12670,10 @@
               "attackRate": 0.088
             },
             "bruiser": {
-              "lifeSteal": 0.088
+              "lifeSteal": 0.095
             },
             "guardian": {
-              "damageReduction": 0.176
+              "damageReduction": 0.1875
             },
             "mystic": {
               "splashDamage": 0.44
@@ -12679,10 +12703,10 @@
               "attackRate": 0.092
             },
             "bruiser": {
-              "lifeSteal": 0.092
+              "lifeSteal": 0.096667
             },
             "guardian": {
-              "damageReduction": 0.184
+              "damageReduction": 0.191667
             },
             "mystic": {
               "splashDamage": 0.46
@@ -12712,10 +12736,10 @@
               "attackRate": 0.096
             },
             "bruiser": {
-              "lifeSteal": 0.096
+              "lifeSteal": 0.098333
             },
             "guardian": {
-              "damageReduction": 0.192
+              "damageReduction": 0.195833
             },
             "mystic": {
               "splashDamage": 0.48

@@ -195,7 +195,14 @@ var def_KinghtFallUIBuildSel = function (t) {
           [gain >= 0 ? "+" + gain : String(gain), total]);
       }
     }
-    return this.T(row.LevelUpDescribe);
+    var description = row.LevelUpDescribe;
+    if (this.initialChoice && row.Tower && row.Tower.targetPriority && typeof description === "string") {
+      var priority = row.Tower.targetPriority;
+      if (description.indexOf("[[loc:data.building.tower-priority." + priority + "]]") === 0) {
+        return this.T("[[loc:data.building.tower-choice." + priority + "]]");
+      }
+    }
+    return this.T(description);
   };
   _ctor.prototype.canAffordSelection = function (index) {
     if (!this.build.canAffordChoice || this.build.canAffordChoice(index)) return true;

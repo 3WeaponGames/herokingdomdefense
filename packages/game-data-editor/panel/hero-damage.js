@@ -17,7 +17,8 @@ function edits(config,style,edit){
       return changes;
     }
     if(malformed(config,style))throw Error('This damage progression is invalid. Reset it explicitly or correct the saved configuration before editing.');
-    if(edit.kind!=='gains'&&(!Number.isSafeInteger(edit.value)||edit.value<0))throw Error('Damage values must be safe whole numbers of zero or greater.');
+    if(edit.kind==='base'&&(!Number.isSafeInteger(edit.value)||edit.value<0))throw Error('Starting damage must be a safe whole number of zero or greater.');
+    if(edit.kind!=='gains'&&!Stats.validDamageAmount(edit.value))throw Error('Damage values must be finite, nonnegative numbers within the safe range.');
     const current=Stats.damageProgression(config,style),next={baseDamage:current.baseDamage,gains:current.gains.slice()};
     if(edit.kind==='base')next.baseDamage=edit.value;
     else if(edit.kind==='fill')next.gains=next.gains.map(()=>edit.value);
@@ -31,7 +32,7 @@ function edits(config,style,edit){
     }else throw Error('Unknown damage progression edit.');
     if(next.baseDamage===current.baseDamage&&next.gains.every((value,index)=>value===current.gains[index]))return [];
     const saved=Object.assign({},table&&table[style],next),updated=Object.assign({},config,{HeroEquipment:Object.assign({},settings,{damageProgressions:Object.assign({},table,{[style]:saved})})});
-    if(!Stats.hasDamageProgression(updated,style))throw Error('Damage must stay within safe whole numbers across every upgrade.');
+    if(!Stats.hasDamageProgression(updated,style))throw Error('Damage must stay within the safe range across every upgrade.');
     return [{doc:'A',path:table===undefined?path:path.concat(style),value:table===undefined?{[style]:saved}:saved}];
 }
 function change(panel,style,edit){
@@ -62,7 +63,7 @@ function gainField(panel,section,style,level){
   if(level<=1)return;
   const config=panel._data('A');
   panel._field(section,'Damage gained at this upgrade',Stats.damageProgression(config,style).gains[level-2],value=>change(panel,style,{kind:'gain',level,value}),{
-    numeric:true,integer:true,min:0,commitUnchanged:true,readOnly:malformed(config,style),
+    numeric:true,min:0,commitUnchanged:true,readOnly:malformed(config,style),
     help:'Damage added when reaching this upgrade. Later levels include this increase. Change this to +3 for a special upgrade without changing the other increases.'
   });
 }

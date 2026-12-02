@@ -1,6 +1,7 @@
 "use strict";
 
 var FlightTargeting = require("./FlightTargeting");
+var UnitAttack = require("./UnitAttackRules");
 
 // Per-level tower behavior. Missing settings retain the original arrow tower.
 function number(value, fallback, minimum) {
@@ -22,6 +23,10 @@ function settings(cfg) {
     splashFalloff: Math.min(1, number(raw.splashFalloff, 1, 0)),
     projectileLook: typeof raw.projectileLook === "string" ? raw.projectileLook : ""
   };
+  if (raw.targetPriority === "air" || raw.targetPriority === "melee" || raw.targetPriority === "ranged") {
+    behavior.targetPriority = raw.targetPriority;
+    behavior.priorityDamageMultiplier = number(raw.priorityDamageMultiplier, 1, 1);
+  }
   if (type === "arrow" && validCount(raw.shotsPerVolley)) behavior.shotsPerVolley = raw.shotsPerVolley;
   // Only authored limits opt existing sniper configurations into straight flight.
   if (type === "sniper" && validCount(raw.pierceTargets)) behavior.pierceTargets = raw.pierceTargets;
@@ -38,6 +43,15 @@ function canTarget(actor, behavior) {
   return !FlightTargeting.isFlying(actor) || !behavior || !behavior.fieldProjectile &&
     (behavior.attackType === "arrow" || behavior.attackType === "sniper");
 }
+function isPriorityTarget(actor, behavior) {
+  if (!behavior || !behavior.targetPriority) return false;
+  if (behavior.targetPriority === "air") return FlightTargeting.isFlying(actor);
+  var attackType = Number(UnitAttack.attackType(actor.cfg));
+  return behavior.targetPriority === "melee" && attackType === 1 || behavior.targetPriority === "ranged" && attackType === 2;
+}
+function damageFor(actor, amount, behavior) {
+  return isPriorityTarget(actor, behavior) ? amount * number(behavior.priorityDamageMultiplier, 1, 1) : amount;
+}
 function point(node, parent) {
   if (parent && node.parent !== parent && parent.convertToNodeSpaceAR && node.convertToWorldSpaceAR) {
     // Creator 2.4 distinguishes Vec2 instances from Vec3 inputs. A plain
@@ -49,7 +63,8 @@ function point(node, parent) {
 }
 function chooseTargets(enemies, origin, range, behavior, parent, count) {
   if (!(range > 0)) return [];
-  var mode = behavior && behavior.targeting || "nearest", best = null, bestRank = Infinity, bestDistance = Infinity;
+  var mode = behavior && behavior.targeting || "nearest", best = null;
+  var bestPreference = Infinity, bestRank = Infinity, bestDistance = Infinity;
   var multiple = count > 1, ranked = [], seen = multiple ? new Set() : null;
   var limit = range * range;
   for (var i = 0; i < enemies.length; i++) {
@@ -59,17 +74,19 @@ function chooseTargets(enemies, origin, range, behavior, parent, count) {
     var distance = dx * dx + dy * dy;
     // Match the original strict range boundary and stable nearest tie-break.
     if (!isFinite(distance) || distance >= limit) continue;
+    var preference = isPriorityTarget(actor, behavior) ? 0 : 1;
     var hp = number(actor.hp, number(actor.hpMax, 0, 0), 0);
     var rank = mode === "highestHp" ? -hp : mode === "lowestHp" ? hp : mode === "farthest" ? -distance : distance;
     if (multiple) {
       seen.add(actor.node);
-      ranked.push({ actor: actor, rank: rank, distance: distance, order: i });
-    } else if (rank < bestRank || rank === bestRank && distance < bestDistance) {
-      best = actor; bestRank = rank; bestDistance = distance;
+      ranked.push({ actor: actor, preference: preference, rank: rank, distance: distance, order: i });
+    } else if (preference < bestPreference || preference === bestPreference &&
+        (rank < bestRank || rank === bestRank && distance < bestDistance)) {
+      best = actor; bestPreference = preference; bestRank = rank; bestDistance = distance;
     }
   }
   if (!multiple) return best ? [best] : [];
-  ranked.sort(function (a, b) { return a.rank - b.rank || a.distance - b.distance || a.order - b.order; });
+  ranked.sort(function (a, b) { return a.preference - b.preference || a.rank - b.rank || a.distance - b.distance || a.order - b.order; });
   return ranked.slice(0, count).map(function (entry) { return entry.actor; });
 }
 function choose(enemies, origin, range, behavior, parent) {
@@ -148,7 +165,7 @@ function damage(game, target, center, amount, behavior, onHit, source) {
     if (radius > 0 && distance > radius) continue;
     var multiplier = splashMultiplier(distance, radius, behavior && behavior.splashFalloff);
     var entry = capture(actor, position);
-    entry.amount = amount * multiplier;
+    entry.amount = damageFor(actor, amount * multiplier, behavior);
     entries.push(entry);
   }
   // Snapshot identities before any death callback can mutate/reuse the roster.
@@ -171,5 +188,6 @@ exports.sniperEnd = sniperEnd;
 exports.lineEnd = lineEnd;
 exports.sniperContacts = sniperContacts;
 exports.splashMultiplier = splashMultiplier;
+exports.damageFor = damageFor;
 exports.hit = hit;
 exports.damage = damage;

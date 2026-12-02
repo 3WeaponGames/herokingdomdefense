@@ -129,14 +129,13 @@ test('mounted idle coalescing uses actual displacement only in an ordinary live 
  assert.equal(h.rt.retainsMountGait(h.g,.016),false,'retired runtimes cannot keep an old animation');
 });
 
-test('Bruiser damage and attack speed increase as HP falls and its authored charm heals fractional primary-hit damage',()=>{
+test('Bruiser damage and attack speed increase as HP falls and the starting charm heals 6% of landed damage',()=>{
  const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json'),Stats=require('../../assets/_script/HeroEquipmentStats'),h=scene('bruiser');
- h.hero._heroSecondary=Stats.secondary(config,'bruiser',2);h.hero.hp=900;
+ h.hero._heroSecondary=Stats.secondary(config,'bruiser',1);h.hero.hp=900;
  const high={damage:h.hero.getAttack(),speed:h.hero.getAttSpeed()};h.hero.hp=100;
  assert(h.hero.getAttack()>high.damage);assert(h.hero.getAttSpeed()>high.speed);
  const target=h.enemy(100),hp=h.hero.hp,damage=h.rt.hit(target,1,false);
- assert(damage>0);close(h.hero.hp-hp,damage*h.hero._heroSecondary.lifeSteal);
- assert(h.hero.hp>hp,'Small life-steal amounts must not be rounded down to zero');
+ assert(damage>0);close(h.hero.hp-hp,damage*.06);
 });
 
 test('Vanguard full Momentum halves the old movement bonus and a landed basic hit grants real attack speed for ten seconds',()=>{

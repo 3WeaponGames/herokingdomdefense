@@ -40,6 +40,18 @@ access = clamp(1 + (move speed − reference speed) / (5 × reference speed), 0.
 
 Melee and instantaneous beams have zero travel time. Ranged CP reads the saved projectile speed and applicable profile inheritance, then uses the controller speed if available or 500 world units per second. Flight adds 8%. Units use reference speed 100. The hero uses the starting mount’s speed as the reference and gets reach credit from the equipped weapon without counting its range again as search.
 
+## Campaign tower damage
+
+Each tier uses damage per hit and attacks per second from the Towers and Keep sheet. A preferred target takes 1.2× the hit damage. Cannon blast falloff applies at each victim’s distance from the impact. Sniper bolts apply the bonus separately to each ranged enemy they pierce. Tower damage, attack rate, and priority carry zero weight in hero and unit CP. [Building Stats workbook](../Building%20Stats.xlsx)
+
+| Tower | Damage per hit, tiers 1–4 | Attacks per second, tiers 1–4 | Target order within range |
+| --- | --- | --- | --- |
+| Arrow | 8, 14, 19, 26 | 1, 1.25, 1.5, 1.9 | Nearest flying enemies, then nearest ground enemies |
+| Cannon | 15, 25.5, 43.35, 56 | 0.5, 0.65, 0.8, 0.95 | Nearest ground melee enemies, then nearest other ground enemies |
+| Sniper | 20, 34, 57.8, 78 | 0.5, 0.65, 0.8, 0.95 | Farthest ranged enemies, then farthest other enemies |
+
+A tier 1 Arrow Tower deals 9.6 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 16.8 and 14 damage respectively. A tier 1 Cannon deals 18 damage to a melee enemy at the center and 3.75 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. These examples use base stats before talents, relics, perks, or enemy defenses.
+
 ## Extra hits and on-hit effects
 
 - **Splash** uses the encounter density multiplied by `(radius / reference radius)²` and capped by available opponents. The primary takes full damage. Additional hits use the mean of the linear falloff over the blast area, `(1 + 2 × edge damage fraction) / 3`. The original bonus-splash controller uses its own damage, radius, and extra-target cap.
@@ -87,6 +99,14 @@ The base combat score uses the equipped gear, account upgrade credit, and the se
 | Hammer and shield | Nearby ally protection, shield capacity, duration, and recast rate. Taunt can use leftover shield capacity to protect allies. |
 
 The hero’s reference window starts with the active skill ready. Casts consume the modeled basic-attack lock time. Average movement, health, and target retention make this a repeatable comparison across loadouts. Hero defense models conditional reduction, absorption, invulnerability, and recovery as useful durability. Reflection uses remaining incoming ranged damage. Relic cleave, piercing, and Thunder receive group-only credit using their limits and hit geometry. Echo uses its release interval. Permanent slow adds movement control. Revival saves attack time only if the benchmark predicts a downed hero.
+
+The Bruiser’s Skull Charm starts at 6% life steal at level 1 and rises evenly to 10% at level 25. A landed hit that removes 100 enemy HP heals the Bruiser by 6 HP at level 1, up to missing health. Gear CP counts the expected healing from eligible basic hits and Blood Cleave as recovery. With starting gear and no owned upgrades, the benchmark estimates 1.47 HP/s in solo combat, 1.57 HP/s in a loose group and 1.72 HP/s in a clustered group. The default displayed Gear CP for that loadout is 600.
+
+Fighter Food recovers 0.2% of maximum health per second at level 1 and reaches 5% at level 25. Its recovery timer keeps running through Fighter attacks. At 100 maximum HP, level 1 Food restores 0.2 HP per second during uninterrupted attacks against a single enemy or a group. This bonus is part of the passive HP-per-second term in Gear CP.
+
+Guardian Shield starts at 10% damage reduction and rises evenly to 20% at level 25. At level 1, an incoming hit of 100 deals 90 damage before other modifiers or shield absorption. CP accounts for that reduction through effective HP in all three encounters. With starting gear and no owned upgrades, Guardian scores approximately 48 in solo combat, 51 in a loose group, and 53 in a clustered group.
+
+Mystic’s Staff starts at 9 damage and gains 1.5 per upgrade, reaching 10.5 at level 2 and 82.5 at level 50. CP applies the fractional damage to both the beam and active skill estimates. With a level 50 Staff and otherwise starting gear, Mystic scores approximately 193 in solo combat, 205 in a loose group, and 216 in a clustered group.
 
 ## Desert Kingdom reference
 

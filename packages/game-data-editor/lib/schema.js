@@ -485,8 +485,8 @@ function validate(documents, changes) {
         if(!Number.isSafeInteger(profile.baseDamage)||profile.baseDamage<0)issue('A',at.concat('baseDamage'),'Starting damage must be a safe whole number of zero or greater.');
         if(!Array.isArray(profile.gains)||!count||profile.gains.length!==count-1){issue('A',at.concat('gains'),'Provide one damage increase for every upgrade after level 1.');continue;}
         let total=profile.baseDamage;
-        profile.gains.forEach((gain,index)=>{if(!Number.isSafeInteger(gain)||gain<0)issue('A',at.concat('gains',index),'Damage increases must be safe whole numbers of zero or greater.');total+=gain;});
-        if(!Number.isSafeInteger(total)||total<0)issue('A',at,'Total damage must remain a safe whole number across every upgrade.');
+        profile.gains.forEach((gain,index)=>{if(!Stats.validDamageAmount(gain))issue('A',at.concat('gains',index),'Damage increases must be finite, nonnegative numbers within the safe range.');total+=gain;});
+        if(!Stats.validDamageAmount(total))issue('A',at,'Total damage must remain within the safe range across every upgrade.');
       }
     }
     if(own(settings,'upgradeCurveRules')){
@@ -505,7 +505,7 @@ function validate(documents, changes) {
           number('A',q.concat('gain'),rule.gain,0,false);number('A',q.concat('multiplier'),rule.multiplier,Number.MIN_VALUE,false);
           if(typeof rule.power!=='number'||!Number.isFinite(rule.power))issue('A',q.concat('power'),'Curve exponent must be finite.');
           if(!['nearest','up','down'].includes(rule.rounding))issue('A',q.concat('rounding'),'Choose nearest, up or down rounding.');
-          if(!Number.isInteger(rule.precision)||rule.precision<0||rule.precision>9||Number(slot)===4&&rule.precision!==0)issue('A',q.concat('precision'),'Use 0–9 decimal places, or whole numbers for weapon damage.');
+          if(!Number.isInteger(rule.precision)||rule.precision<0||rule.precision>9)issue('A',q.concat('precision'),'Use 0–9 decimal places.');
         }
       }
     }

@@ -18,13 +18,17 @@ function row(config, slot, level) {
   return gear && gear.levelInfo[Math.max(0, Math.min(gear.levelInfo.length - 1, Math.floor(Number(level) || 1) - 1))];
 }
 function mainLevels(config) { var gear = (config.EquipCfg || []).filter(function (value) { return value.id === 4; })[0]; return gear && gear.levelInfo || []; }
-function wholeDamage(value) { return typeof value === "number" && isFinite(value) && Math.floor(value) === value && value >= 0 && value <= 9007199254740991; }
+function validDamageAmount(value) { return typeof value === "number" && isFinite(value) && value >= 0 && value <= 9007199254740991; }
 function hasDamageProgression(config, style) {
   var table = enabled(config) && config.HeroEquipment.damageProgressions;
   if (!Weapons.find(style) || !table || typeof table !== "object" || Array.isArray(table) || !Object.prototype.hasOwnProperty.call(table, style)) return false;
   var value = table[style], levels = mainLevels(config), total = value && value.baseDamage;
-  if (!value || typeof value !== "object" || Array.isArray(value) || !wholeDamage(total) || !Array.isArray(value.gains) || !levels.length || value.gains.length !== levels.length - 1) return false;
-  for (var i = 0; i < value.gains.length; i++) { if (!wholeDamage(value.gains[i])) return false; total += value.gains[i]; if (!wholeDamage(total)) return false; }
+  if (!value || typeof value !== "object" || Array.isArray(value) || !validDamageAmount(total) || Math.floor(total) !== total || !Array.isArray(value.gains) || !levels.length || value.gains.length !== levels.length - 1) return false;
+  for (var i = 0; i < value.gains.length; i++) {
+    var gain = value.gains[i];
+    if (!validDamageAmount(gain) || !validDamageAmount(total + gain)) return false;
+    total += gain;
+  }
   return true;
 }
 function damageProgression(config, style) {
@@ -126,6 +130,7 @@ function migrateSecondary(data, config) {
 exports.enabled=enabled;exports.definitions=definitions;exports.secondary=secondary;
 exports.raw=raw;exports.fields=fields;exports.formatted=formatted;exports.summary=summary;exports.migrate=migrate;
 exports.multiplier=multiplier;
+exports.validDamageAmount=validDamageAmount;
 exports.hasDamageProgression=hasDamageProgression;exports.damageProgression=damageProgression;exports.damageAtLevel=damageAtLevel;
 exports.baseAttackRate=baseAttackRate;exports.hasBaseAttackRate=hasBaseAttackRate;
 exports.secondaryProgressionVersion=secondaryProgressionVersion;exports.migrateSecondary=migrateSecondary;

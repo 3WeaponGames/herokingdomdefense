@@ -626,7 +626,7 @@ var def_KinghtFallUIGame = function (t) {
     this.finishPausedTestVictory(dialog, function () { ui.onGameOver(true, mask); });
     return this._battleDialog !== dialog;
   };
-  _ctor.prototype.restartPausedBattle = function (dialog, mode, waveTest, freshEntry) {
+  _ctor.prototype.restartPausedBattle = function (dialog, mode, waveTest) {
     if (!dialog || !dialog.isCurrent() || this._restartPending) return false;
     mode = mode || "stage";
     if (mode !== "stage" && mode !== "wave" || mode === "wave" && !this.isWaveInProgress()) return false;
@@ -639,14 +639,10 @@ var def_KinghtFallUIGame = function (t) {
       var reserved = player.getUserData().data.wallDefenseAdmission;
       if (!reserved || reserved.id !== run.admissionId || reserved.used) return false;
       entry = { mode: "endless", cost: reserved.cost, admissionId: reserved.id };
-    } else if (freshEntry) {
-      var checkpoint = player.getGameData();
-      if (mode !== "stage" || !checkpoint.readyForNewBattle() || checkpoint.hasSave(stage) || !dialog.isCurrent()) return false;
-      entry = freshEntry;
     } else {
       var record = player.getGameData();
       test = mode === "wave" ? (waveTest === undefined ? game.gameData._waveTest : waveTest) : null;
-      if (!record.readyForNewBattle()) return false;
+      if (!record.readyForNewBattle() || !dialog.isCurrent()) return false;
       var snapshot = game.getRestartCheckpoint(mode);
       // Save the replacement checkpoint before tearing down this battle.
       if (!snapshot || record.setCheckpoint(snapshot) === false) return false;
@@ -657,13 +653,13 @@ var def_KinghtFallUIGame = function (t) {
     game._combatEpoch++;
     game.gameStatus = $z1KinghtFallModle.KinghtFallGameStage.End;
     this.canStart = this.canBreak = false;
-    dialog.paused = false; // Closing the old Pause must never resume this run.
+    dialog.paused = false; // Closing the old dialog must never resume this run.
     this._stopTestMovement();
     var manager = $z1UIMgr.UIMgr.getInstance();
     var generation = manager._campaignRestartGeneration = (manager._campaignRestartGeneration || 0) + 1;
     // Recreate the entire game prefab. Typed barracks, actors, queues, timers,
     // projectiles and callbacks belong to the discarded controller, not the new run.
-    // A paid retry after settlement uses the normal fresh campaign admission.
+    // Endless reuses its reserved admission. Campaign reopens the checkpoint.
     this.cache = false;
     var previousNode = this.node;
     if (manager.uichace && manager.uichace.get(this.uid) === this) manager.uichace.delete(this.uid);

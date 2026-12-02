@@ -1504,7 +1504,7 @@ var def_KinghtFallGameCtrl = function (t) {
     if (!releaseCurrent()) return;
     if (layered && !behavior) behavior = towerCombat.settings({ Tower: {} });
     var hasMuzzle = behavior && (behavior.attackType !== "arrow" || layered);
-    var modern = behavior && (hasMuzzle || behavior.fieldProjectile || behavior.shotsPerVolley);
+    var modern = behavior && (hasMuzzle || behavior.fieldProjectile || behavior.shotsPerVolley || behavior.targetPriority);
     if (layered && released && behavior.pierceTargets && artwork.aim) artwork.aim(t, e);
     var i = hasMuzzle && !behavior.fieldProjectile ? require("BuildingAppearance").muzzle(t, this) : t.getAttPos();
     var o = t.getAttack();
@@ -1525,7 +1525,8 @@ var def_KinghtFallGameCtrl = function (t) {
       if (behavior.pierceTargets) {
         var end = towerCombat.sniperEnd(t, e.node, i, this.ndUI);
         a.setSniperFlight(i, end, behavior, function (entry, current) {
-          if (!towerCombat.hit(entry, o, t, feedback, current)) return false;
+          var damage = towerCombat.damageFor(entry.actor, o, behavior);
+          if (!towerCombat.hit(entry, damage, t, feedback, current)) return false;
           if (current()) require("RelicBattle").towerImpact(shotData, t, entry.actor, entry.position, game.ndUI);
           return true;
         });

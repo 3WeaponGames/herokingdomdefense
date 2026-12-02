@@ -13,16 +13,18 @@ test('absent independent curves preserve every current damage value and never se
  assert.equal(JSON.stringify(config),before);
 });
 test('independent starting damage, flat increases and special upgrades agree across Gear, CP and actual combat setup',()=>{
- const config=clone(Config);config.HeroEquipment.damageProgressions={skirmisher:profile(18,2),fighter:profile(21,2),bruiser:profile(25,3)};
+ const config=clone(Config);config.HeroEquipment.damageProgressions={skirmisher:profile(18,2),fighter:profile(21,2),bruiser:profile(25,3),mystic:config.HeroEquipment.damageProgressions.mystic};
  config.HeroEquipment.damageProgressions.fighter.gains[3]=3;const before=JSON.stringify(config),context={exports:{},require:name=>({HeroEquipmentStats:Stats,HeroWeapons:Weapons,HeroLoadout:Loadout,HeroStyleRuntime:{install(){}}})[name]};
  vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../assets/_script/HeroWeaponCombat.js'),'utf8'),context);
- for(const [style,base,gain]of [['skirmisher',18,2],['fighter',21,2],['bruiser',25,3]])for(const level of [1,2,4,5,10,25,50]){
+ for(const [style,base,gain]of [['skirmisher',18,2],['fighter',21,2],['bruiser',25,3],['mystic',9,1.5]])for(const level of [1,2,4,5,10,25,50]){
   const data=user(style,level),prior=JSON.stringify(data),expected=base+(level-1)*gain+(style==='fighter'&&level>=5?1:0),snapshot=Loadout.snapshot(config,data);
   assert.equal(snapshot.damage,expected);assert.equal(Stats.fields(config,4,level,style)[0].value,expected);assert.equal(Loadout.calculate(config,data).damage,expected);
   const actor={};context.exports.configure(actor,{data,getHeroWeapon:()=>Weapons.selected(data),getPersonLevel:slot=>Weapons.level(data,slot)},config);
   assert.equal(actor.attack,expected);assert.equal(actor.attack,snapshot.damage);assert.equal(JSON.stringify(data),prior);
  }
  assert.equal(Stats.damageAtLevel(config,'fighter',1),21);assert.equal(Stats.damageAtLevel(config,'fighter',5),30);assert.equal(Stats.damageAtLevel(config,'bruiser',50),172);
+ assert.deepEqual(Stats.damageProgression(config,'mystic').gains,Array(49).fill(1.5));
+ assert.equal(Stats.formatted(Stats.fields(config,4,2,'mystic')[0]),'10.5');
  assert.equal(Stats.damageAtLevel(config,'guardian',50),115,'A style without a custom curve retains its current multiplier');assert.equal(JSON.stringify(config),before);
 });
 test('main upgrade identity is explicit even when shared raw values repeat, and secondary levels do not change damage',()=>{

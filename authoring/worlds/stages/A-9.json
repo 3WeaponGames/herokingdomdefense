@@ -185,7 +185,7 @@
             "spawnId": 1,
             "count": 7,
             "startSeconds": 0.5,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "legacy-4-0"
           }
         ],
@@ -222,7 +222,7 @@
             "spawnId": 1,
             "count": 8,
             "startSeconds": 0.5,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "legacy-4-0"
           },
           {
@@ -230,7 +230,7 @@
             "spawnId": 2,
             "count": 2,
             "startSeconds": 3,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "entry-2"
           }
         ],
@@ -267,7 +267,7 @@
             "spawnId": 1,
             "count": 8,
             "startSeconds": 0.5,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "legacy-4-0"
           },
           {
@@ -275,7 +275,7 @@
             "spawnId": 2,
             "count": 2,
             "startSeconds": 6,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "entry-2"
           },
           {
@@ -283,7 +283,7 @@
             "spawnId": 3,
             "count": 2,
             "startSeconds": 7,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "entry-3"
           }
         ],
@@ -320,7 +320,7 @@
             "spawnId": 3,
             "count": 8,
             "startSeconds": 0.5,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "entry-2",
             "unitGroupId": "unit-group-0"
           },
@@ -329,7 +329,7 @@
             "spawnId": 4,
             "count": 6,
             "startSeconds": 3,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "entry-4",
             "unitGroupId": "unit-group-0"
           },
@@ -338,7 +338,7 @@
             "spawnId": 1,
             "count": 2,
             "startSeconds": 9,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "entry-1",
             "unitGroupId": "unit-group-0"
           },
@@ -348,14 +348,14 @@
             "spawnId": 5,
             "count": 2,
             "startSeconds": 9.5,
-            "intervalSeconds": 1.5
+            "intervalSeconds": 2
           },
           {
             "unitId": 91136,
             "spawnId": 2,
             "count": 2,
             "startSeconds": 11,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "entry-3"
           },
           {
@@ -364,7 +364,7 @@
             "spawnId": 6,
             "count": 1,
             "startSeconds": 12,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           }
         ],
         "editorTimingBalance": {
@@ -401,7 +401,7 @@
             "spawnId": 3,
             "count": 5,
             "startSeconds": 11,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "entry-4",
             "unitGroupId": "unit-group-0"
           },
@@ -410,7 +410,7 @@
             "spawnId": 7,
             "count": 7,
             "startSeconds": 1,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "entry-7",
             "unitGroupId": "unit-group-0"
           },
@@ -419,7 +419,7 @@
             "spawnId": 1,
             "count": 2,
             "startSeconds": 1,
-            "intervalSeconds": 1,
+            "intervalSeconds": 1.5,
             "id": "entry-5"
           },
           {
@@ -428,7 +428,7 @@
             "spawnId": 2,
             "count": 1,
             "startSeconds": 6,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           },
           {
             "id": "entry-2",
@@ -436,7 +436,7 @@
             "spawnId": 8,
             "count": 1,
             "startSeconds": 6,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           },
           {
             "id": "entry-3",
@@ -444,7 +444,7 @@
             "spawnId": 3,
             "count": 4,
             "startSeconds": 16.5,
-            "intervalSeconds": 1
+            "intervalSeconds": 1.5
           },
           {
             "id": "entry-9",
@@ -452,7 +452,7 @@
             "spawnId": 9,
             "count": 1,
             "startSeconds": 11,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           },
           {
             "id": "entry-10",
@@ -460,7 +460,7 @@
             "spawnId": 1,
             "count": 1,
             "startSeconds": 5,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           },
           {
             "id": "entry-11",
@@ -468,7 +468,7 @@
             "spawnId": 7,
             "count": 1,
             "startSeconds": 7,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           },
           {
             "id": "entry-12",
@@ -476,7 +476,7 @@
             "spawnId": 8,
             "count": 1,
             "startSeconds": 8,
-            "intervalSeconds": 0.5
+            "intervalSeconds": 1
           }
         ],
         "editorTimingBalance": {
@@ -515,7 +515,7 @@
             "spawnId": 1,
             "count": 5,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "entry-9",
             "routeGraphId": "s09-g1-hall"
           },
@@ -524,7 +524,7 @@
             "spawnId": 1,
             "count": 10,
             "startSeconds": 1,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "wave-6-1-100701",
             "routeGraphId": "s09-g1-hall"
           },
@@ -533,7 +533,7 @@
             "spawnId": 4,
             "count": 7,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "entry-4",
             "routeGraphId": "s09-g2-hall"
           },
@@ -542,7 +542,7 @@
             "spawnId": 4,
             "count": 8,
             "startSeconds": 2.5,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "id": "wave-6-4-91139",
             "routeGraphId": "s09-g2-hall"
           }
@@ -583,7 +583,7 @@
             "spawnId": 8,
             "count": 9,
             "startSeconds": 1,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "id": "wave-7-8-91136",
             "routeGraphId": "s09-g3-hall"
           },
@@ -592,7 +592,7 @@
             "spawnId": 1,
             "count": 9,
             "startSeconds": 1.5,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "id": "wave-7-1-100701",
             "routeGraphId": "s09-g1-hall"
           },
@@ -601,7 +601,7 @@
             "spawnId": 8,
             "count": 9,
             "startSeconds": 3.5,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "wave-7-8-91139",
             "routeGraphId": "s09-g3-hall"
           },
@@ -610,7 +610,7 @@
             "spawnId": 8,
             "count": 2,
             "startSeconds": 8.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-7-8-101704",
             "routeGraphId": "s09-g3-hall"
           },
@@ -619,7 +619,7 @@
             "spawnId": 4,
             "count": 5,
             "startSeconds": 9,
-            "intervalSeconds": 3.5,
+            "intervalSeconds": 4,
             "id": "wave-7-4-1000027000",
             "routeGraphId": "s09-g2-hall"
           }
@@ -660,7 +660,7 @@
             "spawnId": 4,
             "count": 8,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-8-4-91136",
             "routeGraphId": "s09-g2-hall"
           },
@@ -669,7 +669,7 @@
             "spawnId": 1,
             "count": 9,
             "startSeconds": 2,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "wave-8-1-100701",
             "routeGraphId": "s09-g1-hall"
           },
@@ -678,7 +678,7 @@
             "spawnId": 8,
             "count": 10,
             "startSeconds": 2.5,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "wave-8-8-101772",
             "routeGraphId": "s09-g3-hall",
             "unitGroupId": "unit-101772"
@@ -688,7 +688,7 @@
             "spawnId": 10,
             "count": 6,
             "startSeconds": 8,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "id": "wave-8-10-101772",
             "routeGraphId": "s09-g4-hall",
             "unitGroupId": "unit-101772"
@@ -698,7 +698,7 @@
             "spawnId": 4,
             "count": 2,
             "startSeconds": 10.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-8-4-91127",
             "routeGraphId": "s09-g2-hall"
           }
@@ -740,7 +740,7 @@
             "spawnId": 4,
             "count": 8,
             "startSeconds": 1,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-9-4-91136",
             "routeGraphId": "s09-g2-hall"
           },
@@ -749,7 +749,7 @@
             "spawnId": 4,
             "count": 14,
             "startSeconds": 3,
-            "intervalSeconds": 1.5,
+            "intervalSeconds": 2,
             "id": "wave-9-4-91139",
             "routeGraphId": "s09-g2-hall"
           },
@@ -758,7 +758,7 @@
             "spawnId": 9,
             "count": 7,
             "startSeconds": 3,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 3,
             "id": "wave-9-9-1000027000",
             "routeGraphId": "s09-g3-b4",
             "unitGroupId": "unit-1000027000"
@@ -768,7 +768,7 @@
             "spawnId": 1,
             "count": 8,
             "startSeconds": 6,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-9-1-1000027000",
             "routeGraphId": "s09-g1-hall",
             "unitGroupId": "unit-1000027000"
@@ -778,7 +778,7 @@
             "spawnId": 10,
             "count": 11,
             "startSeconds": 6.5,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "id": "wave-9-10-100701",
             "routeGraphId": "s09-g4-hall"
           },
@@ -787,7 +787,7 @@
             "spawnId": 10,
             "count": 2,
             "startSeconds": 13.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-9-10-91127",
             "routeGraphId": "s09-g4-hall"
           }
@@ -828,7 +828,7 @@
             "spawnId": 1,
             "count": 10,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-10-1-91124",
             "routeGraphId": "s09-g1-hall"
           },
@@ -837,7 +837,7 @@
             "spawnId": 4,
             "count": 12,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-10-4-101856",
             "routeGraphId": "s09-g2-hall",
             "unitGroupId": "unit-101856"
@@ -848,7 +848,7 @@
             "spawnId": 1,
             "count": 9,
             "startSeconds": 2,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "routeGraphId": "s09-g1-hall"
           },
           {
@@ -856,7 +856,7 @@
             "spawnId": 4,
             "count": 8,
             "startSeconds": 2.5,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-10-4-91136",
             "routeGraphId": "s09-g2-hall"
           },
@@ -865,7 +865,7 @@
             "spawnId": 10,
             "count": 7,
             "startSeconds": 3.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-10-10-101856",
             "routeGraphId": "s09-g4-hall",
             "unitGroupId": "unit-101856"
@@ -875,7 +875,7 @@
             "spawnId": 10,
             "count": 2,
             "startSeconds": 11.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-10-10-101704",
             "routeGraphId": "s09-g4-hall"
           }
@@ -923,7 +923,7 @@
             "spawnId": 1,
             "count": 9,
             "startSeconds": 1,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-11-1-100701",
             "routeGraphId": "s09-g1-hall"
           },
@@ -932,7 +932,7 @@
             "spawnId": 8,
             "count": 10,
             "startSeconds": 1.5,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-11-8-91136",
             "routeGraphId": "s09-g3-hall"
           },
@@ -941,7 +941,7 @@
             "spawnId": 8,
             "count": 9,
             "startSeconds": 2,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-11-8-91139",
             "routeGraphId": "s09-g3-hall",
             "unitGroupId": "unit-91139"
@@ -952,7 +952,7 @@
             "spawnId": 10,
             "count": 11,
             "startSeconds": 2,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 2,
             "routeGraphId": "s09-g4-hall",
             "unitGroupId": "unit-91139"
           },
@@ -961,7 +961,7 @@
             "spawnId": 10,
             "count": 8,
             "startSeconds": 8,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-11-10-101772",
             "routeGraphId": "s09-g4-hall"
           },
@@ -970,7 +970,7 @@
             "spawnId": 4,
             "count": 4,
             "startSeconds": 9.5,
-            "intervalSeconds": 3.5,
+            "intervalSeconds": 4,
             "id": "wave-11-4-1000027000",
             "routeGraphId": "s09-g2-hall"
           },
@@ -979,7 +979,7 @@
             "spawnId": 8,
             "count": 2,
             "startSeconds": 12,
-            "intervalSeconds": 8,
+            "intervalSeconds": 9,
             "id": "wave-11-8-101704",
             "routeGraphId": "s09-g3-hall"
           },
@@ -988,7 +988,7 @@
             "spawnId": 2,
             "count": 2,
             "startSeconds": 5,
-            "intervalSeconds": 7,
+            "intervalSeconds": 8,
             "id": "wave-11-reinforcement-1",
             "routeGraphId": "s09-g1-hall"
           },
@@ -997,7 +997,7 @@
             "spawnId": 5,
             "count": 2,
             "startSeconds": 10,
-            "intervalSeconds": 4,
+            "intervalSeconds": 4.5,
             "id": "wave-11-reinforcement-2",
             "routeGraphId": "s09-g2-hall"
           }
@@ -1038,7 +1038,7 @@
             "spawnId": 1,
             "count": 11,
             "startSeconds": 1,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-12-1-101856",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1047,7 +1047,7 @@
             "spawnId": 4,
             "count": 11,
             "startSeconds": 1.5,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-12-4-91136",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1056,7 +1056,7 @@
             "spawnId": 4,
             "count": 11,
             "startSeconds": 3.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-12-4-91124",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1065,7 +1065,7 @@
             "spawnId": 8,
             "count": 8,
             "startSeconds": 4.5,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "id": "wave-12-8-100701",
             "routeGraphId": "s09-g3-hall"
           },
@@ -1075,7 +1075,7 @@
             "spawnId": 8,
             "count": 5,
             "startSeconds": 5.5,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "routeGraphId": "s09-g3-hall"
           },
           {
@@ -1083,7 +1083,7 @@
             "spawnId": 4,
             "count": 2,
             "startSeconds": 6.5,
-            "intervalSeconds": 5,
+            "intervalSeconds": 6,
             "id": "wave-12-4-91127",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1093,7 +1093,7 @@
             "spawnId": 10,
             "count": 10,
             "startSeconds": 7,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "routeGraphId": "s09-g4-hall"
           },
           {
@@ -1101,7 +1101,7 @@
             "spawnId": 10,
             "count": 1,
             "startSeconds": 9,
-            "intervalSeconds": 0.5,
+            "intervalSeconds": 1,
             "id": "wave-12-reinforcement-1",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1110,7 +1110,7 @@
             "spawnId": 9,
             "count": 2,
             "startSeconds": 10,
-            "intervalSeconds": 4,
+            "intervalSeconds": 4.5,
             "id": "wave-12-reinforcement-2",
             "routeGraphId": "s09-g3-hall"
           }
@@ -1151,7 +1151,7 @@
             "spawnId": 1,
             "count": 10,
             "startSeconds": 1,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-13-1-91136",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1160,7 +1160,7 @@
             "spawnId": 4,
             "count": 12,
             "startSeconds": 1.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-13-4-101856",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1169,7 +1169,7 @@
             "spawnId": 10,
             "count": 13,
             "startSeconds": 4.5,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-13-10-101772",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1178,7 +1178,7 @@
             "spawnId": 8,
             "count": 9,
             "startSeconds": 5.5,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 3,
             "id": "wave-13-8-1000027000",
             "routeGraphId": "s09-g3-hall",
             "unitGroupId": "unit-1000027000"
@@ -1189,7 +1189,7 @@
             "spawnId": 10,
             "count": 10,
             "startSeconds": 7.5,
-            "intervalSeconds": 2,
+            "intervalSeconds": 2.5,
             "routeGraphId": "s09-g4-hall"
           },
           {
@@ -1197,7 +1197,7 @@
             "spawnId": 1,
             "count": 8,
             "startSeconds": 8,
-            "intervalSeconds": 3.25,
+            "intervalSeconds": 3.5,
             "id": "wave-13-1-1000027000",
             "routeGraphId": "s09-g1-hall",
             "unitGroupId": "unit-1000027000"
@@ -1207,7 +1207,7 @@
             "spawnId": 9,
             "count": 8,
             "startSeconds": 9.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-13-9-100701",
             "routeGraphId": "s09-g3-b4"
           },
@@ -1216,7 +1216,7 @@
             "spawnId": 10,
             "count": 3,
             "startSeconds": 15,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-13-10-101704",
             "routeGraphId": "s09-g4-hall"
           }
@@ -1258,7 +1258,7 @@
             "spawnId": 1,
             "count": 11,
             "startSeconds": 1,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-14-1-91124",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1267,7 +1267,7 @@
             "spawnId": 4,
             "count": 13,
             "startSeconds": 1,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "id": "wave-14-4-101856",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1276,7 +1276,7 @@
             "spawnId": 10,
             "count": 11,
             "startSeconds": 2.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-14-10-91136",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1285,7 +1285,7 @@
             "spawnId": 8,
             "count": 12,
             "startSeconds": 4.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-14-8-101772",
             "routeGraphId": "s09-g3-hall"
           },
@@ -1295,7 +1295,7 @@
             "spawnId": 10,
             "count": 10,
             "startSeconds": 7,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 2.5,
             "routeGraphId": "s09-g4-hall"
           },
           {
@@ -1303,7 +1303,7 @@
             "spawnId": 8,
             "count": 7,
             "startSeconds": 9.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-14-8-100701",
             "routeGraphId": "s09-g3-hall"
           },
@@ -1312,7 +1312,7 @@
             "spawnId": 1,
             "count": 5,
             "startSeconds": 15.5,
-            "intervalSeconds": 3.25,
+            "intervalSeconds": 3.5,
             "id": "wave-14-1-1000027000",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1321,7 +1321,7 @@
             "spawnId": 4,
             "count": 3,
             "startSeconds": 15.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-14-4-91127",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1330,7 +1330,7 @@
             "spawnId": 10,
             "count": 2,
             "startSeconds": 20.5,
-            "intervalSeconds": 8,
+            "intervalSeconds": 9,
             "id": "wave-14-10-101704",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1339,7 +1339,7 @@
             "spawnId": 2,
             "count": 2,
             "startSeconds": 9,
-            "intervalSeconds": 7,
+            "intervalSeconds": 8,
             "id": "wave-14-reinforcement-1",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1348,7 +1348,7 @@
             "spawnId": 9,
             "count": 2,
             "startSeconds": 12,
-            "intervalSeconds": 4,
+            "intervalSeconds": 4.5,
             "id": "wave-14-reinforcement-2",
             "routeGraphId": "s09-g3-hall"
           }
@@ -1389,7 +1389,7 @@
             "spawnId": 1,
             "count": 11,
             "startSeconds": 1,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-15-1-91136",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1398,7 +1398,7 @@
             "spawnId": 1,
             "count": 5,
             "startSeconds": 1.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "id": "wave-15-1-91128",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1408,7 +1408,7 @@
             "spawnId": 4,
             "count": 10,
             "startSeconds": 2,
-            "intervalSeconds": 3,
+            "intervalSeconds": 3.5,
             "routeGraphId": "s09-g2-hall"
           },
           {
@@ -1416,7 +1416,7 @@
             "spawnId": 1,
             "count": 9,
             "startSeconds": 4,
-            "intervalSeconds": 3,
+            "intervalSeconds": 3.5,
             "id": "wave-15-1-91124",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1426,7 +1426,7 @@
             "spawnId": 8,
             "count": 12,
             "startSeconds": 4.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 3,
             "routeGraphId": "s09-g3-hall"
           },
           {
@@ -1434,7 +1434,7 @@
             "spawnId": 10,
             "count": 13,
             "startSeconds": 6,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 3,
             "id": "wave-15-10-91139",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1443,7 +1443,7 @@
             "spawnId": 10,
             "count": 5,
             "startSeconds": 6,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 3,
             "id": "wave-15-10-100701",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1452,7 +1452,7 @@
             "spawnId": 1,
             "count": 3,
             "startSeconds": 9.5,
-            "intervalSeconds": 6,
+            "intervalSeconds": 7,
             "id": "wave-15-1-91127",
             "routeGraphId": "s09-g1-hall"
           },
@@ -1461,14 +1461,14 @@
             "spawnId": 9,
             "count": 7,
             "startSeconds": 11.5,
-            "intervalSeconds": 3.5,
+            "intervalSeconds": 4,
             "id": "wave-15-9-1000027000",
             "routeGraphId": "s09-g3-b4"
           },
           {
             "count": 1,
             "startSeconds": 17,
-            "intervalSeconds": 0.5,
+            "intervalSeconds": 1,
             "spawnId": 1,
             "unitId": 91125,
             "id": "entry-13",
@@ -1479,7 +1479,7 @@
             "spawnId": 10,
             "count": 2,
             "startSeconds": 18.5,
-            "intervalSeconds": 8,
+            "intervalSeconds": 9,
             "id": "wave-15-10-101704",
             "routeGraphId": "s09-g4-hall"
           },
@@ -1488,7 +1488,7 @@
             "spawnId": 5,
             "count": 1,
             "startSeconds": 9,
-            "intervalSeconds": 0.5,
+            "intervalSeconds": 1,
             "id": "wave-15-reinforcement-1",
             "routeGraphId": "s09-g2-hall"
           },
@@ -1497,7 +1497,7 @@
             "spawnId": 9,
             "count": 1,
             "startSeconds": 15,
-            "intervalSeconds": 0.5,
+            "intervalSeconds": 1,
             "id": "wave-15-reinforcement-2",
             "routeGraphId": "s09-g3-hall"
           },
@@ -1506,7 +1506,7 @@
             "spawnId": 7,
             "count": 2,
             "startSeconds": 14,
-            "intervalSeconds": 4,
+            "intervalSeconds": 4.5,
             "id": "wave-15-reinforcement-3",
             "routeGraphId": "s09-g3-hall"
           }
@@ -9208,7 +9208,7 @@
   "nextBuilding": 43,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "e94941a0799a81eb1b4085f51a02778c05dd5a15f806d7637f2e4d7c9379ac76",
+  "sourceRevision": "77571febcc6dad9a29ce53f8407182533eb3b0afea14e4463ccf41cdd73ef096",
   "templates": {
     "Map01": [
       {

@@ -15,7 +15,7 @@ function install(resources, manager, textures) {
       var source = VARIANT.exec(variant.path);
       if (!source) return;
       var width = +source[2], height = +source[3], page = maps[source[1]];
-      if (!page) page = maps[source[1]] = { width: width, height: height };
+      if (!page) page = maps[source[1]] = { width: width, height: height, environment: true };
       if (page.width !== width || page.height !== height) return;
       var url = manager.utils.getUrlWithUuid(variant.uuid, { isNative: true, nativeExt: ".webp" });
       if (url) page[quality] = { url: url, ext: ".webp",

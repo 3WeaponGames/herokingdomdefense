@@ -284,7 +284,7 @@ var def_KinghtFallHomePersonCtrl = function (t) {
       r.ndInfo.getChildByName("labName").getComponent(cc.Label).string = customItem ? customItem.name : o.T(r.cfg.levelInfo[l - 1].EquipName);
       if ((r.type === 1 || r.type === 5) && !customItem) r.ndInfo.getChildByName('labName').getComponent(cc.Label).string = weapons.gear(equippedStyle.id,r.type,'upgrade').name;
       if (r.type === 3 || r.type === 4) {
-        r.ndInfo.getChildByName("labName").getComponent(cc.Label).string = equippedStyle.name + " · " + weapons.gear(equippedStyle.id, r.type, 'upgrade').name;
+        r.ndInfo.getChildByName("labName").getComponent(cc.Label).string = weapons.gear(equippedStyle.id, r.type, 'upgrade').name;
       }
       r.ndInfo.getChildByName("labName").active = c;
       if (c) {
@@ -348,9 +348,57 @@ var def_KinghtFallHomePersonCtrl = function (t) {
     if(!Stats.enabled(config)||(row.type!==3&&row.type!==4))return;
     var user=$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData(),style=user.getHeroWeapon().id,level=user.getPersonLevel(row.type),layout=row.ndInfo.getChildByName("ndLay"),current=Stats.fields(config,row.type,level,style),next=level<row.cfg.levelInfo.length?Stats.fields(config,row.type,level+1,style):null;
     if(row.type===4){require("LanguageMgr").LanguageMgr.getInstance().bindLabel(layout.getChildByName("labStat").getComponent(cc.Label),"gear.stat.damage");layout.getChildByName("labNum1").getComponent(cc.Label).string=Stats.formatted(current[0]);if(next)layout.getChildByName("labNum2").getComponent(cc.Label).string=Stats.formatted(next[0]);return;}
-    ["labStat","labNum1","labNum2","ndArr"].forEach(function(name){layout.getChildByName(name).active=false;});
-    var holder=layout.getChildByName("Secondary bonuses");if(!holder){holder=new cc.Node("Secondary bonuses");holder.setParent(layout);}holder.destroyAllChildren();holder.removeAllChildren();
-    current.forEach(function(field,index){var node=new cc.Node(field.key);node.setParent(holder);node.anchorX=0;node.setPosition(-198,-24-index*40);var label=node.addComponent(cc.Label);label.fontSize=32;label.lineHeight=36;label.overflow=cc.Label.Overflow.SHRINK;label.horizontalAlign=cc.Label.HorizontalAlign.LEFT;label.verticalAlign=cc.Label.VerticalAlign.CENTER;label.enableWrapText=false;label.string=field.label+": "+Stats.formatted(field)+(next?" → "+Stats.formatted(next[index]):"");node.setContentSize(300,36);node.color=cc.color("#667b93");});
+    var names = ["labStat", "labNum1", "ndArr", "labNum2"];
+    var standard = names.map(function (name) { return layout.getChildByName(name); });
+    var compact = current.length > 1;
+    var holder = layout.getChildByName("Secondary bonuses");
+    if (compact && !holder) {
+      holder = new cc.Node("Secondary bonuses");
+      holder.setParent(layout);
+    }
+    if (holder) holder.active = compact;
+    standard.forEach(function (node, part) { node.active = !compact && (part < 2 || !!next); });
+    current.forEach(function (field, index) {
+      var controls = standard;
+      if (compact) {
+        var group = holder.children[index];
+        if (!group) {
+          group = new cc.Node(field.key);
+          group.setParent(holder);
+          group.setPosition(0, -23 - index * 36);
+          // Use copies of the standard labels and the same green arrow sprite.
+          var positions = [-198, -5, 37, 79], widths = [310, 116, 0, 116];
+          standard.forEach(function (source, part) {
+            var node = cc.instantiate(source);
+            node.setParent(group);
+            node.setPosition(positions[part], 0);
+            if (part === 2) node.setScale(.625);
+            else {
+              var label = node.getComponent(cc.Label);
+              label._settingsLayout = true;
+              label.fontSize = 44;
+              label.lineHeight = 50;
+              label.overflow = cc.Label.Overflow.SHRINK;
+              node.setContentSize(widths[part], 54);
+            }
+          });
+        }
+        group.name = field.key;
+        controls = group.children;
+      }
+      var texts = [field.label, Stats.formatted(field), null, next && Stats.formatted(next[index])];
+      controls.forEach(function (node, part) {
+        node.active = part < 2 || !!next;
+        if (part === 2 || texts[part] === null) return;
+        var label = node.getComponent(cc.Label);
+        label._settingsLayout = true;
+        label.enableBold = true;
+        label.enableWrapText = false;
+        // Both percentages and long localized captions must fit their columns.
+        label.overflow = cc.Label.Overflow.SHRINK;
+        label.string = texts[part];
+      });
+    });
   };
   _ctor.prototype.initBtnView = function () {
     var t = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getGoldNum();

@@ -48,7 +48,8 @@ function boot(values = {}, options = {}) {
     }
     _calculateUV() {
       if (options.failUV) throw new Error('UV calculation failed');
-      return [this.rect.x / this._texture.width, this.rect.y / this._texture.height];
+      this.uv = [this.rect.x / this._texture.width, this.rect.y / this._texture.height];
+      return this.uv;
     }
   }
   const cc = {
@@ -76,7 +77,7 @@ function boot(values = {}, options = {}) {
           for (const map of [true, false]) {
             for (const quality of ['high', 'medium', 'low']) {
               if (request.url === url(quality, map)) {
-                const [width, height] = dimensions(quality, map);
+                const [width, height] = map && quality === 'high' && options.resizedMap || dimensions(quality, map);
                 return finish(null, { width, height, request });
               }
             }
@@ -233,6 +234,58 @@ test('a native request started before a switch delivers the current preset after
   });
   assert.equal(image.request.url, url('low', true));
   assert.deepEqual([image.width, image.height], dimensions('low', true));
+});
+
+test('a resized original map atlas still loads on High when its generated variants are stale', async () => {
+  const resizedMap = [497, 1299];
+  const h = boot({}, { environment: true, native: true, resizedMap });
+  const request = h.route(true), [width, height] = resizedMap;
+  const image = await new Promise((resolve, reject) => {
+    h.cc.assetManager.parser.parse(request.uuid, { width, height }, request.ext, request.options,
+      (err, result) => err ? reject(err) : resolve(result));
+  });
+  assert.deepEqual([image.width, image.height], resizedMap);
+  assert.equal(h.downloads.length, 1, 'confirm the true original through its native URL');
+  assert.equal(h.downloads[0].url, mapNative);
+
+  const texture = h.load(true);
+  texture._nativeAsset = image;
+  const frame = new h.SpriteFrame(texture);
+  frame.rect = { x: 310, y: 600, width: 180, height: 300 };
+  frame._checkRect(texture);
+  assert.deepEqual(frame._calculateUV(), [310 / width, 600 / height]);
+  assert.equal(await h.api.set('low'), true);
+  assert.equal(h.route(true).url, mapNative);
+  assert.equal(h.route(false).url, url('low', false));
+});
+
+test('switching from a stale reduced atlas restores the original texture and its frame UVs live', async () => {
+  const resizedMap = [497, 1299];
+  const h = boot({ [key]: 'low' }, { environment: true, resizedMap });
+  const texture = h.load(true), frame = new h.SpriteFrame(texture), gpu = texture.impl;
+  frame.rect = { x: 310, y: 600, width: 180, height: 300 };
+  const before = frame._calculateUV();
+  h.cc.assetManager.assets.set('live-map-frame', frame);
+
+  assert.equal(await h.api.set('high'), true);
+  assert.equal(texture.impl, gpu);
+  assert.deepEqual([texture.width, texture.height], resizedMap);
+  assert.notDeepEqual(frame.uv, before);
+  assert.deepEqual(frame.uv, [310 / 497, 600 / 1299]);
+  assert.deepEqual(h.writes, [[key, 'high']]);
+});
+
+test('a failed preset switch leaves the loaded map dimensions and frame geometry together', async () => {
+  const h = boot({ [key]: 'low' }, { environment: true, resizedMap: [497,1299], failUrl: unitNative });
+  const texture = h.load(true), frame = new h.SpriteFrame(texture);
+  h.load(false);
+  const before = frame._calculateUV();
+
+  assert.equal(await h.api.set('high'), false);
+  assert.deepEqual([texture.width, texture.height], dimensions('low', true));
+  assert.deepEqual(frame._calculateUV(), before);
+  assert.equal(h.route(true).url, url('low', true));
+  assert.deepEqual(h.writes, []);
 });
 
 test('textures loaded while a switch is pending join the same change and extra taps are ignored', async () => {

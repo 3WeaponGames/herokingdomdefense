@@ -163,6 +163,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     this.ctrPlayAni.setAttackEnd(this.doAttackFinish.bind(this));
     this.time = {};
     this.time[C.hpRecover] = 0;
+    this.time[C.equipmentRecovery] = 0;
     this.time[C.RenSoundTime] = 0;
     this.time[C.Attack] = 0;
     this.time[C.RecoverCd] = 0;
@@ -188,6 +189,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
       this.time[C.RebornBuff1] = this.time[C.RebornBuff2] = 0;
       this.time[C.AttackSpeed1] = 0;
       this.time[C.hpRecover] = 0;
+      this.time[C.equipmentRecovery] = 0;
       this.time[C.RecoverCd] = 0;
       this.initBuffData();
       if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
@@ -278,15 +280,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
           if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
         }
         this.time[C.NoDie] -= t;
-        if (!this._regenerationDisabled) this.time[C.RecoverCd] -= t;
-        if (!this._regenerationDisabled && this.time[C.RecoverCd] <= 0) {
-          this.time[C.hpRecover] += t;
-          if (this.time[C.hpRecover] >= 1) {
-            this.hp += this.getHpRecoverSpeed(), this.hp > this.hpMax && (this.hp = this.hpMax), this.ctrHp.setHp(this.hp, this.hpMax);
-            if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
-            this.time[C.hpRecover]--;
-          }
-        }
+        if (!this._regenerationDisabled) this.updateHealthRecovery(t);
         break;
       case r.Dead:
         timers[C.Reborn] += t;
@@ -404,6 +398,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
       if (!cc.isValid(t, true) || t.node._combatGeneration !== generation) return;
       t.state = r.Alive;
       t.time[C.hpRecover] = 0;
+      t.time[C.equipmentRecovery] = 0;
       t.time[C.Attack] = 0;
       t.hp = t.hpMax;
       t.ctrHp.setHp(t.hp, t.hpMax);
@@ -533,9 +528,31 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     }
     return t * ((e += $z1KinghtFallUIGame.default.instance.ctrGame.gameData.addTime[$z1KinghtFallGameCtrlData.KinghtFallTimeType.PlayerAttackSpeed] || 0) + ($z1KinghtFallUIGame.default.instance.ctrGame.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.AttackSpeed] || 0)) * this.slowMultiplier(types.AttackSlow);
   };
-  _ctor.prototype.getHpRecoverSpeed = function () {
-    var t = 1;
-    return (this.hpRecoverSpeed + (this._heroRegenPercent || 0) * this.hpMax) * (t + (this.time[C.hpRecoverSpeed] || 0));
+  _ctor.prototype.updateHealthRecovery = function (dt) {
+    var timers = this.time, healing = 0;
+    var flatFood = this._heroSecondary && this._heroSecondary.healthRegen || 0;
+    var foodRecovery = flatFood + (this._heroRegenPercent || 0) * this.hpMax;
+    timers[C.RecoverCd] -= dt;
+    if (timers[C.RecoverCd] <= 0) {
+      timers[C.hpRecover] += dt;
+      if (timers[C.hpRecover] >= 1) {
+        healing += this.hpRecoverSpeed - flatFood;
+        timers[C.hpRecover]--;
+      }
+    }
+    // Fighter Food is passive. Attacking only delays the shared recovery.
+    if (foodRecovery > 0) {
+      timers[C.equipmentRecovery] = (timers[C.equipmentRecovery] || 0) + dt;
+      if (timers[C.equipmentRecovery] >= 1) {
+        healing += foodRecovery;
+        timers[C.equipmentRecovery]--;
+      }
+    }
+    healing *= 1 + (timers[C.hpRecoverSpeed] || 0);
+    if (healing > 0 && this.hp < this.hpMax) {
+      this.hp = Math.min(this.hpMax, this.hp + healing);
+      this.ctrHp.setHp(this.hp, this.hpMax);
+    }
   };
   _ctor.prototype.initBuffData = function () {
     if (this._baseAttackRange === undefined) this._baseAttackRange = this.attackRange;
@@ -609,6 +626,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
 exports.default = def_KinghtFallGamePlayCtrl;
 (function (t) {
   t.hpRecover = "hpRecover";
+  t.equipmentRecovery = "equipmentRecovery";
   t.hpRecoverSpeed = "hpRecoverSpeed";
   t.Attack = "Attack";
   t.AttackBuff1 = "AttackBuff1";

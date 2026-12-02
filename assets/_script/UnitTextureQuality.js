@@ -24,33 +24,54 @@ function discard(image) {
   if (image && typeof image.close === "function") image.close();
 }
 
-function readImage(source, flipY, premultiplyAlpha) {
+function isOriginalMapImage(page, source, image) {
+  return page.environment && source === page.high && image &&
+    Number.isInteger(image.width) && Number.isInteger(image.height) && image.width > 0 && image.height > 0;
+}
+
+function useOriginalDimensions(page, source, image) {
+  if (matches(image, source) || !isOriginalMapImage(page, source, image)) return;
+  // Repacking a map can resize its original atlas while keeping the texture UUID.
+  page.width = source.width = image.width;
+  page.height = source.height = image.height;
+  page.medium = page.low = source;
+  page.originalOnly = true;
+}
+
+function readImage(page, source, flipY, premultiplyAlpha) {
   return new Promise(function (resolve, reject) {
     manager.loadAny({ url: source.url, ext: source.ext, __flipY__: flipY, __premultiplyAlpha__: premultiplyAlpha },
       function (error, image) {
         if (error) return reject(error);
-        if (matches(image, source)) return resolve(image);
+        if (matches(image, source) || isOriginalMapImage(page, source, image)) return resolve(image);
         discard(image);
         reject(new Error("Unexpected graphics texture size: " + source.url));
       });
   });
 }
 
-function upload(texture, image, source) {
+function upload(texture, image, source, page) {
   // The existing GPU texture is shared by SpriteFrames and live Spine rigs.
   texture.packable = false;
+  useOriginalDimensions(page, source, image);
   texture._nativeAsset = image;
   if (!matches(texture, source)) throw new Error("Graphics texture upload did not complete: " + source.url);
+  if (page.originalOnly) {
+    // Existing frames may have cached UVs using the obsolete atlas dimensions.
+    manager.assets.forEach(function (asset) {
+      if (asset instanceof cc.SpriteFrame && asset._texture === texture && cc.isValid(asset, true)) asset._calculateUV();
+    });
+  }
 }
 
 async function commit(quality, targets, images) {
   var updated = [];
   try {
     targets.forEach(function (row) {
-      var image = images.get(row.texture);
+      var prepared = images.get(row.texture);
       images.delete(row.texture);
       updated.push(row);
-      upload(row.texture, image, row.page[quality]);
+      upload(row.texture, prepared.image, row.source, row.page);
     });
     cc.sys.localStorage.setItem(KEY, quality);
     selected = quality;
@@ -59,8 +80,8 @@ async function commit(quality, targets, images) {
       var texture = row.texture, source = row.page[current()];
       if (!cc.isValid(texture, true)) return;
       try {
-        var image = await readImage(source, texture._flipY, texture._premultiplyAlpha);
-        if (cc.isValid(texture, true)) upload(texture, image, source);
+        var image = await readImage(row.page, source, texture._flipY, texture._premultiplyAlpha);
+        if (cc.isValid(texture, true)) upload(texture, image, source, row.page);
         else discard(image);
       } catch (restoreError) { cc.warn("Could not restore graphics texture", restoreError); }
     }));
@@ -78,12 +99,15 @@ async function set(quality) {
     for (;;) {
       var targets = [];
       Object.keys(textures).forEach(function (id) {
-        var page = textures[id], texture = manager.assets.get(id);
-        if (page.high && texture && texture.loaded && cc.isValid(texture, true) && !matches(texture, page[quality])) {
-          targets.push({ texture: texture, page: page });
+        var page = textures[id], texture = manager.assets.get(id), source = page[quality];
+        if (page.high && texture && texture.loaded && cc.isValid(texture, true) && !matches(texture, source)) {
+          targets.push({ texture: texture, page: page, source: source });
         }
       });
-      var missing = targets.filter(function (row) { return !images.has(row.texture); });
+      var missing = targets.filter(function (row) {
+        var prepared = images.get(row.texture);
+        return !prepared || prepared.source !== row.source;
+      });
       if (!missing.length) {
         await commit(quality, targets, images);
         status = "ready";
@@ -92,7 +116,12 @@ async function set(quality) {
       var failure;
       await Promise.all(missing.map(async function (row) {
         var texture = row.texture;
-        try { images.set(texture, await readImage(row.page[quality], texture._flipY, texture._premultiplyAlpha)); }
+        try {
+          var image = await readImage(row.page, row.source, texture._flipY, texture._premultiplyAlpha);
+          var previous = images.get(texture);
+          if (previous && previous.image !== image) discard(previous.image);
+          images.set(texture, { source: row.source, image: image });
+        }
         catch (error) { failure = error; }
       }));
       if (failure) throw failure;
@@ -101,7 +130,7 @@ async function set(quality) {
     status = "failed";
     cc.warn("Could not apply graphics quality", error);
     return false;
-  } finally { images.forEach(discard); }
+  } finally { images.forEach(function (prepared) { discard(prepared.image); }); }
 }
 
 function route(manager) {
@@ -119,9 +148,10 @@ function route(manager) {
     });
   });
 
-  function finishCurrent(page, options, complete) {
-    var source = page[current()];
-    readImage(source, options.__flipY__, options.__premultiplyAlpha__).then(function (image) {
+  function finishCurrent(page, options, complete, source) {
+    source = source || page[current()];
+    readImage(page, source, options.__flipY__, options.__premultiplyAlpha__).then(function (image) {
+      useOriginalDimensions(page, source, image);
       if (source === page[current()]) complete(null, image);
       else { discard(image); finishCurrent(page, options, complete); }
     }, function (error) {
@@ -136,10 +166,15 @@ function route(manager) {
     var page = options && options.textureQualityPage;
     if (!page) return parse.apply(this, arguments);
     return parse.call(this, id, file, type, options, function (error, image) {
-      var source = page[current()];
-      if (!error && matches(image, source)) complete(null, image);
-      else if (error && options.textureQualitySource === source) complete(error);
-      else finishCurrent(page, options, complete);
+      var source = page[current()], requested = options.textureQualitySource;
+      if (!error && requested === source && matches(image, source)) complete(null, image);
+      else if (error && requested === source) complete(error);
+      else {
+        // A decoded result can be cached under the texture UUID. Confirm the
+        // size of a mismatched original through its direct native URL.
+        var verifyOriginal = page.environment && !error && requested === page.high && !matches(image, requested);
+        finishCurrent(page, options, complete, verifyOriginal ? requested : source);
+      }
     });
   };
 }

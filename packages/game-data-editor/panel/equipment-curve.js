@@ -9,7 +9,7 @@ function totals(gains){let sum=0;return gains.map(gain=>sum=tidy(sum+gain));}
 function descriptors(config,row){
   if(!Stats.enabled(config))return [];
   const gear=config.EquipCfg[row.path[1]]||row.record,main=gear.id===4,secondary=gear.id===3,levels=gear.levelInfo;
-  if(main){const profile=Stats.damageProgression(config,row.heroStyle),gains=[0].concat(profile.gains);return[{key:'damage',label:'Attack damage bonus',gains,values:totals(gains),base:profile.baseDamage,first:2,main:true,integer:true,invalid:HeroDamage.malformed(config,row.heroStyle)}];}
+  if(main){const profile=Stats.damageProgression(config,row.heroStyle),gains=[0].concat(profile.gains);return[{key:'damage',label:'Attack damage bonus',gains,values:totals(gains),base:profile.baseDamage,first:2,main:true,invalid:HeroDamage.malformed(config,row.heroStyle)}];}
   const fields=secondary?(Stats.definitions[row.heroStyle]||[]):[{key:'Parameters',label:names[gear.id]}];
   return fields.map(field=>{
     const values=levels.map(level=>secondary?level.SecondaryStats&&level.SecondaryStats[row.heroStyle]&&level.SecondaryStats[row.heroStyle][field.key]:level.Parameters),base=secondary?0:values[0];
@@ -23,16 +23,16 @@ function generate(field,rule){
   const {from,to,gain,multiplier,power,rounding,precision}=rule;
   if(!Number.isInteger(from)||!Number.isInteger(to)||from<field.first||from>to||to>field.gains.length)throw Error('Choose a valid upgrade range.');
   if(!Number.isFinite(gain)||gain<0||!Number.isFinite(multiplier)||multiplier<=0||!Number.isFinite(power))throw Error('Use a nonnegative first increase, positive multiplier and finite curve exponent.');
-  if(!Number.isInteger(precision)||precision<0||precision>9||field.integer&&precision!==0||!['nearest','up','down'].includes(rounding))throw Error('Choose rounding and 0–9 decimal places, or whole numbers for weapon damage.');
+  if(!Number.isInteger(precision)||precision<0||precision>9||!['nearest','up','down'].includes(rounding))throw Error('Choose rounding and 0–9 decimal places.');
   const gains=field.gains.slice(),factor=Math.pow(10,precision),round=rounding==='up'?Math.ceil:rounding==='down'?Math.floor:Math.round;
   for(let level=from;level<=to;level++){
     const k=level-from,raw=gain*Math.pow(multiplier,k)*Math.pow(k+1,power);
     const value=tidy(round(raw*factor+(rounding==='up'?-1e-9:rounding==='down'?1e-9:0))/factor);
-    if(!Number.isFinite(value)||value<0||field.integer&&!Number.isSafeInteger(value))throw Error('This curve produces an invalid increase at upgrade '+level+'.');
+    if(!Number.isFinite(value)||value<0||field.main&&!Stats.validDamageAmount(value))throw Error('This curve produces an invalid increase at upgrade '+level+'.');
     gains[level-1]=value;
   }
   const values=totals(gains);
-  values.forEach((value,index)=>{if(!Number.isFinite(value)||value<0||field.integer&&!Number.isSafeInteger(value+field.base)||field.percent&&value>1+1e-10)throw Error('This curve exceeds the allowed stat value at upgrade '+(index+1)+'.');});
+  values.forEach((value,index)=>{if(!Number.isFinite(value)||value<0||field.main&&!Stats.validDamageAmount(value+field.base)||field.percent&&value>1+1e-10)throw Error('This curve exceeds the allowed stat value at upgrade '+(index+1)+'.');});
   return{gains,values};
 }
 function plan(config,row,key,rule){
@@ -70,9 +70,9 @@ function levelFields(panel,section,row){
     panel._field(section,field.label+' per upgrade'+(field.percent?' (%)':''),field.gains[level-1],value=>panel._change(()=>{
       const current=descriptors(panel._data('A'),row).find(item=>item.key===field.key);
       if(same(current.gains[level-1],value))return [];
-      return plan(panel._data('A'),row,field.key,{from:level,to:field.gains.length,gain:value,multiplier:1,power:0,rounding:'nearest',precision:field.integer?0:field.percent?6:5});
+      return plan(panel._data('A'),row,field.key,{from:level,to:field.gains.length,gain:value,multiplier:1,power:0,rounding:'nearest',precision:field.percent?6:field.main?9:5});
     },{skipEmpty:true}).catch(()=>{}),{
-      numeric:true,integer:!!field.integer,min:0,percent:field.percent,commitUnchanged:true,readOnly:field.invalid,
+      numeric:true,min:0,percent:field.percent,commitUnchanged:true,readOnly:field.invalid,
       help:'Changing this applies the same increase from this upgrade onward. Earlier upgrades stay as authored. Use Upgrade curve to limit the range or add multiplier growth.'
     });
   });
@@ -94,7 +94,7 @@ function render(panel,row,node,button){
   const section=panel._section('Upgrade curve'),scratch=panel._equipmentCurveDrafts||(panel._equipmentCurveDrafts={}),key=row.key;
   const state=scratch[key]||(scratch[key]={field:fields[0].key});let field=fields.find(field=>field.key===state.field)||fields[0];
   if(fields.length>1)panel._field(section,'Stat to shape',field.key,value=>{state.field=value;panel._render();},{options:fields.map(field=>({value:field.key,label:field.label}))});
-  const selected=Math.max(field.first,Math.min(field.gains.length,panel._level+1)),defaults={from:selected,to:field.gains.length,gain:field.gains[selected-1],multiplier:1,power:0,rounding:'nearest',precision:field.integer?0:field.percent?6:5};
+  const selected=Math.max(field.first,Math.min(field.gains.length,panel._level+1)),gain=field.gains[selected-1],defaults={from:selected,to:field.gains.length,gain,multiplier:1,power:0,rounding:'nearest',precision:field.percent?6:field.main&&Number.isInteger(gain)?0:5};
   const published=panel._data('A').HeroEquipment.upgradeCurveRules,stored=published&&published[row.key]&&published[row.key][field.key];
   const saved=state[field.key]||(state[field.key]={}),rule=Object.assign({},defaults,object(stored)?stored:{},saved),controls={};
   const graph=node('canvas'),preview=node('p',undefined,'gt-note wide');graph.className='wide';graph.style.gridColumn=preview.style.gridColumn='1 / -1';
@@ -107,7 +107,7 @@ function render(panel,row,node,button){
   control('multiplier','Multiply increase each level by',{numeric:true,min:Number.MIN_VALUE,help:'1 keeps the increase flat; 1.05 grows each increase by 5%; 0.95 makes each increase smaller.'});
   control('power','Curve exponent',{numeric:true,help:'0 keeps multiplier growth alone. 1 also scales increases by 1, 2, 3…; fractional exponents create gentler bends.'});
   control('rounding','Round increases',{options:[{value:'nearest',label:'Nearest'},{value:'up',label:'Up'},{value:'down',label:'Down'}]});
-  control('precision','Decimal places',{numeric:true,integer:true,min:0,max:9,readOnly:field.integer});
+  control('precision','Decimal places',{numeric:true,integer:true,min:0,max:9});
   const apply=button('Apply curve to '+field.label,()=>{try{return change(panel,row,field.key,read());}catch(error){panel._status(error.message,true);}},'gt-mini');
   apply.style.gridColumn='1 / -1';apply.style.justifySelf='start';apply.style.padding='8px 14px';
   const formula=node('p','Per-upgrade gain = first increase × multiplier^k × (k + 1)^exponent. Step k starts at 0.','gt-note wide');formula.style.gridColumn='1 / -1';

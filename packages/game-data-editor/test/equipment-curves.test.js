@@ -19,12 +19,13 @@ test('progression totals exclude starting hero stats while keeping secondary equ
  const arrow=Curve.descriptors(config,row(config,3,'skirmisher')),count=config.EquipCfg[2].levelInfo.length;assert.equal(arrow[0].values[0],200/count);assert.equal(arrow[0].values[count-1],200);assert.equal(arrow[1].values[count-1],.1);assert.equal(JSON.stringify(config),before);
 });
 test('growth rules support flat, exponential and power curves, rounding and isolated special upgrades',()=>{
- const field={first:2,base:21,integer:true,gains:[0,...Array(49).fill(2)]};
+ const field={first:2,base:21,main:true,gains:[0,...Array(49).fill(2)]};
  assert.deepEqual(Curve.generate(field,rule(2,50,3)).values.slice(0,5),[0,3,6,9,12]);
  assert.deepEqual(Curve.generate(field,rule(2,5,2,2)).gains.slice(0,6),[0,2,4,8,16,2]);
  assert.deepEqual(Curve.generate(field,rule(2,5,2,1,1)).gains.slice(0,6),[0,2,4,6,8,2]);
  const special=Curve.generate(field,rule(5,5,3));assert.equal(special.values[3],6);assert.equal(special.values[4],9);assert.equal(special.values[49],99);
  const down=Curve.generate(field,{...rule(2,3,1.9),rounding:'down'});assert.equal(down.gains[1],1);
+ assert.deepEqual(Curve.generate(field,rule(2,50,1.5,1,0,1)).gains.slice(0,5),[0,1.5,1.5,1.5,1.5]);
  for(const bad of [{multiplier:0},{gain:-1},{power:Infinity},{to:51},{from:1},{precision:10},{rounding:'bad'},{gain:1e300}])assert.throws(()=>Curve.generate(field,{...rule(2,50,2),...bad}));
  const percent={first:1,base:0,percent:true,gains:Array(50).fill(.002)};assert.throws(()=>Curve.generate(percent,rule(1,50,.03,1,0,6)),/allowed stat/);
 });
@@ -63,7 +64,7 @@ test('changing a starting shared stat shifts actual totals without changing earn
  input(f,'Starting HP',150);await f.panel._queue;const config=f.store.draftState().A;assert.equal(config.EquipCfg[0].levelInfo[0].Parameters,150);assert.deepEqual(Curve.descriptors(config,row(config,1))[0].values,before);
 });
 test('independent damage validation preserves future extensions and rejects invalid known values without normalizing',()=>{
- const store=new Store(root),docs=store.draftState(),profile={baseDamage:21,gains:Array(49).fill(2),future:{keep:true}};docs.A.HeroEquipment.damageProgressions={fighter:profile,futureStyle:{keep:[null,1]}};
+ const store=new Store(root),docs=store.draftState(),profile={baseDamage:21,gains:Array(49).fill(2),future:{keep:true}};docs.A.HeroEquipment.damageProgressions={fighter:profile,mystic:docs.A.HeroEquipment.damageProgressions.mystic,futureStyle:{keep:[null,1]}};
  const before=JSON.stringify(docs),issues=()=>Schema.validate(docs,[{doc:'A',path:['HeroEquipment','damageProgressions']}]).filter(issue=>issue.path[1]==='damageProgressions');
  assert.deepEqual(issues(),[]);assert.equal(JSON.stringify(docs),before);
  for(const invalid of [null,[],{},-1]){docs.A.HeroEquipment.damageProgressions.fighter=invalid;assert(issues().some(issue=>issue.severity==='error'));}

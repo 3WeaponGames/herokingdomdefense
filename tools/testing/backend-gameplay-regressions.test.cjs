@@ -122,6 +122,40 @@ test('Buff40 disables regeneration during idle and after attacks without repeate
  for(let i=0;i<120;i++){if(i===30)p.doAttackStart();p.onUpdata(1/60);}assert.equal(p.hp,100);
  h.d.buffList=[];p.initBuffData();p.hp=50;p.time.RecoverCd=0;for(let i=0;i<61;i++)p.onUpdata(1/60);assert.equal(p.hp,60);
 });
+test('Fighter Food heals in combat without bypassing the shared recovery delay', () => {
+  const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  const Stats = require('../../assets/_script/HeroEquipmentStats');
+  const h = setup(), p = hero(h);
+  p.heroStyle = 'fighter';
+  p._heroSecondary = Stats.secondary(config, 'fighter', 1);
+  p._heroRegenPercent = p._heroSecondary.healthRegenPercent;
+  p.hp = 50;
+  for (let i = 0; i < 8; i++) {
+    p.doAttackStart();
+    p.onUpdata(.25);
+  }
+  assert(Math.abs(p.hp - 50.4) < 1e-8);
+
+  p.time.RecoverCd = 0;
+  p.onUpdata(1);
+  assert(Math.abs(p.hp - 60.6) < 1e-8);
+  p.hp = 99.9;
+  p.doAttackStart();
+  p.onUpdata(1);
+  assert.equal(p.hp, p.hpMax);
+  h.d.addGameBuff('Buff40');
+  p.initBuffData();
+  p.hp = 50;
+  p.onUpdata(1);
+  assert.equal(p.hp, 50);
+});
+test('level-one Guardian Shield reduces an incoming hit by 10%', () => {
+  const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  const Stats = require('../../assets/_script/HeroEquipmentStats');
+  const h = setup(), p = hero(h);
+  p._heroSecondary = Stats.secondary(config, 'guardian', 1);
+  assert.equal(h.load('RelicCombat').heroIncoming(p, 100, null, false), 90);
+});
 test('hero cached buffs are idempotent and full restart restores baseline',()=>{
  const h=setup(),p=hero(h);h.d.addGameBuff('Buff41');assert.equal(p.attackRange,180);h.d.addGameBuff('Buff14');p.initBuffData();assert.equal(p.attackRange,180);
  h.d.addGameBuff('Buff42');h.d.addTime={SoldierDamage:1.2,SoldierMaxHp:1.2};h.d.getBulidList=()=>[];h.d.loadMonster=h.noop;h.d.upMap=h.noop;h.d.initCom=h.noop;

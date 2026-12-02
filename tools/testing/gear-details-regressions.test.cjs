@@ -222,14 +222,14 @@ test('Gear refreshes both item names, shared levels and account CP after equippi
     assert.equal(label(row.ndInfo.getChildByName('ndItem'), 'labPower'), 'level' + level);
   };
   f.owner.initView();
-  checkItem(4, 'Skirmisher · Bow', 15);
-  checkItem(3, 'Skirmisher · Arrow', 11);
+  checkItem(4, 'Bow', 15);
+  checkItem(3, 'Arrow', 11);
   Weapons.select(f.user.data, 'bruiser');
   const before = JSON.stringify(f.user.data), config = JSON.stringify(f.data);
   for (let i = 0; i < 3; i++) {
     f.owner.initView();
-    checkItem(4, 'Bruiser · Axe', 15);
-    checkItem(3, 'Bruiser · Skull Charm', 11);
+    checkItem(4, 'Axe', 15);
+    checkItem(3, 'Skull Charm', 11);
     const power = f.owner._combatPower;
     assert.equal(power.style, 'bruiser');
     assert.equal(power.levels[4], 15);

@@ -36,6 +36,38 @@ test('hero CP uses the combat formula and applies shared levels to the equipped 
  assert.equal(upgraded.levels[4], 16);
  assert(upgraded.cp > sword.cp);
 });
+test('the starting Skull Charm increases recovery and CP in solo and group encounters', () => {
+  const data = {personLevel: [1, 1, 1, 1, 1, 1], heroWeapon: {selected: 'bruiser'}};
+  const oldConfig = structuredClone(config);
+  oldConfig.EquipCfg.find(gear => gear.id === 3).levelInfo[0].SecondaryStats.bruiser.lifeSteal = .004;
+  const current = Loadout.calculate(config, data);
+  const previous = Loadout.calculate(oldConfig, data);
+
+  assert.equal(current.secondary.lifeSteal, .06);
+  assert.deepEqual(current.cases.map(row => row.id), ['solo', 'loose', 'clustered']);
+  for (const [index, encounter] of current.cases.entries()) {
+    const before = previous.cases[index];
+    close(encounter.lifeStealHps, before.lifeStealHps * 15);
+    assert(encounter.effectiveHp > before.effectiveHp);
+    assert(encounter.cp > before.cp);
+  }
+  close(current.cp, weighted(current));
+});
+test('Guardian Shield reduction and Mystic Staff damage reach all Gear CP encounters', () => {
+  const data = {personLevel: [1, 1, 1, 1, 1, 1], heroWeapon: {selected: 'guardian'}};
+  const withoutShield = structuredClone(config);
+  withoutShield.EquipCfg.find(gear => gear.id === 3).levelInfo[0].SecondaryStats.guardian.damageReduction = 0;
+  const shield = Loadout.calculate(config, data), baseline = Loadout.calculate(withoutShield, data);
+  assert.equal(shield.averageReduction, .10);
+  shield.cases.forEach((encounter, index) => assert(encounter.effectiveHp > baseline.cases[index].effectiveHp));
+
+  Weapons.select(data, 'mystic');
+  const staff = Loadout.calculate(config, data);
+  Weapons.upgrade(data, 4, 2);
+  const upgraded = Loadout.calculate(config, data);
+  assert.equal(upgraded.raw.damage - staff.raw.damage, 1.5);
+  upgraded.cases.forEach((encounter, index) => assert(encounter.pressure > staff.cases[index].pressure));
+});
 test('the CP loadout and actual runtime style setup apply only owned active-style bonuses, once',()=>{
  const data={personLevel:[4,2,10,10,3,2],heroWeapon:{selected:'fighter',levels:{fighter:{3:1,4:1}}},talentInfo:config.TalentLevelCfg.filter(row=>row.HeroStyle==='skirmisher').map(row=>({id:row.ID,isLock:true}))},user={data,getHeroWeapon:()=>Weapons.selected(data)};
  const exports={};vm.runInNewContext(fs.readFileSync(source,'utf8'),{exports,require:name=>({HeroLoadout:Loadout,HeroEquipmentStats:require('../../assets/_script/HeroEquipmentStats'),HeroWeapons:Weapons,HeroStyleRuntime:{install(){}}})[name]});const read=()=>{const snap=Loadout.snapshot(config,user),hero={baseHp:snap.raw.health,attack:snap.raw.damage,attackSpeed:snap.raw.attackRate,attackRange:snap.raw.range};exports.configure(hero,user,config);assert.equal(hero.baseHp,snap.baseHealth);assert.equal(hero.attack,snap.damage);assert.equal(hero.attackSpeed,snap.attackRate);assert.equal(hero.attackRange,snap.range);return snap;};

@@ -1,6 +1,6 @@
 {
   "ver": "2.3.7",
-  "uuid": "1f542a22-ab19-585c-9dae-b1dc6d21fd40",
+  "uuid": "17bafd02-c868-5416-b40a-1a5b1bb20972",
   "importer": "texture",
   "type": "raw",
   "wrapMode": "clamp",
@@ -8,8 +8,8 @@
   "premultiplyAlpha": false,
   "genMipmaps": false,
   "packable": false,
-  "width": 1535,
-  "height": 1528,
+  "width": 221,
+  "height": 661,
   "platformSettings": {},
   "subMetas": {}
 }

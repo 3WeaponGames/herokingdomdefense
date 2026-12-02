@@ -260,7 +260,8 @@ var def_KinghtFallUIBuildAtlas = function (t) {
     entry.name.node.setContentSize(Math.max(60, width / 2 - 20 - textLeft), 0);
     entry.info.maxWidth = width / 2 - 20 - textLeft;
     atlasMeasure(entry.name); atlasMeasure(entry.info);
-    var nameHeight = Math.max(36, entry.name.node.height), infoHeight = Math.max(entry.info.lineHeight * 3 + entry.info.fontSize / 4, entry.info.node.height);
+    var infoLines = entry.cfg.Tower && entry.cfg.Tower.targetPriority ? 5 : 3;
+    var nameHeight = Math.max(36, entry.name.node.height), infoHeight = Math.max(entry.info.lineHeight * infoLines + entry.info.fontSize / 4, entry.info.node.height);
     var height = Math.max(176, 16 + nameHeight + 4 + infoHeight + 16);
     entry.node.setContentSize(width, height);
     entry.name.node.setPosition(textLeft, height / 2 - 16);

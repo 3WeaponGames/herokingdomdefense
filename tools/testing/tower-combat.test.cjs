@@ -134,6 +134,82 @@ test('sniper prefers highest living HP in range with deterministic nearest ties 
   }
 });
 
+test('campaign tower tiers use the workbook damage and rate, then choose by class and distance', () => {
+  const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  const locale = require('../../assets/resources/localization/catalog.json').entries;
+  const byType = {
+    arrow: { damage: [8, 14, 19, 26], rate: [1, 1.25, 1.5, 1.9], priority: 'air' },
+    cannon: { damage: [15, 25.5, 43.35, 56], rate: [.5, .65, .8, .95], priority: 'melee' },
+    sniper: { damage: [20, 34, 57.8, 78], rate: [.5, .65, .8, .95], priority: 'ranged' }
+  };
+  const h = setup();
+  const [nearRanged, farRanged, nearFlying, farFlying, nearMelee, farMelee, support, outside] = [
+    [20, 2, true], [145, 2, true], [40, 1, false], [100, 1, false], [80, 1, true], [170, 3, true], [185, 3, true], [600, 2, false]
+  ].map(([x, AttackType, BuildingCross]) => {
+    const actor = enemy('target ' + x, x, 0);
+    actor.cfg = { AttackType, BuildingCross };
+    return actor;
+  });
+  farMelee.cfg.UnitAttack = { delivery: 'melee', pattern: 'single' };
+  const primary = { arrow: nearFlying, cannon: nearMelee, sniper: farRanged };
+  const fallback = { arrow: nearRanged, cannon: nearRanged, sniper: support };
+  const roster = [outside, farFlying, nearRanged, support, farMelee, farRanged, nearMelee, nearFlying];
+  const noPriority = {
+    arrow: [nearRanged, farRanged, support, nearMelee],
+    cannon: [nearFlying, farFlying, nearRanged, support, farRanged],
+    sniper: [nearFlying, nearMelee, farMelee, support]
+  };
+  const tiers = config.BuildEnum[2].levelList;
+  assert.equal(tiers.length, 12);
+  for (const row of tiers) {
+    const t = tower(h, row), type = row.Tower.attackType, expected = byType[type];
+    t.buildInfo.initBuffData = () => {};
+    t.node.addComponent(h.e.cc.CircleCollider);
+    t.startRoundGame();
+    assert.equal(t.time.AttackNum, expected.damage[row.level - 1]);
+    assert.equal(t.time.AttackSpeed, expected.rate[row.level - 1]);
+    const behavior = t.getTowerSettings(), origin = t.node.getPosition();
+    assert.equal(behavior.targetPriority, expected.priority);
+    assert.equal(behavior.priorityDamageMultiplier, 1.2);
+    assert.equal(TowerCombat.choose(roster, origin, t.attRange, behavior), primary[type]);
+    assert.equal(TowerCombat.choose(noPriority[type], origin, t.attRange, behavior), fallback[type]);
+    if (type === 'cannon') assert.equal(TowerCombat.choose([nearRanged, farMelee], origin, t.attRange, behavior), farMelee);
+    const priorityKey = 'data.building.tower-priority.' + expected.priority;
+    assert.ok(row.LevelUpDescribe.includes('[[loc:' + priorityKey + ']]'));
+    for (const language of ['en', 'zh']) assert.match(locale[priorityKey][language], /120%/);
+  }
+  const keep = TowerCombat.settings(config.BuildEnum[1].levelList[0]);
+  assert.equal(TowerCombat.choose(roster, new Vec2(0, 0), 400, keep), nearRanged);
+  assert.equal(TowerCombat.damageFor(nearFlying, 14, keep), 14);
+});
+
+test('tower impacts apply 120% damage per matching target in solo shots, volleys, blasts and piercing', () => {
+  const { BuildEnum } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  function verify(type, level, targets, amounts) {
+    const { h } = shotSetup();
+    const row = BuildEnum[2].levelList.find(row => row.Tower.attackType === type && row.level === level);
+    const t = tower(h, row);
+    t.time.AttackNum = row.Data[0];
+    t.attRange = row.Data[2];
+    h.d.enemyList = targets.map(([position, attackType, grounded]) => {
+      const actor = enemy(String(position), position, 0);
+      actor.cfg = { AttackType: attackType, BuildingCross: grounded };
+      return actor;
+    });
+    t.doAttack();
+    h.g.ndBuildArr2.slice().forEach(complete);
+    h.d.enemyList.forEach((actor, i) => {
+      assert.equal(actor.hits.length, amounts[i] === null ? 0 : 1);
+      if (amounts[i] !== null) assert.ok(Math.abs(actor.hits[0] - amounts[i]) < 1e-8);
+    });
+  }
+  verify('arrow', 1, [[100, 1, 0]], [9.6]);
+  verify('arrow', 2, [[60, 2, 1], [120, 1, 0], [150, 1, 1]], [14, 16.8, null]);
+  verify('cannon', 1, [[100, 1, 1], [140, 2, 1], [100, 1, 0]], [18, 3.75, null]);
+  verify('sniper', 1, [[100, 1, 1], [220, 2, 1]], [20, 24]);
+  verify('sniper', 4, [[230, 2, 1]], [93.6]);
+});
+
 test('Archer and Keep tiers use their authored speed, range and damage and fire one arrow per target', () => {
   const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   const rows = config.BuildEnum[1].levelList.concat(config.BuildEnum[2].levelList.filter(row => row.Tower?.attackType === 'arrow'));

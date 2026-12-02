@@ -5281,7 +5281,6 @@
     "battle.defeat.equipment": {"en":"Upgrade equipment","zh":"升级装备","context":"Campaign defeat shortcut to the equipment tab"},
     "battle.defeat.lobby": {"en":"Return to lobby","zh":"返回大厅","context":"Campaign defeat shortcut to the lobby"},
     "battle.defeat.restart": {"en":"Restart stage","zh":"重开关卡","context":"Campaign defeat action to start a fresh attempt"},
-    "battle.defeat.energyCost": {"en":"{0} Energy","zh":"{0}体力","context":"Campaign defeat restart cost"},
     "pause.restart": {"en":"Restart","zh":"重新开始","context":"GUI Pro four-button pause menu"},
     "pause.restartStage": {"en":"Restart stage","zh":"重开关卡","context":"Campaign pause action during planning"},
     "pause.restartStageWave": {"en":"Restart stage / wave","zh":"重开关卡 / 波次","context":"Campaign pause action while a wave is in progress"},
@@ -6513,6 +6512,12 @@
       "zh": "防御塔",
       "context": "Shared building plot for Arrow, Cannon and Sniper towers"
     },
+    "data.building.tower-priority.air": {"en":"Nearest air first, then nearest ground. Air takes 120% damage.","zh":"优先攻击最近的飞行敌人，其次攻击最近的地面敌人。对飞行敌人造成 120% 的伤害。","context":"Campaign Archer tower upgrade targeting and damage"},
+    "data.building.tower-priority.melee": {"en":"Nearest melee first, then nearest ground. Melee takes 120% damage.","zh":"优先攻击最近的近战地面敌人，其次攻击最近的其他地面敌人。对近战敌人造成 120% 的伤害。","context":"Campaign Cannon tower upgrade targeting and damage"},
+    "data.building.tower-priority.ranged": {"en":"Farthest ranged first, then farthest enemy. Ranged takes 120% damage.","zh":"优先攻击最远的远程敌人，其次攻击最远的其他敌人。对远程敌人造成 120% 的伤害。","context":"Campaign Sniper tower upgrade targeting and damage"},
+    "data.building.tower-choice.air": {"en":"Nearest air units first.\nThen nearest ground units.\n120% damage to air units.","zh":"优先攻击最近的飞行敌人。\n其次攻击最近的地面敌人。\n对飞行敌人造成 120% 的伤害。","context":"Campaign Archer tower selection"},
+    "data.building.tower-choice.melee": {"en":"Ground splash damage.\nNearest melee units first.\nThen nearest ground units.\n120% damage to melee units.","zh":"对地面敌人造成范围伤害。\n优先攻击最近的近战敌人。\n其次攻击最近的其他地面敌人。\n对近战敌人造成 120% 的伤害。","context":"Campaign Cannon tower selection"},
+    "data.building.tower-choice.ranged": {"en":"Long-range piercing bolts.\nFarthest ranged units first.\nThen farthest other units.\n120% damage to ranged units.","zh":"发射可穿透敌人的远程箭矢。\n优先攻击最远的远程敌人。\n其次攻击最远的其他敌人。\n对远程敌人造成 120% 的伤害。","context":"Campaign Sniper tower selection"},
     "data.monster-roster.91001.name": {
       "en": "Cat",
       "zh": "猫",

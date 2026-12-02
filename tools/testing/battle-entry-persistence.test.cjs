@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
+const { harness: persistence } = require('./persistence-harness.cjs');
 
 function harness() {
   const state = { ready: false, spent: 0, opened: 0, resumed: 0, closed: 0, reset: 0 };
@@ -48,47 +49,66 @@ test('discard and resume dialog stays open when settlement or reset cannot save'
   assert.equal(h.state.resumed, 1); assert.equal(h.state.closed, 1);
 });
 
-test('defeat restart preserves the result until settlement is ready and defers the debit to fresh entry', () => {
+test('defeat restart saves wave one at zero energy after the result is settled', () => {
   const h = harness(), ui = h.screen(), frames = [], entries = [];
-  Object.assign(ui, { fromId: 'game', node: {}, _defeatActions: { cost: 5 } });
-  const battle = { node: {}, _stopTestMovement() {}, ctrGame: { _combatEpoch: 1, gameData: { levelCfg: { Level: 6 } } } };
+  const disk = persistence(), player = disk.player, record = player.getGameData(), user = player.getUserData();
+  user.data.powerNum = 0;
+  user.saveData();
+  const gold = user.getGoldNum();
+  const waveOne = { levelNum: 6, roundNum: 1, coin: 8, buffList: [], buildingLevel: [], businessList: {},
+    restartSetup: { treasureAddTime: {} } };
+  assert.equal(record.setCheckpoint({ ...waveOne, levelNum: 3, roundNum: 2 }), true);
+  assert.equal(record.setCheckpoint({ ...waveOne, roundNum: 4, coin: 23 }), true);
+  disk.state.failKeys.add(record.gameKey);
+  record.beginSettlement([{ id: 2001, num: 10 }], 6, 0, false);
+  Object.assign(ui, { fromId: 'game', node: {} });
+  const battle = { node: {}, _stopTestMovement() {}, ctrGame: {
+    _combatEpoch: 1, gameData: { levelCfg: { Level: 6 } },
+    getRestartCheckpoint(mode) { assert.equal(mode, 'stage'); return waveOne; }
+  } };
   battle._battleDialog = { node: ui.node, isCurrent: () => !battle.isclose };
   const ids = h.context.$z1KinghtFallConfig.KinghtFallUIID;
-  Object.assign(ids, { UIGame: 'game', UIHome: 'home', UIAddStrength: 'energy' });
+  Object.assign(ids, { UIGame: 'game', UIHome: 'home' });
   const manager = {
     getUIById: id => id === 'game' ? battle : null,
     closeUI() { h.state.closed++; battle.isclose = battle.node.destroyed = true; },
-    openUI(id) { assert.equal(id, 'energy'); h.state.opened++; },
+    openUI() { assert.fail('Restart should never open the energy dialog'); },
     openUIWithOwner(...args) { entries.push(args); }
   };
   h.context.$z1UIMgr.UIMgr.getInstance = () => manager;
+  h.context.$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance = () => player;
   h.context.$z1KinghtFallModle = { KinghtFallGameStage: { End: 4 } };
   Object.assign(h.context.cc, { isValid: node => !node.destroyed, Director: { EVENT_AFTER_DRAW: 'after-draw' },
     director: { once(_event, callback) { frames.push(callback); } } });
-  const user = h.context.$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
-  let power = 10;
-  user.getPowerNum = () => power;
   battle.restartPausedBattle = h.method('KinghtFallUIGame', 'restartPausedBattle');
   h.method('KinghtFallUIGameEnd', 'initBtnEvent').call(ui);
   const restart = ui._defeatHandlers.restart;
   restart();
+  assert.ok(record.data.pendingSettlement);
   assert.equal(h.state.closed, 0);
   assert.equal(frames.length, 0);
   assert.equal(ui.finished, false);
-  h.state.ready = true;
-  power = 0;
+  disk.state.failKeys.delete(record.gameKey);
+  assert.equal(record.readyForNewBattle(), true);
+  assert.equal(record.hasSave(6), false);
+  disk.state.failKeys.add(record.gameKey);
   restart();
-  assert.equal(h.state.opened, 1);
+  assert.equal(record.hasSave(6), false);
   assert.equal(h.state.closed, 0);
-  power = 10;
+  assert.equal(ui.finished, false);
+  disk.state.failKeys.delete(record.gameKey);
   restart(); restart();
   assert.equal(h.state.closed, 1);
-  assert.equal(h.state.spent, 0);
   assert.equal(frames.length, 1);
   frames[0]();
   assert.equal(entries.length, 1);
   assert.equal(entries[0][3], 6);
-  assert.equal(entries[0][4].cost, 5);
+  assert.equal(entries[0][4], null, 'The replacement resumes the paid entry');
+  const reloaded = persistence(disk.persist()).player;
+  assert.equal(reloaded.getGameData().getRoundNum(6), 1);
+  assert.equal(reloaded.getGameData().getRoundNum(3), 2);
+  assert.equal(reloaded.getUserData().getPowerNum(), 0);
+  assert.equal(reloaded.getUserData().getGoldNum(), gold + 10);
 });
 
 test('the defeat equipment shortcut uses the lobby unlock check before leaving the result', () => {

@@ -9,7 +9,6 @@ var $z1AudioMgr = require("AudioMgr");
 var $z1PoolMgr = require("PoolMgr");
 var $z1SdkMgr = require("SdkMgr");
 var $z1UIMgr = require("UIMgr");
-var $z1Config = require("Config");
 var $z1GameTrackDataEvent = require("GameTrackDataEvent");
 var $z1PlayerMgr = require("PlayerMgr");
 var $z1KinghtFallConfig = require("KinghtFallConfig");
@@ -24,7 +23,7 @@ var EarnedAds = require("GlobalAdReward");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
-function defeatLabel(parent, name, key, size, display, params) {
+function defeatLabel(parent, name, key, size, display) {
   var node = new cc.Node(name);
   node.parent = parent;
   var label = node.addComponent(cc.Label);
@@ -36,7 +35,7 @@ function defeatLabel(parent, name, key, size, display, params) {
   label.verticalAlign = cc.Label.VerticalAlign.CENTER;
   label.overflow = cc.Label.Overflow.SHRINK;
   label.enableWrapText = true;
-  require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, key, params);
+  require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, key);
   return node;
 }
 var def_KinghtFallUIGameEnd = function (t) {
@@ -214,10 +213,7 @@ var def_KinghtFallUIGameEnd = function (t) {
       node.on(cc.Node.EventType.TOUCH_END, handlers[action]);
       return { node: node, caption: defeatLabel(node, "Caption", "battle.defeat." + action, 28, true) };
     });
-    var cost = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost), 10);
-    var costLabel = defeatLabel(buttons[2].node, "EnergyCost", "battle.defeat.energyCost", 20, false, [cost]);
-    costLabel.color = cc.color("#153750");
-    this._defeatActions = { panel: panel, tip: tip, buttons: buttons, costLabel: costLabel, cost: cost };
+    this._defeatActions = { panel: panel, tip: tip, buttons: buttons };
   };
   _ctor.prototype._layoutDefeatActions = function () {
     var view = this._defeatActions, parent = this.btnBreak.parent;
@@ -244,11 +240,9 @@ var def_KinghtFallUIGameEnd = function (t) {
     view.buttons.forEach(function (entry, index) {
       entry.node.setContentSize(buttonWidth, buttonHeight);
       entry.node.setPosition((index - 1) * (buttonWidth + gap), -tipHeight - gap - buttonHeight / 2);
-      entry.caption.setContentSize(buttonWidth - 18, index === 2 ? 42 : buttonHeight - 12);
-      entry.caption.y = index === 2 ? 14 : 1;
+      entry.caption.setContentSize(buttonWidth - 18, buttonHeight - 12);
+      entry.caption.y = 1;
     });
-    view.costLabel.setContentSize(buttonWidth - 18, 25);
-    view.costLabel.y = -20;
     this.btnBreak.setScale(scale);
     this.btnBreak.setPosition(center, top - (controlsHeight + this.btnBreak.height / 2) * scale);
   };
@@ -350,13 +344,8 @@ var def_KinghtFallUIGameEnd = function (t) {
         if (!canChoose() || !ownsBattle()) return;
         var dialog = battleUI._battleDialog;
         if (!dialog || dialog.node !== t.node || !dialog.isCurrent()) return;
-        var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), cost = t._defeatActions.cost;
-        if (player.getUserData().getPowerNum() < cost) {
-          manager.openUI($z1KinghtFallConfig.KinghtFallUIID.UIAddStrength, $z1Config.UIID.UINONE);
-          return;
-        }
         t.finished = true;
-        if (!battleUI.restartPausedBattle(dialog, "stage", undefined, { cost: cost })) t.finished = false;
+        if (!battleUI.restartPausedBattle(dialog, "stage")) t.finished = false;
       }
     };
   };
