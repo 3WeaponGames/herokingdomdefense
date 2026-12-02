@@ -837,8 +837,8 @@
       {
         "id": 5,
         "Wave": 10,
-        "HealthCoefficient": 4.3,
-        "AttackCoefficient": 3.8,
+        "HealthCoefficient": 2.4,
+        "AttackCoefficient": 2.1,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "WaveReward": [
@@ -1218,8 +1218,8 @@
       {
         "id": 5,
         "Wave": 14,
-        "HealthCoefficient": 3.7,
-        "AttackCoefficient": 2.7,
+        "HealthCoefficient": 3.5,
+        "AttackCoefficient": 2.6,
         "StartSliver": 6,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [],
@@ -1236,80 +1236,91 @@
         "SpawnTimeline": [
           {
             "unitId": 91086,
-            "spawnId": 1,
-            "count": 10,
-            "startSeconds": 1,
-            "intervalSeconds": 2.75,
+            "spawnId": 4,
+            "count": 6,
+            "startSeconds": 23,
+            "intervalSeconds": 3.5,
             "id": "entry-19",
-            "routeGraphId": "s05-g1-hall"
+            "routeGraphId": null,
+            "editorManualTiming": true
           },
           {
             "unitId": 91114,
             "spawnId": 7,
-            "count": 12,
+            "count": 5,
             "startSeconds": 1.5,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 4.5,
             "id": "wave-14-7-91114",
-            "routeGraphId": "s05-g3-hall"
+            "routeGraphId": "s05-g3-hall",
+            "unitGroupId": "unit-group-3",
+            "editorManualTiming": true
           },
           {
             "unitId": 100705,
-            "spawnId": 4,
-            "count": 9,
-            "startSeconds": 3.5,
-            "intervalSeconds": 2.5,
+            "spawnId": 1,
+            "count": 10,
+            "startSeconds": 15,
+            "intervalSeconds": 1,
             "id": "entry-4",
-            "routeGraphId": "s05-g2-hall"
+            "routeGraphId": null,
+            "editorManualTiming": true
           },
           {
             "unitId": 91062,
             "spawnId": 11,
             "count": 9,
             "startSeconds": 3.5,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 1,
             "id": "wave-14-11-91062",
-            "routeGraphId": "s05-g4-hall"
+            "routeGraphId": "s05-g4-hall",
+            "editorManualTiming": true
           },
           {
             "unitId": 101853,
-            "spawnId": 7,
-            "count": 11,
+            "spawnId": 9,
+            "count": 6,
             "startSeconds": 5,
-            "intervalSeconds": 2.75,
+            "intervalSeconds": 5,
             "id": "wave-14-7-101853",
-            "routeGraphId": "s05-g3-hall"
+            "routeGraphId": "s05-g3-hall",
+            "unitGroupId": "unit-group-2",
+            "editorManualTiming": true
           },
           {
             "unitId": 100607,
-            "spawnId": 11,
+            "spawnId": 10,
             "count": 10,
-            "startSeconds": 6.5,
-            "intervalSeconds": 3,
+            "startSeconds": 6,
+            "intervalSeconds": 1,
             "id": "wave-14-11-100607",
-            "routeGraphId": "s05-g4-hall"
+            "routeGraphId": "s05-g4-hall",
+            "editorManualTiming": true
           },
           {
             "unitId": 1000015000,
-            "spawnId": 4,
-            "count": 8,
-            "startSeconds": 9,
-            "intervalSeconds": 3.5,
+            "spawnId": 2,
+            "count": 9,
+            "startSeconds": 23,
+            "intervalSeconds": 0.5,
             "id": "wave-14-4-1000015000",
-            "routeGraphId": "s05-g2-hall"
+            "routeGraphId": null,
+            "editorManualTiming": true
           },
           {
             "unitId": 91099,
-            "spawnId": 7,
-            "count": 2,
-            "startSeconds": 12.5,
+            "spawnId": 8,
+            "count": 1,
+            "startSeconds": 17,
             "intervalSeconds": 9,
             "id": "wave-14-7-91099",
-            "routeGraphId": "s05-g3-hall"
+            "routeGraphId": "s05-g3-hall",
+            "unitGroupId": "unit-group-1",
+            "editorManualTiming": true
           },
           {
             "unitId": 100443,
-            "spawnId": 11,
-            "count": 2,
+            "spawnId": 12,
+            "count": 1,
             "startSeconds": 15.5,
             "intervalSeconds": 9,
             "id": "wave-14-11-100443",
@@ -1319,10 +1330,51 @@
             "unitId": 91100,
             "spawnId": 7,
             "count": 1,
-            "startSeconds": 20.5,
+            "startSeconds": 38,
             "intervalSeconds": 0.5,
             "id": "wave-14-7-91100",
-            "routeGraphId": "s05-g3-hall"
+            "routeGraphId": "s05-g3-hall",
+            "editorManualTiming": true
+          },
+          {
+            "count": 1,
+            "startSeconds": 25,
+            "intervalSeconds": 9,
+            "unitId": 91099,
+            "spawnId": 1,
+            "unitGroupId": "unit-group-1",
+            "id": "entry-1",
+            "editorManualTiming": true
+          },
+          {
+            "count": 4,
+            "startSeconds": 22,
+            "intervalSeconds": 5,
+            "unitId": 101853,
+            "spawnId": 5,
+            "unitGroupId": "unit-group-2",
+            "id": "entry-2",
+            "editorManualTiming": true
+          },
+          {
+            "count": 3,
+            "startSeconds": 15,
+            "intervalSeconds": 4.5,
+            "unitId": 91114,
+            "spawnId": 3,
+            "unitGroupId": "unit-group-3",
+            "id": "entry-3",
+            "editorManualTiming": true
+          },
+          {
+            "count": 2,
+            "startSeconds": 21.5,
+            "intervalSeconds": 4.5,
+            "unitId": 91114,
+            "spawnId": 6,
+            "unitGroupId": "unit-group-3",
+            "id": "entry-5",
+            "editorManualTiming": true
           }
         ],
         "editorUnitOrder": [
@@ -6212,8 +6264,8 @@
         },
         {
           "id": "p5",
-          "x": 240,
-          "y": 784,
+          "x": 42.09548324820014,
+          "y": 552.6039496440494,
           "goal": true
         }
       ],
@@ -6319,8 +6371,8 @@
         },
         {
           "id": "p6",
-          "x": 240,
-          "y": 784,
+          "x": 48.18485299440935,
+          "y": 497.79962192816635,
           "goal": true
         }
       ],
@@ -6419,21 +6471,9 @@
           "goal": false
         },
         {
-          "id": "p3",
-          "x": -257.5020822291209,
-          "y": 571.0114333308094,
-          "goal": false
-        },
-        {
-          "id": "node-3",
-          "x": -15.397811907138834,
-          "y": 717.7136115747467,
-          "goal": false
-        },
-        {
           "id": "p4",
-          "x": 250,
-          "y": 774,
+          "x": -8.798214213892146,
+          "y": 551.7380042633632,
           "goal": true
         }
       ],
@@ -6459,18 +6499,6 @@
         {
           "id": "edge-2",
           "from": "node-2",
-          "to": "p3",
-          "weight": 1
-        },
-        {
-          "id": "e3",
-          "from": "p3",
-          "to": "node-3",
-          "weight": 1
-        },
-        {
-          "id": "edge-3",
-          "from": "node-3",
           "to": "p4",
           "weight": 1
         }
@@ -6515,8 +6543,8 @@
         },
         {
           "id": "p3",
-          "x": 240,
-          "y": 774,
+          "x": 60.3635924868278,
+          "y": 503.0230462936894,
           "goal": true
         }
       ],
@@ -6573,15 +6601,9 @@
           "goal": false
         },
         {
-          "id": "p3",
-          "x": -33.71621110017418,
-          "y": 714.1839933368668,
-          "goal": false
-        },
-        {
           "id": "p4",
-          "x": 214.20685999848567,
-          "y": 804.0613311122889,
+          "x": -11.099820611255751,
+          "y": 551.352486644606,
           "goal": true
         }
       ],
@@ -6595,12 +6617,6 @@
         {
           "id": "e2",
           "from": "p2",
-          "to": "p3",
-          "weight": 1
-        },
-        {
-          "id": "e3",
-          "from": "p3",
           "to": "p4",
           "weight": 1
         }
@@ -6646,21 +6662,9 @@
           "goal": false
         },
         {
-          "id": "p4",
-          "x": 236.95843113500413,
-          "y": 300.2754599833421,
-          "goal": false
-        },
-        {
-          "id": "node-1",
-          "x": 229.28554162452428,
-          "y": 550.3040284044262,
-          "goal": false
-        },
-        {
           "id": "p5",
-          "x": 244.26819111077458,
-          "y": 805.5249488907398,
+          "x": 64.63178359760238,
+          "y": 485.83303721475534,
           "goal": true
         }
       ],
@@ -6680,18 +6684,6 @@
         {
           "id": "e3",
           "from": "p3",
-          "to": "p4",
-          "weight": 1
-        },
-        {
-          "id": "e4",
-          "from": "p4",
-          "to": "node-1",
-          "weight": 1
-        },
-        {
-          "id": "edge-1",
-          "from": "node-1",
           "to": "p5",
           "weight": 1
         }
@@ -6700,134 +6692,6 @@
       "chokepoint": {
         "edgeId": "e1",
         "fraction": 0.677928
-      }
-    },
-    {
-      "id": "s05-g1-b11",
-      "name": "Spawns 1–3 · Route 3",
-      "nameFromSpawns": true,
-      "weight": 2,
-      "spread": 28,
-      "spawnIds": [
-        1,
-        2,
-        3
-      ],
-      "requiresAnyBuilding": [
-        24,
-        7
-      ],
-      "entry": "p1",
-      "nodes": [
-        {
-          "id": "p1",
-          "x": -365.5478155523586,
-          "y": -867.9459377602788,
-          "goal": false
-        },
-        {
-          "id": "p2",
-          "x": -320.3066555614447,
-          "y": -701.7318088892255,
-          "goal": false
-        },
-        {
-          "id": "node-1",
-          "x": -61.692832445259405,
-          "y": -508.86251041677565,
-          "goal": false
-        },
-        {
-          "id": "node-2",
-          "x": 138.99633435786677,
-          "y": -412.44885850917933,
-          "goal": false
-        },
-        {
-          "id": "p3",
-          "x": 469.2723555690165,
-          "y": -93.13409555538729,
-          "goal": false
-        },
-        {
-          "id": "p4",
-          "x": 285.85447111380324,
-          "y": -81.85447111380329,
-          "goal": false
-        },
-        {
-          "id": "p5",
-          "x": 154.20685999848564,
-          "y": 13.14136442795484,
-          "goal": false
-        },
-        {
-          "id": "node-3",
-          "x": 234.13929534334017,
-          "y": 405.1409126617393,
-          "goal": false
-        },
-        {
-          "id": "p6",
-          "x": 240,
-          "y": 784,
-          "goal": true
-        }
-      ],
-      "edges": [
-        {
-          "id": "e1",
-          "from": "p1",
-          "to": "p2",
-          "weight": 1
-        },
-        {
-          "id": "e2",
-          "from": "p2",
-          "to": "node-1",
-          "weight": 1
-        },
-        {
-          "id": "edge-1",
-          "from": "node-1",
-          "to": "node-2",
-          "weight": 1
-        },
-        {
-          "id": "edge-2",
-          "from": "node-2",
-          "to": "p3",
-          "weight": 1
-        },
-        {
-          "id": "e3",
-          "from": "p3",
-          "to": "p4",
-          "weight": 1
-        },
-        {
-          "id": "e4",
-          "from": "p4",
-          "to": "p5",
-          "weight": 1
-        },
-        {
-          "id": "e5",
-          "from": "p5",
-          "to": "node-3",
-          "weight": 1
-        },
-        {
-          "id": "edge-3",
-          "from": "node-3",
-          "to": "p6",
-          "weight": 1
-        }
-      ],
-      "editorOrder": 2,
-      "chokepoint": {
-        "edgeId": "e4",
-        "fraction": 0.25842
       }
     },
     {
@@ -6871,21 +6735,9 @@
           "goal": false
         },
         {
-          "id": "p5",
-          "x": -232.8659044446127,
-          "y": 592.2910577723934,
-          "goal": false
-        },
-        {
-          "id": "node-1",
-          "x": -38.526775585238056,
-          "y": 702.6048313106272,
-          "goal": false
-        },
-        {
           "id": "p6",
-          "x": 240,
-          "y": 784,
+          "x": -9.664159594578308,
+          "y": 525.2017857861078,
           "goal": true
         }
       ],
@@ -6911,18 +6763,6 @@
         {
           "id": "e4",
           "from": "p4",
-          "to": "p5",
-          "weight": 1
-        },
-        {
-          "id": "e5",
-          "from": "p5",
-          "to": "node-1",
-          "weight": 1
-        },
-        {
-          "id": "edge-1",
-          "from": "node-1",
           "to": "p6",
           "weight": 1
         }
@@ -6986,15 +6826,9 @@
           "goal": false
         },
         {
-          "id": "p3",
-          "x": 239.93866888771106,
-          "y": 428.2681911107746,
-          "goal": false
-        },
-        {
           "id": "p4",
-          "x": 240,
-          "y": 774,
+          "x": 72.54233197924626,
+          "y": 472.57619756264324,
           "goal": true
         }
       ],
@@ -7032,12 +6866,6 @@
         {
           "id": "e2",
           "from": "p2",
-          "to": "p3",
-          "weight": 1
-        },
-        {
-          "id": "e3",
-          "from": "p3",
           "to": "p4",
           "weight": 1
         }
@@ -7107,15 +6935,9 @@
           "goal": false
         },
         {
-          "id": "node-3",
-          "x": 232.33701794011674,
-          "y": 386.5447696244809,
-          "goal": false
-        },
-        {
           "id": "p6",
-          "x": 250,
-          "y": 774,
+          "x": 64.27422274061857,
+          "y": 506.067731166794,
           "goal": true
         }
       ],
@@ -7159,12 +6981,6 @@
         {
           "id": "edge-2",
           "from": "node-2",
-          "to": "node-3",
-          "weight": 1
-        },
-        {
-          "id": "edge-3",
-          "from": "node-3",
           "to": "p6",
           "weight": 1
         }
@@ -7173,97 +6989,6 @@
       "chokepoint": {
         "edgeId": "e5",
         "fraction": 0.391956
-      }
-    },
-    {
-      "id": "s05-g4-b25",
-      "name": "Spawns 10–12 · Route 3",
-      "nameFromSpawns": true,
-      "weight": 2,
-      "spread": 28,
-      "spawnIds": [
-        10,
-        11,
-        12
-      ],
-      "requiresAnyBuilding": [
-        14
-      ],
-      "entry": "p1",
-      "nodes": [
-        {
-          "id": "p1",
-          "x": -680,
-          "y": 904,
-          "goal": false
-        },
-        {
-          "id": "p2",
-          "x": -411.27962444158396,
-          "y": 637.0498977814794,
-          "goal": false
-        },
-        {
-          "id": "node-1",
-          "x": -339.7852332375386,
-          "y": 317.9020952351306,
-          "goal": false
-        },
-        {
-          "id": "node-2",
-          "x": 46.27980754366487,
-          "y": 306.8915046404754,
-          "goal": false
-        },
-        {
-          "id": "node-3",
-          "x": 231.87062555468677,
-          "y": 484.9851387862097,
-          "goal": false
-        },
-        {
-          "id": "p3",
-          "x": 240,
-          "y": 784,
-          "goal": true
-        }
-      ],
-      "edges": [
-        {
-          "id": "e1",
-          "from": "p1",
-          "to": "p2",
-          "weight": 1
-        },
-        {
-          "id": "e2",
-          "from": "p2",
-          "to": "node-1",
-          "weight": 1
-        },
-        {
-          "id": "edge-1",
-          "from": "node-1",
-          "to": "node-2",
-          "weight": 1
-        },
-        {
-          "id": "edge-2",
-          "from": "node-2",
-          "to": "node-3",
-          "weight": 1
-        },
-        {
-          "id": "edge-3",
-          "from": "node-3",
-          "to": "p3",
-          "weight": 1
-        }
-      ],
-      "editorOrder": 14,
-      "chokepoint": {
-        "edgeId": "e1",
-        "fraction": 0.73546
       }
     }
   ],
@@ -7274,7 +6999,7 @@
   "nextBuilding": 29,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "9ba11055585fe330cdc52b8aa7dcd1168d96b9060c12c62ea568f9f1767c4caa",
+  "sourceRevision": "18035c9b2a36ef0d70dd6e633f2ce370673ee72856a5e4c318ae6d597e15e43c",
   "templates": {
     "Map01": [
       {

@@ -598,11 +598,12 @@
           {
             "unitId": 91173,
             "spawnId": 6,
-            "count": 10,
+            "count": 15,
             "startSeconds": 1,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 1,
             "id": "wave-8-6-91173",
-            "routeGraphId": "legacy-route-771"
+            "routeGraphId": "legacy-route-771",
+            "editorManualTiming": true
           },
           {
             "unitId": 101666,
@@ -4099,7 +4100,7 @@
   "nextBuilding": 23,
   "nextSpawn": 10,
   "nextSpecial": 7,
-  "sourceRevision": "fe8cb62d2aac3231c8c2b9b9b2f1979852c520b2a49aef303d01d900400a9f45",
+  "sourceRevision": "f3bc943f9b7f2693e682bf696a6ff209c43597f5579152cda6264e187619acfa",
   "templates": {
     "Map01": [
       {
