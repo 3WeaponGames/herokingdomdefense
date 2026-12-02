@@ -490,38 +490,42 @@
           {
             "unitId": 100705,
             "spawnId": 1,
-            "count": 8,
+            "count": 10,
             "startSeconds": 1,
-            "intervalSeconds": 1.75,
+            "intervalSeconds": 3,
             "id": "legacy-7-0",
-            "routeGraphId": "s06-g1-hall"
+            "routeGraphId": "s06-g1-hall",
+            "editorManualTiming": true
           },
           {
             "unitId": 91086,
             "spawnId": 1,
             "count": 8,
             "startSeconds": 1.5,
-            "intervalSeconds": 2.25,
+            "intervalSeconds": 5,
             "id": "entry-8",
-            "routeGraphId": "s06-g1-hall"
+            "routeGraphId": "s06-g1-hall",
+            "editorManualTiming": true
           },
           {
             "unitId": 91114,
             "spawnId": 4,
-            "count": 8,
+            "count": 5,
             "startSeconds": 2.5,
-            "intervalSeconds": 2.5,
+            "intervalSeconds": 5,
             "id": "wave-6-4-91114",
-            "routeGraphId": "s06-g2-hall"
+            "routeGraphId": "s06-g2-hall",
+            "editorManualTiming": true
           },
           {
             "id": "entry-9",
             "unitId": 101853,
             "spawnId": 9,
-            "count": 6,
+            "count": 8,
             "startSeconds": 5.5,
-            "intervalSeconds": 2.75,
-            "routeGraphId": "s06-g3-hall"
+            "intervalSeconds": 7,
+            "routeGraphId": "s06-g3-hall",
+            "editorManualTiming": true
           }
         ],
         "editorTimingBalance": {
@@ -6951,7 +6955,7 @@
   "nextBuilding": 25,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "5dae17346e5335db11b91b33c7fea40bea3434f08200744b20cb16f34410cc97",
+  "sourceRevision": "23de05a49e089533807a4d7aef6aeac72e324cb6a8a5e03ba293fdf81d48e547",
   "templates": {
     "Map02": [
       {
