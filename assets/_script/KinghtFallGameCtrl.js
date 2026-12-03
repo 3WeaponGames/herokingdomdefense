@@ -36,10 +36,6 @@ var $z1KinghtFallGamePlayCtrl = require("KinghtFallGamePlayCtrl");
 var $z1KinghtFallInterface = require("KinghtFallInterface");
 var $z1KinghtFallSoldierBase = require("KinghtFallSoldierBase");
 var Navigation = require("KinghtFallNavigation");
-function authoredStagePaths(game) {
-  var holder = game.ndPath && game.ndPath.getChildByName("Authored routes");
-  return holder && holder.getComponent && holder.getComponent("AuthoredStagePaths");
-}
 function checkpointTasks(task, resetIndex) {
   var reset = resetIndex !== undefined;
   var saved = { index: reset ? resetIndex : task.index, list: task.list.slice(), stage: reset ? 0 : task.stage };
@@ -1235,7 +1231,9 @@ var def_KinghtFallGameCtrl = function (t) {
         if (overrideMovement) spawnCfg.BuildingCross = movement === "ground" ? 1 : 0;
         if (overrideTargeting) spawnCfg.EnemyTargeting = { mode: targeting };
       }
-      var paths = authoredStagePaths(this), spawn = paths && paths.spawnSpec(e);
+      var holder = this.ndPath && this.ndPath.getChildByName("Authored routes");
+      var paths = holder && holder.getComponent && holder.getComponent("AuthoredStagePaths");
+      var spawn = paths && paths.spawnSpec(e);
       if (spawn && spawn.flyToCastle === true) {
         if (FlightTargeting.isFlying({ cfg: spawnCfg })) {
           if (spawnCfg === i) spawnCfg = Object.assign({}, i);
@@ -1373,7 +1371,8 @@ var def_KinghtFallGameCtrl = function (t) {
       pathList: [],
       nodeIndex: 0
     };
-    var authoredPaths = authoredStagePaths(this);
+    var authoredHolder = this.ndPath.getChildByName('Authored routes');
+    var authoredPaths = authoredHolder && authoredHolder.getComponent('AuthoredStagePaths');
     var i = [];
     var a = this.gameData.getBulidList();
     for (var o = 0; o < a.length; o++) {
