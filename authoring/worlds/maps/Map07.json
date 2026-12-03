@@ -676,7 +676,8 @@
           "polygons": [],
           "assetId": "custom-c8c6b45e7b1257308a266174",
           "opacity": 1,
-          "mask": []
+          "mask": [],
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -712,7 +713,8 @@
           "assetId": "custom-753785316aa22501bfb7dab0",
           "opacity": 1,
           "mask": [],
-          "globalShadow": true
+          "globalShadow": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -748,7 +750,8 @@
           "assetId": "custom-5999d933b4bd927241acc10b",
           "opacity": 1,
           "mask": [],
-          "globalShadow": true
+          "globalShadow": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -784,7 +787,8 @@
           "assetId": "custom-393e27ae0f008002371c9524",
           "opacity": 1,
           "mask": [],
-          "globalShadow": true
+          "globalShadow": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -819,7 +823,8 @@
           "polygons": [],
           "assetId": "custom-bdcfb1ea58b55d08fce58bfd",
           "opacity": 1,
-          "mask": []
+          "mask": [],
+          "renderDepth": "ground"
         },
         {
           "id": "object-85",
@@ -835,7 +840,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-86",
@@ -851,7 +857,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-87",
@@ -867,7 +874,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-88",
@@ -883,7 +891,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-89",
@@ -899,7 +908,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-90",
@@ -915,13 +925,14 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-91",
           "assetId": "env-666eb33ab2b31a34aac8fc727f279189",
           "name": "Stone Fire Red 5",
-          "x": -267.526673792264,
+          "x": -282.85729805018354,
           "y": -1166.8770993702262,
           "scale": 0.8396968911998388,
           "angle": 0,
@@ -931,7 +942,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-92",
@@ -947,7 +959,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-93",
@@ -963,7 +976,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-94",
@@ -979,14 +993,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-95",
           "assetId": "env-40c6788869b911f46a7b2b4e401577dc",
           "name": "Tree Fire Bare 3",
-          "x": -273.4392961294614,
-          "y": -962.8916287369148,
+          "x": -272.448458810146,
+          "y": -963.8824660562302,
           "scale": 0.99959156302085,
           "angle": 0,
           "flipX": false,
@@ -995,7 +1010,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         }
       ],
       "blockers": [],
@@ -1031,7 +1047,8 @@
           "assetId": "custom-3652525f5e1732f91b7664a0",
           "opacity": 1,
           "mask": [],
-          "globalShadow": true
+          "globalShadow": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-32",
@@ -1047,7 +1064,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-33",
@@ -1063,7 +1081,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-34",
@@ -1079,7 +1098,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-35",
@@ -1095,7 +1115,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-36",
@@ -1111,7 +1132,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-37",
@@ -1127,14 +1149,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-38",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 279.39089239849864,
-          "y": -658.391578371247,
+          "x": 280.38172971781404,
+          "y": -659.3824156905624,
           "scale": 0.7985640080797671,
           "angle": 0,
           "flipX": true,
@@ -1143,14 +1166,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-39",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 178.87631266614227,
-          "y": -773.6877139465969,
+          "x": 179.86714998545767,
+          "y": -774.6785512659123,
           "scale": 0.9035351166852468,
           "angle": 0,
           "flipX": false,
@@ -1159,7 +1183,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-40",
@@ -1175,14 +1200,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-41",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 335.5608046018743,
-          "y": -642.131866943954,
+          "x": 336.5516419211897,
+          "y": -644.1135415825848,
           "scale": 0.9327172752513531,
           "angle": 0,
           "flipX": false,
@@ -1191,7 +1217,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-42",
@@ -1207,14 +1234,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-43",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 436.07538433423065,
-          "y": -591.8745770777758,
+          "x": 437.06622165354605,
+          "y": -593.8562517164066,
           "scale": 0.9992794981206372,
           "angle": 0,
           "flipX": true,
@@ -1223,7 +1251,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-44",
@@ -1239,14 +1268,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-45",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -12.814877186365209,
-          "y": -350.70752677063876,
+          "x": -11.824039867049777,
+          "y": -354.6708760479004,
           "scale": 0.7196579018290986,
           "angle": 0,
           "flipX": true,
@@ -1255,14 +1285,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-46",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -577.0770519981052,
-          "y": 130.46099002395545,
+          "x": -576.0862146787897,
+          "y": 126.49764074669386,
           "scale": 0.731966692992902,
           "angle": 0,
           "flipX": true,
@@ -1271,14 +1302,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-47",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 480.4200518632114,
-          "y": -430.7556183891457,
+          "x": 482.40172650184223,
+          "y": -432.7372930277765,
           "scale": 0.8273755728884444,
           "angle": 0,
           "flipX": true,
@@ -1287,7 +1319,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-48",
@@ -1303,7 +1336,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-49",
@@ -1319,14 +1353,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-50",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 514.4176303020967,
-          "y": -245.98617035172592,
+          "x": 516.3993049407275,
+          "y": -247.96784499035672,
           "scale": 1.0402074285649903,
           "angle": 0,
           "flipX": true,
@@ -1335,7 +1370,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-51",
@@ -1351,7 +1387,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-52",
@@ -1367,14 +1404,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-53",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -107.45253667354015,
-          "y": -75.53397250161242,
+          "x": -106.46169935422472,
+          "y": -79.49732177887401,
           "scale": 0.777739575600123,
           "angle": 0,
           "flipX": false,
@@ -1383,7 +1421,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-54",
@@ -1399,7 +1438,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-55",
@@ -1415,7 +1455,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-57",
@@ -1431,7 +1472,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-58",
@@ -1447,7 +1489,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-59",
@@ -1463,7 +1506,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-60",
@@ -1479,7 +1523,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-61",
@@ -1495,7 +1540,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-62",
@@ -1511,7 +1557,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-63",
@@ -1527,7 +1574,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-64",
@@ -1543,7 +1591,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-65",
@@ -1559,7 +1608,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-66",
@@ -1575,7 +1625,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-67",
@@ -1591,7 +1642,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-68",
@@ -1607,7 +1659,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-69",
@@ -1623,7 +1676,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-70",
@@ -1639,7 +1693,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-71",
@@ -1655,7 +1710,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-72",
@@ -1671,7 +1727,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-73",
@@ -1687,7 +1744,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-74",
@@ -1703,7 +1761,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-75",
@@ -1719,7 +1778,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-76",
@@ -1735,7 +1795,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-77",
@@ -1751,7 +1812,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-78",
@@ -1767,7 +1829,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-79",
@@ -1783,7 +1846,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-80",
@@ -1799,7 +1863,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-81",
@@ -1815,7 +1880,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-82",
@@ -1831,7 +1897,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-83",
@@ -1847,7 +1914,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-84",
@@ -1863,7 +1931,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-96",
@@ -1879,7 +1948,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-97",
@@ -1895,7 +1965,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-98",
@@ -1911,7 +1982,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-99",
@@ -1927,7 +1999,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-100",
@@ -1943,7 +2016,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-101",
@@ -1959,7 +2033,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-102",
@@ -1975,7 +2050,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-103",
@@ -1991,7 +2067,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-104",
@@ -2007,7 +2084,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-105",
@@ -2023,7 +2101,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-106",
@@ -2039,7 +2118,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-107",
@@ -2055,7 +2135,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-108",
@@ -2071,23 +2152,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
-        },
-        {
-          "id": "object-109",
-          "assetId": "env-af9984dd4b065f4419a1dbda4537cdb3",
-          "name": "Tree Fire Dead 3",
-          "x": 43.28329095429228,
-          "y": -886.2276965394581,
-          "scale": 0.8656226522637154,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-110",
@@ -2103,7 +2169,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-111",
@@ -2119,7 +2186,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-112",
@@ -2135,7 +2203,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-113",
@@ -2151,7 +2220,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-114",
@@ -2167,7 +2237,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-115",
@@ -2183,14 +2254,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-116",
           "assetId": "env-f7032f38019671243a8c65530cf9e6a0",
           "name": "Tree Fire Bare 5",
-          "x": 20.545952754293552,
-          "y": -824.7031343512261,
+          "x": 21.536790073608955,
+          "y": -825.6939716705416,
           "scale": 0.9960128937021704,
           "angle": 0,
           "flipX": true,
@@ -2199,7 +2271,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-117",
@@ -2215,7 +2288,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-118",
@@ -2231,7 +2305,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-119",
@@ -2247,7 +2322,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-120",
@@ -2263,7 +2339,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-121",
@@ -2279,7 +2356,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-122",
@@ -2295,14 +2373,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-123",
           "assetId": "env-9821fd9e2bcfa1945b2fca8327e0d6d6",
           "name": "Tree Fire Dead 1",
-          "x": -269.68948191627845,
-          "y": -522.4302853394784,
+          "x": -274.06966027568404,
+          "y": -504.90957190185605,
           "scale": 1.0268308560299049,
           "angle": 0,
           "flipX": false,
@@ -2311,7 +2390,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-124",
@@ -2327,7 +2407,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-125",
@@ -2343,7 +2424,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-126",
@@ -2359,7 +2441,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-127",
@@ -2375,7 +2458,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-128",
@@ -2391,14 +2475,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-129",
           "assetId": "env-fa15fe4635317ff42b8069ecc919a545",
           "name": "Tree Fire Bare 4",
-          "x": 78.0580434954668,
-          "y": -678.9166717747637,
+          "x": 79.04888081478221,
+          "y": -679.9075090940792,
           "scale": 0.9436905072783404,
           "angle": 0,
           "flipX": true,
@@ -2407,14 +2492,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-130",
           "assetId": "env-c2a927a63b4471e4a97b1e6cdea73039",
           "name": "Stone Fire Dark 2",
-          "x": -223.27732653503332,
-          "y": -284.1104147761644,
+          "x": -222.2864892157179,
+          "y": -288.073764053426,
           "scale": 0.730441123191479,
           "angle": 0,
           "flipX": false,
@@ -2423,7 +2509,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-131",
@@ -2439,7 +2526,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-132",
@@ -2455,7 +2543,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-133",
@@ -2471,7 +2560,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-134",
@@ -2487,7 +2577,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-195",
@@ -2503,7 +2594,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-196",
@@ -2519,7 +2611,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-197",
@@ -2535,7 +2628,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-199",
@@ -2551,7 +2645,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": [],
@@ -2584,7 +2679,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-2",
@@ -2600,7 +2696,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-3",
@@ -2616,7 +2713,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-4",
@@ -2632,7 +2730,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-5",
@@ -2648,7 +2747,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-6",
@@ -2664,14 +2764,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-7",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 486.48407002094694,
-          "y": 736.5300269955128,
+          "x": 487.47490734026235,
+          "y": 732.5666777182512,
           "scale": 1.0073630451382802,
           "angle": 0,
           "flipX": false,
@@ -2680,7 +2781,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-8",
@@ -2696,7 +2798,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-9",
@@ -2712,7 +2815,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-10",
@@ -2728,7 +2832,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-11",
@@ -2744,7 +2849,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-12",
@@ -2760,14 +2866,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-13",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 498.45546340670046,
-          "y": 313.4291796696641,
+          "x": 499.4463007260159,
+          "y": 309.4658303924025,
           "scale": 0.8642802764720355,
           "angle": 0,
           "flipX": true,
@@ -2776,7 +2883,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-14",
@@ -2792,14 +2900,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-15",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 224.35385908032382,
-          "y": 991.8471995798673,
+          "x": 225.34469639963925,
+          "y": 987.8838503026057,
           "scale": 1.0875853291498268,
           "angle": 0,
           "flipX": false,
@@ -2808,14 +2917,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-16",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 504.9899216633355,
-          "y": 125.56350479140582,
+          "x": 489.7138249608973,
+          "y": 120.2500798514273,
           "scale": 0.9023073625313842,
           "angle": 0,
           "flipX": false,
@@ -2824,14 +2934,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-17",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 508.2571507916531,
-          "y": -19.828191418724487,
+          "x": 540.1377004315243,
+          "y": 13.380714456141362,
           "scale": 0.8903143158681115,
           "angle": 0,
           "flipX": false,
@@ -2840,14 +2951,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-18",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 519.9327983224046,
-          "y": 491.2697242619326,
+          "x": 520.92363564172,
+          "y": 487.30637498467104,
           "scale": 1.0416564172390188,
           "angle": 0,
           "flipX": true,
@@ -2856,14 +2968,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-19",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": 438.01172453282607,
-          "y": 181.10639997280393,
+          "x": 439.0025618521415,
+          "y": 177.14305069554234,
           "scale": 0.998085411520864,
           "angle": 0,
           "flipX": true,
@@ -2872,30 +2985,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
-        },
-        {
-          "id": "object-20",
-          "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
-          "name": "Tree Fire Bare 6",
-          "x": 522.959681869082,
-          "y": -126.01313808904438,
-          "scale": 0.8104955649583494,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-21",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": 54.34148646781919,
-          "y": 911.1529449351483,
+          "x": 55.33232378713462,
+          "y": 907.1895956578867,
           "scale": 0.8900063479648755,
           "angle": 0,
           "flipX": true,
@@ -2904,14 +3002,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-22",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": 15.402495206018273,
-          "y": 764.320498718774,
+          "x": 16.393332525333705,
+          "y": 760.3571494415124,
           "scale": 0.9888577307216224,
           "angle": 0,
           "flipX": false,
@@ -2920,7 +3019,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-23",
@@ -2936,14 +3036,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-24",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -268.52764941128004,
-          "y": 870.5914957041057,
+          "x": -268.52764941128,
+          "y": 864.6464717882133,
           "scale": 1.080595927436327,
           "angle": 0,
           "flipX": false,
@@ -2952,14 +3053,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-25",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -184.1598350107114,
-          "y": 847.8770841347218,
+          "x": -184.15983501071133,
+          "y": 841.9320602188294,
           "scale": 0.7102911970783996,
           "angle": 0,
           "flipX": true,
@@ -2968,14 +3070,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-26",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -582.4732664595499,
-          "y": 687.253745179793,
+          "x": -580.4915918209188,
+          "y": 680.3178839445852,
           "scale": 1.0767117917921287,
           "angle": 0,
           "flipX": true,
@@ -2984,14 +3087,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-27",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -556.5139389516826,
-          "y": 606.1308467177078,
+          "x": -554.5322643130514,
+          "y": 599.1949854825,
           "scale": 0.9768937321942608,
           "angle": 0,
           "flipX": true,
@@ -3000,7 +3104,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-135",
@@ -3016,7 +3121,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-136",
@@ -3032,7 +3138,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-137",
@@ -3048,7 +3155,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-138",
@@ -3064,7 +3172,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-139",
@@ -3080,7 +3189,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-140",
@@ -3096,7 +3206,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-141",
@@ -3112,7 +3223,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-142",
@@ -3128,7 +3240,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-143",
@@ -3144,7 +3257,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-144",
@@ -3160,7 +3274,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-145",
@@ -3176,7 +3291,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-146",
@@ -3192,7 +3308,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-147",
@@ -3208,7 +3325,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-148",
@@ -3224,7 +3342,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-149",
@@ -3240,7 +3359,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-150",
@@ -3256,7 +3376,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-151",
@@ -3272,7 +3393,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-152",
@@ -3288,7 +3410,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-153",
@@ -3304,7 +3427,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-154",
@@ -3320,7 +3444,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-155",
@@ -3336,14 +3461,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-156",
           "assetId": "env-c2a927a63b4471e4a97b1e6cdea73039",
           "name": "Stone Fire Dark 2",
-          "x": 525.3583278670891,
-          "y": 618.8377343648478,
+          "x": 526.3491651864047,
+          "y": 614.8743850875862,
           "scale": 0.7293110389710108,
           "angle": 0,
           "flipX": false,
@@ -3352,7 +3478,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-157",
@@ -3368,7 +3495,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-158",
@@ -3384,7 +3512,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-159",
@@ -3400,7 +3529,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-160",
@@ -3416,7 +3546,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-161",
@@ -3432,7 +3563,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-162",
@@ -3448,7 +3580,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-163",
@@ -3464,7 +3597,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-164",
@@ -3480,7 +3614,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-165",
@@ -3496,7 +3631,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-166",
@@ -3512,7 +3648,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-167",
@@ -3528,7 +3665,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-168",
@@ -3544,7 +3682,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-169",
@@ -3560,7 +3699,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-170",
@@ -3576,7 +3716,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-171",
@@ -3592,7 +3733,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-172",
@@ -3608,14 +3750,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-174",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -638.825760480963,
-          "y": 1374.7298410179963,
+          "x": -637.8349231616473,
+          "y": 1368.784817102104,
           "scale": 0.9955500884087758,
           "angle": 0,
           "flipX": false,
@@ -3624,14 +3767,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-175",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -682.9629463986076,
-          "y": 1168.7563067356548,
+          "x": -681.9721090792921,
+          "y": 1162.8112828197625,
           "scale": 1.0243841008478396,
           "angle": 0,
           "flipX": true,
@@ -3640,14 +3784,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-176",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -712.3877370103708,
-          "y": 1014.9449012650751,
+          "x": -711.3968996910551,
+          "y": 1008.9998773491827,
           "scale": 0.9409983167062215,
           "angle": 0,
           "flipX": false,
@@ -3656,14 +3801,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-177",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -630.8008175868458,
-          "y": 881.1958530297885,
+          "x": -629.8099802675301,
+          "y": 875.2508291138961,
           "scale": 1.02748207816282,
           "angle": 0,
           "flipX": true,
@@ -3672,14 +3818,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-179",
           "assetId": "env-1af552e62d517564bb2e5dbf01328fe3",
           "name": "Tree Fire Bare 1",
-          "x": -355.2777782221554,
-          "y": 1016.282391747428,
+          "x": -354.2869409028399,
+          "y": 1010.3373678315356,
           "scale": 0.728485462512034,
           "angle": 0,
           "flipX": true,
@@ -3688,7 +3835,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-182",
@@ -3704,7 +3852,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-184",
@@ -3720,14 +3869,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-187",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -609.4009698692,
-          "y": 834.3836861474382,
+          "x": -607.4192952305689,
+          "y": 827.4478249122304,
           "scale": 0.8661791001783485,
           "angle": 0,
           "flipX": false,
@@ -3736,14 +3886,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-188",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -656.2131367515503,
-          "y": 1346.6425408885862,
+          "x": -655.2222994322346,
+          "y": 1340.6975169726936,
           "scale": 0.9214976872209791,
           "angle": 0,
           "flipX": false,
@@ -3752,14 +3903,15 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-189",
           "assetId": "env-2a2095d4f3a1067419eefb35410375ed",
           "name": "Tree Fire Bare 6",
-          "x": -412.7898689633287,
-          "y": 1236.968321335651,
+          "x": -411.7990316440132,
+          "y": 1231.0232974197586,
           "scale": 0.8176157033769911,
           "angle": 0,
           "flipX": false,
@@ -3768,7 +3920,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "world"
         },
         {
           "id": "object-190",
@@ -3784,7 +3937,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-191",
@@ -3800,7 +3954,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-192",
@@ -3816,7 +3971,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         },
         {
           "id": "object-193",
@@ -3832,7 +3988,8 @@
             "x": 0,
             "y": 0
           },
-          "nativeSize": true
+          "nativeSize": true,
+          "renderDepth": "ground"
         }
       ],
       "blockers": []
@@ -45423,6 +45580,22 @@
         [
           1021.4604901458073,
           806.3329346375749
+        ],
+        [
+          974.8386857966898,
+          817.3875892770563
+        ],
+        [
+          894.475763830093,
+          888.7096825224111
+        ],
+        [
+          810.9711748358042,
+          888.7096825224111
+        ],
+        [
+          755.6719598630378,
+          869.3549572819429
         ],
         [
           702.3600022466288,
