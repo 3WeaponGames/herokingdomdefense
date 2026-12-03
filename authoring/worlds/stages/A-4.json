@@ -1221,7 +1221,8 @@
         4,
         25
       ]
-    ]
+    ],
+    "StageFaceUnit": 91134
   },
   "basePrefab": "Generated/Stages/A-4",
   "buildings": [
@@ -6969,7 +6970,7 @@
   "nextBuilding": 29,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "95db3c6f2f3944fec46167b27871a0e979819b0a894214b90e1c50f282aeeab4",
+  "sourceRevision": "3e64c2c7e021c51bf491a20fd697990527d33219a2ddbbc0acf5e8633dec5ee9",
   "templates": {
     "Map03": [
       {

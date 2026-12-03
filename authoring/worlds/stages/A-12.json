@@ -1576,7 +1576,8 @@
           "Speed": 345
         }
       }
-    }
+    },
+    "StageFaceUnit": 91126
   },
   "basePrefab": "Generated/Stages/A-12",
   "buildings": [
@@ -8308,7 +8309,7 @@
   "nextBuilding": 51,
   "nextSpawn": 16,
   "nextSpecial": 7,
-  "sourceRevision": "0060ae9fc40d2054aeeff8a63bdd035ca022a3bbc6240392c52bfbcf3887e6a6",
+  "sourceRevision": "bc2973f67a6951e05ef8fa6f6a442757a4dde5c6a98b9305c9855cf7c1653855",
   "templates": {
     "Map03": [
       {

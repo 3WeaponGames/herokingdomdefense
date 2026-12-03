@@ -1579,7 +1579,8 @@
         4,
         14
       ]
-    ]
+    ],
+    "StageFaceUnit": 91025
   },
   "basePrefab": "Map01",
   "buildings": [
@@ -6401,7 +6402,7 @@
   "nextBuilding": 20,
   "nextSpawn": 10,
   "nextSpecial": 7,
-  "sourceRevision": "ff7ed35285d3b4c8730513e3e607559299926220ee21639ebc98c9a5acc0d0a9",
+  "sourceRevision": "ec3fb3a92d06bfc48bfa971b2594fefd43050f67dd8b9c14120cde9de6f9c198",
   "templates": {
     "Map01": [
       {

@@ -812,7 +812,7 @@
     ],
     "StageLayoutId": "A-1",
     "StageThumbnail": "Thumbnails/biome-forest",
-    "StageFaceUnit": 91037,
+    "StageFaceUnit": 91157,
     "EnvironmentBiomeOverride": true,
     "EnemyProfiles": {
       "1000003000": {
@@ -4100,7 +4100,7 @@
   "nextBuilding": 23,
   "nextSpawn": 10,
   "nextSpecial": 7,
-  "sourceRevision": "f3bc943f9b7f2693e682bf696a6ff209c43597f5579152cda6264e187619acfa",
+  "sourceRevision": "2716f9ef4c97139152c9481c9d87bfc3e7f69ef4bfd3cac7bfedd6c98169879f",
   "templates": {
     "Map01": [
       {

@@ -1170,7 +1170,8 @@
           "Speed": 230
         }
       }
-    }
+    },
+    "StageFaceUnit": 91107
   },
   "basePrefab": "Map03",
   "buildings": [
@@ -5827,7 +5828,7 @@
   "nextBuilding": 28,
   "nextSpawn": 14,
   "nextSpecial": 7,
-  "sourceRevision": "2017393e6da5ea033db4dfe97d664cb4633b93c62f7fa36352041ccd117d1386",
+  "sourceRevision": "6fad81b96891f9b5554bbf9843ae624e25248c10b042ac61bf1019065aeb938e",
   "templates": {
     "Map03": [
       {
