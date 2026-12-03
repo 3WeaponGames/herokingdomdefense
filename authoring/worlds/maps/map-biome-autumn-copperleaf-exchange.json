@@ -11055,23 +11055,6 @@
           "renderDepth": "world"
         },
         {
-          "id": "object-1092",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 26.99100048319569,
-          "y": 154.25460432517679,
-          "scale": 0.8104760283704076,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-1093",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",

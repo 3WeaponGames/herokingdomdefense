@@ -12622,6 +12622,50 @@
             "assetId": null,
             "textureScale": 1,
             "op": "erase"
+          },
+          {
+            "nativeSize": true,
+            "points": [
+              {
+                "x": 134.4969285459623,
+                "y": 258.3540617018459
+              },
+              {
+                "x": 134.4969285459623,
+                "y": 255.6145914338299
+              },
+              {
+                "x": 134.4969285459623,
+                "y": 251.50538603180587
+              },
+              {
+                "x": 134.4969285459623,
+                "y": 248.76591576378988
+              },
+              {
+                "x": 134.4969285459623,
+                "y": 246.02644549577386
+              },
+              {
+                "x": 135.8666636799703,
+                "y": 243.28697522775784
+              },
+              {
+                "x": 138.6061339479863,
+                "y": 243.28697522775784
+              },
+              {
+                "x": 141.34560421600233,
+                "y": 243.28697522775784
+              }
+            ],
+            "size": 85.07,
+            "shape": "round",
+            "hardness": 1,
+            "opacity": 1,
+            "assetId": "env-8981b0f67968e10478825b35372cf717",
+            "textureScale": 1,
+            "op": "erase"
           }
         ],
         "purpose": "shadow-paint"
@@ -21148,6 +21192,386 @@
             "assetId": "env-d3381ff01a981794dbd142ea7727c5f8",
             "textureScale": 1,
             "op": "erase"
+          },
+          {
+            "nativeSize": true,
+            "points": [
+              {
+                "x": 122.16931233989024,
+                "y": 256.9843265678379
+              },
+              {
+                "x": 129.01798800993026,
+                "y": 255.6145914338299
+              },
+              {
+                "x": 135.8666636799703,
+                "y": 250.1356508977979
+              },
+              {
+                "x": 142.71533935001034,
+                "y": 247.39618062978187
+              },
+              {
+                "x": 145.45480961802633,
+                "y": 246.02644549577386
+              },
+              {
+                "x": 148.19427988604235,
+                "y": 246.02644549577386
+              },
+              {
+                "x": 150.93375015405837,
+                "y": 244.65671036176585
+              },
+              {
+                "x": 157.7824258240984,
+                "y": 243.28697522775784
+              },
+              {
+                "x": 163.2613663601304,
+                "y": 240.54750495974184
+              },
+              {
+                "x": 166.00083662814643,
+                "y": 239.17776982573383
+              },
+              {
+                "x": 168.74030689616245,
+                "y": 237.80803469172582
+              },
+              {
+                "x": 171.47977716417844,
+                "y": 237.80803469172582
+              },
+              {
+                "x": 174.21924743219446,
+                "y": 237.80803469172582
+              },
+              {
+                "x": 176.95871770021049,
+                "y": 237.80803469172582
+              },
+              {
+                "x": 182.4376582362425,
+                "y": 240.54750495974184
+              },
+              {
+                "x": 186.54686363826653,
+                "y": 241.91724009374985
+              },
+              {
+                "x": 189.28633390628252,
+                "y": 243.28697522775784
+              },
+              {
+                "x": 192.02580417429854,
+                "y": 244.65671036176585
+              },
+              {
+                "x": 193.39553930830655,
+                "y": 247.39618062978187
+              },
+              {
+                "x": 194.76527444231456,
+                "y": 250.1356508977979
+              },
+              {
+                "x": 197.50474471033056,
+                "y": 251.50538603180587
+              },
+              {
+                "x": 200.24421497834658,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 202.9836852463626,
+                "y": 254.2448562998219
+              },
+              {
+                "x": 205.7231555143786,
+                "y": 254.2448562998219
+              },
+              {
+                "x": 208.4626257823946,
+                "y": 254.2448562998219
+              },
+              {
+                "x": 211.20209605041063,
+                "y": 254.2448562998219
+              },
+              {
+                "x": 213.94156631842662,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 216.68103658644264,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 219.42050685445867,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 222.15997712247466,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 224.89944739049068,
+                "y": 256.9843265678379
+              },
+              {
+                "x": 227.6389176585067,
+                "y": 258.3540617018459
+              },
+              {
+                "x": 224.89944739049068,
+                "y": 256.9843265678379
+              },
+              {
+                "x": 212.57183118441864,
+                "y": 252.87512116581388
+              },
+              {
+                "x": 200.24421497834658,
+                "y": 247.39618062978187
+              },
+              {
+                "x": 194.76527444231456,
+                "y": 244.65671036176585
+              },
+              {
+                "x": 187.9165987722745,
+                "y": 241.91724009374985
+              },
+              {
+                "x": 181.0679231022345,
+                "y": 237.80803469172582
+              },
+              {
+                "x": 172.84951229818645,
+                "y": 232.3290941556938
+              },
+              {
+                "x": 170.11004203017043,
+                "y": 230.9593590216858
+              },
+              {
+                "x": 164.63110149413842,
+                "y": 228.21988875366978
+              },
+              {
+                "x": 161.8916312261224,
+                "y": 226.85015361966177
+              },
+              {
+                "x": 159.1521609581064,
+                "y": 226.85015361966177
+              },
+              {
+                "x": 156.4126906900904,
+                "y": 225.48041848565376
+              },
+              {
+                "x": 153.67322042207437,
+                "y": 225.48041848565376
+              },
+              {
+                "x": 150.93375015405837,
+                "y": 225.48041848565376
+              },
+              {
+                "x": 149.56401502005036,
+                "y": 222.74094821763777
+              },
+              {
+                "x": 148.19427988604235,
+                "y": 220.00147794962174
+              },
+              {
+                "x": 145.45480961802633,
+                "y": 218.63174281561373
+              },
+              {
+                "x": 144.08507448401835,
+                "y": 215.89227254759774
+              }
+            ],
+            "size": 85.07,
+            "shape": "round",
+            "hardness": 1,
+            "opacity": 1,
+            "assetId": "env-d3381ff01a981794dbd142ea7727c5f8",
+            "textureScale": 1,
+            "op": "erase"
+          },
+          {
+            "nativeSize": true,
+            "points": [
+              {
+                "x": -339.7671455447865,
+                "y": 13.709924488037332
+              },
+              {
+                "x": -335.2813684336515,
+                "y": 13.709924488037332
+              },
+              {
+                "x": -317.3382599891116,
+                "y": 2.495481710199886
+              },
+              {
+                "x": -296.03081871122043,
+                "y": -12.083293900988796
+              },
+              {
+                "x": -293.78793015565293,
+                "y": -14.326182456556285
+              },
+              {
+                "x": -290.4235973223017,
+                "y": -15.44762673434003
+              },
+              {
+                "x": -287.0592644889505,
+                "y": -17.69051528990752
+              },
+              {
+                "x": -276.9662659888968,
+                "y": -24.41918095660999
+              },
+              {
+                "x": -271.35904459997806,
+                "y": -26.662069512177478
+              },
+              {
+                "x": -269.11615604441056,
+                "y": -28.904958067744968
+              },
+              {
+                "x": -266.87326748884306,
+                "y": -32.2692909010962
+              },
+              {
+                "x": -264.6303789332756,
+                "y": -35.63362373444743
+              },
+              {
+                "x": -261.2660460999244,
+                "y": -40.11940084558241
+              },
+              {
+                "x": -259.0231575443569,
+                "y": -44.60517795671739
+              },
+              {
+                "x": -255.65882471100562,
+                "y": -49.09095506785237
+              },
+              {
+                "x": -252.2944918776544,
+                "y": -53.57673217898735
+              },
+              {
+                "x": -248.93015904430317,
+                "y": -58.06250929012233
+              },
+              {
+                "x": -245.56582621095194,
+                "y": -62.54828640125731
+              },
+              {
+                "x": -243.32293765538444,
+                "y": -64.79117495682479
+              },
+              {
+                "x": -241.08004909981696,
+                "y": -68.15550779017603
+              },
+              {
+                "x": -238.83716054424946,
+                "y": -71.51984062352726
+              },
+              {
+                "x": -237.7157162664657,
+                "y": -74.8841734568785
+              },
+              {
+                "x": -235.47282771089823,
+                "y": -77.12706201244599
+              },
+              {
+                "x": -234.35138343311448,
+                "y": -80.49139484579722
+              },
+              {
+                "x": -229.8656063219795,
+                "y": -82.7342834013647
+              },
+              {
+                "x": -226.50127348862827,
+                "y": -83.85572767914846
+              },
+              {
+                "x": -223.13694065527704,
+                "y": -87.22006051249969
+              },
+              {
+                "x": -219.7726078219258,
+                "y": -87.22006051249969
+              },
+              {
+                "x": -216.40827498857456,
+                "y": -87.22006051249969
+              },
+              {
+                "x": -213.04394215522333,
+                "y": -83.85572767914846
+              },
+              {
+                "x": -209.6796093218721,
+                "y": -82.7342834013647
+              },
+              {
+                "x": -207.4367207663046,
+                "y": -80.49139484579722
+              },
+              {
+                "x": -211.92249787743958,
+                "y": -81.61283912358097
+              },
+              {
+                "x": -222.0154963774933,
+                "y": -82.7342834013647
+              },
+              {
+                "x": -226.50127348862827,
+                "y": -83.85572767914846
+              },
+              {
+                "x": -229.8656063219795,
+                "y": -87.22006051249969
+              },
+              {
+                "x": -234.35138343311448,
+                "y": -90.58439334585093
+              },
+              {
+                "x": -236.59427198868198,
+                "y": -92.82728190141842
+              },
+              {
+                "x": -239.9586048220332,
+                "y": -92.82728190141842
+              }
+            ],
+            "size": 85.07,
+            "shape": "round",
+            "hardness": 1,
+            "opacity": 1,
+            "assetId": null,
+            "textureScale": 1,
+            "op": "erase"
           }
         ]
       }
@@ -21363,23 +21787,6 @@
           "x": -544.3483049656046,
           "y": 802.0968171239956,
           "scale": 0.8449388765714471,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-711",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": -591.0256432255326,
-          "y": 947.202455627685,
-          "scale": 1.0059733163249853,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -21612,23 +22019,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-725",
-          "assetId": "env-daa4a3a86f96f1542ab7ce822547914d",
-          "name": "Stone Brown 4",
-          "x": -595.2736389906225,
-          "y": 1006.1691459411076,
-          "scale": 0.8305321506448016,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-726",
           "assetId": "env-daa4a3a86f96f1542ab7ce822547914d",
           "name": "Stone Brown 4",
@@ -21661,23 +22051,6 @@
           },
           "nativeSize": true,
           "renderDepth": "world"
-        },
-        {
-          "id": "object-728",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 418.3760145750833,
-          "y": 413.0371928582761,
-          "scale": 0.9356770337787115,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
         },
         {
           "id": "object-754",
@@ -21904,8 +22277,8 @@
           "id": "object-486",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 434.6862786107542,
-          "y": 772.4594070186151,
+          "x": 443.65783283302414,
+          "y": 743.3018557962378,
           "scale": 0.7315867305913443,
           "angle": 0,
           "flipX": true,
@@ -36965,23 +37338,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-976",
-          "assetId": "env-d70de8f89e2d45a42984afd969ef31df",
-          "name": "Autumn Flower 1",
-          "x": -782.1162569619295,
-          "y": 25.782797634314388,
-          "scale": 1.0481899856570633,
-          "angle": 0,
-          "flipX": false,
-          "depth": "ground",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-977",
           "assetId": "env-d70de8f89e2d45a42984afd969ef31df",
           "name": "Autumn Flower 1",
@@ -37611,62 +37967,11 @@
           "id": "object-409",
           "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
           "name": "Birch Yellow 2",
-          "x": -476.1092163669461,
-          "y": -1025.6322793636864,
+          "x": -474.9877720891624,
+          "y": -1027.8751679192537,
           "scale": 1.0113917731967597,
           "angle": 0,
           "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-410",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 40.74020371536993,
-          "y": 437.6462864255933,
-          "scale": 1.024993946509585,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-411",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -329.8307124696129,
-          "y": 456.42265291453623,
-          "scale": 0.9327385644951212,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-412",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -546.3028877564228,
-          "y": 342.8882952466289,
-          "scale": 0.9244051210630732,
-          "angle": 0,
-          "flipX": false,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -37682,23 +37987,6 @@
           "x": -738.7070859708093,
           "y": 953.1309160277851,
           "scale": 0.6603738138400416,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-414",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -852.0887577419865,
-          "y": 899.9635435371608,
-          "scale": 0.969371315107542,
           "angle": 0,
           "flipX": false,
           "depth": "world",
@@ -37727,74 +38015,6 @@
           "renderDepth": "world"
         },
         {
-          "id": "object-416",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -461.5305673643854,
-          "y": 722.8499455752253,
-          "scale": 0.9127917938807371,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-417",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -876.3094207111401,
-          "y": -1213.2893005214873,
-          "scale": 0.812793853146945,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-418",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -843.006009128554,
-          "y": -833.3276501928908,
-          "scale": 1.0068678941781317,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-419",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -812.7301804171119,
-          "y": -282.30756764464735,
-          "scale": 0.7448045435567723,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-420",
           "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
           "name": "Birch Yellow 2",
@@ -37812,28 +38032,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-421",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -767.3164373499491,
-          "y": 370.1365410869267,
-          "scale": 0.9169096141528907,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-422",
           "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
           "name": "Birch Yellow 2",
-          "x": -874.795629275568,
-          "y": 651.7017481033367,
+          "x": -855.7310765532444,
+          "y": 668.523412270093,
           "scale": 0.9984938539578723,
           "angle": 0,
           "flipX": true,
@@ -37846,65 +38049,14 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-423",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": -43.72413114648628,
-          "y": 1351.0733913376457,
-          "scale": 0.8826247618084284,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-424",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 157.6101297846027,
-          "y": 1254.1907394610314,
-          "scale": 0.9534508296663619,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-425",
           "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
           "name": "Birch Yellow 2",
-          "x": 404.35813378285457,
-          "y": 1410.1112573249575,
+          "x": 297.82092739339885,
+          "y": 1423.5685886583626,
           "scale": 0.9623770216223992,
           "angle": 0,
           "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-426",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 272.65827888808207,
-          "y": 1346.5320170309294,
-          "scale": 0.9749717076805199,
-          "angle": 0,
-          "flipX": true,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -37934,77 +38086,9 @@
           "id": "object-430",
           "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
           "name": "Birch Yellow 2",
-          "x": 184.85837562490045,
-          "y": -1511.5062133291906,
+          "x": 406.90434262608187,
+          "y": -1535.0565431626494,
           "scale": 0.8312992994408485,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-431",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 9.258569098537134,
-          "y": -1520.5889619426232,
-          "scale": 0.7258373720303952,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-432",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 313.5306476485287,
-          "y": -1400.9994385324276,
-          "scale": 1.0570204578327564,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-433",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 457.340834027878,
-          "y": -1526.6441276849116,
-          "scale": 0.7993527394526648,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-434",
-          "assetId": "env-07b8b164cf5403844ae3da29fb1a9404",
-          "name": "Birch Yellow 2",
-          "x": 298.39273329280775,
-          "y": -1564.4889135742142,
-          "scale": 0.7324953175503598,
           "angle": 0,
           "flipX": false,
           "depth": "world",
@@ -38048,40 +38132,6 @@
           },
           "nativeSize": true,
           "renderDepth": "world"
-        },
-        {
-          "id": "object-437",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -393.4099527636408,
-          "y": -1039.7023521214874,
-          "scale": 0.9980786031964646,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-438",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -278.3618036601614,
-          "y": -1049.799825479701,
-          "scale": 0.8092899516784046,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
         },
         {
           "id": "object-439",
@@ -38138,8 +38188,8 @@
           "id": "object-442",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 124.32330956521548,
-          "y": -1445.5145963972018,
+          "x": 293.6613955105609,
+          "y": -1566.6305783978462,
           "scale": 1.0172217890715116,
           "angle": 0,
           "flipX": false,
@@ -38186,40 +38236,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-446",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 389.2202194271336,
-          "y": -1540.2682506050605,
-          "scale": 0.7781083291336292,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-447",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -803.8960591699278,
-          "y": 684.1068299192294,
-          "scale": 0.9389976785379247,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-448",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
@@ -38237,23 +38253,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-449",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -811.2163889815397,
-          "y": 23.478302340916173,
-          "scale": 0.9438467593988433,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-450",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
@@ -38262,23 +38261,6 @@
           "scale": 0.9049873137641058,
           "angle": 0,
           "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-451",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -809.7025975459676,
-          "y": -482.1280371401644,
-          "scale": 1.0771489567392867,
-          "angle": 0,
-          "flipX": true,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -38376,28 +38358,11 @@
           "id": "object-457",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 56.18610360127215,
-          "y": 1285.9803596080455,
+          "x": 70.76487921246084,
+          "y": 1273.6444725524243,
           "scale": 0.7771562276402524,
           "angle": 0,
           "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-458",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 346.83405923111485,
-          "y": 1360.1561399510783,
-          "scale": 0.7080452680918978,
-          "angle": 0,
-          "flipX": true,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -38415,23 +38380,6 @@
           "scale": 1.0177274150772677,
           "angle": 0,
           "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-460",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 470.96495694802684,
-          "y": 1258.7321137677477,
-          "scale": 1.0685238731579916,
-          "angle": 0,
-          "flipX": true,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -38475,23 +38423,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-463",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -149.6895316365331,
-          "y": 1267.8148623811803,
-          "scale": 1.0864117961103663,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-464",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
@@ -38512,8 +38443,8 @@
           "id": "object-465",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": -237.48943489971475,
-          "y": 1399.5147172759528,
+          "x": -180.29577673274378,
+          "y": 1340.0781705534143,
           "scale": 0.868569323811675,
           "angle": 0,
           "flipX": false,
@@ -38526,28 +38457,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-466",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 657.7200830497394,
-          "y": 900.9782682819416,
-          "scale": 0.9991760483278583,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-467",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 790.3749498537394,
-          "y": 1064.9668100145193,
+          "x": 835.2327209650892,
+          "y": 1063.8453657367356,
           "scale": 0.7742015563340101,
           "angle": 0,
           "flipX": true,
@@ -38558,40 +38472,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-468",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 886.3025898211262,
-          "y": 1182.5434752983517,
-          "scale": 0.761509759020546,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-469",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 722.8131147793396,
-          "y": 1153.7814380224818,
-          "scale": 0.7972441326893612,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-470",
@@ -38628,48 +38508,14 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-472",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 496.6994113527525,
-          "y": 448.85369573667555,
-          "scale": 0.8913238446933742,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-473",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 800.9714899027441,
-          "y": 291.4193864371774,
+          "x": 798.7286013471767,
+          "y": 273.4762779926375,
           "scale": 0.7063379661006535,
           "angle": 0,
           "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-474",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 741.9336239154323,
-          "y": 99.16787411952104,
-          "scale": 0.956154188317297,
-          "angle": 0,
-          "flipX": false,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -38801,8 +38647,8 @@
           "id": "object-482",
           "assetId": "env-172264f016e663649bbf743f6efd0db0",
           "name": "Birch Yellow 1",
-          "x": 746.4749982221485,
-          "y": -1039.2032854306963,
+          "x": 783.482659389012,
+          "y": -1061.6321709863712,
           "scale": 1.0160332711753237,
           "angle": 0,
           "flipX": true,
@@ -38864,74 +38710,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-488",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": 823.6783614363255,
-          "y": -1143.6548944851709,
-          "scale": 1.0433703166376622,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-489",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -297.35965308998544,
-          "y": -623.7429928513284,
-          "scale": 0.7888879932976306,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-490",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -443.60739013176067,
-          "y": -546.900961524294,
-          "scale": 0.9392350794260051,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-491",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -551.4341115100186,
-          "y": -448.98934096242755,
-          "scale": 0.8410305958655435,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-492",
@@ -39192,8 +38970,8 @@
           "id": "object-508",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": -830.2963219710307,
-          "y": -901.3658157102916,
+          "x": -874.0326488045968,
+          "y": -880.0583744324005,
           "scale": 0.9446551335821675,
           "angle": 0,
           "flipX": false,
@@ -39240,91 +39018,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-511",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -856.3234616140585,
-          "y": -466.3407673911127,
-          "scale": 0.8699158106848357,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-512",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -872.4355004406948,
-          "y": -88.32754876618526,
-          "scale": 0.7033998344612404,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-513",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -817.9024459505413,
-          "y": 8.344684193632256,
-          "scale": 0.9455234043626589,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-514",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -807.9873451341498,
-          "y": -57.3428587149617,
-          "scale": 0.7438216226334294,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-515",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -773.2844922767794,
-          "y": 293.403832664889,
-          "scale": 0.9740460748727666,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-516",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
@@ -39342,62 +39035,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-517",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -718.6334944623608,
-          "y": 673.7238249938384,
-          "scale": 0.9534442490427062,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-518",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -793.0469797952314,
-          "y": 680.0843002398677,
-          "scale": 0.782122752672648,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-519",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -708.8363369702344,
-          "y": 780.4831602701233,
-          "scale": 0.8695089203881382,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-520",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": -794.3540815116114,
-          "y": 965.1519129754158,
+          "x": -847.0619625674475,
+          "y": 950.5731373642271,
           "scale": 1.059851658462879,
           "angle": 0,
           "flipX": false,
@@ -39427,27 +39069,10 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-522",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -563.8279875305082,
-          "y": 816.4254007295427,
-          "scale": 0.8528881843082956,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-523",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": -493.1828942137184,
+          "x": -494.3043384915021,
           "y": 750.7378578209488,
           "scale": 0.9635435242524969,
           "angle": 0,
@@ -39529,23 +39154,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-528",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 540.4663658950997,
-          "y": 458.24238373739837,
-          "scale": 0.9186357281161204,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-529",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
@@ -39583,8 +39191,8 @@
           "id": "object-532",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 793.301436713084,
-          "y": 274.8130186341549,
+          "x": 769.7511068796254,
+          "y": 205.28347341156274,
           "scale": 0.7616321969559913,
           "angle": 0,
           "flipX": false,
@@ -39612,40 +39220,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-534",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 736.2896070188326,
-          "y": 1064.3029211393311,
-          "scale": 0.95958590688003,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-535",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 823.6055186886032,
-          "y": 1253.7045613955515,
-          "scale": 0.7081001554486496,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-536",
@@ -39685,8 +39259,8 @@
           "id": "object-538",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 57.105201096012244,
-          "y": 1479.497767825727,
+          "x": -43.82478390452477,
+          "y": 1467.1618807701057,
           "scale": 0.8815864016756209,
           "angle": 0,
           "flipX": true,
@@ -39719,8 +39293,8 @@
           "id": "object-540",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 96.7656043615784,
-          "y": 1272.5200382835535,
+          "x": 133.77326552844198,
+          "y": 1377.9358003952254,
           "scale": 1.0440767888602873,
           "angle": 0,
           "flipX": true,
@@ -39733,28 +39307,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-541",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 298.785783495556,
-          "y": 1348.122682008539,
-          "scale": 0.7942076018096782,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-542",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 402.8943420676672,
-          "y": 1408.8526745089373,
+          "x": 401.7728977898835,
+          "y": 1426.7957829534773,
           "scale": 0.9546232331959255,
           "angle": 0,
           "flipX": true,
@@ -39838,7 +39395,7 @@
           "id": "object-549",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 872.6222432442164,
+          "x": 878.2294646331351,
           "y": -171.36651810346447,
           "scale": 0.7771336524828569,
           "angle": 0,
@@ -39858,23 +39415,6 @@
           "x": 805.6953127335735,
           "y": -157.73325448092612,
           "scale": 0.9063509786972512,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-551",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 738.7683822229307,
-          "y": -303.98099152270134,
-          "scale": 1.0441287041234972,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -39923,8 +39463,8 @@
           "id": "object-554",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 862.7071424278249,
-          "y": -1234.761080661457,
+          "x": 847.0069225388526,
+          "y": -1169.7173125499999,
           "scale": 1.043222859191804,
           "angle": 0,
           "flipX": true,
@@ -39940,8 +39480,8 @@
           "id": "object-555",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 913.5220341118315,
-          "y": -1356.2210656622535,
+          "x": 909.0362570006965,
+          "y": -1315.8490716620388,
           "scale": 0.9478145337504845,
           "angle": 0,
           "flipX": true,
@@ -39960,40 +39500,6 @@
           "x": -137.47865242567173,
           "y": -1047.6135527520669,
           "scale": 0.900749302298427,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-557",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -358.0896455903835,
-          "y": -1072.4013047930457,
-          "scale": 0.9797592053960736,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-558",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": -462.1982041624947,
-          "y": -1102.1466072422204,
-          "scale": 0.9780806936174264,
           "angle": 0,
           "flipX": false,
           "depth": "world",
@@ -40056,23 +39562,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-562",
-          "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
-          "name": "Tree Orange 2",
-          "x": 207.07110094393428,
-          "y": -888.9719396898022,
-          "scale": 0.9113434757979151,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-563",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
@@ -40110,8 +39599,8 @@
           "id": "object-565",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": -65.59417150683306,
-          "y": -1403.3177945401133,
+          "x": -6.15762478429459,
+          "y": -1392.1033517622757,
           "scale": 0.9431163731399244,
           "angle": 0,
           "flipX": false,
@@ -40127,8 +39616,8 @@
           "id": "object-566",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 14.966022626348197,
-          "y": -1281.857809539317,
+          "x": -11.948640040461674,
+          "y": -1295.315140872722,
           "scale": 0.8760885462202,
           "angle": 0,
           "flipX": true,
@@ -40212,8 +39701,8 @@
           "id": "object-571",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": 353.3188379857095,
-          "y": -1347.545352447911,
+          "x": 413.87682898603174,
+          "y": -1301.5661370587775,
           "scale": 0.8478557203807703,
           "angle": 0,
           "flipX": false,
@@ -40297,8 +39786,8 @@
           "id": "object-578",
           "assetId": "env-72ca62082ad5c904ca885d84cd91e8ff",
           "name": "Tree Orange 2",
-          "x": -529.0909038811692,
-          "y": 932.4000473237419,
+          "x": -483.1116884920357,
+          "y": 880.8136105456897,
           "scale": 1.0060582259183466,
           "angle": 0,
           "flipX": false,
@@ -40331,8 +39820,8 @@
           "id": "object-580",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": -481.150174190889,
-          "y": 968.0131608079499,
+          "x": -418.3492946349993,
+          "y": 990.4420463636249,
           "scale": 0.9299409530183358,
           "angle": 0,
           "flipX": false,
@@ -40396,28 +39885,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-584",
-          "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
-          "name": "Tree Orange 1",
-          "x": 151.66745772080944,
-          "y": 1218.674690331415,
-          "scale": 0.892911971508935,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-585",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": 257.1370630394258,
-          "y": 1320.0350902480072,
+          "x": 285.17316998401947,
+          "y": 1357.0427514148707,
           "scale": 0.7939748932459783,
           "angle": 0,
           "flipX": true,
@@ -40433,8 +39905,8 @@
           "id": "object-586",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": 426.9842196564185,
-          "y": 1248.8088632795912,
+          "x": 475.2063236011195,
+          "y": 1337.402961224507,
           "scale": 0.7658300614361743,
           "angle": 0,
           "flipX": false,
@@ -40481,28 +39953,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-589",
-          "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
-          "name": "Tree Orange 1",
-          "x": 851.6021111989002,
-          "y": 1151.5576687650228,
-          "scale": 0.9192969872140406,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-590",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": 503.6893871608668,
-          "y": 758.4436853047251,
+          "x": 522.7539398831905,
+          "y": 491.53994719219384,
           "scale": 0.8203605860063116,
           "angle": 0,
           "flipX": true,
@@ -40634,28 +40089,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-599",
-          "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
-          "name": "Tree Orange 1",
-          "x": 7.845268649968872,
-          "y": -974.2712592154016,
-          "scale": 0.8113132325464366,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-600",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": 154.40692798882543,
-          "y": -1508.4679614785236,
+          "x": 152.16403943325793,
+          "y": -1545.4756226453871,
           "scale": 1.018575217294197,
           "angle": 0,
           "flipX": false,
@@ -40700,23 +40138,6 @@
           },
           "nativeSize": true,
           "renderDepth": "world"
-        },
-        {
-          "id": "object-603",
-          "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
-          "name": "Tree Orange 1",
-          "x": -555.1158714273213,
-          "y": -1263.2853724910908,
-          "scale": 0.8984905181163422,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
         },
         {
           "id": "object-604",
@@ -40773,8 +40194,8 @@
           "id": "object-607",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": 737.9140950762356,
-          "y": -1071.52245372997,
+          "x": 770.4359791319642,
+          "y": -1098.4371163967799,
           "scale": 0.8728011168604831,
           "angle": 0,
           "flipX": false,
@@ -40841,8 +40262,8 @@
           "id": "object-611",
           "assetId": "env-ae247b161e7da99468abfb5fac7bb545",
           "name": "Tree Orange 1",
-          "x": -766.0550820645541,
-          "y": -908.5239727830174,
+          "x": -791.8483004535801,
+          "y": -854.6946474493976,
           "scale": 1.0223934877898,
           "angle": 0,
           "flipX": false,
@@ -40858,8 +40279,8 @@
           "id": "object-612",
           "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
           "name": "Tree Orange 6",
-          "x": -874.2641576511866,
-          "y": -933.1792051951614,
+          "x": -878.7499347623216,
+          "y": -777.2984505832209,
           "scale": 1.0482003131949111,
           "angle": 0,
           "flipX": false,
@@ -40892,43 +40313,9 @@
           "id": "object-614",
           "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
           "name": "Tree Orange 6",
-          "x": -404.4450066864407,
-          "y": -1071.52245372997,
+          "x": -369.6802340751446,
+          "y": -1009.843018451864,
           "scale": 0.7675945800176598,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-615",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": 284.53176571958596,
-          "y": -871.5411241648012,
-          "scale": 0.7502763945938307,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-616",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": 409.1776629143144,
-          "y": -1279.7221940991867,
-          "scale": 0.8944067003910177,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -41011,9 +40398,9 @@
           "id": "object-621",
           "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
           "name": "Tree Orange 6",
-          "x": 750.2417112823077,
-          "y": 959.7947500039018,
-          "scale": 0.9607089254842799,
+          "x": 730.0557142822003,
+          "y": 1048.3888479488173,
+          "scale": 0.9658109336011759,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -41042,28 +40429,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-623",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -434.0204001082723,
-          "y": 997.7923233668989,
-          "scale": 1.07753391782257,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-624",
           "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
           "name": "Tree Orange 6",
           "x": -621.7635662079355,
-          "y": 1029.027873227384,
+          "y": 1030.1493175051676,
           "scale": 1.0720697423876562,
           "angle": 0,
           "flipX": true,
@@ -41091,40 +40461,6 @@
           },
           "nativeSize": true,
           "renderDepth": "world"
-        },
-        {
-          "id": "object-626",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -887.9615089912666,
-          "y": 9.19856700234614,
-          "scale": 0.8413734988486492,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-627",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -897.5496549293226,
-          "y": -153.7999139446065,
-          "scale": 0.9281036994041646,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
         },
         {
           "id": "object-628",
@@ -41178,28 +40514,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-631",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -886.5917738572585,
-          "y": -1439.9812047781234,
-          "scale": 0.8117464982951049,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-632",
           "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
           "name": "Tree Orange 6",
-          "x": -5.85208269011118,
-          "y": -1356.8789358195584,
+          "x": 74.89190531031844,
+          "y": -1294.0780562636687,
           "scale": 0.9620637048867552,
           "angle": 0,
           "flipX": false,
@@ -41229,45 +40548,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-635",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -903.9385868582782,
-          "y": 313.02186179700306,
-          "scale": 0.7439509109813398,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-636",
-          "assetId": "env-dd10ab534afb4fa41875bea7f0150143",
-          "name": "Tree Orange 6",
-          "x": -204.62530973649837,
-          "y": -1060.5097183871626,
-          "scale": 1.034443884219279,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-637",
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
-          "x": 258.79521122697776,
-          "y": -1358.3034105586382,
+          "x": 190.38711028216932,
+          "y": -1400.9182931144207,
           "scale": 0.7709586309026781,
           "angle": 0,
           "flipX": true,
@@ -41283,8 +40568,8 @@
           "id": "object-638",
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
-          "x": 429.44103483085706,
-          "y": -1349.938419205507,
+          "x": 348.69704683042744,
+          "y": -1243.4012128160514,
           "scale": 0.8819786272787407,
           "angle": 0,
           "flipX": true,
@@ -41305,23 +40590,6 @@
           "scale": 1.0679841438086066,
           "angle": 0,
           "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-640",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": 700.4667546723124,
-          "y": -212.29959517964497,
-          "scale": 0.7835802417271422,
-          "angle": 0,
-          "flipX": false,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -41365,28 +40633,11 @@
           "renderDepth": "world"
         },
         {
-          "id": "object-644",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": 559.0781399212535,
-          "y": 312.4820764052401,
-          "scale": 1.0026097068921933,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-645",
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
-          "x": 453.6085346026371,
-          "y": 427.89483805113946,
+          "x": 446.8798689359346,
+          "y": 426.7733937733558,
           "scale": 1.0918902232536958,
           "angle": 0,
           "flipX": true,
@@ -41397,23 +40648,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-646",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": 385.1217779022369,
-          "y": 236.13191929001874,
-          "scale": 1.0039225264566296,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-647",
@@ -41450,28 +40684,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-649",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": -714.6593587398098,
-          "y": -533.8267201133948,
-          "scale": 0.9225402779506854,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-650",
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
-          "x": -856.8642117430426,
-          "y": -612.4576388328294,
+          "x": -812.0064406316927,
+          "y": -466.6698827209426,
           "scale": 1.020548106884917,
           "angle": 0,
           "flipX": true,
@@ -41482,40 +40699,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-651",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": -905.3811615912043,
-          "y": -722.875524694163,
-          "scale": 0.8313286160239994,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-652",
-          "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
-          "name": "Tree Orange 3",
-          "x": -759.8303120467191,
-          "y": -669.3395800341225,
-          "scale": 0.9144419346492775,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-653",
@@ -41624,7 +40807,7 @@
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
           "x": 752.7264635133312,
-          "y": -368.7062747255236,
+          "y": -308.1482837252014,
           "scale": 0.729131448362943,
           "angle": 0,
           "flipX": true,
@@ -41669,23 +40852,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-662",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": -712.6209346919976,
-          "y": 742.1555383471726,
-          "scale": 0.954044771608361,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-663",
@@ -41756,23 +40922,6 @@
           "renderDepth": "world"
         },
         {
-          "id": "object-667",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": 478.4305508770362,
-          "y": 666.5528946221872,
-          "scale": 0.9777512963647536,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-668",
           "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
           "name": "Small Tree Orange 1",
@@ -41798,23 +40947,6 @@
           "scale": 1.0013654718532887,
           "angle": 0,
           "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-670",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": 601.1299234798814,
-          "y": 396.1417345182498,
-          "scale": 0.9469379484424847,
-          "angle": 0,
-          "flipX": false,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -41878,8 +41010,8 @@
           "id": "object-674",
           "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
           "name": "Small Tree Orange 1",
-          "x": -423.843623414594,
-          "y": -1120.644027532388,
+          "x": -412.62918063675653,
+          "y": -1081.393477809957,
           "scale": 1.0330911023683993,
           "angle": 0,
           "flipX": false,
@@ -41909,46 +41041,12 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-676",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": 262.77710812052015,
-          "y": -1108.2501515118986,
-          "scale": 0.9401314899656976,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
           "id": "object-677",
           "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
           "name": "Small Tree Orange 1",
           "x": 634.5933887352029,
           "y": -1258.2160513598205,
           "scale": 0.7441927867951873,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-678",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": 778.3623505728802,
-          "y": -1105.7713763078007,
-          "scale": 1.0387059976014141,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -41975,23 +41073,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-680",
-          "assetId": "env-f067bd76916d39b4ca67fd05888d0cd7",
-          "name": "Small Tree Orange 1",
-          "x": 698.3609359660435,
-          "y": 687.3978209997513,
-          "scale": 1.0972735281036838,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-681",
@@ -42167,8 +41248,8 @@
           "id": "object-691",
           "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
           "name": "Small Tree Orange 3",
-          "x": -467.9027975620114,
-          "y": 607.0622897238378,
+          "x": -364.72992400590687,
+          "y": 602.5765126127028,
           "scale": 0.945817501066469,
           "angle": 0,
           "flipX": false,
@@ -42201,60 +41282,9 @@
           "id": "object-693",
           "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
           "name": "Small Tree Orange 3",
-          "x": -785.7448032128852,
-          "y": -779.8124369689289,
+          "x": -790.2305803240203,
+          "y": -658.6964549682845,
           "scale": 0.8333396490172651,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-694",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": -712.6209346919976,
-          "y": -895.0754839594806,
-          "scale": 0.8698330103355065,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-695",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": -653.1303297936483,
-          "y": -1087.1805622770667,
-          "scale": 0.8783341061029701,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-696",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": -345.7622044855106,
-          "y": -975.6356780926618,
-          "scale": 0.9651651532082943,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -42298,40 +41328,6 @@
           },
           "nativeSize": true,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-699",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": 487.10626409137876,
-          "y": -1095.8562754914092,
-          "scale": 1.0819021263428226,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-700",
-          "assetId": "env-43ffaaa6ddb21e740838a8bfce941396",
-          "name": "Small Tree Orange 3",
-          "x": 646.9872647556923,
-          "y": -929.7783368168509,
-          "scale": 0.9368572181174946,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
         },
         {
           "id": "object-701",
@@ -43595,8 +42591,8 @@
           "id": "object-814",
           "assetId": "env-45c9fdf5f49a64b4498d5ab1c4d008f0",
           "name": "Stone Brown 1",
-          "x": -525.7933571736298,
-          "y": 906.9713633580218,
+          "x": -538.1292442292511,
+          "y": 993.3225727473701,
           "scale": 0.7692535718423159,
           "angle": 0,
           "flipX": false,
@@ -43615,23 +42611,6 @@
           "x": -138.54564580801528,
           "y": 1162.060546522836,
           "scale": 0.7533502388348398,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "world"
-        },
-        {
-          "id": "object-816",
-          "assetId": "env-45c9fdf5f49a64b4498d5ab1c4d008f0",
-          "name": "Stone Brown 1",
-          "x": 298.9619073532402,
-          "y": 293.05667137462325,
-          "scale": 1.0500766457225161,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -43677,23 +42656,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-819",
-          "assetId": "env-45c9fdf5f49a64b4498d5ab1c4d008f0",
-          "name": "Stone Brown 1",
-          "x": -621.3560616952285,
-          "y": -1071.8503275205624,
-          "scale": 0.8225115628137305,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-820",
           "assetId": "env-eee349f60eee28b44b9d87fb05517e69",
           "name": "Tree Orange 3",
@@ -43711,28 +42673,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-821",
-          "assetId": "env-172264f016e663649bbf743f6efd0db0",
-          "name": "Birch Yellow 1",
-          "x": -524.9449565489363,
-          "y": -1225.2638295688662,
-          "scale": 0.8179609774065134,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-822",
           "assetId": "env-45c9fdf5f49a64b4498d5ab1c4d008f0",
           "name": "Stone Brown 1",
-          "x": -785.7292159576647,
-          "y": -823.4328306355726,
+          "x": -786.8506602354485,
+          "y": -733.717288412873,
           "scale": 0.7591996564292042,
           "angle": 0,
           "flipX": true,
@@ -43972,23 +42917,6 @@
           "x": -787.8778425509082,
           "y": 1092.7094401907054,
           "scale": 0.8928939458800752,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-839",
-          "assetId": "env-45c9fdf5f49a64b4498d5ab1c4d008f0",
-          "name": "Stone Brown 1",
-          "x": -779.496830700241,
-          "y": -98.54381646643202,
-          "scale": 0.8174060104239496,
           "angle": 0,
           "flipX": true,
           "depth": "world",
@@ -44366,6 +43294,22 @@
         [
           -743.1494612309584,
           -977.491908033164
+        ],
+        [
+          -745.5698627272689,
+          -177.14581325317977
+        ],
+        [
+          -986.9192584127002,
+          -215.00454198814938
+        ],
+        [
+          -996.1640035861352,
+          145.5405197758164
+        ],
+        [
+          -746.574392221835,
+          155.0186062833215
         ],
         [
           -749.0166032600793,
