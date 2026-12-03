@@ -206,6 +206,7 @@
 .world-stages .world-multiplier-table th:first-child{width:68px;text-align:left}
 .world-stages .world-multiplier-table .active{background:#2b3c49}
 .world-stages .world-multiplier-table .world-multiplier-entry{grid-template-columns:29px minmax(0,1fr) 29px}
+.world-stages .world-multiplier-table .world-multiplier-entry>span{grid-column:2;grid-row:1}
 .world-stages .world-multiplier-table .world-multiplier-entry>label>span{display:none}
 .world-stages .world-multiplier-table .world-multiplier-entry button:first-of-type{grid-column:1}
 .world-stages .world-multiplier-table .world-multiplier-entry input{grid-column:2}

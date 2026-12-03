@@ -11,9 +11,9 @@ const placements = require(path.join(root, 'assets/_script/AdPlacements.js'));
 function harness(options = {}) {
   const state = { enabled: !!options.enabled, successes: 0, failures: 0, watched: 0, pauses: 0, resumes: 0, events: [], tips: [], calls: [], timers: new Map(), now: 0, nextTimer: 1 };
   const platform = {
-    showVideoAd(unit, type, success, failure) {
-      state.calls.push({ unit, type, success, failure });
-      options.sdk && options.sdk(success, failure);
+    showVideoAd(unit, type, success, failure, placementId) {
+      state.calls.push({ unit, type, success, failure, placementId });
+      return options.sdk && options.sdk(success, failure);
     }
   };
   const modules = {
@@ -290,4 +290,16 @@ test('every rewarded call site supplies a registered explicit placement', () => 
   }
   assert.equal(callCount, 21);
   assert.deepEqual([...used].sort(), Object.keys(placements.RewardedAdPlacements).sort());
+});
+
+test('passes the placement to the platform and releases its callback on timeout', () => {
+  let released = 0;
+  const h = harness({ sdk: () => () => released++ });
+  h.request('home.energy.refill');
+  assert.equal(h.calls[0].placementId, 'home.energy.refill');
+  h.tick(placements.REWARDED_AD_TIMEOUT_MS);
+  assert.equal(released, 1);
+  assert.equal(h.successes, 0);
+  assert.equal(h.failures, 1);
+  assertClean(h);
 });

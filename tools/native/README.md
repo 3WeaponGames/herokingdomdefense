@@ -130,3 +130,14 @@ $size = (Get-Item -LiteralPath $apk).Length
 "{0:N1} MB" -f ($size / 1000000)
 if ($size -gt 200000000) { throw 'APK exceeds the 200 MB budget' }
 ```
+
+## AdMob Energy refill demo
+
+The demo connects the existing Energy refill button to Google's rewarded test ad on a separate native Android installation. The earned-reward callback goes through the game's usual reward save. The offer currently grants 15 Energy.
+
+1. Export the Android Studio project from an external staging copy with Cocos Creator's Debug option off. Leave the game's development Test Mode off during verification.
+2. In the generated Android Gradle project, use JDK 17, compile SDK 36 and AndroidX. The `app/admob-demo.gradle` script and its `app/admob-demo` sources come from the JSB-link build template. Apply the script at the end of the generated `app/build.gradle` with `apply from: 'admob-demo.gradle'`.
+3. Build the Gradle `assembleDebug` task for the app module. The script adds the SDK and bridge to the debug variant and appends `.admobtest` to its package ID so it installs with its own save.
+4. In the demo APK, open the lobby, tap the **+** beside Energy and choose the ad refill. Complete and close the rewarded ad to receive the Energy. Closing before the reward is earned or failing to load the ad leaves the balance as it was.
+
+Keep the emulator muted before launch. The bridge also requests muted ad playback. Use [Google's demo IDs](https://developers.google.com/admob/android/next-gen/test-ads) for this build. Live ads use a separately configured AdMob app, ad unit and consent flow.

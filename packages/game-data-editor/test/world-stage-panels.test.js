@@ -1372,6 +1372,52 @@ test('stage overview and wave list expose each wave’s scaling without converti
  assert.equal(JSON.stringify({stage:f.state.snap.value,catalog:f.state.catalog}),before);assert.equal(f.edits(),0);assert(!Object.hasOwn(waves[1],'SpawnTimeline'));
 });
 
+test('multiplier overview steps all waves in a column and applies a single stage draft',async()=>{
+ const f=fixture(),stage=f.state.snap.value;
+ f.state.tab='Waves';
+ Object.assign(stage.config.WaveCfg[0],{HealthCoefficient:1.125,AttackCoefficient:.675});
+ Object.assign(stage.config.WaveCfg[1],{HealthCoefficient:.03,AttackCoefficient:2.3});
+ const expected=clone(stage);
+ let dialog,apply;
+ f.context.modal=(_title,body,commit)=>{dialog=f.context.el('div');body(dialog);apply=commit;};
+ f.panels.right();
+ await descendants(f.context.right).find(node=>node.tagName==='button'&&node.textContent==='Multiplier overview').onclick();
+ const find=label=>descendants(dialog).find(node=>node.attributes?.['aria-label']===label);
+ const health=[1,2].map(wave=>find('Wave '+wave+' enemy health multiplier'));
+ const attack=[1,2].map(wave=>find('Wave '+wave+' enemy attack multiplier'));
+ const values=controls=>controls.map(control=>Number(control.value));
+ const increaseHealth=find('Increase enemy health for all waves by 0.05');
+ const decreaseHealth=find('Decrease enemy health for all waves by 0.05');
+ const decreaseAttack=find('Decrease enemy attack for all waves by 0.05');
+ assert(increaseHealth&&decreaseHealth&&decreaseAttack);
+ increaseHealth.onclick();
+ assert.deepEqual(values(health),[1.175,.08]);
+ assert.deepEqual(values(attack),[.675,2.3]);
+ decreaseHealth.onclick();
+ decreaseHealth.onclick();
+ assert.deepEqual(values(health),[1.075,0]);
+
+ health[0].value='';health[0].oninput();
+ assert.equal(increaseHealth.disabled,true);
+ assert.equal(decreaseHealth.disabled,true);
+ assert.equal(decreaseAttack.disabled,false);
+ attack[0].value='2.4';attack[0].oninput();
+ decreaseAttack.onclick();
+ assert.deepEqual(values(attack),[2.35,2.25]);
+ health[0].value='1.075';health[0].oninput();
+ assert.equal(increaseHealth.disabled,false);
+ find('Increase Wave 2 enemy health by 0.05').onclick();
+ assert.deepEqual(values(health),[1.075,.05]);
+ assert.deepEqual(f.state.snap.value,expected);
+ assert.equal(f.edits(),0);
+
+ await apply();
+ Object.assign(expected.config.WaveCfg[0],{HealthCoefficient:1.075,AttackCoefficient:2.35});
+ Object.assign(expected.config.WaveCfg[1],{HealthCoefficient:.05,AttackCoefficient:2.25});
+ assert.deepEqual(f.state.snap.value,expected);
+ assert.equal(f.edits(),1);
+});
+
 test('wave cards recalculate per-unit HP and rounded damage after unit or multiplier changes while counts stay separate',()=>{
  const f=fixture();f.state.tab='Waves';f.state.catalog.units=[{id:3,name:'Slime',health:40,damage:10},{id:4,name:'Guardian',health:60,damage:15}];
  Object.assign(f.state.snap.value.config.WaveCfg[0],{HealthCoefficient:.9,AttackCoefficient:.75});

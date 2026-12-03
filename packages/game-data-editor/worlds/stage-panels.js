@@ -27,7 +27,10 @@ function orderedBuildings(buildings){
 }
 const isWaveRow=wave=>wave&&typeof wave==='object'&&!Array.isArray(wave);
 const waveLabel=(wave,index)=>'Wave '+(wave&&wave.Wave||index+1);
-const multiplierFields=[['HealthCoefficient','Enemy health ×','enemy health'],['AttackCoefficient','Enemy attack ×','enemy attack']];
+const multiplierFields=[
+ ['HealthCoefficient','Enemy health ×','enemy health','Health ×'],
+ ['AttackCoefficient','Enemy attack ×','enemy attack','Attack ×']
+];
 const multiplierStep=.05;
 function pathSubtitle(stage,graph){const required=graph.requiresAnyBuilding||[],condition=Model.legacyUnavailable(graph)?'Unavailable legacy route':!Array.isArray(required)?'Invalid building conditions':required.length?'Requires: '+required.map(id=>{const building=stage.buildings.find(building=>building.id===id);return building?building.name:'Building '+id;}).join(' or '):'Always available';return graph.nodes.length+(graph.nodes.length===1?' point · ':' points · ')+condition;}
 function create(c){
@@ -530,6 +533,17 @@ function create(c){
   refresh();
   return next=>{numeric.sync(next);refresh();};
  }
+ function multiplierButtons(parent,name,step){
+  function make(text,verb,delta){
+   const control=button(parent,text,()=>step(delta));
+   control.type='button';
+   control.title=verb+' '+name+' by '+multiplierStep;
+   control.setAttribute('aria-label',control.title);
+   control.onmousedown=event=>{if(event.button===0)event.preventDefault();};
+   return control;
+  }
+  return [make('−','Decrease',-multiplierStep),make('+','Increase',multiplierStep)];
+ }
  function multiplierEntry(parent,label,name,value,change,preview){
   const row=el('div',undefined,'world-multiplier-entry');
   const input=field(row,label,numericValue(value),()=>{});
@@ -549,24 +563,16 @@ function create(c){
    return change(next);
   };
   const numeric=waveNumber(input);
-  const decrease=stepButton('−','Decrease',-multiplierStep);
-  const increase=stepButton('+','Increase',multiplierStep);
-  function stepButton(text,verb,delta){
-   const control=button(row,text,()=>{
-    const value=read();
-    if(value===null)return;
-    const next=Math.max(0,Number((value+delta).toPrecision(15)));
-    if(!Number.isFinite(next)||next===value)return;
-    input.value=String(next);
-    refresh();
-    preview?.();
-    return numeric.submit(()=>change(next,true));
-   });
-   control.type='button';
-   control.title=verb+' '+name+' by 0.05';
-   control.setAttribute('aria-label',control.title);
-   control.onmousedown=event=>{if(event.button===0)event.preventDefault();};
-   return control;
+  const [decrease,increase]=multiplierButtons(row,name,step);
+  function step(delta){
+   const value=read();
+   if(value===null)return;
+   const next=Math.max(0,Number((value+delta).toPrecision(15)));
+   if(!Number.isFinite(next)||next===value)return;
+   input.value=String(next);
+   refresh();
+   preview?.();
+   return numeric.submit(()=>change(next,true));
   }
   function refresh(){
    const value=read();
@@ -579,7 +585,7 @@ function create(c){
   }
   input.oninput=()=>{refresh();preview?.();};
   refresh();
-  return {read,sync(value){numeric.sync(Number.isFinite(value)?value:'');refresh();}};
+  return {read,step,sync(value){numeric.sync(Number.isFinite(value)?value:'');refresh();}};
  }
  async function multiplierOverview(){
   const stageId=stage().id;
@@ -587,16 +593,28 @@ function create(c){
   if(state.closed||state.loading||state.tab!=='Waves'||stage().id!==stageId)return;
   const waves=stage().config.WaveCfg;
   const revision=state.snap.version,baseline=waves.map(waveFingerprint);
-  const rows=[];
+  const columns=multiplierFields.map(([key,label,name,heading])=>({key,label,name,heading,rows:[]}));
   return c.modal('Multiplier overview',dialog=>{
    dialog.classList.add('world-multiplier-dialog');
-   note(dialog,title(rowForCurrent())+' · Edit the multipliers for each wave.');
+   note(dialog,title(rowForCurrent())+' · Header buttons adjust every wave.');
    const table=el('table',undefined,'world-multiplier-table');
    table.setAttribute('aria-label','Wave multipliers');
    dialog.appendChild(table);
    const head=el('thead'),header=el('tr');
-   for(const label of ['Wave','Health ×','Attack ×']){
-    const column=el('th',label);column.scope='col';header.appendChild(column);
+   const waveHeading=el('th','Wave');waveHeading.scope='col';header.appendChild(waveHeading);
+   for(const column of columns){
+    const heading=el('th'),controls=el('div',undefined,'world-multiplier-entry');
+    heading.scope='col';heading.appendChild(controls);header.appendChild(heading);
+    controls.appendChild(el('span',column.heading));
+    const [decrease,increase]=multiplierButtons(controls,column.name+' for all waves',delta=>{
+     if(column.rows.some(({control})=>control.read()===null))return;
+     for(const {control} of column.rows)control.step(delta);
+    });
+    column.refresh=()=>{
+     const values=column.rows.map(({control})=>control.read());
+     increase.disabled=!values.length||values.includes(null);
+     decrease.disabled=increase.disabled||values.every(value=>value===0);
+    };
    }
    head.appendChild(header);table.appendChild(head);
    const body=el('tbody');table.appendChild(body);
@@ -605,14 +623,16 @@ function create(c){
     const row=el('tr'),name=waveLabel(wave,index),heading=el('th',name);heading.scope='row';
     if(index===state.wave)row.classList.add('active');
     row.appendChild(heading);body.appendChild(row);
-    for(const [key,label,fieldName] of multiplierFields){
+    for(const column of columns){
      const cell=el('td');row.appendChild(cell);
-     const control=multiplierEntry(cell,label,name+' '+fieldName,wave[key],()=>{});
-     rows.push({index,key,control,before:wave[key]});
+     const value=wave[column.key];
+     const control=multiplierEntry(cell,column.label,name+' '+column.name,value,()=>{},column.refresh);
+     column.rows.push({index,control,before:value});
     }
    });
+   for(const column of columns)column.refresh();
   },()=>{
-   const changes=rows.map(({index,key,control,before})=>({index,key,before,value:control.read()}));
+   const changes=columns.flatMap(({key,rows})=>rows.map(({index,control,before})=>({index,key,before,value:control.read()})));
    if(changes.some(change=>change.value===null))throw Error('Enter a nonnegative multiplier for each wave.');
    const edited=changes.filter(change=>change.before!==change.value);
    if(!edited.length)return;
