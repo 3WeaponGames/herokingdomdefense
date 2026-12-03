@@ -83,6 +83,7 @@ function near(a,b){assert(Math.abs(a-b)<1e-6,`${a} != ${b}`);}
 function clear(a,b,gap=0){return a.maxX+gap<=b.minX+1e-6||a.minX-gap>=b.maxX-1e-6||a.maxY+gap<=b.minY+1e-6||a.minY-gap>=b.maxY-1e-6;}
 function bounds(node,ui){return context.enemyIndicatorBounds(node,ui);}
 function arrowPoints(node,target){const arrow=node.getChildByName('ndArr');assert(arrow.active);near(arrow.angle,Math.atan2(target.y-node.y,target.x-node.x)*180/Math.PI-90);}
+function singlePortraitGroups(markers){return markers.map(marker=>({members:[marker],portraitCount:1}));}
 function liveFixture(width=750,height=1334){
  const f=fixture(),enemies=[];f.ui.width=width;f.ui.height=height;
  cc.view={getVisibleSize:()=>({width,height}),getVisibleOrigin:()=>({x:-width/2,y:-height/2})};cc.instantiate=()=>f.indicator();
@@ -287,7 +288,7 @@ test('every monster and boss form uses its own head through the guarded Resource
 });
 test('Upcoming portraits from one side pack closer together and retain their true spawn arrows',()=>{
  const f=fixture(),markers=[1200,1100,1000].map(y=>({record:{ndItem:f.indicator()},target:{x:1200,y}})),rectangles=[];
- updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),rectangles);
+ updateUpcoming.call(f.state,singlePortraitGroups(markers),rectangles);
  const positions=markers.map(m=>m.record.ndItem.getPosition());
  for(const marker of markers){const node=marker.record.ndItem;assert.equal(node.width,130);assert.equal(node.getChildByName('labName').active,true,'upcoming-wave captions remain available');arrowPoints(node,marker.target);const r=bounds(node,f.ui);assert(r.minX>=-359&&r.maxX<=359&&r.minY>=-651&&r.maxY<=651);near(node.x,positions[0].x);near(rectangles[markers.indexOf(marker)].maxX,359);}
  for(let i=1;i<positions.length;i++){
@@ -307,7 +308,7 @@ test('Upcoming waves stay in vertical side lists even for centered, top and bott
  const f=fixture(),targets=[[-5,1200],[-1200,50],[-20,-900],[0,0],[1200,80],[5,-900]];
  const markers=targets.map(([x,y])=>({record:{ndItem:f.indicator()},target:{x,y}}));
  const obstacles=[{minX:-375,maxX:-220,minY:360,maxY:667},{minX:220,maxX:375,minY:300,maxY:667}],fixed=obstacles.slice();
- updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),obstacles);
+ updateUpcoming.call(f.state,singlePortraitGroups(markers),obstacles);
  for(const marker of markers){const node=marker.record.ndItem,r=bounds(node,f.ui),reserved=obstacles[fixed.length+markers.indexOf(marker)];arrowPoints(node,marker.target);near(marker.target.x<0?reserved.minX:reserved.maxX,marker.target.x<0?-359:359);assert(r.maxY<=(marker.target.x<0?354:294));}
  for(const side of[-1,1]){
   const list=markers.filter(m=>Math.sign(m.record.ndItem.x)===side).sort((a,b)=>b.target.y-a.target.y);
@@ -315,7 +316,7 @@ test('Upcoming waves stay in vertical side lists even for centered, top and bott
  }
  for(let i=fixed.length;i<obstacles.length;i++)for(let j=0;j<i;j++)assert(clear(obstacles[i],obstacles[j],j<fixed.length?12:2));
  const before=markers.map(m=>m.record.ndItem.getPosition());
- updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),fixed.slice());markers.forEach((m,i)=>{near(m.record.ndItem.x,before[i].x);near(m.record.ndItem.y,before[i].y);});
+ updateUpcoming.call(f.state,singlePortraitGroups(markers),fixed.slice());markers.forEach((m,i)=>{near(m.record.ndItem.x,before[i].x);near(m.record.ndItem.y,before[i].y);});
 });
 
 test('Upcoming columns follow the actual visible safe area through canvas transforms and screen resizing',()=>{
@@ -326,7 +327,7 @@ test('Upcoming columns follow the actual visible safe area through canvas transf
   cc.sys={getSafeAreaRect:()=>({x:24,y:32,width:702,height:height-96})};
   const a=f.ui.convertToNodeSpaceAR({x:24,y:32}),b=f.ui.convertToNodeSpaceAR({x:726,y:height-64});
   const markers=[{record:{ndItem:f.indicator()},target:{x:a.x,y:0}},{record:{ndItem:f.indicator()},target:{x:b.x,y:0}}],obstacles=[];
-  updateUpcoming.call(f.state,context.upcomingIndicatorGroups(markers),obstacles);
+  updateUpcoming.call(f.state,singlePortraitGroups(markers),obstacles);
   near(obstacles[0].minX,a.x+16);near(obstacles[1].maxX,b.x-16);
   for(const r of obstacles){assert(r.minY>=a.y+16-1e-6);assert(r.maxY<=b.y-16+1e-6);}
  }}finally{cc.view=previousView;cc.sys=previousSys;}
@@ -370,12 +371,12 @@ test('Crowded next-wave previews fall back to spawn order and open one row at a 
  assert.deepEqual(f.paint(),[3,4,13],'The following wave opens collapsed');
  delete f.state.ctrGame.gameData.enemyQueue[13];
  delete f.state.ctrGame.gameData.enemyQueue[6];
- assert.deepEqual(f.paint(),[2,3,4,5],'Four portraits remain separate despite their enemy counts');
- assert.equal(f.toggle(3).node.active,false);
- assert.equal(f.toggle(4).node.active,false);
- assert.equal(f.portrait(5).getChildByName('labName').active,true);
+ assert.deepEqual(f.paint(),[3,4],'Four active spawns still follow their authored groups');
+ assert.equal(f.toggle(3).node.active,true);
+ assert.equal(f.toggle(4).node.active,true);
+ assert.equal(f.toggle(4).label.string,'\u2039 +1');
 });
-test('Stage 4 wave 12 displays each scheduled enemy at its physical spawn with a separate count',()=>{
+test('Stage 4 wave 12 drawers display each scheduled enemy at its physical spawn with a separate count',()=>{
  const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
  const stage=config.LevelCfg.find(row=>row.Level===4),wave=stage.WaveCfg[11];
  const plan=require('../../assets/_script/AuthoredSpawnPlan');
@@ -389,6 +390,8 @@ test('Stage 4 wave 12 displays each scheduled enemy at its physical spawn with a
  for(const [id,,,entries] of spawns) {
   const counts=new Map();
   for(const entry of entries)counts.set(entry.id,(counts.get(entry.id)||0)+entry.num);
+  assert.equal(f.composition(id).length,1);
+  f.tap(id);f.paint();
   assert.deepEqual(f.composition(id),Array.from(counts.entries()));
   const marker=f.state.enemyIconInfo[id];
   assert.deepEqual(Array.from(marker._guideIds),Array.from(counts.keys()));
@@ -403,21 +406,79 @@ test('Stage 4 wave 12 displays each scheduled enemy at its physical spawn with a
    assert.equal(badge.ndItem.getChildByName('labName').active,false);
    assert.equal(badge.ndItem.getChildByName('sprIcon').getComponent(Sprite).spriteFrame.key,'icon/'+badge.id);
   }
+  f.tap(id);f.paint();
+  assert.equal(f.composition(id).length,1);
  }
  assert.equal(JSON.stringify(queue),before);
 });
+test('Stage 8 wave 15 starts with one highest-CP portrait per group and reveals each roster on demand',()=>{
+ const config=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+ const stage=config.LevelCfg.find(row=>row.Level===8),wave=stage.WaveCfg[14];
+ const plan=require('../../assets/_script/AuthoredSpawnPlan');
+ const queue=new plan.Timeline(wave.SpawnTimeline).queue();
+ const spawns=Object.entries(queue).map(([id,entries],index)=>[Number(id),-1250,490-270*index,entries]);
+ const manager=context.$z1KinghtFallDataMgr.KinghtFallDataMgr,previous=manager.getInstance;
+ const profiles=context.EnemyStageProfiles.records(stage,config.SoldierCfg,config.GameTools);
+ const lookup=id=>profiles[id]||config.SoldierCfg[id];
+ const power=id=>context.UnitCombatPower.calculate(lookup(id),undefined,{settings:config.GameTools,lookup}).cp ?? -1;
+ const rosterBySpawn=new Map(spawns.map(([id,,,entries])=>{
+  const counts=new Map();
+  for(const entry of entries) counts.set(entry.id,(counts.get(entry.id)||0)+entry.num);
+  return [id,[...counts]];
+ }));
+ const groups=stage.SpawnGroups.map(ids=>{
+  const active=ids.filter(id=>rosterBySpawn.has(id));
+  const portraits=active.flatMap(spawn=>rosterBySpawn.get(spawn).map(unit=>({spawn,unit})));
+  const lead=portraits.reduce((best,entry)=>power(entry.unit[0])>power(best.unit[0])?entry:best);
+  return {active,portraits,lead};
+ });
+ const ordered=ids=>ids.slice().sort((a,b)=>a-b);
+ const ranked=rows=>rows.slice().sort((a,b)=>a[0]-b[0]);
+ manager.getInstance=()=>({data:config,getSoldierCfgById:lookup});
+ try{
+  const f=upcomingFixture(stage.SpawnGroups,spawns);
+  const before=JSON.stringify(queue);
+  const heads=ordered(groups.map(group=>group.lead.spawn));
+  assert.equal(heads.length,4);
+  assert.deepEqual(f.paint(),heads);
+  for(const {active,portraits,lead:{spawn,unit}} of groups){
+   assert.deepEqual(f.composition(spawn),[unit]);
+   if(portraits.length===1){
+    assert(!f.toggle(spawn)?.node.active,'a single enemy type needs no drawer');
+    continue;
+   }
+   assert(f.toggle(spawn).node.active);
+   assert.equal(f.toggle(spawn).label.string,'+'+(portraits.length-1)+' \u203a');
+   f.tap(spawn);
+   assert.deepEqual(f.paint(),ordered([...new Set([...heads,...active])]));
+   for(const id of active)assert.deepEqual(ranked(f.composition(id)),ranked(rosterBySpawn.get(id)));
+   assert(heads.filter(id=>id!==spawn).every(id=>f.composition(id).length===1));
+   f.tap(spawn);
+   assert.deepEqual(f.paint(),heads);
+  }
+  assert.equal(JSON.stringify(queue),before);
+ }finally{
+  manager.getInstance=previous;
+ }
+});
 test('a single spawn sums repeated batches and retires spare portraits when its next wave is simpler',()=>{
  const entries=[{id:7,num:2},{id:8,num:3},{id:7,num:5},{id:9,num:1},{id:8,num:4},{id:-1,num:4},{id:10,num:0}];
- const f=upcomingFixture([],[[3,1000,480,entries]]),state=f.state,battle=state.ctrGame.gameData;
+ const f=upcomingFixture(undefined,[[3,1000,480,entries]]),state=f.state,battle=state.ctrGame.gameData;
  const loads=[];
  state.loadSpriteFrame=(_bundle,key,done)=>loads.push({key,done});
  f.paint();
+ const marker=state.enemyIconInfo[3],caption=marker.ndItem.getChildByName('labName');
+ assert.deepEqual(f.composition(3),[[7,7]]);
+ assert.equal(marker._additionalPortraits,undefined,'Closed drawers need only their lead portrait');
+ f.tap(3);f.paint();
  assert.deepEqual(f.composition(3),[[7,7],[8,7],[9,1]]);
- const marker=state.enemyIconInfo[3],extra=marker._additionalPortraits[0],caption=marker.ndItem.getChildByName('labName');
+ const extra=marker._additionalPortraits[0];
  assert(caption.y<marker._upcomingCaptionY);
  battle.enemyQueue={3:[{id:7,num:1},{id:11,num:5}]};
  battle.round++;
  f.paint();
+ assert.deepEqual(f.composition(3),[[7,1]]);
+ f.tap(3);f.paint();
  assert.equal(marker._additionalPortraits[0],extra);
  assert.deepEqual(f.composition(3),[[7,1],[11,5]]);
  const icon=extra.ndItem.getChildByName('sprIcon').getComponent(Sprite);
@@ -430,6 +491,7 @@ test('a single spawn sums repeated batches and retires spare portraits when its 
  battle.round++;
  f.paint();
  assert.deepEqual(f.composition(3),[[7,1]]);
+ assert.equal(f.toggle(3).node.active,false);
  assert.equal(caption.y,marker._upcomingCaptionY);
 });
 test('Drawers lead with the highest per-unit CP across all batches and keep their spawn arrows',()=>{
@@ -452,11 +514,11 @@ test('Drawers lead with the highest per-unit CP across all batches and keep thei
   const state=f.state,queue=state.ctrGame.gameData.enemyQueue,before=JSON.stringify(queue);
   state.loadSpriteFrame=(_bundle,key,done)=>done({key});
   assert.deepEqual(f.paint(),[2,5]);
-  assert.equal(f.toggle(2).label.string,'+2 \u203a');
+  assert.equal(f.toggle(2).label.string,'+4 \u203a');
   assert.equal(f.portrait(2).getChildByName('sprIcon').getComponent(Sprite).spriteFrame.key,'icon/'+bossProfile);
   assert.equal(f.portrait(2).getChildByName('labNum').getComponent(Label).string,'1');
-  assert.deepEqual(Array.from(state.enemyIconInfo[2]._guideIds),[9,bossProfile]);
-  assert.deepEqual(f.composition(2),[[bossProfile,1],[9,5]]);
+  assert.deepEqual(Array.from(state.enemyIconInfo[2]._guideIds),[7,8,9,bossProfile]);
+  assert.deepEqual(f.composition(2),[[bossProfile,1]]);
   assert.deepEqual(f.composition(3),[]);
   arrowPoints(f.portrait(2),{x:-1000,y:320});
   f.tap(2);
@@ -469,8 +531,10 @@ test('Drawers lead with the highest per-unit CP across all batches and keep thei
   assert.equal(JSON.stringify(queue),before);
   delete queue[5];
   assert.deepEqual(f.paint(),[1,2,3,4]);
-  assert.equal(state.enemyIconInfo[2].id,9,'Individual portraits show their first scheduled batch');
-  assert.equal(f.toggle(2).node.active,false);
+  f.tap(2);
+  assert.deepEqual(f.paint(),[2,4]);
+  assert.deepEqual(f.composition(2),[[bossProfile,1]]);
+  assert.equal(f.toggle(2).node.active,true);
  } finally {
   portraitUnits.clear();
  }

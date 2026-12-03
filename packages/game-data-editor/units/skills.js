@@ -73,13 +73,37 @@ function fields(config,settings,catalog,unit,entry) {
     update:(current,value,record,liveConfig,liveSettings)=>setSkill(entry,record,current,value,liveConfig,liveSettings)
   });
   if(setting){
-    if(id==='polymorph')controls.push({
-      label:'Opponent form',value:setting.unitId,options:opponentForms(config,settings,catalog,setting.unitId),wide:true,
-      update:(current,value)=>({...current,[id]:{...current[id],unitId:Number(value)}})
-    });
+    const updateField=(current,key,value)=>({...current,[id]:{...current[id],[key]:value}});
+    if(id==='polymorph'){
+      const selectedForm=config.SoldierCfg[setting.unitId];
+      controls.push({
+        label:'Opponent form',value:setting.unitId,options:opponentForms(config,settings,catalog,setting.unitId),wide:true,
+        update:(current,value)=>updateField(current,'unitId',Number(value))
+      });
+      for(const field of Support.polymorphOptions){
+        if(field.key==='damageMode'&&Support.polymorphValue(setting,'attackMode')==='disabled')continue;
+        const stat=field.key==='healthMode'?selectedForm?.Health:field.key==='damageMode'?selectedForm?.AttackDamage:undefined;
+        const options=Number.isFinite(stat)?field.options.map(option=>option.value==='form'?
+          {...option,label:option.label+' ('+Number(stat.toFixed(2))+')'}:option):field.options;
+        controls.push({...field,options,value:Support.polymorphValue(setting,field.key),
+          update:(current,value,record,liveConfig)=>{
+            const next=updateField(current,field.key,value);
+            if(field.key==='healthMode'&&value==='custom'&&!(Number.isFinite(next[id].temporaryHp)&&next[id].temporaryHp>0)){
+              const hp=liveConfig.SoldierCfg[next[id].unitId]?.Health;
+              next[id].temporaryHp=Number.isFinite(hp)&&hp>0?hp:100;
+            }
+            return next;
+          }
+        });
+        if(field.key==='healthMode'&&Support.polymorphValue(setting,'healthMode')==='custom'){
+          controls.push({key:'temporaryHp',label:'Temporary HP',value:setting.temporaryHp,numeric:true,min:0,
+            update:(current,value)=>updateField(current,'temporaryHp',value)});
+        }
+      }
+    }
     for(const field of Support.fields(entry))controls.push({
       ...field,value:setting[field.key],numeric:true,
-      update:(current,value)=>({...current,[id]:{...current[id],[field.key]:value}})
+      update:(current,value)=>updateField(current,field.key,value)
     });
   }
   return controls;

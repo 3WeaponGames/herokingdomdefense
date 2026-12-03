@@ -46,7 +46,7 @@ var exp_SdkMgr = function () {
     $z1UIMgr.UIMgr.getInstance().openUI($z1Config.UIID.UITips, -1, "[[loc:" + key + "]]");
   };
   // The fourth argument identifies the reward placement, separately from an SDK ad-unit ID.
-  _ctor.prototype.playVideo = function (t, e, n, placementId) {
+  _ctor.prototype.playVideo = function (t, e, n, placementId, presentation) {
     var manager = this;
     placementId = placementId || "legacy.rewarded";
     if (this._activeRewardedAd) {
@@ -70,12 +70,17 @@ var exp_SdkMgr = function () {
     };
     this._activeRewardedAd = request;
     this.lastRewardedAd = request;
-    var finish = function (success, errorKey) {
+    function hideLoading() {
+      var hide = request.hideLoading;
+      request.hideLoading = null;
+      if (hide) hide();
+    }
+    var finish = function (success, errorKey, cancelled) {
       if (request.done) {
         return;
       }
       request.done = true;
-      request.result = success ? "rewarded" : "failed";
+      request.result = cancelled ? "cancelled" : success ? "rewarded" : "failed";
       if (request.timer !== null) {
         clearTimeout(request.timer);
         request.timer = null;
@@ -86,7 +91,7 @@ var exp_SdkMgr = function () {
       // Release ownership before reward callbacks, which can open or close other UI.
       completeAdSteps([function () {
         if (typeof request.releaseProviderCallback === "function") request.releaseProviderCallback();
-      }, function () {
+      }, hideLoading, function () {
         request.adStarted && $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.AdStart, false);
       }, function () {
         request.blocked && $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.blocktouch, true, request);
@@ -103,7 +108,7 @@ var exp_SdkMgr = function () {
         }
         request.rejectedCallbacks.length = 0;
       }, function () {
-        $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.PlayVideoSucc, success);
+        if (!cancelled) $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.PlayVideoSucc, success);
       }, function () {
         if (success) $z1Main.default.instance.onPlayVideo(1);
       }, function () {
@@ -112,7 +117,7 @@ var exp_SdkMgr = function () {
         } else {
           $z1LogMgr.LogMgr.getInstance().debug("Rewarded ad failed: " + placementId);
           try {
-            manager._showRewardedAdError(errorKey || "testing.adUnavailable");
+            if (!cancelled) manager._showRewardedAdError(errorKey || "testing.adUnavailable");
           } finally {
             n && n();
           }
@@ -124,17 +129,40 @@ var exp_SdkMgr = function () {
       finish(true);
       return true;
     }
-    try {
-      request.paused = true;
-      $z1AudioMgr.AudioMgr.getInstance().pauseAllMusic(request);
-      request.blocked = true;
-      $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.blocktouch, false, request);
-      request.adStarted = true;
-      $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.AdStart, true);
+    function cancelLoading() {
+      if (!request.adStarted) finish(false, null, true);
+    }
+    function setTimeoutForAd(errorKey) {
+      if (request.timer !== null) clearTimeout(request.timer);
       request.timer = setTimeout(function () {
-        finish(false, "testing.adTimeout");
+        finish(false, errorKey);
       }, $z1AdPlacements.REWARDED_AD_TIMEOUT_MS);
-      request.releaseProviderCallback = $z1PlatformManager.PlatformManager.getInstance().showVideoAd(placement && placement.adUnitId || "", t, function () {
+    }
+    try {
+      var platform = $z1PlatformManager.PlatformManager.getInstance();
+      var deferred = platform.defersRewardedAdShow && platform.defersRewardedAdShow(placementId);
+      function beginPlayback() {
+        if (request.done) return false;
+        if (deferred && presentation && !presentation.isCurrent()) {
+          cancelLoading();
+          return false;
+        }
+        hideLoading();
+        request.paused = true;
+        $z1AudioMgr.AudioMgr.getInstance().pauseAllMusic(request);
+        request.blocked = true;
+        $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.blocktouch, false, request);
+        request.adStarted = true;
+        $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.AdStart, true);
+        setTimeoutForAd("testing.adTimeout");
+        return true;
+      }
+      if (deferred) {
+        request.hideLoading = presentation && presentation.showLoading ? presentation.showLoading(cancelLoading) :
+          $z1UIMgr.UIMgr.getInstance().showRewardedAdLoading(cancelLoading);
+        setTimeoutForAd("testing.adUnavailable");
+      } else beginPlayback();
+      request.releaseProviderCallback = platform.showVideoAd(placement && placement.adUnitId || "", t, function () {
         try {
           finish(true);
         } catch (error) {
@@ -148,7 +176,7 @@ var exp_SdkMgr = function () {
           request.callbackError = error;
           throw error;
         }
-      }, placementId);
+      }, placementId, deferred ? beginPlayback : undefined);
     } catch (error) {
       // Do not misreport an exception in a completed game's reward callback as an ad failure.
       if (request.callbackError === error) {

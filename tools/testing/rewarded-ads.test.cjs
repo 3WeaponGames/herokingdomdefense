@@ -10,9 +10,11 @@ const placements = require(path.join(root, 'assets/_script/AdPlacements.js'));
 
 function harness(options = {}) {
   const state = { enabled: !!options.enabled, successes: 0, failures: 0, watched: 0, pauses: 0, resumes: 0, events: [], tips: [], calls: [], timers: new Map(), now: 0, nextTimer: 1 };
+  const deferredPlacement = options.deferred === true ? 'home.energy.refill' : options.deferred;
   const platform = {
-    showVideoAd(unit, type, success, failure, placementId) {
-      state.calls.push({ unit, type, success, failure, placementId });
+    defersRewardedAdShow: placement => placement === deferredPlacement,
+    showVideoAd(unit, type, success, failure, placementId, onReady) {
+      state.calls.push({ unit, type, success, failure, placementId, onReady });
       return options.sdk && options.sdk(success, failure);
     }
   };
@@ -21,7 +23,17 @@ function harness(options = {}) {
     AudioMgr: { AudioMgr: { getInstance: () => ({ pauseAllMusic: () => state.pauses++, resumeAllMusic: () => state.resumes++ }) } },
     PlatformManager: { PlatformManager: { getInstance: () => platform } },
     LogMgr: { LogMgr: { getInstance: () => ({ debug() {} }) } },
-    UIMgr: { UIMgr: { getInstance: () => ({ openUI: (...args) => state.tips.push(args[2]) }) } },
+    UIMgr: { UIMgr: { getInstance: () => ({
+      openUI: (...args) => state.tips.push(args[2]),
+      showRewardedAdLoading(cancel) {
+        state.loadingVisible = true;
+        state.cancelLoading = cancel;
+        return () => {
+          state.loadingVisible = false;
+          state.cancelLoading = null;
+        };
+      }
+    }) } },
     EventMgr: { EventMgr: { getInstance: () => ({ emit: (...args) => state.events.push(args) }) } },
     Appcfg: { BaseEventName: { blocktouch: 'block', AdStart: 'ad' } },
     KinghtFallConfig: { KinghtFallEventName: { PlayVideoSucc: 'result' } },
@@ -36,7 +48,7 @@ function harness(options = {}) {
   };
   vm.runInNewContext(script('SdkMgr'), context, { filename: 'SdkMgr.js' });
   state.manager = context.exports.SdkMgr.getInstance();
-  state.request = (id = 'home.currency.gold') => state.manager.playVideo(3, () => state.successes++, () => state.failures++, id);
+  state.request = (id = 'home.currency.gold', presentation) => state.manager.playVideo(3, () => state.successes++, () => state.failures++, id, presentation);
   state.tick = ms => {
     state.now += ms;
     for (const [id, timer] of [...state.timers]) if (timer.at <= state.now) { state.timers.delete(id); timer.fn(); }
@@ -78,6 +90,95 @@ test('normal mode delegates to the SDK and waits for completion', () => {
   h.calls[0].success();
   assert.equal(h.successes, 1);
   assert.equal(h.watched, 1);
+  assertClean(h);
+});
+
+test('Energy ad loading shows feedback immediately and blocks touches only when the ad is ready', () => {
+  const h = harness({ deferred: true });
+  let shown = 0, hidden = 0;
+  h.request('home.energy.refill', {
+    isCurrent: () => true,
+    showLoading() { shown++; return () => hidden++; }
+  });
+  assert.equal(shown, 1);
+  assert.equal(hidden, 0);
+  assert.equal(h.pauses, 0);
+  assert.deepEqual(h.events, []);
+  h.tick(5000);
+  assert.equal(h.calls[0].onReady(), true);
+  assert.equal(hidden, 1);
+  assert.equal(h.pauses, 1);
+  assert.ok(h.events.some(event => event[0] === 'block' && event[1] === false));
+  h.calls[0].success();
+  assert.equal(hidden, 1);
+  assert.equal(h.successes, 1);
+  assertClean(h);
+});
+
+test('cancelling Energy ad loading or closing its popup discards that request without locking input', () => {
+  for (const closePopup of [false, true]) {
+    let released = 0, hidden = 0, cancel;
+    let open = true;
+    const h = harness({ deferred: true, sdk: () => () => released++ });
+    h.request('home.energy.refill', {
+      isCurrent: () => open,
+      showLoading(stop) { cancel = stop; return () => hidden++; }
+    });
+    if (closePopup) open = false;
+    else cancel();
+    assert.equal(h.calls[0].onReady(), false);
+    h.calls[0].success();
+    assert.equal(h.manager.lastRewardedAd.result, 'cancelled');
+    assert.equal(released, 1);
+    assert.equal(hidden, 1);
+    assert.equal(h.successes, 0);
+    assert.equal(h.failures, 1);
+    assert.equal(h.pauses, 0);
+    assert.deepEqual(h.events, []);
+    assert.deepEqual(h.tips, []);
+    assertClean(h);
+  }
+});
+
+test('an Energy ad that fails to load restores the watch button and reports availability', () => {
+  const h = harness({ deferred: true });
+  let hidden = 0;
+  h.request('home.energy.refill', {
+    isCurrent: () => true,
+    showLoading: () => () => hidden++
+  });
+  h.calls[0].failure();
+  assert.equal(h.calls[0].onReady(), false);
+  assert.equal(hidden, 1);
+  assert.equal(h.pauses, 0);
+  assert.equal(h.failures, 1);
+  assert.deepEqual(h.tips, ['[[loc:testing.adUnavailable]]']);
+  assertClean(h);
+});
+
+test('a battle ad without a custom presentation can cancel loading and start a new request', () => {
+  const placement = 'battle.hero.revive';
+  let released = 0;
+  const h = harness({ deferred: placement, sdk: () => () => released++ });
+  h.request(placement);
+  assert.equal(h.loadingVisible, true);
+  assert.equal(h.pauses, 0);
+  h.cancelLoading();
+  assert.equal(h.loadingVisible, false);
+  assert.equal(released, 1);
+  assert.equal(h.calls[0].onReady(), false);
+  h.calls[0].success();
+  assert.equal(h.successes, 0);
+  assertClean(h);
+
+  h.request(placement, { isCurrent: () => true });
+  assert.equal(h.loadingVisible, true);
+  assert.equal(h.calls[1].onReady(), true);
+  assert.equal(h.loadingVisible, false);
+  assert.equal(h.pauses, 1);
+  h.calls[1].success();
+  h.calls[1].success();
+  assert.equal(h.successes, 1);
   assertClean(h);
 });
 
@@ -215,8 +316,9 @@ test('synchronous test rewards do not chain standing weapon offers in one commer
     onPauseGame(paused, owner) { if (paused) this._pauseOwners.add(owner); else this._pauseOwners.delete(owner); } };
   const adContext = { exports: {}, cc, require(name) { assert.equal(name, 'KinghtFallUIGame'); return { default: { instance: ui } }; } };
   vm.runInNewContext(script('GameplayAdOwner'), adContext, { filename: 'GameplayAdOwner.js' });
-  const onCommerce = vm.runInNewContext('(function(t){' + body + '})', {
+  const commerceContext = vm.createContext({
     cc, GameplayAdOwner: adContext.exports,
+    AdMob: { usesLiveAdUnit: () => false },
     $z1SdkMgr: { SdkMgr: { getInstance: () => h.manager }, AdType: { AdFreeTime: 3 } },
     $z1KinghtFallGameCtrlData: { KinghtFallCommerceKeyType: keys },
     $z1KinghtFallConfig: { KinghtFallEventName: { GamePause: 'pause' } },
@@ -228,6 +330,9 @@ test('synchronous test rewards do not chain standing weapon offers in one commer
     $z1Config: { UIID: {} },
     $z1KinghtFallTextConfig: { KinghtFallTextConfig: {} }
   });
+  const offer = source.match(/_ctor\.prototype\.offerMapReward = (function [\s\S]*?)\n  };\n  _ctor\.prototype\.onCommerce/)[1] + '\n}';
+  game.offerMapReward = vm.runInContext('(' + offer + ')', commerceContext);
+  const onCommerce = vm.runInContext('(function(t){' + body + '})', commerceContext);
   onCommerce.call(game, 1 / 60);
   assert.equal(game.gameData.businessAdd.weapon, 1);
   assert.equal(game.saves, 1);
@@ -268,7 +373,7 @@ test('every rewarded call site supplies a registered explicit placement', () => 
   const used = new Set();
   for (const name of fs.readdirSync(path.join(root, 'assets/_script')).filter(n => n.endsWith('.js'))) {
     const source = fs.readFileSync(path.join(root, 'assets/_script', name), 'utf8');
-    for (const match of source.matchAll(/\.(playVideo|requestPerkAd)\(/g)) {
+    for (const match of source.matchAll(/\.(playVideo|requestPerkAd|offerMapReward)\(/g)) {
       const args = argumentsAt(source, match.index + match[0].length);
       if (match[1] === 'playVideo' && name === 'KinghtFallUIBuff.js' && args[3] === 'placement') {
         const from = source.indexOf('_ctor.prototype.requestPerkAd ='), to = source.indexOf('_ctor.prototype.start =', from);
@@ -276,10 +381,22 @@ test('every rewarded call site supplies a registered explicit placement', () => 
         assert.equal(args.length, 4);
         continue;
       }
+      if (match[1] === 'playVideo' && name === 'KinghtFallGameCtrl.js' && args[3] === 'placement') {
+        const from = source.indexOf('_ctor.prototype.offerMapReward ='), to = source.indexOf('_ctor.prototype.onCommerce =', from);
+        assert(match.index > from && match.index < to);
+        continue;
+      }
       callCount++;
       const perk = match[1] === 'requestPerkAd';
-      assert.equal(args.length, perk ? 2 : 4, name + ': explicit placement argument');
-      const ids = [...args[perk ? 0 : 3].matchAll(/["']((?:home|battle)\.[\w.]+)["']/g)].map(m => m[1]);
+      const hasPresentation = name === 'KinghtFallUIAddStrength.js' || name === 'KinghtFallUIVideoTips.js';
+      assert.equal(args.length, perk ? 2 : hasPresentation || match[1] === 'offerMapReward' ? 5 : 4, name + ': explicit placement argument');
+      let placementExpression = args[perk ? 0 : 3];
+      if (placementExpression === 'placement' && ['KinghtFallHomeTreasureCtrl.js', 'KinghtFallUITreasureReward.js'].includes(name)) {
+        const declaration = /^ *var placement = ("home\.treasure\.[\w]+");$/m.exec(source);
+        assert.ok(declaration, name + ': treasure placement must be declared');
+        placementExpression = declaration[1];
+      }
+      const ids = [...placementExpression.matchAll(/["']((?:home|battle)\.[\w.]+)["']/g)].map(m => m[1]);
       assert.ok(ids.length, name + ': placement ID must be visible at the call site');
       for (const id of ids) {
         assert.ok(placements.RewardedAdPlacements[id], name + ': unregistered placement ' + id);

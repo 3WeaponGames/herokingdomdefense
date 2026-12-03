@@ -171,7 +171,7 @@ function support(setup, a, scenario, rate, slow, dots, hitTargets) {
     var affected = opponentSlots(scenario, a, s.radius, s.maxTargets, setup.range) * uptake;
     if (id === "moveSlow") moveSlow = affected * percent;
     if (id === "attackSlow") attackSlow = affected * (1 - hasteRatio(-percent));
-    if (id === "polymorph") polymorph = affected;
+    if (id === "polymorph" && EnemySkills.polymorphValue(s, "attackMode") !== "enemies") polymorph = affected;
     if (id === "weaken") weakened += affected * percent;
   });
   var population = 1 + scenario.nearby, damageCut = Math.min(1, weakened / population);

@@ -86,6 +86,63 @@ test('Stage 8 uses flying Gull and default Skirmisher Grave Goby in both wave fo
  assert(seen.has(goby.defaultProfileId));
 });
 
+test('Stage 8 waves 6–15 send a ground-only Grizzly force through the walled approach', () => {
+ const stage = campaign.LevelCfg.find(level => level.Level === 8);
+ const profiles = require('../../assets/_script/EnemyStageProfiles');
+ const { isFlying } = require('../../assets/_script/FlightTargeting');
+ const { Timeline, legacyQueue } = require('../../assets/_script/AuthoredSpawnPlan');
+ const records = profiles.records(stage, campaign.SoldierCfg, campaign.GameTools);
+ const [bear, goby, octopus, reaper, spider, warlord] = [91004, 100198, 91035, 100734, 100539, 91092];
+ const groundRoster = new Set([bear, goby, octopus, reaper, spider, warlord]);
+ const wallSpawns = [10, 11, 12], used = new Set();
+
+ function counts(queue) {
+  const totals = {};
+  for (const [spawn, entries] of Object.entries(queue)) {
+   for (const { id, num } of entries) {
+    if (id === -1) continue;
+    const key = spawn + ':' + id;
+    totals[key] = (totals[key] || 0) + num;
+   }
+  }
+  return totals;
+ }
+
+ for (const wave of stage.WaveCfg.slice(5, 15)) {
+  const label = 'Wave ' + wave.Wave;
+  const queue = new Timeline(wave.SpawnTimeline).queue();
+  const ground = wallSpawns.flatMap(spawn => {
+   const groups = queue[spawn] || [];
+   if (groups.length) used.add(spawn);
+   return groups;
+  });
+  for (const { id } of ground) {
+   assert(groundRoster.has(id) && !isFlying({ cfg: records[id] }), label + ' has an unexpected enemy at the wall');
+  }
+  const bears = ground.filter(group => group.id === bear).reduce((total, group) => total + group.num, 0);
+  const other = ground.filter(group => group.id !== bear).reduce((total, group) => total + group.num, 0);
+  assert(bears > other, label + ' leads with a majority of Grizzly Bears');
+  assert.deepEqual(counts(legacyQueue(wave.RefreshSoldierKind)), counts(queue), label + ' has the same roster in both schedules');
+ }
+ assert.deepEqual([...used].sort((a, b) => a - b), wallSpawns);
+
+ const finale = stage.WaveCfg[14].SpawnTimeline;
+ const boss = finale.find(group => group.unitId === warlord);
+ assert(wallSpawns.includes(boss.spawnId));
+ assert.equal(boss.count, 1);
+ const escort = finale.filter(group => wallSpawns.includes(group.spawnId) && group.routeGraphId === boss.routeGraphId);
+ assert(escort.some(group => group.unitId === bear && group.startSeconds < boss.startSeconds));
+ for (const id of [bear, goby, octopus, reaper, spider]) {
+  assert(escort.some(group => group.unitId === id && Array.from({ length: group.count }, (_, index) =>
+   group.startSeconds + index * group.intervalSeconds).some(seconds => Math.abs(seconds - boss.startSeconds) <= 2)),
+  'Finale support joins the Warlord on his route near his spawn time: ' + id);
+ }
+ for (const spawns of stage.SpawnGroups.filter(group => !group.includes(10))) {
+  assert(finale.some(group => spawns.includes(group.spawnId) && isFlying({ cfg: records[group.unitId] })),
+   'Finale flyers reach each open approach');
+ }
+});
+
 test('Demon Kingdom waves field Carapace Guardians and Hellgate Wreckers', () => {
  const { GameTools: settings, SoldierCfg: units } = campaign;
  const Fighting = require('../../packages/game-data-editor/lib/fighting-profiles');

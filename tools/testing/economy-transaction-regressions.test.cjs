@@ -25,6 +25,7 @@ function context(h) {
   const chain = {}; for (const name of ['set', 'to', 'call', 'start']) chain[name] = () => chain;
   return {
     EarnedAds: require('../../assets/_script/GlobalAdReward'),
+    TreasureAdOffer: { confirm: () => false },
     $z1EventMgr: h.modules.EventMgr,
     console, Date, Math, P: 'gameSIDE_BOARD_REWARD', sp: { Skeleton() {} },
     cc: { Node: { EventType: { TOUCH_END: 'touch' } }, Sprite() {}, Label() {}, v2: () => ({ x: 0, y: 0 }), tween: () => chain },

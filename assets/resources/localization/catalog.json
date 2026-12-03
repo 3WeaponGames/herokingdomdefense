@@ -52,6 +52,13 @@
     "relic.style.inactive": {"en":"Inactive: equipped style is {0}","zh":"未生效：当前装备流派为{0}","context":"Owned relic is inactive for equipped style"},
     "relic.style.all": {"en":"All fighting styles","zh":"所有战斗流派","context":"Universal relic fighting style applicability"},
     "data.goodscfg.2033.name": {"en":"Energy Drink","zh":"体力药水","context":"Banked consumable · use one to gain20Energy"},
+    "ui.ad.loading": {"en":"Loading ad…","zh":"正在加载广告…","context":"Rewarded ads · while the ad is getting ready"},
+    "ui.ad.watch": {"en":"Watch ad","zh":"观看广告","context":"Rewarded ads · confirmation button"},
+    "ui.ad.treasure.title": {"en":"Random relic draw","zh":"随机遗物抽取","context":"Rewarded relic draw confirmation"},
+    "ui.ad.treasure.details": {"en":"Watch one ad for a random relic.\nScroll for possible rewards.","zh":"观看一次广告，随机获得一种遗物。\n滑动可查看可能获得的奖励。","context":"Rewarded relic draw · action and possible rewards"},
+    "ui.ad.treasure.progress": {"en":"Watch {0} more ads for a random relic.\nScroll for possible rewards.","zh":"再观看{0}次广告可随机获得一种遗物。\n滑动可查看可能获得的奖励。","context":"Rewarded relic draw · remaining ads including this one"},
+    "ui.ad.treasure.rune": {"en":"A Doubling Rune can grant an extra copy.","zh":"倍增符文有机会额外获得一份。","context":"Rewarded relic draw · possible extra copy"},
+    "ui.ad.treasure.conversion": {"en":"{0} · Maxed gives {1} {2}","zh":"{0} · 满级转为{1}{2}","context":"Rewarded relic draw · possible relic and its overflow conversion"},
     "ui.energy.items.title": {"en":"Energy Items","zh":"体力道具","context":"Energy+popup · consumable inventory"},
     "ui.energy.items.owned": {"en":"Owned: {0}","zh":"持有：{0}","context":"Energy+popup · stored item count"},
     "ui.energy.items.use": {"en":"Use 1 (+{0} Energy)","zh":"使用1个（+{0}体力）","context":"Energy+popup · consume exactly one item"},
@@ -260,6 +267,11 @@
       "en": "Couldn’t apply graphics quality. Try again.",
       "zh": "无法应用画质设置，请重试。",
       "context": "Settings · status when loading the new textures fails"
+    },
+    "settings.adPrivacyOptions": {
+      "en": "Ad privacy options",
+      "zh": "广告隐私选项",
+      "context": "Settings · reopen Google’s ad consent form when privacy options are required"
     },
     "lobby.rewardTesting": {
       "en": "Reward Testing",
@@ -4945,8 +4957,8 @@
       "context": "assets\\KinghtFallPrefabs\\commer\\KinghtFallUIAddCurrency.prefab:KinghtFallUIAddCurrency/root/btnVideo/Layout/LabNum (localized control layout)"
     },
     "ui.layout.kinghtfalluiaddstrength.67": {
-      "en": "Free",
-      "zh": "免费",
+      "en": "Watch ad",
+      "zh": "观看广告",
       "context": "assets\\KinghtFallPrefabs\\commer\\KinghtFallUIAddStrength.prefab:KinghtFallUIAddStrength/root/ndRight/ndBtn/Layout/LabNum (localized control layout)"
     },
     "ui.layout.kinghtfalluigame.69": {

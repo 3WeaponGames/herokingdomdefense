@@ -131,13 +131,33 @@ $size = (Get-Item -LiteralPath $apk).Length
 if ($size -gt 200000000) { throw 'APK exceeds the 200 MB budget' }
 ```
 
-## AdMob Energy refill demo
+## AdMob rewarded test build
 
-The demo connects the existing Energy refill button to Google's rewarded test ad on a separate native Android installation. The earned-reward callback goes through the game's usual reward save. The offer currently grants 15 Energy.
+The test build connects every placement in `assets/_script/AdPlacements.js` to Google's rewarded test ad on a separate Android installation. Each placement follows its usual eligibility rules and grants the in-game reward after AdMob reports that the reward was earned and the ad closes.
 
 1. Export the Android Studio project from an external staging copy with Cocos Creator's Debug option off. Leave the game's development Test Mode off during verification.
-2. In the generated Android Gradle project, use JDK 17, AndroidX and an Android Gradle Plugin that supports compile SDK 36. The demo build used Android Gradle Plugin 9.0 with Gradle 9.1. With that plugin and the legacy Cocos template, set `android.newDsl=false` and `android.builtInKotlin=false`, and use `proguard-android-optimize.txt` for the default ProGuard file in the app and Cocos library modules. The `app/admob-demo.gradle` script and its `app/admob-demo` sources come from the JSB-link build template. Apply the script at the end of the generated `app/build.gradle` with `apply from: 'admob-demo.gradle'`.
+2. In the generated Android Gradle project, use JDK 17, AndroidX and an Android Gradle Plugin that supports compile SDK 36. The demo build used Android Gradle Plugin 9.0 with Gradle 9.1. With that plugin and the legacy Cocos template, set `android.newDsl=false` and `android.builtInKotlin=false`, and use `proguard-android-optimize.txt` for the default ProGuard file in the app and Cocos library modules. The `app/admob-demo.gradle` script and the shared `app/admob` sources come from the JSB-link build template. Apply the script at the end of the generated `app/build.gradle` with `apply from: 'admob-demo.gradle'`.
 3. Build the Gradle `assembleDebug` task for the app module. The script adds the SDK and bridge to the debug variant and appends `.admobtest` to its package ID so it installs with its own save.
-4. In the demo APK, open the lobby, tap the **+** beside Energy and choose the ad refill. Complete and close the rewarded ad to receive the Energy. Closing before the reward is earned or failing to load the ad leaves the balance as it was.
+4. To verify a placement, choose its watch-ad option, complete the test ad and close it. Check that the game grants the listed reward once. Try cancelling during loading or closing the ad early to verify that the reward requires completion.
 
-Keep the emulator muted before launch. The bridge also requests muted ad playback. Use [Google's demo IDs](https://developers.google.com/admob/android/next-gen/test-ads) for this build. Live ads use a separately configured AdMob app, ad unit and consent flow.
+Keep the emulator muted before launch. The bridge also requests muted ad playback. The separate debug variant uses [Google's demo IDs](https://developers.google.com/admob/android/next-gen/test-ads).
+
+### Google Play rewarded ads
+
+The Play release shares **Rewarded - All Placements** across the positions in `assets/_script/AdPlacements.js`. AdMob uses **1 In-game reward** for this unit. The placement's game code determines the actual reward and grants it once after AdMob reports that it was earned and the ad closes. Players confirm map offers and can review the possible relic rewards before opting into a draw. [Rewarded ads](https://developers.google.com/admob/android/next-gen/rewarded) · [Rewarded ads policies](https://support.google.com/admob/answer/7313578)
+
+At the end of the exported app module's `build.gradle`, add `apply from: 'admob.gradle'`. The release script supplies the registered app and rewarded ad unit IDs and defaults the Play package to `com.herokingdomdefense.game`. To configure a different app or ad unit, set these Gradle properties when building the release bundle.
+
+```text
+HKD_PLAY_APPLICATION_ID
+HKD_ADMOB_APP_ID
+HKD_ADMOB_REWARDED_UNIT_ID
+```
+
+Existing build scripts can supply `HKD_ADMOB_ENERGY_UNIT_ID` as a fallback for the shared unit. AdMob aggregates reporting and ad-unit frequency caps across the shared unit. Google offers more granular reporting through Placements for publishers in the beta. [AdMob Placements](https://support.google.com/admob/answer/16837672)
+
+The release variant targets Android 16 and applies the AdMob manifest metadata. Create and publish the applicable consent message in AdMob **Privacy & messaging** with the app's privacy policy. Google UMP checks consent before the game requests ads. **Ad privacy options** appears in Settings when UMP requires it. Register your own device as a test device when verifying an ad unit you own. [Consent setup](https://developers.google.com/admob/android/privacy) · [Test devices](https://developers.google.com/admob/android/next-gen/test-ads)
+
+Use an Android Gradle Plugin version that supports API 36 and NDK r27c or newer. The release script requests 16 KB pages when Gradle builds the Cocos library. Verify every 64-bit library supplied separately to the export before packaging.
+
+Build the signed Android App Bundle with `bundleRelease` and the Play upload key. Confirm the version code, package and 16 KB compatibility before submission. Declare ads and complete Data safety. Link the Play listing in AdMob and verify its developer website's `app-ads.txt` before expecting full ad serving. [16 KB compatibility](https://developer.android.com/guide/practices/page-sizes) · [Ad SDK data disclosures](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure) · [AdMob app verification](https://support.google.com/admob/answer/14538460)

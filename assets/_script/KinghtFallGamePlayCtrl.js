@@ -116,6 +116,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     }
   };
   _ctor.prototype.initData = function () {
+    if (this._opposingForm) this.delBuff($z1KinghtFallInterface.KinghtFallEnemyBuffType.Polymorph);
     this._combatGame = $z1KinghtFallUIGame.default.instance.ctrGame;
     GameToolsOverrides.cancel(this);
     this._relicHero = true;
@@ -177,6 +178,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     var node = this.node, generation = node._combatGeneration, timers = this.time, ui = $z1KinghtFallUIGame.default.instance;
     var game = ui && ui.ctrGame, data = game && game.gameData, epoch = game && game._combatEpoch;
     GameToolsOverrides.cancel(this);
+    if (this._opposingForm) this.delBuff($z1KinghtFallInterface.KinghtFallEnemyBuffType.Polymorph);
     if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
     Navigation.reset(this);
     this._relicMoving = false;
@@ -219,6 +221,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
       if (this._opposingForm) require("EnemyPolymorph").pose(this, false);
       return;
     }
+    if (fight && this._opposingForm) t = require("EnemyPolymorph").heroDirection(this, t, e);
     this._relicMoving = !this.isDead() && !!(t.x || t.y);
     if (this.state != r.Reborn) {
       this.setLeft(t.x);
@@ -274,7 +277,10 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     }
     switch (this.state) {
       case r.Alive:
-        if (-1 != this.time[C.Attack]) {
+        if (this._opposingForm && this._opposingForm.attackMode === "allies") {
+          require("EnemyPolymorph").attackAlly(this, game, t);
+          if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
+        } else if (-1 != this.time[C.Attack]) {
           this.time[C.Attack] += t * this.getAttSpeed();
           this.time[C.Attack] >= 1 && this.onFindEnemy();
           if (!heroLifeCurrent(this, node, generation, timers, game, data, epoch)) return;
@@ -294,6 +300,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
   _ctor.prototype.endRoundGame = function () {
     GameToolsOverrides.cancel(this);
     if (this._statusHitReaction) require("UnitHitFeedback").reset(this);
+    if (this._opposingForm) this.delBuff($z1KinghtFallInterface.KinghtFallEnemyBuffType.Polymorph);
     this.time[C.Attack] = 0;
     if (this.isDead()) {
       this.sendEvent($z1KinghtFallConfig.KinghtFallEventName.ReviveShow, 0);
@@ -412,7 +419,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     }
   };
   _ctor.prototype.onFindEnemy = function () {
-    if (this._opposingForm || !this.slowMultiplier($z1KinghtFallInterface.KinghtFallEnemyBuffType.AttackSlow)) return;
+    if ((this._opposingForm && this._opposingForm.attackMode !== "enemies") || !this.slowMultiplier($z1KinghtFallInterface.KinghtFallEnemyBuffType.AttackSlow)) return;
     this.node.getPosition(this.vec2_1);
     var attackRange = this.getAttackRange();
     var t = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getEnemyList();
@@ -437,10 +444,11 @@ var def_KinghtFallGamePlayCtrl = function (t) {
   };
   _ctor.prototype.doAttackStart = function () {
     this.ctrPlayAni.setAttack();
+    if (this._opposingForm) require("EnemyPolymorph").attackPose(this);
     this.time[C.RecoverCd] = 1;
   };
   _ctor.prototype.doAttack = function () {
-    if (this._opposingForm) return;
+    if (this._opposingForm && this._opposingForm.attackMode !== "enemies") return;
     var lifetime = RelicCombat.primaryContext(this, null, 0, false);
     if (!RelicCombat.primaryValid(lifetime, null, this)) return;
     var game = $z1KinghtFallUIGame.default.instance.ctrGame;
@@ -489,7 +497,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     require("EnemyPolymorph").pose(this, this.ctrPlayAni.isMove);
   };
   _ctor.prototype.getAttack = function (t) {
-    var e = this.attack;
+    var e = this._opposingForm ? require("EnemyPolymorph").attackDamage(this) : this.attack;
     var n = 1;
     var i = this.getBuffList($z1KinghtFallInterface.KinghtFallEnemyBuffType.DamageCut);
     for (var a = 0; a < i.length; a++) {
@@ -512,7 +520,7 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     return this.critDam * (1 + (this._heroSecondary && this._heroSecondary.criticalDamage || 0));
   };
   _ctor.prototype.getAttSpeed = function () {
-    if (this._opposingForm) return 0;
+    if (this._opposingForm && this._opposingForm.attackMode === "disabled") return 0;
     var t = this.attackSpeed;
     var e = 1;
     var types = $z1KinghtFallInterface.KinghtFallEnemyBuffType, n = this.getBuffList(types.AttackSpeed);

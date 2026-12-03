@@ -51,15 +51,29 @@ var def_KinghtFallUIVideoTips = function (t) {
     return e;
   }
   cc__extends(_ctor, t);
-  _ctor.prototype.init = function (t, e) {
+  _ctor.prototype.init = function (t, e, placement, treasure) {
     this.type = t;
     this.callBack = e;
+    this.placement = placement;
+    this.treasure = treasure;
   };
   _ctor.prototype.start = function () {
     var t = this;
-    this.labTitle.string = this.T(this.typeInfo[this.type - 1].name);
-    this.sprIcon.spriteFrame = this.sprfIconList[this.type - 1];
-    this.labInfo.string = this.T(this.typeInfo[this.type - 1].info);
+    this.labTitle.overflow = cc.Label.Overflow.SHRINK;
+    this.labTitle.node.setContentSize(518, 90);
+    this.labTitle.fontSize = 54;
+    this.labTitle.lineHeight = 64;
+    if (this.treasure) {
+      this.showTreasureDetails();
+    } else {
+      this.labTitle.string = this.T(this.typeInfo[this.type - 1].name);
+      this.sprIcon.spriteFrame = this.sprfIconList[this.type - 1];
+      this.labInfo.maxWidth = 480;
+      this.labInfo.string = this.T(this.typeInfo[this.type - 1].info);
+    }
+    this.setActionLabel(this.btnClose, "loading.cancel");
+    this.setActionLabel(this.btnVideo, "ui.ad.watch");
+    this.btnVideo.getChildByName("wg_zy_sp").active = false;
     this.btnClose.on(cc.Node.EventType.TOUCH_END, function () {
       t.finishDecision(t.callBack, false);
     }, this);
@@ -67,13 +81,78 @@ var def_KinghtFallUIVideoTips = function (t) {
       if (t.isclose || t._decisionCompleted || t._decisionPending) return;
       t._decisionPending = true;
       var generation = t._resourceGeneration;
+      var current = function () {
+        return cc.isValid(t, true) && !t.isclose && generation === t._resourceGeneration &&
+          (!t.treasure || t.treasure.isCurrent());
+      };
+      if (!current()) {
+        t.finishDecision(t.callBack, false, generation);
+        return;
+      }
       $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
         if (generation === t._resourceGeneration) t._decisionPending = false;
         t.finishDecision(t.callBack, true, generation);
       }, function () {
         if (generation === t._resourceGeneration) t._decisionPending = false;
-      }, "battle.offer.confirm");
+        if (!current()) t.finishDecision(t.callBack, false, generation);
+      }, t.placement || "battle.offer.confirm", { isCurrent: current });
     }, this);
+  };
+  _ctor.prototype.onClose = function () {
+    if (!this._decisionCompleted && this.callBack) this.callBack(false);
+  };
+  _ctor.prototype.setActionLabel = function (button, key) {
+    var label = button.getChildByName("labName").getComponent(cc.Label);
+    label.node.setPosition(0, 0);
+    label.node.setContentSize(196, 74);
+    label.fontSize = 40;
+    label.lineHeight = 48;
+    label.overflow = cc.Label.Overflow.SHRINK;
+    require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, key);
+  };
+  _ctor.prototype.showTreasureDetails = function () {
+    var language = require("LanguageMgr").LanguageMgr.getInstance();
+    language.bindLabel(this.labTitle, "ui.ad.treasure.title");
+    this.sprIcon.node.active = false;
+    this.labInfo.node.setPosition(0, 125);
+    this.labInfo.maxWidth = 480;
+    this.labInfo.fontSize = 26;
+    this.labInfo.lineHeight = 31;
+    var remaining = this.treasure.adsRemaining;
+    this.labInfo.string = language.t(remaining === 1 ? "ui.ad.treasure.details" : "ui.ad.treasure.progress", [remaining]);
+
+    var frame = new cc.Node("PossibleRelics");
+    frame.parent = this.sprIcon.node.parent;
+    frame.setContentSize(476, 181);
+    frame.setPosition(0, -7);
+    var view = new cc.Node("View");
+    view.parent = frame;
+    view.setContentSize(frame.width, frame.height);
+    view.addComponent(cc.Mask).type = cc.Mask.Type.RECT;
+    var content = new cc.Node("Content");
+    content.parent = view;
+    content.anchorY = 1;
+    content.y = view.height / 2;
+    var rewards = [null].concat(this.treasure.rewards);
+    content.setContentSize(view.width, Math.max(view.height, rewards.length * 38));
+    rewards.forEach(function (reward, index) {
+      var row = new cc.Node("Reward");
+      row.parent = content;
+      row.y = -19 - index * 38;
+      row.setContentSize(content.width - 8, 36);
+      var label = row.addComponent(cc.Label);
+      label.fontSize = 24;
+      label.lineHeight = 30;
+      label.overflow = cc.Label.Overflow.SHRINK;
+      label.enableWrapText = false;
+      if (!reward) language.bindLabel(label, "ui.ad.treasure.rune");
+      else if (reward.conversion) {
+        language.bindLabel(label, "ui.ad.treasure.conversion", [reward.name, reward.conversion.amount, reward.conversion.name]);
+      } else language.bindLabel(label, reward.name);
+    });
+    var scroll = frame.addComponent(cc.ScrollView);
+    scroll.content = content;
+    scroll.horizontal = false;
   };
   cc__decorate([ccp_property(cc.Label)], _ctor.prototype, "labTitle", undefined);
   cc__decorate([ccp_property(cc.Sprite)], _ctor.prototype, "sprIcon", undefined);

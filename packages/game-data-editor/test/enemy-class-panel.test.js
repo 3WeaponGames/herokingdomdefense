@@ -64,13 +64,26 @@ test('Skills equips several independent abilities and preserves the authored rec
  const snowBird=before.overrides.unitProfiles.families[91015].defaultProfileId;
  assert.equal(form.value,'91014');assert(form.children.some(option=>option.value===String(snowBird)));
  choose('Opponent form',snowBird);await f.panel._queue;
+ assert.equal(field('Health during transform').value,'original');
+ assert.equal(field('Attacks during transform').value,'disabled');
+ assert.equal(field('Hero movement').value,'control');
+ assert(!field('Temporary HP'));
+ assert(!field('Transformed attack damage'));
+ choose('Health during transform','custom');await f.panel._queue;
+ choose('Temporary HP',45);await f.panel._queue;
+ choose('Attacks during transform','allies');await f.panel._queue;
+ choose('Transformed attack damage','form');await f.panel._queue;
+ choose('Hero movement','wander');await f.panel._queue;
  const unit=f.store.documents.A.data.SoldierCfg[id];
  assert.equal(unit.EnemySkills.heal.percent,33);
  assert.equal(unit.EnemySkills.haste.percent,120);
  assert.equal(unit.EnemySkills.weaken.percent,50);
  assert.equal(unit.EnemySkills.attackSlow.percent,48);
  assert.equal(unit.EnemySkills.moveSlow.percent,54);
- assert.equal(unit.EnemySkills.polymorph.unitId,snowBird);
+ assert.deepEqual(unit.EnemySkills.polymorph,{
+  interval:8,radius:200,maxTargets:1,duration:3,unitId:snowBird,healthMode:'custom',temporaryHp:45,
+  attackMode:'allies',damageMode:'form',heroMovement:'wander'
+ });
  assert(!field('Skill').children.some(option=>option.value==='polymorph'));
  assert.equal(unit.TransformSkill,before.A.SoldierCfg[id].TransformSkill);
  assert.deepEqual(f.store.documents.A.original,before.A);

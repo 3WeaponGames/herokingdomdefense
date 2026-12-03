@@ -1,6 +1,6 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 
-// SDK identifiers belong here when real network placements are configured.
+// AdMob uses the shared Android ad unit. Other adapters can use adUnitId for per-placement overrides.
 // These descriptions are developer metadata; player-facing text stays in the language tables.
 exports.REWARDED_AD_TIMEOUT_MS = 90000;
 var placements = {

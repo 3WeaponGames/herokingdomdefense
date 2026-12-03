@@ -11,7 +11,8 @@ function fixture(preload,settings={TransformSkill:{unitId:91090,delay:.5}},formI
   const units=formIds?Object.fromEntries(formIds.map(id=>[id,roster[id]])):{91001:{...roster[91001],...settings},
     91090:{...roster[91090],TransformSkill:{unitId:91002,delay:1}},91002:roster[91002]};
   const spawns=[],h=setup({EnemyTransform:rules,KinghtFallMissionData:{KinghtFallTaskCountName:{Kill:'Kill'}},
-    BattleSounds:{spawnEnemy(actor){spawns.push(actor.cfg.ID);}}});
+    KinghtFallAudioMgr:{KinghtFallAudioMgr:{getInstance:()=>({stopEffectName(){}})}},
+    BattleSounds:{spawnEnemy(actor){spawns.push(actor.cfg.ID);},attack(){}}});
   if(Object.values(units).some(unit=>unit.EnemySkills)){
     const file=require.resolve('../../assets/_script/EnemySkills'),exports={};
     vm.runInNewContext(fs.readFileSync(file,'utf8'),{exports,cc:h.e.cc,require:h.e.load},{filename:file});
@@ -195,9 +196,9 @@ test('opposing speed debuffs affect the closest eligible defenders and expire in
   assert.equal(player.getSpeed(),100);
 });
 
-function prepareOpponentForm(h, formId) {
+function prepareOpponentForm(h, formId, random = Math.random) {
   class Skeleton {
-    findAnimation(name) { return ['idle','move'].includes(name); }
+    findAnimation(name) { return ['idle','move','attack'].includes(name); }
     setSkin(name) { this.skin=name; }
     setAnimation(_track,name) { this.animation=name; }
   }
@@ -206,7 +207,9 @@ function prepareOpponentForm(h, formId) {
     destroy(){this.destroyed=true;this.setParent(null);}
   };
   const file=require.resolve('../../assets/_script/EnemyPolymorph'),exports={};
-  vm.runInNewContext(fs.readFileSync(file,'utf8'),{exports,cc:h.e.cc,sp:{Skeleton},require:h.e.load},{filename:file});
+  const math = Object.create(Math);
+  math.random = random;
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{exports,cc:h.e.cc,sp:{Skeleton},require:h.e.load,Math:math},{filename:file});
   h.e.stubs.EnemyPolymorph=exports;
   h.e.stubs.EnemySkillVisuals=require('../../assets/_script/EnemySkillVisuals');
   h.units[formId]=roster[formId];
@@ -256,6 +259,148 @@ test('Transform opponents replaces only the look, interrupts pending attacks, an
   assert.equal(player._opposingForm,undefined);assert.equal(troop._opposingForm,undefined);
   assert.equal(player.ctrPlayAni.node.opacity,192);assert.equal(troop.spAni.node.opacity,255);
   assert(heroForm.node.destroyed&&troopForm.node.destroyed);
+});
+
+function opponentFixture(options, random) {
+  const setting = { interval: 1, radius: 40, maxTargets: 2, unitId: 91014, duration: 3, ...options };
+  const h = fixture(true, { EnemySkills: { polymorph: setting } });
+  prepareOpponentForm(h, setting.unitId, random);
+  h.d.getGameBuff = () => null;
+  const player = hero(h);
+  player.node.setParent(h.g.ndMain);
+  player.node.setPosition(10, 0);
+  player._combatGame = h.g;
+  player._regenerationDisabled = true;
+  player.attack = 50;
+  player.attackSpeed = 1;
+  delete player.getAttSpeed;
+  player.setLeft = h.noop;
+  Object.assign(player.ctrPlayAni, {
+    node: new Node('hero art', player.node), setMove: h.noop, setIdle: h.noop, setDie: h.noop
+  });
+  const troop = h.e.actor('KinghtFallSoldierItem03', 25, 0, h.g.ndMain);
+  troop.spAni.node = new Node('troop art', troop.node);
+  troop.attackRange = 60;
+  delete troop.getFind;
+  h.d.soldierList.push(troop);
+  return { ...h, player, troop, setting, cast: () => h.source.updateCombatTimers(1) };
+}
+
+test('a temporary HP pool carries proportional damage back and restores the old maximum on defeat', () => {
+  const h = opponentFixture({ healthMode: 'custom', temporaryHp: 80 });
+  const { player, troop, source } = h;
+  const healthBar = [];
+  player.ctrHp.setHp = (hp, max) => healthBar.push([hp, max]);
+  h.cast();
+  assert.deepEqual([player.hp, player.hpMax, troop.hp, troop.hpMax], [80, 80, 80, 80]);
+  assert.deepEqual(healthBar.at(-1), [80, 80]);
+
+  player.onAttacked(40, source);
+  troop.onAttacked(20, source);
+  source.node.setPosition(1000, 0);
+  player.onUpdata(3);
+  troop.onUpdate(3);
+  assert.deepEqual([player.hp, player.hpMax, troop.hp, troop.hpMax], [25, 100, 75, 100]);
+  assert.deepEqual(healthBar.at(-1), [25, 100]);
+
+  const type = h.e.load('KinghtFallInterface').KinghtFallEnemyBuffType.Polymorph;
+  player.addBuff(type, { ...h.setting, healthMode: 'form', time: 3 }, 'polymorph');
+  assert.equal(player.hp, roster[h.setting.unitId].Health);
+  assert.equal(player.hpMax, player.hp);
+  player.endRoundGame();
+  assert.deepEqual([player.hp, player.hpMax, player._opposingForm], [100, 100, undefined]);
+
+  player.addBuff(type, { ...h.setting, healthMode: 'form', time: 3 }, 'polymorph');
+  player.onAttacked(player.hp + 1, source);
+  assert(player.isDead());
+  assert.deepEqual([player.hp, player.hpMax, player._opposingForm], [0, 100, undefined]);
+});
+
+test('the transformed hero wanders and attacks allies with form damage while troops can hit the hero', () => {
+  const h = opponentFixture({ attackMode: 'allies', damageMode: 'form', heroMovement: 'wander' }, () => .25);
+  const { player, troop, source } = h;
+  const hits = [];
+  troop.onAttacked = (damage, attacker) => hits.push([troop, damage, attacker]);
+  player.onAttacked = (damage, attacker) => hits.push([player, damage, attacker]);
+  const hp = source.hp;
+  h.cast();
+  player.doMove(h.e.cc.v2(1, 0), .1, h.g);
+  assert(Math.abs(player.node.x - 10) < 1e-8 && player.node.y > 0);
+
+  player.onUpdata(.5);
+  assert.equal(hits.length, 0);
+  player.onUpdata(.5);
+  assert.deepEqual(hits, [[troop, roster[h.setting.unitId].AttackDamage, player]]);
+  assert.equal(player._opposingForm.renderer.animation, 'attack');
+  troop.onUpdate(1 / troop.getAttSpeed());
+  assert.deepEqual(hits[1], [player, roster[h.setting.unitId].AttackDamage, troop]);
+  assert.equal(source.hp, hp);
+
+  source.node.setPosition(1000, 0);
+  player.onUpdata(2);
+  const before = player.node.getPosition();
+  player.doMove(h.e.cc.v2(1, 0), .1, h.g);
+  assert(player.node.x > before.x && player.node.y === before.y);
+});
+
+test('Transform opponents can retain normal attacks and player steering', () => {
+  const h = opponentFixture({ attackMode: 'enemies' });
+  const { player, troop, source } = h;
+  const targets = [];
+  h.g.onPlayAttack = target => targets.push(target);
+  h.cast();
+  player.doMove(h.e.cc.v2(1, 0), .1, h.g);
+  assert(player.node.x > 10 && player.node.y === 0);
+  player.onUpdata(1);
+  assert.deepEqual(targets, [source]);
+  assert.equal(player.getAttack(source), 50);
+  troop.node.getPosition(troop.vec2_1);
+  assert(troop.captureAttackTarget());
+  assert.equal(troop.releaseAttackTarget(), source);
+});
+
+test('an attack-disabled troop wanders from its first transformed update and then resumes rallying', () => {
+  const h = opponentFixture({ attackMode: 'disabled' }, () => .25);
+  const { troop, source } = h;
+  const rally = { pos: h.e.cc.v2(-60, 0) };
+  troop.rallyPoint = rally;
+  troop._orderTarget = source;
+  troop._orderTargetGeneration = source.node._combatGeneration;
+  troop.onFindList = () => assert.fail('An attack-disabled troop tried to attack');
+  h.cast();
+  source.node.setPosition(120, 0);
+  const start = troop.node.getPosition();
+  troop.onUpdate(.2);
+  assert(Math.abs(troop.node.x - start.x) < 1e-8 && troop.node.y > start.y);
+  assert.equal(troop._opposingForm.renderer.animation, 'move');
+  assert.equal(troop.captureAttackTarget(), false);
+
+  source.node.setPosition(1000, 0);
+  const before = troop.node.getPosition();
+  troop.onUpdate(.1);
+  assert(troop.node.y > before.y, 'The troop keeps wandering during the transform');
+  assert.equal(troop.rallyPoint, rally);
+
+  const distance = h.e.cc.Vec2.distance(troop.node.getPosition(), rally.pos);
+  troop.onUpdate(h.setting.duration);
+  assert.equal(troop._opposingForm, undefined);
+  assert(h.e.cc.Vec2.distance(troop.node.getPosition(), rally.pos) < distance);
+});
+
+test('an attack-disabled troop also wanders when it is already at its post', () => {
+  const h = opponentFixture({}, () => .25);
+  const { troop, source } = h;
+  troop._settledPoint = troop.node.getPosition();
+  troop.rallyPoint = { pos: troop._settledPoint };
+  h.cast();
+  source.node.setPosition(1000, 0);
+  troop.onUpdate(.1);
+  assert(troop.node.y > 0);
+  assert.equal(troop._opposingForm.renderer.animation, 'move');
+  troop.onUpdate(.95);
+  const edge = troop.node.y;
+  troop.onUpdate(.1);
+  assert(troop.node.y < edge, 'The troop picks another direction at the end of its walk');
 });
 
 test('the damage and movement buffs affect actual enemy stats until they expire',()=>{
@@ -368,6 +513,8 @@ test('stage preparation loads the chosen form without adding its abilities to th
   assert(plan.items.some(asset=>asset.key==='Enemy/'+form.prefab+':prefab'));
   assert(!plan.items.some(asset=>asset.key==='Enemy/'+units[91002].prefab+':prefab'));
   assert.match(skills.issue({polymorph:{...setting,unitId:90011}},units,{}),/available unit model/);
+  assert.match(skills.issue({polymorph:{...setting,attackMode:'neutral'}},units,{}),/attacks during transform/);
+  assert.match(skills.issue({polymorph:{...setting,healthMode:'custom',temporaryHp:0}},units,{}),/positive number/);
 });
 
 test('stage preparation loads authored enemy effects used by direct and transformed units',()=>{

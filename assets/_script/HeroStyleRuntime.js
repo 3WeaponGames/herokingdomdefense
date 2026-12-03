@@ -467,7 +467,8 @@ Runtime.prototype.update=function(dt){
   if(this.state!==frameState||this.scope!==frameScope)return;
   if(!this.scopeCurrent(frameScope)){this.clear(true);return;}
   var prior=this.state.active,remaining=dt,guard=0,self=this;
-  var frame=this.state.style==="mystic"&&!h._opposingForm?{state:this.state,scope:this.scope,targets:null,blocked:new Set(),ticks:0,aborted:false}:null;this.beamFrame=frame;
+  var basicAttacks=!h._opposingForm||h._opposingForm.attackMode==="enemies";
+  var frame=this.state.style==="mystic"&&basicAttacks?{state:this.state,scope:this.scope,targets:null,blocked:new Set(),ticks:0,aborted:false}:null;this.beamFrame=frame;
   if(this.state.target&&(!living(this.state.target)||this.markNode!==undefined&&this.state.target.node!==this.markNode||this.markGeneration!==undefined&&generation(this.state.target)!==this.markGeneration))Skills.clearTarget(this.state);
   // Advance to each impact before releasing it. New projectiles/effects only
   // receive the part of this frame after their event, including on long frames.
@@ -511,6 +512,7 @@ Runtime.prototype.update=function(dt){
   // Presentation can discover a retired epoch and clear this runtime. Never
   // restore the previous skill pose after that cleanup has removed it.
   if(this.resolvingState!==this.state||!this.scope||!this.scopeCurrent(this.scope))return;
+  if(h._opposingForm&&frame&&this.channelTarget)require("EnemyPolymorph").attackPose(h);
   var active=this.state.active||prior,aim;
   if(active&&/^(skirmisher|fighter|vanguard)$/.test(this.state.style))aim=active.direction;
   if(active&&this.state.style==='vanguard'&&this.skillCast)aim=this.skillCast.direction;
@@ -559,7 +561,7 @@ function install(hero,config){
     try{return base.apply(this,args);}finally{if(block&&this._styleRuntime===rt&&rt.state===state&&this.time===time&&this.node===node&&generation(this)===ownerGeneration)time.Attack=clock===-1?0:clock;}
   });
   wrap(hero,"doAttack",function(base,args){
-    var rt=this._styleRuntime,rider=require('HeroMakerRider');if(this._opposingForm||rt.state.style==="mystic"||rt.state.active)return;rt.refresh();
+    var rt=this._styleRuntime,rider=require('HeroMakerRider');if((this._opposingForm&&this._opposingForm.attackMode!=="enemies")||rt.state.style==="mystic"||rt.state.active)return;rt.refresh();
     var scope=rt.scope;
     // Movement input can precede this frame's skill update and shot release.
     if(rt.state.style==="skirmisher"&&this._relicMoving)rt.state.charge=0;

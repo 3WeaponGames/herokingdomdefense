@@ -300,11 +300,25 @@ function drawStackPoints(meter,w,h,stacks){
 }
 function drawCharge(hud,hero,rt) {
   var s=rt.state,hp=hero.ctrHp&&hero.ctrHp.node,fighter=s.style==="fighter",show=(fighter||s.style==="vanguard"||s.style==="skirmisher")&&live(hp)&&live(hp.parent);
-  if(!show){if(hud.charge)hud.charge.node.active=false;return;}
-  if(!hud.charge||!live(hud.charge.node)||hud.charge.node.parent!==hp.parent||!!hud.charge.fighter!==fighter){disposeCharge(hud);hud.charge=fighter?stackMeter(hud,hero,hp.parent):graphics(hp.parent,"Hero charge meter");}
-  var meter=hud.charge.node,w=hp.width||64,h=(hp.height||10)*.5;
-  meter.active=true;meter.setContentSize(w,h);meter.scaleX=hp.scaleX;meter.scaleY=hp.scaleY;meter.angle=hp.angle||0;meter.zIndex=(hp.zIndex||0)+1;
-  var center=hp.convertToWorldSpaceAR(vec(hp.width*(.5-hp.anchorX),-hp.height*hp.anchorY-h/2));meter.setPosition(hp.parent.convertToNodeSpaceAR(center));
+  if(!show){if(hud.charge&&live(hud.charge.node))hud.charge.node.active=false;return;}
+  // The health pass can change the bar's transform after the HUD update.
+  // A child follows that pass automatically. Keep the meter visible when HP is hidden.
+  var attached=!fighter&&hp.active!==false,parent=attached?hp:hp.parent;
+  if(!hud.charge||!live(hud.charge.node)||!!hud.charge.fighter!==fighter){
+    disposeCharge(hud);
+    hud.charge=fighter?stackMeter(hud,hero,parent):graphics(parent,"Hero charge meter");
+  }
+  var meter=hud.charge.node,w=hp.width||64,height=hp.height||10,h=height*.5;
+  if(meter.parent!==parent)meter.setParent(parent);
+  meter.active=true;
+  if(meter.width!==w||meter.height!==h)meter.setContentSize(w,h);
+  var offset=vec(w*(.5-hp.anchorX),-height*hp.anchorY-h/2);
+  meter.scaleX=attached?1:hp.scaleX;
+  meter.scaleY=attached?1:hp.scaleY;
+  meter.angle=attached?0:hp.angle||0;
+  meter.zIndex=attached?1:(hp.zIndex||0)+1;
+  var position=attached?offset:parent.convertToNodeSpaceAR(hp.convertToWorldSpaceAR(offset));
+  if(meter.x!==position.x||meter.y!==position.y)meter.setPosition(position);
   if(fighter){var required=Math.max(1,Math.floor(s.tuning&&s.tuning.maxStacks||10)),stacks=Math.max(0,Math.min(10,Math.floor(10*(s.stacks||0)/required))),stackSignature=[w,h,stacks,!!(hud.charge.frameSprite&&hud.charge.frameSprite.spriteFrame)].join(":");if(hud.charge.signature!==stackSignature){hud.charge.signature=stackSignature;drawStackPoints(hud.charge,w,h,stacks);}return;}
   var locked=s.style==="vanguard"&&s.buffRemaining>0,amount=Math.max(0,Math.min(1,(locked?s.buffStrength:s.charge)||0));
   var opacity=locked&&s.buffRemaining<=3?Math.round(255*(.65+.35*(.5+.5*Math.cos((s.time||0)*Math.PI*2/1.5)))):255;
@@ -350,7 +364,7 @@ function update(hero,rt) {
   if(!hud)hud=install(hero,rt);if(!hud)return;hud.runtime=rt;
   hud.button.active=active||planning;hud.visual.node.active=active;
   if(!hud.button.active)hud.autoPress=null;
-  if(!active){if(Presentation.suspend)Presentation.suspend(rt);rt.aiming=false;hud.press=null;hud.worldTouch=null;if(hud.charge)hud.charge.node.active=false;hud.visual.g.clear();hud.visualEmpty=true;if(hud.button.active){layout(hud,rt);paintButton(hud,rt);}return;}
+  if(!active){if(Presentation.suspend)Presentation.suspend(rt);rt.aiming=false;hud.press=null;hud.worldTouch=null;if(hud.charge&&live(hud.charge.node))hud.charge.node.active=false;hud.visual.g.clear();hud.visualEmpty=true;if(hud.button.active){layout(hud,rt);paintButton(hud,rt);}return;}
   layout(hud,rt);paintButton(hud,rt);drawCharge(hud,hero,rt);draw(hud,hero,rt);
 }
 function clear(hero) {

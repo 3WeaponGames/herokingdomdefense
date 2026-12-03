@@ -218,15 +218,19 @@ var def_KinghtFallSoldierBase = function (t) {
           }
         }
       }
-      -1 != this.time[l.Attack] && (this.time[l.Attack] += t * this.getAttSpeed());
+      var form = this._opposingForm;
+      var attacksEnemies = !form || form.attackMode === "enemies";
+      attacksEnemies && -1 != this.time[l.Attack] && (this.time[l.Attack] += t * this.getAttSpeed());
       if (this._hitReactionPlaying) { this.rigidBody.linearVelocity = cc.Vec2.ZERO; return; }
       if (this.state == s.Attack) return;
       var game = $z1KinghtFallUIGame.default.instance.ctrGame;
+      if (form && form.attackMode === "disabled") return this._wanderDuringTransform(game, t);
+      if (form && require("EnemyPolymorph").attackAlly(this, game, t)) return;
       var deploying = this._deployingFromBarracks;
       if (!deploying && this._recoverBlockedGround(game, t)) return;
       var position = Navigation.positionOf(this.node, game);
       this._validateRetaliation(game);
-      var transformed = !!this._opposingForm, target = transformed ? null : this._orderTarget;
+      var target = attacksEnemies ? this._orderTarget : null;
       var continueCombat = !!target && this._continuationTarget === target;
       this._retaliationTime = Math.max(0, (this._retaliationTime || 0) - t);
       // Allow a slow unit or a gate detour to finish the response. The timeout
@@ -251,7 +255,7 @@ var def_KinghtFallSoldierBase = function (t) {
       // Combat can interrupt either order, but never consumes its destination.
       // Bound acquisition work instead of scanning every enemy every frame.
       this._targetRefresh -= t;
-      if (!transformed && this._targetRefresh <= 0) {
+      if (attacksEnemies && this._targetRefresh <= 0) {
         var found = this.getFind(continueCombat);
         target = this._orderTarget = found && found.tag;
         this._orderTargetGeneration = target && target.node._combatGeneration;
@@ -363,6 +367,18 @@ var def_KinghtFallSoldierBase = function (t) {
       }
     }
   };
+  _ctor.prototype._wanderDuringTransform = function (game, dt) {
+    if (!(dt > 0)) return;
+    var form = this._opposingForm;
+    var movement = require("EnemyPolymorph").wanderTroop(this, game, dt);
+    if (this._opposingForm !== form) return;
+    if (movement.distance > 0) {
+      if (this.state != s.Move) this.doMove();
+      if (movement.directionX) this.setLeft(movement.directionX < 0);
+    } else if (this.state != s.Idle) {
+      this.doIdel();
+    }
+  };
   _ctor.prototype._recoverBlockedGround = function (game, dt) {
     var recovery = Navigation.recoverBlocked(this, game, dt);
     if (!recovery) return false;
@@ -445,7 +461,7 @@ var def_KinghtFallSoldierBase = function (t) {
     return found && found.canAtt ? found.tag : null;
   };
   _ctor.prototype.captureAttackTarget = function () {
-    if (this._opposingForm || !this.slowMultiplier($z1KinghtFallInterface.KinghtFallEnemyBuffType.AttackSlow)) return false;
+    if ((this._opposingForm && this._opposingForm.attackMode !== "enemies") || !this.slowMultiplier($z1KinghtFallInterface.KinghtFallEnemyBuffType.AttackSlow)) return false;
     var game = $z1KinghtFallUIGame.default.instance.ctrGame, target = this.getAttackTarget();
     this._attackIntent = target ? { target: target, targetGeneration: target.node._combatGeneration, ownerGeneration: this.node._combatGeneration, game: game, data: game.gameData, epoch: game._combatEpoch } : null;
     return !!target;
@@ -522,11 +538,12 @@ var def_KinghtFallSoldierBase = function (t) {
     var configured = this.cfg && this.cfg.UnitAttack && require("UnitAttackRules").active(this.cfg);
     this.state = s.Attack;
     this.spAni.setAnimation(0, $z1KinghtFallModle.KinghtFallSoldierAniEnum.Attack, false);
+    if (this._opposingForm) require("EnemyPolymorph").attackPose(this);
     this.time[l.Attack] = configured && configured.delivery === "ranged" ? 0 : -1;
     GameToolsOverrides.attack(this, "ally", configured ? require("UnitAttackCombat").releaseAlly : this.doAttack);
   };
   _ctor.prototype.doAttack = function () {
-    if (this._opposingForm) return;
+    if (this._opposingForm && this._opposingForm.attackMode !== "enemies") return;
     var owner = this, ui = $z1KinghtFallUIGame.default.instance, game = ui && ui.ctrGame, node = this.node, generation = node && node._combatGeneration, timers = this.time;
     if (!game || this._combatGame && this._combatGame !== game) return;
     var data = game.gameData, epoch = game._combatEpoch, stage = game.gameStatus, effects = ui.ctrEffect;
@@ -675,7 +692,7 @@ var def_KinghtFallSoldierBase = function (t) {
     if (this._opposingForm) this._opposingForm.renderer.paused = t;
   };
   _ctor.prototype.getAttack = function () {
-    var t = this.attack;
+    var t = this._opposingForm ? require("EnemyPolymorph").attackDamage(this) : this.attack;
     var conditional = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.addTime || {};
     t += this.cfg.AttackDamage * ((conditional[$z1KinghtFallGameCtrlData.KinghtFallTimeType.SoldierDamage1] || 0) +
       (conditional[$z1KinghtFallGameCtrlData.KinghtFallTimeType.SoldierDamage2] || 0));
@@ -694,7 +711,7 @@ var def_KinghtFallSoldierBase = function (t) {
     return t * e;
   };
   _ctor.prototype.getAttSpeed = function () {
-    if (this._opposingForm) return 0;
+    if (this._opposingForm && this._opposingForm.attackMode === "disabled") return 0;
     var t = this.attSpeed;
     var e = 1;
     var n = this.getBuffList($z1KinghtFallInterface.KinghtFallEnemyBuffType.AttackSpeed);

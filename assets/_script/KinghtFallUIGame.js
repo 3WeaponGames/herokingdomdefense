@@ -167,38 +167,40 @@ function upcomingSpawnUnits(entries) {
   return Array.from(totals.values());
 }
 function upcomingIndicatorGroups(markers, spawnGroups, powerFor) {
-  if (markers.length <= 4 || !Array.isArray(spawnGroups)) {
-    return markers.map(function (marker) { return { members: [marker] }; });
-  }
   var remaining = new Map(markers.map(function (marker) { return [String(marker.spawnId), marker]; }));
   var groups = [];
-  spawnGroups.forEach(function (ids, index) {
+  function addGroup(key, members) {
+    var portraitCount = 0, unitIds = new Set();
+    members.forEach(function (marker, order) {
+      marker.groupOrder = order;
+      portraitCount += marker.units.length;
+      marker.units.forEach(function (unit) { unitIds.add(unit.id); });
+      if (members.length === 1 && marker.units.length === 1) return;
+      marker.power = powerFor(marker.unit.id);
+      for (var i = 1; i < marker.units.length; i++) {
+        var unit = marker.units[i], power = powerFor(unit.id);
+        if (power > marker.power) {
+          marker.unit = unit;
+          marker.power = power;
+        }
+      }
+    });
+    if (members.length > 1) members.sort(function (a, b) { return b.power - a.power || a.groupOrder - b.groupOrder; });
+    groups.push({ key: key, members: members, portraitCount: portraitCount, unitIds: Array.from(unitIds) });
+  }
+  (Array.isArray(spawnGroups) ? spawnGroups : []).forEach(function (ids, index) {
     if (!Array.isArray(ids)) return;
     var members = [];
     ids.forEach(function (id) {
       var key = String(id), marker = remaining.get(key);
       if (marker) {
-        marker.groupOrder = members.length;
         members.push(marker);
         remaining.delete(key);
       }
     });
-    if (members.length > 1) {
-      members.forEach(function (marker) {
-        marker.power = powerFor(marker.unit.id);
-        for (var i = 1; i < marker.units.length; i++) {
-          var unit = marker.units[i], power = powerFor(unit.id);
-          if (power > marker.power) {
-            marker.unit = unit;
-            marker.power = power;
-          }
-        }
-      });
-      members.sort(function (a, b) { return b.power - a.power || a.groupOrder - b.groupOrder; });
-    }
-    if (members.length) groups.push({ index: index, members: members });
+    if (members.length) addGroup("group:" + index, members);
   });
-  remaining.forEach(function (marker) { groups.push({ members: [marker] }); });
+  remaining.forEach(function (marker, id) { addGroup("spawn:" + id, [marker]); });
   return groups;
 }
 function scaleUpcomingPortrait(record, scale) {
@@ -1258,12 +1260,12 @@ var def_KinghtFallUIGame = function (t) {
     record.tag = true;
     if (this._bindEnemyGuide) this._bindEnemyGuide(record);
   };
-  _ctor.prototype._showUpcomingSpawn = function (marker, level) {
+  _ctor.prototype._showUpcomingSpawn = function (marker, level, expanded, ids) {
     var record = marker.record, item = record.ndItem, self = this;
-    var ids = marker.units.map(function (unit) { return unit.id; });
     this._showUpcomingPortrait(record, marker.unit, ids, level);
 
-    var extraCount = marker.units.length - 1, rows = Math.ceil(extraCount / 2);
+    var units = expanded ? marker.units.filter(function (unit) { return unit !== marker.unit; }) : [];
+    var extraCount = units.length, rows = Math.ceil(extraCount / 2);
     var firstRowY = -82, rowSpacing = 64, columnSpacing = 76;
     var caption = item.getChildByName("labName");
     if (caption.y !== record._upcomingCaptionLayoutY) record._upcomingCaptionY = caption.y;
@@ -1271,9 +1273,8 @@ var def_KinghtFallUIGame = function (t) {
     caption.y = rows ? firstRowY - (rows - 1) * rowSpacing - 40 - captionTop : record._upcomingCaptionY;
     record._upcomingCaptionLayoutY = caption.y;
     if (!extraCount && !record._additionalPortraits) return;
-    var extras = record._additionalPortraits || (record._additionalPortraits = []), index = 0;
-    marker.units.forEach(function (unit) {
-      if (unit === marker.unit) return;
+    var extras = record._additionalPortraits || (record._additionalPortraits = []);
+    units.forEach(function (unit, index) {
       var portrait = extras[index];
       if (!portrait) {
         var badge = cc.instantiate(self.ndEnemyIcon);
@@ -1295,9 +1296,8 @@ var def_KinghtFallUIGame = function (t) {
       portrait.ndItem.setPosition((index % 2 - (columns - 1) / 2) * columnSpacing, firstRowY - row * rowSpacing);
       self._showUpcomingPortrait(portrait, unit, ids, level);
       portrait.ndItem.active = true;
-      index++;
     });
-    for (; index < extras.length; index++) {
+    for (var index = extraCount; index < extras.length; index++) {
       extras[index].tag = false;
       extras[index].ndItem.active = false;
     }
@@ -1317,7 +1317,7 @@ var def_KinghtFallUIGame = function (t) {
     label.horizontalAlign = cc.Label.HorizontalAlign.CENTER; label.verticalAlign = cc.Label.VerticalAlign.CENTER;
     var outline = caption.addComponent(cc.LabelOutline);
     outline.color = cc.Color.BLACK; outline.width = 2;
-    var toggle = record.groupToggle = { node: node, label: label, visible: false, index: null };
+    var toggle = record.groupToggle = { node: node, label: label, visible: false, key: null };
     node.addComponent(cc.BlockInputEvents);
     node.on(cc.Node.EventType.TOUCH_END, function (event) {
       if (event) event.stopPropagation();
@@ -1327,16 +1327,16 @@ var def_KinghtFallUIGame = function (t) {
         var end = event.getLocation(), start = event.getStartLocation();
         if (Math.hypot(end.x - start.x, end.y - start.y) > 16) return;
       }
-      self._expandedUpcomingGroup = self._expandedUpcomingGroup === toggle.index ? null : toggle.index;
+      self._expandedUpcomingGroup = self._expandedUpcomingGroup === toggle.key ? null : toggle.key;
     });
     return toggle;
   };
   _ctor.prototype._placeUpcomingGroup = function (group, side, placementTarget, viewport, obstacles) {
     var fromLeft = side === "left", direction = fromLeft ? 1 : -1;
     var portraitGap = 10, toggleGap = 4;
-    var expanded = this._expandedUpcomingGroup === group.index, head = group.members[0];
-    var toggle = this._upcomingGroupToggle(head.record), count = group.members.length - 1;
-    var ui = this.ctrUI.node, portraits = expanded ? group.members : [head];
+    var portraits = group.visible, head = portraits[0];
+    var toggle = this._upcomingGroupToggle(head.record), count = group.portraitCount - 1;
+    var ui = this.ctrUI.node;
     var width = 0;
     var shapes = portraits.map(function (marker, index) {
       var node = marker.record.ndItem, scale = marker.record._upcomingScale || 1;
@@ -1373,26 +1373,19 @@ var def_KinghtFallUIGame = function (t) {
     footprint.minX = Math.min(footprint.minX, toggleX - halfToggleWidth);
     footprint.maxX = Math.max(footprint.maxX, toggleX + halfToggleWidth);
     var position = reserveEnemyIndicator(placementTarget, footprint, obstacles, viewport, 2, side);
-    group.members.forEach(function (marker, index) {
+    portraits.forEach(function (marker, index) {
       var record = marker.record;
-      record.tag = index < portraits.length;
-      if (!record.tag) return;
       scaleUpcomingPortrait(record, scale);
       positionEnemyIndicator(record.ndItem, marker.target, position.x + offsets[index], position.y);
     });
-    toggle.index = group.index;
+    toggle.key = group.key;
     toggle.visible = true;
-    var text = expanded ? (fromLeft ? "\u2039" : "\u203a") : (fromLeft ? "+" + count + " \u203a" : "\u2039 +" + count);
+    var text = group.expanded ? (fromLeft ? "\u2039" : "\u203a") : (fromLeft ? "+" + count + " \u203a" : "\u2039 +" + count);
     if (toggle.label.string !== text) toggle.label.string = text;
     toggle.node.setPosition(position.x + toggleX, position.y);
   };
   _ctor.prototype._placeUpcomingEnemyIndicators = function (portraitGroups, obstacles) {
-    var round = this.ctrGame && this.ctrGame.gameData.round;
     var self = this;
-    if (this._upcomingPortraitRound !== round || !portraitGroups.some(function (group) {
-      return group.members.length > 1 && group.index === self._expandedUpcomingGroup;
-    })) this._expandedUpcomingGroup = null;
-    this._upcomingPortraitRound = round;
     if (!portraitGroups.length) return;
     var ui = this.ctrUI.node, width = ui.width || 750, height = ui.height || 1334;
     var viewport = { minX: -width / 2, maxX: width / 2, minY: -height / 2, maxY: height / 2 }, groups = {};
@@ -1415,17 +1408,11 @@ var def_KinghtFallUIGame = function (t) {
       groups[side].sort(function (a, b) { return Math.abs(b.members[0].target.y - centerY) - Math.abs(a.members[0].target.y - centerY); });
       groups[side].forEach(function (group) {
         var head = group.members[0], target = { x: x, y: head.target.y };
-        if (group.members.length > 1) self._placeUpcomingGroup(group, side, target, viewport, obstacles);
+        if (group.portraitCount > 1) self._placeUpcomingGroup(group, side, target, viewport, obstacles);
         else {
           var node = head.record.ndItem;
           node.getChildByName("labName").active = true;
-          var scale = 1;
-          if (head.units && head.units.length > 1) {
-            var footprint = enemyIndicatorFootprint(node, ui), previous = head.record._upcomingScale || 1;
-            scale = Math.min(1, Math.max(1, viewport.maxY - viewport.minY - 32) * previous / (footprint.maxY - footprint.minY),
-              Math.max(1, viewport.maxX - viewport.minX - 32) * previous / (footprint.maxX - footprint.minX));
-          }
-          scaleUpcomingPortrait(head.record, scale);
+          scaleUpcomingPortrait(head.record, 1);
           self._placeEnemyIndicator(node, head.target, obstacles, viewport, target, 2, side);
         }
       });
@@ -1642,10 +1629,18 @@ var def_KinghtFallUIGame = function (t) {
           }
           return powers.get(id);
         });
-        upcomingMarkers.forEach(function (marker) {
-          self._showUpcomingSpawn(marker, data.levelCfg);
-        });
       }
+      if (this._upcomingPortraitRound !== data.round || !portraitGroups.some(function (group) {
+        return group.portraitCount > 1 && group.key === self._expandedUpcomingGroup;
+      })) this._expandedUpcomingGroup = null;
+      this._upcomingPortraitRound = data.round;
+      portraitGroups.forEach(function (group) {
+        group.expanded = group.key === self._expandedUpcomingGroup;
+        group.visible = group.expanded ? group.members : [group.members[0]];
+        group.visible.forEach(function (marker) {
+          self._showUpcomingSpawn(marker, data.levelCfg, group.expanded, group.unitIds);
+        });
+      });
       this._placeUpcomingEnemyIndicators(portraitGroups, indicatorObstacles);
       this._updateOffscreenEnemies(indicatorObstacles);
       Object.keys(this.enemyIconInfo).forEach(function (key) {

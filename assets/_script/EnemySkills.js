@@ -15,9 +15,29 @@ var definitions = [
     defaults: { interval: 5, percent: 30, radius: 200, maxTargets: 3, duration: 3 } },
   { id: "moveSlow", label: "Move speed debuff", opponents: true, help: "Slows the movement of nearby opposing heroes and troops.",
     defaults: { interval: 5, percent: 35, radius: 200, maxTargets: 3, duration: 3 } },
-  { id: "polymorph", label: "Transform opponents", opponents: true, help: "Temporarily changes opposing heroes and troops into a chosen form that can move but cannot attack.",
+  { id: "polymorph", label: "Transform opponents", opponents: true, help: "Temporarily changes opposing heroes and troops into the selected form.",
     defaults: { interval: 8, radius: 200, maxTargets: 1, duration: 3, unitId: 91014 } }
 ];
+
+var polymorphOptions = [
+  { key: "healthMode", label: "Health during transform", options: [
+    { value: "original", label: "Keep original HP" }, { value: "form", label: "Use form HP" }, { value: "custom", label: "Set temporary HP" }
+  ], help: "Temporary HP starts full. The portion lost carries over when the original HP pool returns." },
+  { key: "attackMode", label: "Attacks during transform", options: [
+    { value: "disabled", label: "Cannot attack" }, { value: "enemies", label: "Attack enemies normally" }, { value: "allies", label: "Attack nearby allies" }
+  ], help: "Troops with disabled attacks wander as soon as they transform. Attacks on allies hit one nearby hero or troop. Hero skills are suspended during the transform." },
+  { key: "damageMode", label: "Transformed attack damage", options: [
+    { value: "original", label: "Original attack damage" }, { value: "form", label: "Use form attack damage" }
+  ] },
+  { key: "heroMovement", label: "Hero movement", options: [
+    { value: "control", label: "Player control" }, { value: "wander", label: "Wander automatically" }
+  ] }
+];
+
+function polymorphValue(setting, key) {
+  var field = polymorphOptions.find(function (option) { return option.key === key; });
+  return setting[key] === undefined ? field.options[0].value : setting[key];
+}
 
 function fields(definition) {
   var labels = { heal: "HP restored (%)", haste: "Attack speed bonus (%)", damage: "Attack damage bonus (%)",
@@ -43,8 +63,20 @@ function form(units, settings, id) {
 
 function skillIssue(definition, setting, units, settings) {
   if (!object(setting)) return "Choose a valid setting for " + definition.label + ".";
-  if (definition.id === "polymorph" && (!Number.isSafeInteger(setting.unitId) || setting.unitId <= 0 ||
-      units && !form(units, settings, setting.unitId))) return "Choose an available unit model for Transform opponents.";
+  if (definition.id === "polymorph") {
+    var unit = units && form(units, settings, setting.unitId);
+    if (!Number.isSafeInteger(setting.unitId) || setting.unitId <= 0 || units && !unit) return "Choose an available unit model for Transform opponents.";
+    for (var option of polymorphOptions) {
+      var selected = polymorphValue(setting, option.key);
+      if (!option.options.some(function (choice) { return choice.value === selected; })) return "Choose a valid option for " + option.label.toLowerCase() + ".";
+    }
+    if (polymorphValue(setting, "healthMode") === "custom" && !(Number.isFinite(setting.temporaryHp) && setting.temporaryHp > 0)) {
+      return "Temporary HP must be a positive number.";
+    }
+    if (unit && polymorphValue(setting, "healthMode") === "form" && !(Number.isFinite(unit.Health) && unit.Health > 0)) {
+      return "The opponent form needs positive HP.";
+    }
+  }
   for (var field of fields(definition)) {
     var value = setting[field.key];
     if (!Number.isFinite(value) || value <= 0 || field.max !== undefined && value > field.max || field.integer && !Number.isSafeInteger(value)) {
@@ -134,7 +166,7 @@ function release(owner, game, cast, current) {
     else if (id === "attackSlow") recipient.addBuff(types.AttackSlow, { subNum: amount, time: setting.duration }, id);
     else if (id === "moveSlow") recipient.addBuff(types.MoveSlow, { subNum: amount, time: setting.duration }, id);
     else if (id === "polymorph") {
-      if (recipient.addBuff(types.Polymorph, { unitId: setting.unitId, time: setting.duration }, id) === false) continue;
+      if (recipient.addBuff(types.Polymorph, Object.assign({}, setting, { time: setting.duration }), id) === false) continue;
     }
     else recipient.addBuff(types.DamageCut, { subNum: amount, time: setting.duration }, id);
     applied++;
@@ -156,6 +188,8 @@ exports.definitions = definitions;
 exports.fields = fields;
 exports.issue = issue;
 exports.form = form;
+exports.polymorphOptions = polymorphOptions;
+exports.polymorphValue = polymorphValue;
 exports.innate = innate;
 exports.originalEnabled = originalEnabled;
 exports.begin = begin;
