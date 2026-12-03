@@ -145,7 +145,7 @@ test('stable scenery reuses its bounds and sorting preserves scene transforms an
   assert.deepEqual([rock.root.x,rock.root.y,rock.root.scaleX,rock.root.scaleY,rock.root.angle,rock.root.parent,rock.root._depthLayerOrder],initial);
 });
 
-function exportedTerrain(h,data,include){
+function exportedTerrain(h,data){
   const type=require('../../packages/game-data-editor/worlds/legacy').script(path.resolve(__dirname,'../..'),'MapTerrainLayer'),objects=[];
   function clone(id,parent,nodes){
     const source=data[id],node=new Node(source._name,parent),trs=source._trs&&source._trs.array;
@@ -155,7 +155,7 @@ function exportedTerrain(h,data,include){
     for(const ref of source._components||[])if(data[ref.__id__].__type__==='cc.Sprite')node.addComponent(h.Sprite).enabled=true;
     for(const child of source._children||[])clone(child.__id__,node,nodes);return node;
   }
-  for(const component of data.filter(value=>value.__type__===type&&include(value))){
+  for(const component of data.filter(value=>value.__type__===type&&(!value.groundOnly||value.orderedGround))){
     const nodes=new Map(),node=clone(component.node.__id__,null,nodes);
     node._depthMapObject=true;
     node._depthMapFlat=!!component.orderedGround;
@@ -166,22 +166,40 @@ function exportedTerrain(h,data,include){
   return objects;
 }
 
-test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab',()=>{
-  const h=fixture(),file=path.join(__dirname,'../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab'),before=fs.readFileSync(file);
-  const objects=exportedTerrain(h,JSON.parse(before),component=>!component.groundOnly);
-  let low=0,tall=0;
-  for(const node of objects){
-    node.setParent(h.main);h.hero.node.setPosition(node.x,node.y+.01);h.sort();
-    const saved=h.view._sceneryShapes.get(node);if(!saved){node.setParent(null);continue;}
-    const box=saved.world,height=box.maxY-box.minY;
-    if(height<=25){low++;assert(node.zIndex<h.hero.node.zIndex,node.name+' stays underfoot');}
-    else if(/^Tree /.test(node.name)){
-      tall++;const ground=node._depthGround||node,p=h.main.convertToNodeSpaceAR(ground.convertToWorldSpaceAR(new Vec2()));h.hero.node.setPosition(p.x,p.y+.01);h.sort();assert(h.hero.node.zIndex<node.zIndex,node.name+' covers the rear hero');
-      h.hero.node.y=p.y-.01;h.sort();assert(node.zIndex<h.hero.node.zIndex,node.name+' reveals the front hero');
+test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab', () => {
+  const h = fixture();
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab');
+  const before = fs.readFileSync(file);
+  const objects = exportedTerrain(h, JSON.parse(before));
+  let grounded = 0, depthTrees = 0;
+  for (const node of objects) {
+    node.setParent(h.main);
+    const ground = node._depthGround || node;
+    const pivot = h.main.convertToNodeSpaceAR(ground.convertToWorldSpaceAR(new Vec2()));
+    h.hero.node.setPosition(pivot.x, pivot.y + .01);
+    h.sort();
+    const bounds = h.view._sceneryShapes.get(node)?.world;
+    if (!bounds) {
+      node.setParent(null);
+      continue;
+    }
+
+    const height = bounds.maxY - bounds.minY;
+    if (node._depthMapFlat || height <= 25) {
+      if (node._depthMapFlat) grounded++;
+      assert(node.zIndex < h.hero.node.zIndex, node.name + ' stays underfoot');
+    } else if (/^Tree /.test(node.name)) {
+      depthTrees++;
+      assert(h.hero.node.zIndex < node.zIndex, node.name + ' covers the rear hero');
+      h.hero.node.y = pivot.y - .01;
+      h.sort();
+      assert(node.zIndex < h.hero.node.zIndex, node.name + ' reveals the front hero');
     }
     node.setParent(null);
   }
-  assert(low>0,'the real map contains low props');assert(tall>0,'the real map contains tall trees');assert.deepEqual(fs.readFileSync(file),before);
+  assert(grounded > 0, 'the real map contains ordered-ground props');
+  assert(depthTrees > 0, 'the real map contains depth-sorted trees');
+  assert.deepEqual(fs.readFileSync(file), before);
 });
 
 test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivot depth rule',()=>{
@@ -191,7 +209,7 @@ test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivo
   const records=objectOrder(map),props=records.filter(({o})=>['object-589','object-597','object-600'].includes(o.id));
   assert.equal(props.length,3);
   const data=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallIconMap/Generated/Stages/A-4.prefab'),'utf8'));
-  const objects=exportedTerrain(h,data,component=>!component.groundOnly||component.orderedGround);
+  const objects=exportedTerrain(h,data);
   for(const node of objects)node.setParent(h.main);
   for(const {o,flat} of props){
     const node=objects.find(node=>node.name===o.name&&node.x===o.x&&node.y===o.y);
