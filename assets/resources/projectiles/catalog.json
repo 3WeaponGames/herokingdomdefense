@@ -15710,14 +15710,12 @@
       "launchOffsetY": 18
     },
     "enemy:101855": {
-      "set": "toon:projectile-8-twist",
-      "size": 36,
+      "set": "spine-projectile:fly_51",
       "launchOffsetX": 12,
       "launchOffsetY": 12,
-      "tint": "#c0b7ec",
-      "flight": "toon:projectile-8-twist",
-      "launch": "toon:flash-8",
-      "impact": "toon:hit-8"
+      "flight": "spine-projectile:fly_51",
+      "launch": "",
+      "impact": ""
     },
     "enemy:100422": {
       "set": "toon:projectile-14-ice",
@@ -15738,6 +15736,32 @@
       "launchOffsetX": 10,
       "launchOffsetY": 18,
       "trailColor": "#6bd3ff"
+    },
+    "enemy:91011": {
+      "set": "spine-projectile:fly_36",
+      "flight": "spine-projectile:fly_36",
+      "launch": "",
+      "impact": "",
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd",
+      "launchOffsetY": 29,
+      "launchOffsetX": 28
+    },
+    "enemy:91035": {
+      "set": "spine-projectile:fly_44",
+      "flight": "spine-projectile:fly_44",
+      "launch": "",
+      "impact": "",
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd",
+      "launchOffsetX": 24,
+      "launchOffsetY": 22
+    },
+    "enemy:91081": {
+      "set": "tiny-kingdom:cannonball",
+      "flight": "tiny-kingdom:cannonball",
+      "launch": "",
+      "impact": "",
+      "launchOffsetX": 7,
+      "launchOffsetY": 23
     }
   },
   "heroArrowTiers": [

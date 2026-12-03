@@ -15,7 +15,8 @@
     "foundation": {
       "baseAsset": "env-b9f4becbad1afba4f9eb2fc2a0932664",
       "nativeSize": true,
-      "strokes": []
+      "strokes": [],
+      "images": []
     },
     "roads": {
       "strokes": []
@@ -1644,7 +1645,8 @@
           "textureScale": 1,
           "op": "erase"
         }
-      ]
+      ],
+      "images": []
     },
     "order": [
       "foundation",
@@ -3240,42 +3242,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-187",
-          "assetId": "env-41c1f33859300444ba9a4dbc7276bb03",
-          "name": "Tree Snow Green 4",
-          "x": -382.54,
-          "y": 1001.99,
-          "scale": 0.785,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-188",
-          "assetId": "env-41c1f33859300444ba9a4dbc7276bb03",
-          "name": "Tree Snow Green 4",
-          "x": -434.56,
-          "y": 941.04,
-          "scale": 1.084,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-189",
           "assetId": "env-8711e413efb7123498a150757ac50b0b",
           "name": "Tree Snow Green 5",
@@ -3292,24 +3258,6 @@
           "nativeSize": true,
           "globalShadow": false,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-190",
-          "assetId": "env-af4cf667fc9908f44b63b417e6dd32f5",
-          "name": "Tree Snow Teal 5",
-          "x": -306.92597744813344,
-          "y": 997.63,
-          "scale": 0.907,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "world"
         },
         {
           "id": "object-191",
@@ -3778,24 +3726,6 @@
           "nativeSize": true,
           "globalShadow": false,
           "renderDepth": "ground"
-        },
-        {
-          "id": "object-217",
-          "assetId": "env-ecf0a5eae96b40d43bdabc78b693b0c2",
-          "name": "Tree Snow Teal 6",
-          "x": -354.1674122042788,
-          "y": 924.8854070741937,
-          "scale": 0.846,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "world"
         },
         {
           "id": "object-218",
@@ -5310,24 +5240,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-302",
-          "assetId": "env-7338e787c3a7a0740ba44951b612ac05",
-          "name": "Bush Snow 2",
-          "x": -646.39,
-          "y": 598.92,
-          "scale": 1.027,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-303",
           "assetId": "env-0b70b270ad0d8594788bafd0e9cd097f",
           "name": "Small Tree Snow LightBrown 1",
@@ -5706,24 +5618,6 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-324",
-          "assetId": "env-8d7a8f50985ac1345a66c10b0aa485cc",
-          "name": "Stone Snow 1",
-          "x": 317.9394193781112,
-          "y": 312.9475215901135,
-          "scale": 0.764,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-325",
           "assetId": "env-b96f62f957243f147b6d6578508d3356",
           "name": "Stone Snow 3",
@@ -5804,24 +5698,6 @@
           "scale": 1.017,
           "angle": 0,
           "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-330",
-          "assetId": "env-8a1e883890400a34ea49ad7740d86182",
-          "name": "Stone Snow 4",
-          "x": -700.5149820886152,
-          "y": -42.10027956616511,
-          "scale": 0.89,
-          "angle": 0,
-          "flipX": true,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -7038,29 +6914,11 @@
           "renderDepth": "ground"
         },
         {
-          "id": "object-476",
-          "assetId": "env-2a48cf1b1ed9e294a90eedb043028845",
-          "name": "Stone Snow 2",
-          "x": -632.52,
-          "y": 640.4,
-          "scale": 0.779,
-          "angle": 0,
-          "flipX": false,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "globalShadow": false,
-          "renderDepth": "ground"
-        },
-        {
           "id": "object-477",
           "assetId": "env-8d7a8f50985ac1345a66c10b0aa485cc",
           "name": "Stone Snow 1",
-          "x": -565.35,
-          "y": 668.02,
+          "x": -727.4165992980066,
+          "y": 675.6853121289597,
           "scale": 0.749,
           "angle": 0,
           "flipX": false,
@@ -7792,8 +7650,8 @@
           "id": "object-627",
           "assetId": "env-0720eb12620388142bc3434178744ee5",
           "name": "Bush Snow 1",
-          "x": -174.1478506927205,
-          "y": 1292.3383467061508,
+          "x": -110.63526448133955,
+          "y": 1260.5820536004603,
           "scale": 1.0814954116816382,
           "angle": 0,
           "flipX": false,
@@ -7809,8 +7667,8 @@
           "id": "object-628",
           "assetId": "env-0720eb12620388142bc3434178744ee5",
           "name": "Bush Snow 1",
-          "x": -95.52154579453945,
-          "y": 1262.5145758827027,
+          "x": -268.53859099106006,
+          "y": 650.3846501557722,
           "scale": 0.7311474738920335,
           "angle": 0,
           "flipX": true,
@@ -7826,8 +7684,8 @@
           "id": "object-629",
           "assetId": "env-0720eb12620388142bc3434178744ee5",
           "name": "Bush Snow 1",
-          "x": 270.49745976595864,
-          "y": 1293.6939726526712,
+          "x": 248.5965679689307,
+          "y": 460.36503977575853,
           "scale": 1.019860109339608,
           "angle": 0,
           "flipX": false,
@@ -7843,8 +7701,8 @@
           "id": "object-630",
           "assetId": "env-0720eb12620388142bc3434178744ee5",
           "name": "Bush Snow 1",
-          "x": 220.3392997447052,
-          "y": 1132.374485016748,
+          "x": 146.97131222466166,
+          "y": 1138.9447525558564,
           "scale": 0.8206167787757906,
           "angle": 0,
           "flipX": true,
@@ -7877,8 +7735,8 @@
           "id": "object-632",
           "assetId": "env-0720eb12620388142bc3434178744ee5",
           "name": "Bush Snow 1",
-          "x": 59.01981210878196,
-          "y": 1126.9519812306664,
+          "x": 29.45360818279427,
+          "y": 882.757037693805,
           "scale": 0.9385694187831943,
           "angle": 0,
           "flipX": false,
@@ -7894,8 +7752,8 @@
           "id": "object-633",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": -19.606492789399105,
-          "y": 1303.1833542783138,
+          "x": 61.426806859604206,
+          "y": 1236.3856342973786,
           "scale": 0.8648983137544559,
           "angle": 0,
           "flipX": false,
@@ -7928,8 +7786,8 @@
           "id": "object-635",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": 204.07178838646084,
-          "y": 1269.2927056153046,
+          "x": 417.60548340748306,
+          "y": 693.29925135347,
           "scale": 0.8348810714827861,
           "angle": 0,
           "flipX": false,
@@ -7962,8 +7820,8 @@
           "id": "object-637",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": 174.24801756301284,
-          "y": 1147.2863704284719,
+          "x": 738.1959813364819,
+          "y": 688.4626872807368,
           "scale": 0.9266114851467016,
           "angle": 0,
           "flipX": true,
@@ -7979,8 +7837,8 @@
           "id": "object-638",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": 95.62171266483178,
-          "y": 1258.4476980431416,
+          "x": 212.79148377893117,
+          "y": 1254.067519683736,
           "scale": 0.9036156675885306,
           "angle": 0,
           "flipX": true,
@@ -7996,8 +7854,8 @@
           "id": "object-639",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": 37.32979696445615,
-          "y": 1196.088904503205,
+          "x": -26.182789246924827,
+          "y": 1176.37810188588,
           "scale": 0.9259336124706458,
           "angle": 0,
           "flipX": false,
@@ -8013,45 +7871,11 @@
           "id": "object-640",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": 25.129163445772885,
-          "y": 1258.4476980431416,
+          "x": -325.54417831413434,
+          "y": 900.6192853757108,
           "scale": 0.9437863685745387,
           "angle": 0,
           "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-641",
-          "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
-          "name": "Bush Snow 3",
-          "x": -228.37288855353506,
-          "y": 1027.9912871346799,
-          "scale": 0.9213879308378876,
-          "angle": 0,
-          "flipX": true,
-          "depth": "world",
-          "ground": {
-            "x": 0,
-            "y": 0
-          },
-          "nativeSize": true,
-          "renderDepth": "ground"
-        },
-        {
-          "id": "object-642",
-          "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
-          "name": "Bush Snow 3",
-          "x": -260.90791127002376,
-          "y": 969.6993714343043,
-          "scale": 0.9861210555329789,
-          "angle": 0,
-          "flipX": false,
           "depth": "world",
           "ground": {
             "x": 0,
@@ -8149,8 +7973,8 @@
           "id": "object-648",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": -480.09311048263606,
-          "y": 187.48604416204324,
+          "x": -344.3216328264863,
+          "y": -55.01750051103602,
           "scale": 0.9319307627741444,
           "angle": 0,
           "flipX": false,
@@ -8166,8 +7990,8 @@
           "id": "object-649",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": -518.0506369852062,
-          "y": 237.64420418329667,
+          "x": -526.8590010637695,
+          "y": 249.38868962138093,
           "scale": 0.7875305696208086,
           "angle": 0,
           "flipX": true,
@@ -8183,8 +8007,8 @@
           "id": "object-650",
           "assetId": "env-06dd7dbb3f573ba4684eb20159b8072a",
           "name": "Bush Snow 3",
-          "x": -429.93495046138264,
-          "y": 244.4223339158985,
+          "x": -421.1265863828195,
+          "y": 291.4002756682355,
           "scale": 1.0106097013828272,
           "angle": 0,
           "flipX": true,
@@ -8694,8 +8518,12 @@
           -57.1905159292107
         ],
         [
-          -450.44970340513663,
-          54.56195072784517
+          -432.1411052395829,
+          14.7606503679457
+        ],
+        [
+          -484.06227139145875,
+          16.526676427533317
         ],
         [
           -620.3134527238615,
@@ -8730,12 +8558,32 @@
           899.4105986551876
         ],
         [
-          -305.1714967509641,
-          1075.9794959733358
+          -406.68282570880183,
+          963.0302707948968
         ],
         [
-          -233.64991809044835,
-          1183.2618639641096
+          -429.26837812377585,
+          1025.7679163920468
+        ],
+        [
+          -406.27244173689655,
+          1111.1813944004557
+        ],
+        [
+          -320.85896372848765,
+          1149.5079550452547
+        ],
+        [
+          -260.94559364317644,
+          1142.3183506350174
+        ],
+        [
+          -258.48849121341703,
+          1146.0040042796566
+        ],
+        [
+          -270.32414935661944,
+          1245.8673698629268
         ],
         [
           -454.919802071419,

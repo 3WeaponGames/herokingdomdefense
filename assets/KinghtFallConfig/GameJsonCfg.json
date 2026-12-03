@@ -25027,8 +25027,8 @@
         {
           "id": 7,
           "Wave": 1,
-          "HealthCoefficient": 2.3,
-          "AttackCoefficient": 2.1,
+          "HealthCoefficient": 2.45,
+          "AttackCoefficient": 2.25,
           "StartSliver": 6,
           "CommerceSliver": 4,
           "RefreshSoldierKind": [
@@ -25052,7 +25052,7 @@
               "startSeconds": 0.5,
               "intervalSeconds": 1.5,
               "id": "legacy-4-0",
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             }
           ],
           "editorTimingBalance": {
@@ -25063,8 +25063,8 @@
         {
           "id": 7,
           "Wave": 2,
-          "HealthCoefficient": 2.3,
-          "AttackCoefficient": 2.1,
+          "HealthCoefficient": 2.45,
+          "AttackCoefficient": 2.25,
           "StartSliver": 4,
           "CommerceSliver": 4,
           "RefreshSoldierKind": [
@@ -25090,16 +25090,16 @@
               "startSeconds": 0.5,
               "intervalSeconds": 1.5,
               "id": "legacy-4-0",
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             },
             {
               "id": "entry-1",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 2,
               "count": 2,
               "startSeconds": 2.5,
               "intervalSeconds": 1.5,
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             }
           ],
           "editorTimingBalance": {
@@ -25110,8 +25110,8 @@
         {
           "id": 7,
           "Wave": 3,
-          "HealthCoefficient": 2.7,
-          "AttackCoefficient": 2.5,
+          "HealthCoefficient": 2.85,
+          "AttackCoefficient": 2.7,
           "StartSliver": 5,
           "CommerceSliver": 4,
           "RefreshSoldierKind": [
@@ -25138,16 +25138,16 @@
               "startSeconds": 0.5,
               "intervalSeconds": 1.5,
               "id": "legacy-4-0",
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             },
             {
               "id": "entry-4",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 2,
               "count": 2,
               "startSeconds": 5.5,
               "intervalSeconds": 1.5,
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             },
             {
               "unitId": 91004,
@@ -25156,7 +25156,7 @@
               "startSeconds": 7,
               "intervalSeconds": 2,
               "id": "entry-3",
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": "s07-g1-alternate"
             }
           ],
           "editorTimingBalance": {
@@ -25167,8 +25167,8 @@
         {
           "id": 7,
           "Wave": 4,
-          "HealthCoefficient": 2.7,
-          "AttackCoefficient": 2.5,
+          "HealthCoefficient": 2.85,
+          "AttackCoefficient": 2.7,
           "StartSliver": 6,
           "CommerceSliver": 4,
           "RefreshSoldierKind": [
@@ -25199,7 +25199,7 @@
             },
             {
               "id": "entry-5",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 6,
               "count": 2,
               "startSeconds": 2.5,
@@ -25226,7 +25226,7 @@
             },
             {
               "id": "entry-6",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 7,
               "count": 2,
               "startSeconds": 5,
@@ -25249,8 +25249,8 @@
         {
           "id": 7,
           "Wave": 5,
-          "HealthCoefficient": 2.8,
-          "AttackCoefficient": 2.6,
+          "HealthCoefficient": 2.95,
+          "AttackCoefficient": 2.8,
           "StartSliver": 7,
           "CommerceSliver": 8,
           "RefreshSoldierKind": [
@@ -25280,7 +25280,7 @@
               "id": "entry-1"
             },
             {
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 1,
               "count": 2,
               "startSeconds": 1,
@@ -25319,7 +25319,7 @@
             },
             {
               "id": "entry-7",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 8,
               "count": 1,
               "startSeconds": 7,
@@ -25336,20 +25336,20 @@
             {
               "id": "entry-9",
               "unitId": 100734,
-              "spawnId": 10,
+              "spawnId": 5,
               "count": 1,
               "startSeconds": 1,
               "intervalSeconds": 1,
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "id": "entry-10",
               "unitId": 101855,
-              "spawnId": 11,
+              "spawnId": 2,
               "count": 1,
               "startSeconds": 6,
               "intervalSeconds": 1,
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "id": "entry-11",
@@ -25368,8 +25368,8 @@
         {
           "id": 7,
           "Wave": 6,
-          "HealthCoefficient": 2.8,
-          "AttackCoefficient": 2.6,
+          "HealthCoefficient": 2.95,
+          "AttackCoefficient": 2.8,
           "StartSliver": 8,
           "CommerceSliver": 8,
           "RefreshSoldierKind": [
@@ -25394,21 +25394,21 @@
           "SpawnTimeline": [
             {
               "unitId": 91004,
-              "spawnId": 10,
+              "spawnId": 9,
               "count": 7,
               "startSeconds": 1,
               "intervalSeconds": 3,
               "id": "wave-6-10-91004",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
-              "unitId": 100672,
-              "spawnId": 10,
+              "unitId": 91035,
+              "spawnId": 8,
               "count": 7,
               "startSeconds": 2,
               "intervalSeconds": 2.5,
               "id": "wave-6-10-100672",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91091,
@@ -25437,8 +25437,8 @@
         {
           "id": 7,
           "Wave": 7,
-          "HealthCoefficient": 2.9,
-          "AttackCoefficient": 2.7,
+          "HealthCoefficient": 3.1,
+          "AttackCoefficient": 2.9,
           "StartSliver": 9,
           "CommerceSliver": 8,
           "RefreshSoldierKind": [
@@ -25473,12 +25473,13 @@
             },
             {
               "unitId": 91081,
-              "spawnId": 7,
+              "spawnId": 10,
               "count": 8,
-              "startSeconds": 2,
-              "intervalSeconds": 3,
+              "startSeconds": 20,
+              "intervalSeconds": 2.5,
               "id": "wave-7-7-91081",
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": null,
+              "editorManualTiming": true
             },
             {
               "unitId": 91091,
@@ -25500,12 +25501,12 @@
             },
             {
               "unitId": 100734,
-              "spawnId": 10,
+              "spawnId": 1,
               "count": 1,
               "startSeconds": 9.5,
               "intervalSeconds": 1,
               "id": "wave-7-10-100734",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 100734,
@@ -25534,8 +25535,8 @@
         {
           "id": 7,
           "Wave": 8,
-          "HealthCoefficient": 2.9,
-          "AttackCoefficient": 2.7,
+          "HealthCoefficient": 3.15,
+          "AttackCoefficient": 2.95,
           "StartSliver": 10,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -25581,12 +25582,12 @@
             },
             {
               "unitId": 91091,
-              "spawnId": 10,
+              "spawnId": 6,
               "count": 6,
               "startSeconds": 1,
               "intervalSeconds": 2.5,
               "id": "entry-3",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91004,
@@ -25599,7 +25600,7 @@
             },
             {
               "id": "entry-10",
-              "unitId": 100672,
+              "unitId": 91035,
               "spawnId": 3,
               "count": 7,
               "startSeconds": 2,
@@ -25617,12 +25618,31 @@
             },
             {
               "unitId": 91081,
-              "spawnId": 11,
-              "count": 2,
-              "startSeconds": 7,
-              "intervalSeconds": 3.5,
+              "spawnId": 10,
+              "count": 3,
+              "startSeconds": 20,
+              "intervalSeconds": 1,
               "id": "wave-8-reinforcement-2",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null,
+              "editorManualTiming": true
+            },
+            {
+              "count": 3,
+              "startSeconds": 21,
+              "intervalSeconds": 1.5,
+              "spawnId": 11,
+              "unitId": 101859,
+              "id": "entry-1",
+              "editorManualTiming": true
+            },
+            {
+              "count": 5,
+              "startSeconds": 20,
+              "intervalSeconds": 1.5,
+              "spawnId": 12,
+              "unitId": 91145,
+              "id": "entry-2",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -25633,8 +25653,8 @@
         {
           "id": 7,
           "Wave": 9,
-          "HealthCoefficient": 3.1,
-          "AttackCoefficient": 2.9,
+          "HealthCoefficient": 3.35,
+          "AttackCoefficient": 3.15,
           "StartSliver": 11,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -25662,14 +25682,14 @@
             {
               "unitId": 91004,
               "spawnId": 3,
-              "count": 7,
+              "count": 10,
               "startSeconds": 1,
               "intervalSeconds": 3,
               "id": "wave-9-3-91004",
               "routeGraphId": "s07-g1-alternate"
             },
             {
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 4,
               "count": 9,
               "startSeconds": 1.5,
@@ -25679,12 +25699,13 @@
             },
             {
               "unitId": 91081,
-              "spawnId": 7,
-              "count": 8,
-              "startSeconds": 2,
+              "spawnId": 11,
+              "count": 14,
+              "startSeconds": 20,
               "intervalSeconds": 3,
               "id": "wave-9-7-91081",
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": null,
+              "editorManualTiming": true
             },
             {
               "unitId": 91091,
@@ -25700,9 +25721,10 @@
               "unitId": 91145,
               "spawnId": 10,
               "count": 5,
-              "startSeconds": 6.5,
-              "intervalSeconds": 3,
-              "routeGraphId": "s07-g4-hall"
+              "startSeconds": 24.5,
+              "intervalSeconds": 0.5,
+              "routeGraphId": "s07-g4-hall",
+              "editorManualTiming": true
             },
             {
               "unitId": 100539,
@@ -25725,11 +25747,20 @@
             {
               "unitId": 91081,
               "spawnId": 8,
-              "count": 2,
+              "count": 5,
               "startSeconds": 8,
               "intervalSeconds": 4.5,
               "id": "wave-9-reinforcement-2",
               "routeGraphId": "s07-g3-hall"
+            },
+            {
+              "count": 12,
+              "startSeconds": 22,
+              "intervalSeconds": 1,
+              "spawnId": 12,
+              "unitId": 101859,
+              "id": "entry-1",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -25740,8 +25771,8 @@
         {
           "id": 7,
           "Wave": 10,
-          "HealthCoefficient": 3.1,
-          "AttackCoefficient": 2.9,
+          "HealthCoefficient": 3.35,
+          "AttackCoefficient": 3.15,
           "StartSliver": 12,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -25767,9 +25798,9 @@
           ],
           "SpawnTimeline": [
             {
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 3,
-              "count": 11,
+              "count": 10,
               "startSeconds": 1,
               "intervalSeconds": 3,
               "id": "wave-10-3-100672",
@@ -25783,15 +25814,6 @@
               "intervalSeconds": 3,
               "id": "entry-16",
               "routeGraphId": "s07-g1-hall"
-            },
-            {
-              "unitId": 101855,
-              "spawnId": 4,
-              "count": 6,
-              "startSeconds": 2,
-              "intervalSeconds": 3,
-              "id": "wave-10-4-101855",
-              "routeGraphId": "s07-g2-hall"
             },
             {
               "unitId": 91091,
@@ -25814,11 +25836,12 @@
             {
               "unitId": 91145,
               "spawnId": 10,
-              "count": 9,
-              "startSeconds": 4.5,
-              "intervalSeconds": 3,
+              "count": 12,
+              "startSeconds": 24.5,
+              "intervalSeconds": 0.5,
               "id": "wave-10-10-91145",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": "s07-g4-hall",
+              "editorManualTiming": true
             },
             {
               "unitId": 100539,
@@ -25837,6 +25860,24 @@
               "intervalSeconds": 1,
               "id": "wave-10-reinforcement-2",
               "routeGraphId": "s07-g2-hall"
+            },
+            {
+              "count": 12,
+              "startSeconds": 28,
+              "intervalSeconds": 1,
+              "spawnId": 11,
+              "unitId": 101859,
+              "id": "entry-1",
+              "editorManualTiming": true
+            },
+            {
+              "count": 10,
+              "startSeconds": 25,
+              "intervalSeconds": 1,
+              "spawnId": 12,
+              "unitId": 91081,
+              "id": "entry-2",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -25847,8 +25888,8 @@
         {
           "id": 7,
           "Wave": 11,
-          "HealthCoefficient": 3.7,
-          "AttackCoefficient": 3.1,
+          "HealthCoefficient": 3.95,
+          "AttackCoefficient": 3.35,
           "StartSliver": 12,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -25872,7 +25913,7 @@
           ],
           "SpawnTimeline": [
             {
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 7,
               "count": 12,
               "startSeconds": 1,
@@ -25882,12 +25923,12 @@
             },
             {
               "unitId": 91004,
-              "spawnId": 10,
+              "spawnId": 5,
               "count": 11,
               "startSeconds": 1.5,
               "intervalSeconds": 3,
               "id": "wave-11-10-91004",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 101855,
@@ -25933,6 +25974,33 @@
               "intervalSeconds": 9,
               "id": "wave-11-10-100734",
               "routeGraphId": "s07-g4-hall"
+            },
+            {
+              "count": 15,
+              "startSeconds": 42.5,
+              "intervalSeconds": 2,
+              "spawnId": 10,
+              "unitId": 101859,
+              "id": "entry-1",
+              "editorManualTiming": true
+            },
+            {
+              "count": 8,
+              "startSeconds": 41,
+              "intervalSeconds": 0.5,
+              "spawnId": 11,
+              "unitId": 91145,
+              "id": "entry-2",
+              "editorManualTiming": true
+            },
+            {
+              "count": 14,
+              "startSeconds": 38,
+              "intervalSeconds": 1.5,
+              "spawnId": 12,
+              "unitId": 91081,
+              "id": "entry-4",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -25943,8 +26011,8 @@
         {
           "id": 7,
           "Wave": 12,
-          "HealthCoefficient": 4,
-          "AttackCoefficient": 3.3,
+          "HealthCoefficient": 3.9,
+          "AttackCoefficient": 3.5,
           "StartSliver": 12,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -25970,12 +26038,12 @@
           "SpawnTimeline": [
             {
               "unitId": 91004,
-              "spawnId": 10,
+              "spawnId": 7,
               "count": 12,
               "startSeconds": 1,
               "intervalSeconds": 3.5,
               "id": "wave-12-10-91004",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "id": "entry-3",
@@ -25989,12 +26057,13 @@
             },
             {
               "unitId": 91081,
-              "spawnId": 7,
+              "spawnId": 10,
               "count": 10,
               "startSeconds": 4,
-              "intervalSeconds": 3.5,
+              "intervalSeconds": 2,
               "id": "wave-12-7-91081",
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": null,
+              "editorManualTiming": true
             },
             {
               "unitId": 101855,
@@ -26008,21 +26077,21 @@
             },
             {
               "id": "entry-15",
-              "unitId": 100672,
-              "spawnId": 1,
+              "unitId": 100198,
+              "spawnId": 9,
               "count": 10,
               "startSeconds": 5,
               "intervalSeconds": 3,
-              "routeGraphId": "s07-g1-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91035,
-              "spawnId": 10,
+              "spawnId": 4,
               "count": 5,
               "startSeconds": 5,
               "intervalSeconds": 6,
               "id": "wave-12-10-91035",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 100734,
@@ -26036,11 +26105,12 @@
             {
               "unitId": 100539,
               "spawnId": 8,
-              "count": 2,
+              "count": 1,
               "startSeconds": 11,
               "intervalSeconds": 8,
               "id": "wave-12-reinforcement-1",
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": "s07-g3-hall",
+              "unitGroupId": "unit-group-1"
             },
             {
               "unitId": 91035,
@@ -26050,6 +26120,28 @@
               "intervalSeconds": 6,
               "id": "wave-12-reinforcement-2",
               "routeGraphId": "s07-g1-hall"
+            },
+            {
+              "count": 1,
+              "startSeconds": 0.5,
+              "intervalSeconds": 0.5,
+              "unitId": 100539,
+              "spawnId": 5,
+              "unitGroupId": "unit-group-1",
+              "inheritSpawnTiming": [
+                "startSeconds",
+                "intervalSeconds"
+              ],
+              "id": "entry-1"
+            },
+            {
+              "count": 12,
+              "startSeconds": 15,
+              "intervalSeconds": 1,
+              "spawnId": 11,
+              "unitId": 91145,
+              "id": "entry-2",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -26060,8 +26152,8 @@
         {
           "id": 7,
           "Wave": 13,
-          "HealthCoefficient": 4.4,
-          "AttackCoefficient": 3.5,
+          "HealthCoefficient": 4.6,
+          "AttackCoefficient": 3.7,
           "StartSliver": 12,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -26096,7 +26188,7 @@
             },
             {
               "id": "entry-3",
-              "unitId": 100672,
+              "unitId": 100198,
               "spawnId": 3,
               "count": 12,
               "startSeconds": 2,
@@ -26106,11 +26198,11 @@
             {
               "id": "entry-17",
               "unitId": 91081,
-              "spawnId": 7,
+              "spawnId": 11,
               "count": 12,
               "startSeconds": 2,
               "intervalSeconds": 3,
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91091,
@@ -26133,11 +26225,12 @@
             {
               "unitId": 91145,
               "spawnId": 10,
-              "count": 10,
+              "count": 20,
               "startSeconds": 7.5,
-              "intervalSeconds": 3.5,
+              "intervalSeconds": 0.5,
               "id": "wave-13-10-91145",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": "s07-g4-hall",
+              "editorManualTiming": true
             },
             {
               "unitId": 100539,
@@ -26166,8 +26259,8 @@
         {
           "id": 7,
           "Wave": 14,
-          "HealthCoefficient": 5,
-          "AttackCoefficient": 3.6,
+          "HealthCoefficient": 5.1,
+          "AttackCoefficient": 3.75,
           "StartSliver": 12,
           "CommerceSliver": 16,
           "RefreshSoldierKind": [
@@ -26203,8 +26296,8 @@
             },
             {
               "id": "entry-19",
-              "unitId": 100672,
-              "spawnId": 3,
+              "unitId": 100198,
+              "spawnId": 2,
               "count": 10,
               "startSeconds": 3,
               "intervalSeconds": 3,
@@ -26212,7 +26305,7 @@
             },
             {
               "unitId": 101855,
-              "spawnId": 4,
+              "spawnId": 5,
               "count": 10,
               "startSeconds": 3,
               "intervalSeconds": 3.5,
@@ -26221,12 +26314,12 @@
             },
             {
               "unitId": 91081,
-              "spawnId": 7,
+              "spawnId": 11,
               "count": 10,
               "startSeconds": 3,
               "intervalSeconds": 3.5,
               "id": "wave-14-7-91081",
-              "routeGraphId": "s07-g3-hall"
+              "routeGraphId": null
             },
             {
               "unitId": 91035,
@@ -26235,12 +26328,13 @@
               "startSeconds": 4.5,
               "intervalSeconds": 6,
               "id": "wave-14-3-91035",
-              "routeGraphId": "s07-g1-alternate"
+              "routeGraphId": "s07-g1-alternate",
+              "unitGroupId": "unit-group-3"
             },
             {
               "unitId": 91091,
               "spawnId": 1,
-              "count": 7,
+              "count": 6,
               "startSeconds": 5,
               "intervalSeconds": 3,
               "id": "legacy-6-0",
@@ -26251,40 +26345,34 @@
               "spawnId": 10,
               "count": 8,
               "startSeconds": 7.5,
-              "intervalSeconds": 4,
+              "intervalSeconds": 1,
               "id": "wave-14-10-91145",
-              "routeGraphId": "s07-g4-hall"
-            },
-            {
-              "unitId": 1000021000,
-              "spawnId": 4,
-              "count": 3,
-              "startSeconds": 11,
-              "intervalSeconds": 4.5,
-              "id": "wave-14-4-1000021000",
-              "routeGraphId": "s07-g2-hall"
+              "routeGraphId": "s07-g4-hall",
+              "editorManualTiming": true
             },
             {
               "unitId": 100734,
-              "spawnId": 10,
+              "spawnId": 6,
               "count": 2,
               "startSeconds": 14.5,
               "intervalSeconds": 10.5,
               "id": "wave-14-10-100734",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null,
+              "unitGroupId": "unit-group-1"
             },
             {
               "unitId": 100539,
               "spawnId": 4,
-              "count": 2,
+              "count": 1,
               "startSeconds": 18,
               "intervalSeconds": 9,
               "id": "wave-14-4-100539",
-              "routeGraphId": "s07-g2-hall"
+              "routeGraphId": "s07-g2-hall",
+              "unitGroupId": "unit-group-2"
             },
             {
               "unitId": 91092,
-              "spawnId": 3,
+              "spawnId": 1,
               "count": 1,
               "startSeconds": 20,
               "intervalSeconds": 1,
@@ -26302,12 +26390,42 @@
             },
             {
               "unitId": 91035,
-              "spawnId": 11,
-              "count": 2,
+              "spawnId": 7,
+              "count": 10,
               "startSeconds": 10,
-              "intervalSeconds": 6,
+              "intervalSeconds": 5.5,
               "id": "wave-14-reinforcement-2",
-              "routeGraphId": "s07-g4-hall"
+              "routeGraphId": null,
+              "editorManualTiming": true
+            },
+            {
+              "count": 1,
+              "startSeconds": 20.5,
+              "intervalSeconds": 10.5,
+              "unitId": 100734,
+              "spawnId": 1,
+              "unitGroupId": "unit-group-1",
+              "id": "entry-1",
+              "editorManualTiming": true
+            },
+            {
+              "count": 8,
+              "startSeconds": 10,
+              "intervalSeconds": 1,
+              "spawnId": 12,
+              "unitId": 101859,
+              "id": "entry-2",
+              "editorManualTiming": true
+            },
+            {
+              "count": 1,
+              "startSeconds": 20,
+              "intervalSeconds": 0.5,
+              "unitId": 100539,
+              "spawnId": 9,
+              "unitGroupId": "unit-group-2",
+              "id": "entry-3",
+              "editorManualTiming": true
             }
           ],
           "editorTimingBalance": {
@@ -47387,12 +47505,12 @@
       "prefab": "Monster1_Bear_Grizzly",
       "loadIcon": "@icon/icons/monster-roster/monster1/bear-grizzly",
       "AttackType": 1,
-      "Health": 83,
-      "AttackDamage": 7.7,
-      "AttackInterval": 0.66,
+      "Health": 133,
+      "AttackDamage": 6.9,
+      "AttackInterval": 1.127071780861392,
       "AttackRange": 50,
       "SearchRange": 220,
-      "Speed": 85,
+      "Speed": 105,
       "BuildingCross": 1,
       "DeathAni": 1.5,
       "AttackPriority": [
@@ -47641,6 +47759,10 @@
       "Guide": {
         "description": "[[loc:data.unitguide.91011.description]]",
         "lore": "[[loc:data.unitguide.91011.lore]]"
+      },
+      "UnitAttack": {
+        "delivery": "ranged",
+        "pattern": "single"
       }
     },
     "91012": {
@@ -48374,7 +48496,7 @@
       "prefab": "Monster1_Octopus_Pirate",
       "loadIcon": "@icon/icons/monster-roster/monster1/octopus-pirate",
       "AttackType": 3,
-      "Health": 112,
+      "Health": 89,
       "AttackInterval": 0.5525,
       "SearchRange": 80,
       "Speed": 84,
@@ -48390,15 +48512,15 @@
       "MonsterSource": "monster1/Octopus_Pirate",
       "MonsterPack": "monster1",
       "BehaviorTemplate": 90006,
-      "AttackDamage": 6.25,
-      "AttackRange": 60,
+      "AttackDamage": 7.25,
+      "AttackRange": 260,
       "Guide": {
         "description": "[[loc:data.unitguide.91035.description]]",
         "lore": "[[loc:data.unitguide.91035.lore]]"
       },
       "EnemySkills": {
         "haste": {
-          "interval": 4.761904761904762,
+          "interval": 5,
           "percent": 45,
           "radius": 200,
           "maxTargets": 5,
@@ -48406,8 +48528,9 @@
         }
       },
       "UnitAttack": {
-        "delivery": "melee",
-        "pattern": "single"
+        "delivery": "ranged",
+        "pattern": "splash",
+        "splashRadius": 40
       }
     },
     "91036": {
@@ -49925,7 +50048,7 @@
         "lore": "[[loc:data.unitguide.91081.lore]]"
       },
       "EnemyTargeting": {
-        "mode": "hero"
+        "mode": "buildings-first"
       }
     },
     "91082": {
@@ -50266,9 +50389,9 @@
       "prefab": "Monster2_Skeleton_Soldier",
       "loadIcon": "@icon/icons/monster-roster/monster2/skeleton-soldier",
       "AttackType": 1,
-      "Health": 46,
-      "AttackDamage": 5.45,
-      "AttackInterval": 1.12,
+      "Health": 76,
+      "AttackDamage": 6.45,
+      "AttackInterval": 1.8461538461538458,
       "AttackRange": 54,
       "SearchRange": 175,
       "Speed": 102,
@@ -50303,10 +50426,10 @@
       "AttackType": 1,
       "Health": 594,
       "AttackDamage": 29,
-      "AttackInterval": 1.07,
+      "AttackInterval": 2,
       "AttackRange": 62,
       "SearchRange": 187,
-      "Speed": 86,
+      "Speed": 96,
       "BuildingCross": 1,
       "DeathAni": 1.5,
       "AttackPriority": [
@@ -51069,9 +51192,9 @@
       "prefab": "Monster3_Fungus_Rock",
       "loadIcon": "@icon/icons/monster-roster/monster3/fungus-rock",
       "AttackType": 1,
-      "Health": 90,
-      "AttackDamage": 7.8,
-      "AttackInterval": 0.65,
+      "Health": 83,
+      "AttackDamage": 6.8,
+      "AttackInterval": 0.5026930066280098,
       "AttackRange": 50,
       "SearchRange": 220,
       "Speed": 86,
@@ -51369,9 +51492,9 @@
       "prefab": "Monster3_OrcSmasher_Berserker",
       "loadIcon": "@icon/icons/monster-roster/monster3/orcsmasher-berserker",
       "AttackType": 1,
-      "Health": 81,
-      "AttackDamage": 15.6,
-      "AttackInterval": 0.56,
+      "Health": 61,
+      "AttackDamage": 12.6,
+      "AttackInterval": 1.1746031746031746,
       "AttackRange": 68,
       "SearchRange": 190,
       "Speed": 90,
@@ -51516,7 +51639,7 @@
       "prefab": "Monster3_OrcSword_Butcher",
       "loadIcon": "@icon/icons/monster-roster/monster3/orcsword-butcher",
       "AttackType": 1,
-      "Health": 218,
+      "Health": 318,
       "AttackDamage": 21,
       "AttackInterval": 0.64,
       "AttackRange": 59,
@@ -52131,10 +52254,10 @@
       "AttackType": 1,
       "Health": 38,
       "AttackDamage": 11.6,
-      "AttackInterval": 0.43,
-      "AttackRange": 204,
+      "AttackInterval": 2,
+      "AttackRange": 50,
       "SearchRange": 54,
-      "Speed": 136,
+      "Speed": 156,
       "BuildingCross": 0,
       "DeathAni": 1.5,
       "AttackPriority": [
@@ -52154,13 +52277,13 @@
         "mode": "hero"
       },
       "UnitAttack": {
-        "delivery": "ranged",
-        "pattern": "splash",
-        "splashRadius": 70,
+        "delivery": "melee",
+        "pattern": "single",
+        "splashRadius": 40,
         "splashFalloff": 0.2,
         "onHit": {
           "lifeSteal": {
-            "percent": 0.08
+            "percent": 0.2
           }
         }
       }
@@ -58491,11 +58614,11 @@
       "loadIcon": "@icon/icons/monster-roster/monster1/goby-mad",
       "AttackType": 1,
       "Health": 43.2,
-      "AttackDamage": 4.5,
+      "AttackDamage": 6.5,
       "AttackInterval": 1.1,
-      "AttackRange": 50,
+      "AttackRange": 280,
       "SearchRange": 220,
-      "Speed": 112.2,
+      "Speed": 87.2,
       "BuildingCross": 1,
       "DeathAni": 1.5,
       "AttackPriority": [
@@ -75154,7 +75277,7 @@
       "prefab": "Monster3_OrcSword_Veteran",
       "loadIcon": "@icon/icons/monster-roster/monster3/orcsword-veteran",
       "AttackType": 1,
-      "Health": 57.6,
+      "Health": 77.6,
       "AttackDamage": 5.175,
       "AttackInterval": 0.9,
       "AttackRange": 50,
@@ -81313,7 +81436,7 @@
       "prefab": "Monster2_Plant_Spiky",
       "loadIcon": "@icon/icons/monster-roster/monster2/plant-spiky",
       "AttackType": 1,
-      "Health": 62,
+      "Health": 42,
       "AttackDamage": 8.9,
       "AttackInterval": 0.69,
       "AttackRange": 200,
@@ -81526,6 +81649,40 @@
       "Guide": {
         "description": "[[loc:data.unitguide.91066.description]]",
         "lore": "[[loc:data.unitguide.91066.lore]]"
+      },
+      "EnemyTargeting": {
+        "mode": "castle"
+      }
+    },
+    "101859": {
+      "ID": 101859,
+      "Name": "[[loc:data.monster-roster.91011.name]]",
+      "prefab": "Monster1_Bird_Gull",
+      "loadIcon": "@icon/icons/monster-roster/monster1/bird-gull",
+      "AttackType": 1,
+      "Health": 43.2,
+      "AttackDamage": 6.75,
+      "AttackInterval": 1,
+      "AttackRange": 280,
+      "SearchRange": 220,
+      "Speed": 117.3,
+      "BuildingCross": 0,
+      "DeathAni": 1.5,
+      "AttackPriority": [
+        2,
+        1,
+        3
+      ],
+      "CounterType": "",
+      "MonsterPack": "monster1",
+      "BehaviorTemplate": 90001,
+      "Guide": {
+        "description": "[[loc:data.unitguide.91011.description]]",
+        "lore": "[[loc:data.unitguide.91011.lore]]"
+      },
+      "UnitAttack": {
+        "delivery": "ranged",
+        "pattern": "single"
       },
       "EnemyTargeting": {
         "mode": "castle"
@@ -92265,6 +92422,9 @@
       },
       "enemy:101858:default": {
         "attack": 0.55
+      },
+      "enemy:101859:default": {
+        "attack": 0.5
       }
     },
     "visuals": {
@@ -95489,6 +95649,9 @@
       },
       "enemy:101858:default": {
         "mirrorX": true
+      },
+      "enemy:101859:default": {
+        "mirrorX": true
       }
     },
     "unitTypes": {
@@ -96615,7 +96778,8 @@
       "enemy:101855:default": "wrecker",
       "enemy:101856:default": "wrecker",
       "enemy:101857:default": "wrecker",
-      "enemy:101858:default": "wrecker"
+      "enemy:101858:default": "wrecker",
+      "enemy:101859:default": "wrecker"
     },
     "unitLevels": {
       "ally:90001:level:2": {
@@ -96714,7 +96878,7 @@
     },
     "unitProfiles": {
       "version": 1,
-      "nextId": 101859,
+      "nextId": 101860,
       "entries": {
         "100000": {
           "baseId": 90001,
@@ -99471,12 +99635,14 @@
           "role": "skirmisher",
           "stats": {
             "Health": 43.2,
-            "AttackDamage": 4.5,
+            "AttackDamage": 6.5,
             "AttackInterval": 1.1,
-            "Speed": 112.2
+            "Speed": 87.2,
+            "AttackRange": 280
           },
           "visual": {},
-          "fightingProfile": true
+          "fightingProfile": true,
+          "omitted": []
         },
         "100199": {
           "baseId": 91028,
@@ -107722,13 +107888,14 @@
           "created": true,
           "role": "guardian",
           "stats": {
-            "Health": 57.6,
+            "Health": 77.6,
             "AttackDamage": 5.175,
             "AttackInterval": 0.9,
             "Speed": 91.8
           },
           "visual": {},
-          "fightingProfile": true
+          "fightingProfile": true,
+          "omitted": []
         },
         "100701": {
           "baseId": 91129,
@@ -110768,7 +110935,7 @@
           "baseId": 91088,
           "name": "Wrecker",
           "stats": {
-            "Health": 62,
+            "Health": 42,
             "HealthRegenPercent": 0.03,
             "AttackDamage": 8.9,
             "AttackInterval": 0.69,
@@ -110974,6 +111141,48 @@
           "created": true,
           "fightingProfile": true,
           "sourceProfileId": 91066
+        },
+        "101859": {
+          "baseId": 91011,
+          "name": "Wrecker",
+          "stats": {
+            "Health": 43.2,
+            "AttackDamage": 6.75,
+            "AttackInterval": 1,
+            "AttackRange": 280,
+            "SearchRange": 220,
+            "Speed": 117.3,
+            "CounterType": "",
+            "BuildingCross": 0,
+            "DeathAni": 1.5,
+            "EnemyTargeting": {
+              "mode": "castle"
+            }
+          },
+          "omitted": [],
+          "visual": {
+            "mirrorX": true
+          },
+          "omittedVisual": [
+            "x",
+            "y",
+            "scaleX",
+            "scaleY",
+            "rotation",
+            "tint"
+          ],
+          "role": "wrecker",
+          "enemyClass": "normal",
+          "timing": {
+            "saved": {
+              "attack": 0.5
+            },
+            "custom": null
+          },
+          "speed": null,
+          "created": true,
+          "fightingProfile": true,
+          "sourceProfileId": 91011
         }
       },
       "families": {
@@ -111369,7 +111578,8 @@
             "vanguard": 91011,
             "skirmisher": 100112,
             "bruiser": 100113,
-            "mystic": 100114
+            "mystic": 100114,
+            "wrecker": 101859
           },
           "baseline": {
             "Health": 48,
@@ -111377,7 +111587,8 @@
             "AttackInterval": 1,
             "Speed": 102
           },
-          "referenceId": 100110
+          "referenceId": 100110,
+          "defaultProfileId": 101859
         },
         "91012": {
           "modelKey": "source:monster1/Bird_Owl",
@@ -111704,7 +111915,7 @@
             "Speed": 102
           },
           "referenceId": 100195,
-          "defaultProfileId": 101855
+          "defaultProfileId": 100198
         },
         "91029": {
           "modelKey": "source:monster1/Jellyfish_Bouncy",
@@ -113622,7 +113833,7 @@
             "Speed": 93
           },
           "referenceId": 91127,
-          "defaultProfileId": 91127
+          "defaultProfileId": 100690
         },
         "91128": {
           "modelKey": "source:monster3/OrcSword_Rookie",
@@ -113662,7 +113873,7 @@
             "Speed": 102
           },
           "referenceId": 91129,
-          "defaultProfileId": 100701
+          "defaultProfileId": 100700
         },
         "91130": {
           "modelKey": "source:monster3/Pumpkin_Orange",
@@ -114795,7 +115006,8 @@
       "enemy:100801:default": "elite",
       "enemy:100802:default": "elite",
       "enemy:100803:default": "elite",
-      "enemy:100804:default": "elite"
+      "enemy:100804:default": "elite",
+      "enemy:101859:default": "normal"
     },
     "projectileSpeeds": {
       "enemy:101679:default": 300,
@@ -114817,7 +115029,8 @@
       "enemy:100539:default": 800,
       "enemy:91031:default": 463,
       "enemy:101847:default": 390,
-      "enemy:101663:default": 300
+      "enemy:101663:default": 300,
+      "enemy:91035:default": 400
     },
     "animationSpeeds": {
       "ally:90001:level:2": 1.1,
@@ -114832,7 +115045,11 @@
       "ally:90004:level:3": 1.2,
       "ally:90004:level:4": 1.267
     },
-    "campaignStageLimit": 14
+    "campaignStageLimit": 14,
+    "unitKingdoms": {
+      "91011": "skeleton",
+      "91123": "unassigned"
+    }
   },
   "AllyCfg": {
     "90001": {
