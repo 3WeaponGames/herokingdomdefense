@@ -1,0 +1,24 @@
+def endpoint = providers.gradleProperty('HKD_PLAY_BILLING_API_URL').orElse('').get().trim()
+def clientId = providers.gradleProperty('HKD_PLAY_BILLING_CLIENT_ID').orElse('').get().trim()
+def uri = endpoint ? new URI(endpoint) : null
+if (uri?.scheme != 'https' || !uri.host || uri.userInfo || uri.query || uri.fragment ||
+        !(clientId ==~ /[A-Za-z0-9-]+\.apps\.googleusercontent\.com/)) {
+    throw new GradleException('Set HKD_PLAY_BILLING_API_URL to the HTTPS verifier and HKD_PLAY_BILLING_CLIENT_ID to its Google OAuth web client ID.')
+}
+
+android {
+    buildTypes.named('release') {
+        manifestPlaceholders += [hkdBillingEndpoint: endpoint, hkdBillingClientId: clientId]
+        proguardFile 'play-billing/keep-rules.pro'
+    }
+    sourceSets.named('release') {
+        java.srcDir 'play-billing/src'
+    }
+}
+
+dependencies {
+    releaseImplementation 'com.android.billingclient:billing:9.1.0'
+    releaseImplementation 'androidx.credentials:credentials:1.6.0'
+    releaseImplementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+    releaseImplementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+}

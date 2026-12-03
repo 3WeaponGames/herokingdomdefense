@@ -38,6 +38,7 @@ class Node {
 }
 Node.EventType={TOUCH_END:'touch-end',SIZE_CHANGED:'size-changed',POSITION_CHANGED:'position-changed'};
 function fixture(options={}){
+  const sounds=[];
   const actions=[],loads=[],scheduled=new Map(),languageListeners=new Set(),view={ready:true,token:'day:1',dailyDeal:{claimed:false,remainingSeconds:100,rewards:[{id:2001,num:500}]},refresh:{cost:{currency:2002,amount:0},used:0,limit:10,remainingSeconds:100,enabled:true}};
   const reward={id:2001,num:50,name:'Gold',icon:{bundle:'resources',path:'gold'}},offer=(id)=>({id,name:id,icon:{bundle:'resources',path:'chest'},rewards:[reward,reward,reward,reward],highlights:[reward,reward,reward],cost:{currency:2002,amount:20},available:true});
   view.bundles=[offer('bundle')];view.chests=[offer('chest')];view.resources=[offer('gold')];view.relics=Array.from({length:12},(_,i)=>({...offer('slot:'+i),quality:i<2?1:i<6?3:4}));
@@ -57,12 +58,98 @@ function fixture(options={}){
   const dependencies={BaseCtrl:{default:Base},ShopViewCore:Core,LanguageMgr:{LanguageMgr:{getInstance:()=>language}},Config:{UIID:{UINONE:0}},Appcfg:{OrderLayer:{pop2:300}},UIMgr:{UIMgr:{getInstance:()=>manager}},KinghtFallConfig:{KinghtFallUIID:{UIHome:'home',UITop:'top',UITreasureInfo:77},KinghtFallEventName:{RefreshGold:'gold',RefreshDiamond:'gem',TreasureUpdate:'relic'}},KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({})}},KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>data}},ShopRuntime:{create:()=>service}};
   const header={cc,exports:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/LobbyHeaderLayout.js'),'utf8'),header);
   dependencies.LobbyHeaderLayout=header.exports;
+  dependencies.AudioMgr={AudioMgr:{getInstance:()=>({playAudioButtonClicked:()=>sounds.push('click')})}};
   const context={cc,exports:{},require:id=>{assert(id in dependencies,id);return dependencies[id];}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/KinghtFallHomeShopCtrl.js'),'utf8'),context);
   const shop=new context.exports.default();shop.node=new Node('Shop');shop.node.x=375;shop.node.y=667;shop.onLoad();shop.onEnable();
   const click=node=>node.emit('touch-end',{stopPropagation(){},getLocation:()=>({x:0,y:0}),getStartLocation:()=>({x:0,y:0})});
-  return{shop,view,service,actions,loads,scheduled,languageListeners,visible,click,opens,closes,manager,uiRoot,completeOpen,cc,header:header.exports};
+  const runScheduled=callback=>{assert(scheduled.delete(callback));callback.call(shop);};
+  return{shop,view,service,actions,sounds,loads,scheduled,runScheduled,languageListeners,visible,click,opens,closes,manager,uiRoot,completeOpen,cc,header:header.exports};
 }
 test('opening, category visits and timer ticks do not claim or purchase, and reuse products while token is stable',()=>{const f=fixture(),first=f.shop.content.children[0],requests=f.loads.length,draws=f.shop.dailyClaim.getComponent(Graphics).clears;for(let i=0;i<30;i++)f.shop.tick();assert.equal(f.shop.content.children[0],first);assert.equal(f.loads.length,requests);assert.equal(f.shop.dailyClaim.getComponent(Graphics).clears,draws,'stable timer does not repaint static button');for(const tab of ['relics','chests','resources','bundles'])f.shop.selectTab(tab);assert.deepEqual(f.actions,[]);assert.equal(f.shop.daily.parent,f.shop.surface);assert.equal(f.shop.scrollNode.parent,f.shop.surface);});
+test('queued category taps build only the last tab and block touches on retiring cards', () => {
+  const f = fixture(), shop = f.shop;
+  const initialGeneration = shop._shopGeneration;
+  const oldBuy = shop.content.getChildByName('Offer_bundle').getChildByName('Buy_bundle');
+
+  f.click(shop.tabButtons[1]);
+  f.click(shop.tabButtons[3]);
+  f.click(shop.tabButtons[2]);
+  assert.equal(shop.tab, 'bundles');
+  assert.equal(shop._shopGeneration, initialGeneration);
+  assert.equal(shop.content.active, false);
+  f.click(oldBuy);
+  assert.ok(!shop.modal);
+
+  const apply = shop.applyRequestedTab;
+  assert.equal(f.scheduled.get(apply), 0);
+  f.runScheduled(apply);
+  assert.equal(shop.tab, 'relics');
+  assert.equal(shop._shopGeneration, initialGeneration + 1);
+  assert.equal(shop.content.active, true);
+  assert.equal(shop.content.children.filter(row => row.name.startsWith('Offer_')).length, 12);
+
+  f.click(shop.tabButtons[1]);
+  f.click(shop.tabButtons[2]);
+  f.runScheduled(apply);
+  assert.equal(shop._shopGeneration, initialGeneration + 1, 'returning to the visible tab needs no rebuild');
+  assert.equal(shop.content.active, true);
+});
+
+test('leaving the Shop cancels pending category changes and restores the visible cards on return', () => {
+  const f = fixture(), shop = f.shop;
+  f.click(shop.tabButtons[2]);
+  const apply = shop.applyRequestedTab;
+  assert.equal(f.scheduled.get(apply), 0);
+  shop.node.active = false;
+  shop.onDisable();
+  assert.equal(f.scheduled.has(apply), false);
+
+  shop.node.active = true;
+  shop.onEnable();
+  apply.call(shop);
+  assert.equal(shop.tab, 'bundles');
+  assert.equal(shop.content.active, true);
+  assert.ok(shop.content.getChildByName('Offer_bundle').activeInHierarchy);
+});
+test('bundle relic previews use one rarity frame around the reward icon', () => {
+  const f = fixture({ relics: true });
+  const bundle = product(f, 'bundle');
+  const relic = bundle.getChildByName('Reward_2021');
+  const visual = relic.getChildByName('RewardIcon');
+  assert.equal(relic.getChildByName('RewardTile'), null);
+  assert.ok(visual.getChildByName('RarityFrame'));
+  within(rectIn(visual.getChildByName('Icon'), visual), rectIn(visual.getChildByName('RarityFrame'), visual), 'relic icon fits its frame');
+  assert.equal(relic.getChildByName('Quantity').getComponent(Label).string, '×1');
+  assert.ok(bundle.getChildByName('Reward_2001').getChildByName('RewardTile'));
+});
+test('Shop taps use the lobby click sound once per action', () => {
+  const f = fixture({ relics: true }), shop = f.shop;
+  assert.deepEqual(f.sounds, []);
+  f.click(shop.tabButtons[2]);
+  assert.equal(f.sounds.length, 1);
+  f.runScheduled(shop.applyRequestedTab);
+  assert.equal(f.sounds.length, 1, 'rendering the selected tab is silent');
+
+  const relic = shop.content.getChildByName('Offer_slot:0');
+  f.click(relic.getChildByName('RelicInfo'));
+  assert.equal(f.sounds.length, 2);
+  assert.equal(f.opens.length, 1);
+  shop.closeRelicDetails();
+
+  f.click(relic.getChildByName('Buy_slot:0'));
+  assert.equal(f.sounds.length, 3);
+  f.click(shop.modal.getChildByName('Panel').getChildByName('Confirm'));
+  assert.equal(f.sounds.length, 4);
+  assert.deepEqual(f.actions, [['purchase', 'relics', 'slot:0', 'day:1']]);
+
+  f.click(shop.dailyClaim);
+  f.click(shop.dailyClaim);
+  assert.equal(f.sounds.length, 5, 'the claimed offer is silent');
+  shop.tabButtons[1].emit('touch-end', {
+    stopPropagation() {}, getLocation: () => ({ x: 30, y: 0 }), getStartLocation: () => ({ x: 0, y: 0 })
+  });
+  assert.equal(f.sounds.length, 5, 'a drag is silent');
+});
 test('one global daily claim updates all tabs and claimed card has no second action',()=>{const f=fixture();f.click(f.shop.dailyClaim);assert.deepEqual(f.actions,[['daily','day:1']]);for(const tab of ['chests','relics','resources','bundles']){f.shop.selectTab(tab);f.click(f.shop.dailyClaim);}assert.equal(f.actions.length,1);assert.equal(f.shop.dailyClaim._enabled,false);assert.match(f.shop.dailyTimer.string,/00h 02m/);});
 test('purchase confirmation keeps captured token so a rollover rejects old confirmation instead of buying replacement stock',()=>{const f=fixture();f.shop.buy('bundles',f.view.bundles[0],f.view.token);assert.equal(f.actions.length,0);const confirm=f.shop.modal.children.find(n=>n.name==='Panel').children.find(n=>n.name==='Confirm');f.view.token='next-day:1';f.click(confirm);assert.deepEqual(f.actions,[['purchase','bundles','bundle','day:1']]);assert.equal(f.shop.modal,null);assert.match(f.shop.status.string,/shop.error.stale/);});
 test('an external stock or relic ownership quote change dismisses an open modal before refreshing products',()=>{const f=fixture();f.shop.selectTab('relics');f.shop.buy('relics',f.view.relics[0],f.view.token);const old=f.shop.modal,card=f.shop.content.children[1];f.view.relics[0].conversionGold=1000;f.view.token='day:1:ownership2';f.shop.tick();assert.equal(old.destroyed,true);assert.equal(f.shop.modal,null);assert.notEqual(f.shop.content.children[1],card);assert.deepEqual(f.actions,[]);});
@@ -79,6 +166,25 @@ test('geometry keeps shared header ink, pinned daily deal and bottom navigation 
 test('shipped Shop prefab references registered controller UUID and contains no game-data serialized state',()=>{const prefab=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallPrefabs/home/homectrl/KinghtFallHomeShopCtrl.prefab'))),meta=JSON.parse(fs.readFileSync(path.join(root,'assets/_script/KinghtFallHomeShopCtrl.js.meta')));assert.equal(meta.uuid,'b7097c16-8b26-49bb-b120-3ef38828e8cb');assert.equal(prefab[2].__type__,'b7097wWiyZJu7EgPvOIKOjL');assert.equal(prefab[3].__type__,'cc.Widget');assert.equal(prefab[3]._alignFlags,45);assert(!JSON.stringify(prefab).includes('dailyClaimed'));});
 
 function paid(offer,available){Object.assign(offer,{cost:null,payment:{productId:'test.'+offer.id,currency:'USD',priceMinor:199,available:available!==false,formattedPrice:available===false?null:'€1.99'},available:available!==false,purchaseCount:0,purchaseLimit:2,purchasesRemaining:2});return offer;}
+test('paid bundle shows banked chest odds and the local price before launching Google Play', () => {
+  const f = fixture(), offer = paid(f.view.bundles[0]), chest = f.view.chests[0];
+  offer.rewards = [{ chestId: chest.id, num: 2 }];
+  chest.draws = chest.randomDraws = 2;
+  chest.guaranteedDraws = [];
+  chest.extraCopyChance = 0;
+  chest.possibleRewards = [{ id: 2021, name: 'Epic Relic', quality: 3, chance: .125 }];
+
+  f.shop.buy('bundles', offer, f.view.token);
+  const panel = f.shop.modal.getChildByName('Panel');
+  const checkout = panel.getChildByName('PlayCheckout');
+  const rewards = panel.getChildByName('ContentsScroll').children[0].children[0].children;
+  assert.match(rewards.at(-1).getChildByName('Reward').getComponent(Label).string, /shop.contents.randomChance.*Epic Relic.*12.5/);
+  assert.match(panel.getChildByName('ChestCount').getComponent(Label).string, /\[2\]/);
+  assert.match(checkout.caption.string, /€1.99/);
+  assert.deepEqual(f.actions, []);
+  f.click(checkout);
+  assert.deepEqual(f.actions, [['purchase', 'bundles', 'bundle', f.view.token]]);
+});
 function product(f,id){return f.shop.content.children.find(n=>n.name==='Offer_'+id);}
 function buyButton(f,id){return product(f,id).children.find(n=>n.name==='Buy_'+id);}
 const resourceOverviewIds=['gold-pouch','gold-cart','gems-100','gems-550','energy-flask','energy-crate','gold-vault','gold-treasury','gems-1200','gems-2600','energy-case','energy-vault','gems-7000','gems-15000'];
@@ -335,7 +441,7 @@ test('shop categories form one continuous bar with only the active white underli
   for(const width of [320,375,750,1024]){
     const f=fixture();f.visible.width=width;f.shop.relayout();assert.equal(f.shop.tabRoot.getComponent(Graphics),null);assert.equal(f.shop.tabStrip.getComponent(Sprite).type,Sprite.Type.SLICED);assert(f.loads.some(load=>load.path==='icons/GUI-Pro/Buttons/Frame_BarFrame_Top01_Navy'));
     for(const [index,tab] of ['bundles','chests','relics','resources'].entries()){
-      f.click(f.shop.tabButtons[index]);assert.equal(f.shop.tab,tab);let previous=null;
+      f.click(f.shop.tabButtons[index]);if(index)f.runScheduled(f.shop.applyRequestedTab);assert.equal(f.shop.tab,tab);let previous=null;
       for(const button of f.shop.tabButtons){const active=button.name==='Tab_'+tab,bounds=rectIn(button,f.shop.tabRoot);assert.equal(button._selected,active);assert.equal(button.underline.active,active);assert.equal(button.caption.node.color,active?'#ffffff':'#4aacf7');assert.equal(button.getComponent(Graphics),null,'categories have no individual card backgrounds');assert.equal(button.getComponent(Sprite),null);assert.equal(button.skySkin,undefined);assert.equal(button.whiteSkin,undefined);assert.equal(button.caption._shopTypography.fontRole,'display');assert.equal(button.underline.getComponent(Sprite).type,Sprite.Type.SLICED);
         within(bounds,rectIn(f.shop.tabRoot,f.shop.tabRoot),'each tab stays inside the shared bar');within(rectIn(button.underline,button),rectIn(button,button),'underline stays inside its tab');assert(rectIn(button.underline,button).top<rectIn(button.caption.node,button).bottom,'underline clears its caption');if(previous)assert(Math.abs(previous.right-bounds.left)<1e-6,'adjacent tabs have no card gaps');previous=bounds;
       }
@@ -365,13 +471,41 @@ test('resource cards use exact colored kit skins, large floating amounts, tier a
   gems.firstPurchaseAvailable=false;gems.rewards[0].num=100;f.view.token='fulfilled-first';f.shop.refresh();assert(!product(f,gems.id).getChildByName('FirstPurchaseBonus'));assert.equal(product(f,gems.id).getChildByName('PackageQuantity').getComponent(Label).string,'100');assert.deepEqual(f.actions,[]);
 });
 
-test('featured bundles use a real chest and three inset highlights over an uninterrupted alternating kit body',()=>{
-  const f=fixture({relics:true}),first=f.view.bundles[0];f.view.bundles.push({...first,id:'guard-kit',purchaseLimit:2,purchaseCount:0});first.purchaseLimit=2;first.purchaseCount=0;f.shop._renderToken=null;f.shop.refresh();
-  for(const [index,offer] of f.view.bundles.entries()){
-    const row=product(f,offer.id),fill=row.getChildByName('CardFill'),skin=row.getChildByName('CardSkin'),art=row.getChildByName('ProductImage'),title=row.getChildByName('Header'),counter=row.getChildByName('PurchaseCount');
-    assert.equal(row._cardTheme,index?'purple':'green');assert.equal(fill.color,index?'#a229ff':'#00b271');assert.equal(skin.color,index?'#5c08a7':'#01765c');assert.equal(row.getChildByName('FooterBand').getComponent(Graphics).fillColor,index?'#ce52fe':'#70d900');
+test('featured bundles match chest and gem frames to each card theme and keep the relic rarity frame',()=>{
+  const f = fixture({ relics: true }), first = f.view.bundles[0];
+  const bundles = [
+    ['archer-starter', 'green', 'Green', '#00b271', '#01765c', '#70d900'],
+    ['guard-kit', 'green', 'Green', '#00b271', '#01765c', '#70d900'],
+    ['royal-archer', 'blue', 'Blue', '#0a88d4', '#09518d', '#38baf5'],
+    ['kings-war-chest', 'purple', 'Purple', '#a229ff', '#5c08a7', '#ce52fe'],
+    ['crown-treasury', 'orange', 'Yellow', '#e87a1d', '#9e440e', '#ff9b1c']
+  ];
+  const highlights = [first.highlights[0], { id: 'chest:wooden-chest', chestId: 'wooden-chest', num: 1 }, { id: 2002, num: 50 }];
+  f.view.bundles = bundles.map(([id]) => ({ ...first, id, highlights, purchaseLimit: 2, purchaseCount: 0 }));
+  f.shop._renderToken = null;
+  f.shop.refresh();
+  for (const load of f.loads.filter(item => item.path.includes('/Frame_ItemFrame01_Color_'))) {
+    const frame = new Frame({ x: 0, y: 0, width: 177, height: 188 });
+    frame.name = path.basename(load.path);
+    load.cb(frame);
+  }
+  for(const [id, theme, frameColor, fillColor, borderColor, footerColor] of bundles){
+    const row=product(f,id),fill=row.getChildByName('CardFill'),skin=row.getChildByName('CardSkin'),art=row.getChildByName('ProductImage'),title=row.getChildByName('Header'),counter=row.getChildByName('PurchaseCount');
+    assert.equal(row._cardTheme,theme);assert.equal(fill.color,fillColor);assert.equal(skin.color,borderColor);assert.equal(row.getChildByName('FooterBand').getComponent(Graphics).fillColor,footerColor);
     assert.equal(title.getComponent(Graphics),null,'floating product title has no drawn background');assert.equal(title.getComponent(Sprite),null,'floating product title has no skinned background');assert(art.getChildByName('FeaturedChest'));assert(art.getChildByName('HeroOverlay'));separate(rectIn(title.getChildByName('Name'),row),rectIn(counter,row),'purchase counter clears the title');
-    const rewards=row.children.filter(n=>n.name.startsWith('Reward_'));assert.equal(rewards.length,3);for(const reward of rewards){assert(reward.getChildByName('RewardTile'));const quantity=reward.getChildByName('Quantity'),icon=reward.getChildByName('RewardIcon');assert(quantity);separate(rectIn(quantity,reward),rectIn(icon,reward),'larger preview icon clears its quantity');within(rectIn(quantity,reward),rectIn(reward,reward),'highlight quantity stays inside its tile');separate(rectIn(reward,row),rectIn(art,row),'highlight tiles clear the featured chest');}f.click(art);assert(f.shop.modal);f.shop.closeModal();
+    const rewards=row.children.filter(n=>n.name.startsWith('Reward_'));assert.equal(rewards.length,3);
+    for(const [index, reward] of rewards.entries()){
+      const quantity=reward.getChildByName('Quantity'),icon=reward.getChildByName('RewardIcon');
+      const tile = reward.getChildByName('RewardTile');
+      if (index === 0) {
+        assert.equal(tile, null);
+        assert.ok(icon.getChildByName('RarityFrame'));
+      } else {
+        assert.equal(tile.getComponent(Sprite).spriteFrame.name, 'Frame_ItemFrame01_Color_' + frameColor, id);
+      }
+      assert(quantity);separate(rectIn(quantity,reward),rectIn(icon,reward),'larger preview icon clears its quantity');within(rectIn(quantity,reward),rectIn(reward,reward),'highlight quantity stays inside its slot');separate(rectIn(reward,row),rectIn(art,row),'highlights clear the featured chest');
+    }
+    f.click(art);assert(f.shop.modal);f.shop.closeModal();
   }
   assert(f.loads.some(load=>load.path==='icons/GUI-Pro/ShopCards/Icon_Chest'));assert(f.loads.some(load=>load.path==='icons/GUI-Pro/ShopCards/Frame_CardFrame00_Base'));assert(f.loads.some(load=>load.path==='icons/GUI-Pro/ShopCards/Frame_CardFrame02_Frame'));assert.deepEqual(f.actions,[]);
 });

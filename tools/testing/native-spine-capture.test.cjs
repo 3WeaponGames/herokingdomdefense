@@ -107,6 +107,53 @@ test('the production renderNative standalone batch settles once and quiets later
  const f=fixture(7);Object.assign(f.owner,{cameraNode:new (f.scene.constructor)('camera'),camera:{render:root=>f.pass(root)}});const before=f.snapshot();f.DepthView.prototype.renderNative.call(f.owner,f.renderers.map(r=>({enabled:true,node:r.node})),{x:0,y:0},100,{});assert.equal(f.passes.length,7);assert.equal(f.renderers.reduce((n,r)=>n+r.state.meshes,0),7+6);assert.deepEqual(f.snapshot(),before);assert.equal(f.owner._nativeCaptureScope,null);assert.equal(f.owner.camera.targetTexture,null);
 });
 
+test('one-time structure shadows capture every layer without obtaining native Spine color handles', () => {
+  const f = fixture(3);
+  class ShadowNode extends f.scene.constructor {
+    addComponent(Type) { return new Type(); }
+  }
+  class Camera {
+    render(node) { f.pass(node); }
+  }
+  Camera.ClearFlags = f.cc.Camera.ClearFlags;
+  class Texture {
+    initWithSize(width, height) { this.width = width; this.height = height; }
+    readPixels() { return new Uint8Array(this.width * this.height * 4).fill(255); }
+    destroy() {}
+  }
+  class Frame {
+    setFlipY() {}
+    destroy() {}
+  }
+  Object.assign(f.cc, { Node: ShadowNode, Camera, RenderTexture: Texture, SpriteFrame: Frame });
+  const sources = f.renderers.slice(0, 2);
+  f.renderers.forEach(renderer => {
+    renderer._nativeSkeleton.getBoundingBox = () => ({ x: 0, y: 0, width: 10, height: 20 });
+    renderer._skeleton.drawOrder = [];
+    Object.defineProperty(renderer._skeleton, 'color', {
+      get() { throw Error('A one-time shadow should never read Spine color for a cache key'); }
+    });
+    renderer._skeleton.getColor = () => { throw Error('A one-time shadow should never mute unrelated Spine rigs'); };
+  });
+  const script = path.join(__dirname, '../../assets/_script/BuildingDropShadowRuntime.js');
+  const api = {}, modules = {
+    KinghtFallDepthView: f.context.exports,
+    BuildingDropShadow: {},
+    BuildingShadowTransition: { nodes: () => [] }
+  };
+  vm.runInNewContext(fs.readFileSync(script, 'utf8'), {
+    cc: f.cc, exports: api, require(name) { assert(modules[name], name); return modules[name]; }
+  });
+  const before = f.snapshot();
+  const shadow = api.capture({ node: f.scene, ndAniOther: sources }, { ndMain: f.scene }, sources);
+  assert.deepEqual(f.passes.map(parts => parts.map(part => part.id)), [['unit0'], ['unit1']]);
+  assert.equal(shadow.alpha.length, shadow.pixelWidth * shadow.pixelHeight);
+  assert(shadow.alpha.every(pixel => pixel === 255));
+  assert.equal(f.writes.length, 0);
+  assert.equal(f.collected(), 0);
+  assert.deepEqual(f.snapshot(), before);
+});
+
 test('destroy finishes an active scope and releases cached native references',()=>{
  const f=fixture(3),view=Object.assign(Object.create(f.DepthView.prototype),f.owner,{objects:[],nativeActors:new Map()});view._nativeCaptureScope=new f.Scope(view);view._nativeCaptureScope.capture(f.renderers[0].node,()=>f.pass(f.renderers[0].node));view._nativeCaptureScope.capture(f.renderers[1].node,()=>f.pass(f.renderers[1].node));assert(f.renderers.some(r=>r.state.alpha===0));view.destroy();assert(f.renderers.every(r=>r.state.alpha===1&&!r.state.nativePaused));assert.equal(view._nativeCaptureScope,null);assert.equal(view._nativeCaptureRefs,null);
 });

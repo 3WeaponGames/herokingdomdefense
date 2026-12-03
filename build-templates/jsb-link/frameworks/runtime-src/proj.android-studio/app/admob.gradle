@@ -34,7 +34,7 @@ android {
     }
     buildTypes.named(variant) {
         if (demo) applicationIdSuffix '.admobtest'
-        manifestPlaceholders += [hkdAdMobAppId: appId, hkdAdMobRewardedUnitId: unitId]
+        manifestPlaceholders += [hkdAdMobAppId: appId, hkdAdMobRewardedUnitId: unitId, hkdBillingEndpoint: '', hkdBillingClientId: '']
         proguardFile 'admob/keep-rules.pro'
     }
     sourceSets.named(variant) {
@@ -46,4 +46,9 @@ android {
 dependencies {
     add("${variant}Implementation", 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0')
     add("${variant}Implementation", 'com.google.android.ump:user-messaging-platform:4.0.0')
+}
+
+if (!demo && (providers.gradleProperty('HKD_PLAY_BILLING_API_URL').isPresent() ||
+        providers.gradleProperty('HKD_PLAY_BILLING_CLIENT_ID').isPresent())) {
+    apply from: 'play-billing.gradle'
 }

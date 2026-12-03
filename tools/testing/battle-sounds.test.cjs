@@ -5,7 +5,7 @@ const root = path.resolve(__dirname, '../..'), scripts = path.join(root, 'assets
 const catalog = require('../../assets/_script/BattleSoundCatalog');
 const movementExpectations = {
   forest: ['run', .3], 'deep-forest': ['run', .3],
-  autumn: ['sfx/hooves-autumn-loop', .1625], desert: ['sfx/hooves-desert-loop', .1625],
+  autumn: ['run', .3], desert: ['sfx/hooves-desert-loop', .1625],
   snow: ['sfx/hooves-snow-loop', .1625], ice: ['sfx/hooves-ice-loop', .1625],
   fire: ['sfx/hooves-fire-loop', .1625], lava: ['sfx/hooves-lava-loop', .1625]
 };
@@ -87,13 +87,13 @@ test('muted setup and biome changes prepare movement clips without playback, inc
   assert.deepEqual(f.writes, []);
 });
 
-test('Forest and Deep Forest use the original horse clip with the 40% volume reduction', () => {
+test('Forest, Deep Forest and Autumn use the original horse clip with the 40% volume reduction', () => {
   const crypto = require('node:crypto');
   const file = 'assets/KinghtFallAudio/run.mp3', bytes = fs.readFileSync(path.join(root, file));
   // Keep the production original, including its previously approved audio normalization.
   assert.equal(crypto.createHash('sha1').update(Buffer.from('blob ' + bytes.length + '\0')).update(bytes).digest('hex'), 'beec62b879ac411298155c548ae9d6718bc5a997');
   const mix = require('../../assets/_script/AudioMixCatalog'), originalGain = mix.gain({ bundle: 'KinghtFallAudio', path: 'run' });
-  for (const biome of ['forest', 'deep-forest']) {
+  for (const biome of ['forest', 'deep-forest', 'autumn']) {
     const f = fixture(biome, { realMix: true }); f.start(); f.hero.node.x++; f.tick();
     const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .3 * originalGain);
     assert.equal(f.played.filter(p => p.path === 'run').length, 1); assert(!f.played.some(p => p.path.startsWith('sfx/hooves-')));
@@ -110,7 +110,11 @@ test('switching between original forest steps and themed surfaces cancels stale 
   assert(!f.played.some(p => p.path === 'sfx/hooves-snow-loop'));
   const horse = f.played.find(p => p.path === 'run'); assert(horse); assert.equal(horse.volume, .3);
   f.data.levelCfg.EnvironmentBiome = 'deep-forest'; f.hero.node.x++; f.tick(); assert.equal(f.played.filter(p => p.path === 'run').length, 1);
-  f.data.levelCfg.EnvironmentBiome = 'autumn'; f.hero.node.x++; f.tick(); assert.equal(horse.source.clip.path, 'sfx/hooves-autumn-loop'); assert.equal(horse.source.volume, .1625);
+  f.data.levelCfg.EnvironmentBiome = 'autumn'; f.hero.node.x++; f.tick();
+  assert.equal(f.played.filter(p => p.path === 'run').length, 1);
+  assert.equal(horse.source.clip.path, 'run'); assert.equal(horse.source.volume, .3);
+  f.data.levelCfg.EnvironmentBiome = 'desert'; f.hero.node.x++; f.tick();
+  assert.equal(horse.source.clip.path, 'sfx/hooves-desert-loop'); assert.equal(horse.source.volume, .1625);
   assert.deepEqual(f.writes, []);
 });
 

@@ -36,7 +36,17 @@ function open(host,api){
   if(options.choices){input=el('select',undefined,row);const choices=options.choices.slice();if(!choices.some(choice=>String(choice.value)===String(value)))choices.unshift({value,label:'Unavailable: '+value});for(const choice of choices){const item=el('option',choice.label,input);item.value=String(choice.value);}input.value=String(value);}
   else{input=el('input',undefined,row);input.type=options.type||'number';if(input.type==='checkbox')input.checked=!!value;else input.value=value===undefined?'':String(value);if(input.type==='number'){input.step='any';if(options.min!==undefined)input.min=options.min;if(options.max!==undefined)input.max=options.max;}}
   input.setAttribute('aria-label',text);input.dataset.profileField=fieldName;const target=id,pendingKey=id+':'+fieldName+(options.index===undefined?'':':'+options.index);if(invalid.has(pendingKey)){input.value=invalid.get(pendingKey);input.setAttribute('aria-invalid','true');}
-  input.onchange=()=>{if(input.disabled)return;if(input.type==='number'&&(!input.value.trim()||!Number.isFinite(Number(input.value))||!input.checkValidity())){invalid.set(pendingKey,input.value);input.setAttribute('aria-invalid','true');fail(Error('Enter a valid '+text+'.'));return;}invalid.delete(pendingKey);const value=input.type==='checkbox'?input.checked:input.type==='number'?Number(input.value):input.value;command('set',options.update?unit=>({field:fieldName,value:options.update(unit[fieldName],value,unit)}):{field:fieldName,value:options.convert?options.convert(value):value},target);};
+  input.onchange=()=>{
+   if(input.disabled)return;
+   const numeric=input.type==='number',blank=numeric&&!input.value.trim();
+   const clears=options.optional&&blank&&!input.validity?.badInput;
+   if(numeric&&!clears&&(blank||!Number.isFinite(Number(input.value))||!input.checkValidity())){
+    invalid.set(pendingKey,input.value);input.setAttribute('aria-invalid','true');fail(Error('Enter a valid '+text+'.'));return;
+   }
+   invalid.delete(pendingKey);
+   const value=clears?undefined:input.type==='checkbox'?input.checked:numeric?Number(input.value):input.value;
+   command('set',options.update?unit=>({field:fieldName,value:options.update(unit[fieldName],value,unit)}):{field:fieldName,value:options.convert?options.convert(value):value},target);
+  };
   input.disabled=!!options.readOnly;if(!profile.default&&!options.noReset){const reset=button(row,'↶',()=>command('reset',{field:fieldName},target));reset.title='Inherit '+text+' from Default';reset.setAttribute('aria-label','Reset '+text+' to Default');reset.disabled=inherited(profile,fieldName);}
   if(options.help)el('small',options.help,wrap);
   else if(!options.noNote)el('small',profile.default?'Default value':inherited(profile,fieldName)?'Inherited from Default':'Profile override',wrap);

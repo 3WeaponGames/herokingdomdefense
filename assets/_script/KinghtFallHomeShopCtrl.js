@@ -1,9 +1,33 @@
 "use strict";
 var Base = require("BaseCtrl").default, Layout = require("ShopViewCore"), Header = require("LobbyHeaderLayout"), Language = require("LanguageMgr").LanguageMgr;
 var Config = require("KinghtFallConfig"), Player = require("KinghtFallPlayerMgr").KinghtFallPlayerMgr, Data = require("KinghtFallDataMgr").KinghtFallDataMgr;
+var Audio = require("AudioMgr").AudioMgr;
 var TABS = ["bundles", "chests", "relics", "resources"], COLORS = { cream: "#fff7e5", inset: "#f3e7cc", ink: "#51402a", body: "#503d27", border: "#c5ab7d", header: "#34445f", blue: "#279fff", gold: "#ffda43" };
+var BUNDLE_THEMES = {
+  "archer-starter": "Green",
+  "guard-kit": "Green",
+  "royal-archer": "Blue",
+  "kings-war-chest": "Purple",
+  "crown-treasury": "Orange"
+};
+var BUNDLE_PALETTES = {
+  green: { fill: "#00b271", footer: "#70d900", border: "#01765c", rewardFrame: "Green" },
+  purple: { fill: "#a229ff", footer: "#ce52fe", border: "#5c08a7", rewardFrame: "Purple" },
+  blue: { fill: "#0a88d4", footer: "#38baf5", border: "#09518d", glow: "#a6e8ff", rewardFrame: "Blue" },
+  // The kit names its orange reward frame Yellow.
+  orange: { fill: "#e87a1d", footer: "#ff9b1c", border: "#9e440e", glow: "#ffe099", rewardFrame: "Yellow" }
+};
 var RARITY_KEYS = { 1: "shop.rarity.1", 2: "shop.rarity.2", 3: "shop.rarity.3", 4: "shop.rarity.4" };
 function node(parent, name, width, height) { var item = new cc.Node(name); item.parent = parent; item.setContentSize(width || 0, height || 0); return item; }
+function onTap(owner, target, action) {
+  target.on(cc.Node.EventType.TOUCH_END, function (event) {
+    if (event) event.stopPropagation();
+    if (target._enabled === false || !cc.isValid(target, true) || !target.activeInHierarchy ||
+        !owner.node.activeInHierarchy || !Layout.tap(event)) return;
+    Audio.getInstance().playAudioButtonClicked();
+    action();
+  }, owner);
+}
 function round(item, fill, stroke, radius) {
   var g = item.getComponent(cc.Graphics) || item.addComponent(cc.Graphics); g.clear(); g.fillColor = cc.color(fill); g.strokeColor = cc.color(stroke || COLORS.ink); g.lineWidth = 3;
   g.roundRect(-item.width / 2, -item.height / 2, item.width, item.height, radius || 16); g.fill(); if (stroke !== false) g.stroke();
@@ -49,8 +73,10 @@ var Shop = cc.Class({
     this._language = Language.getInstance();
     this.service = require("ShopRuntime").create(player, Data.getInstance(), {
       now: function () { return player.getDailyData().calendarTime(); },
-      isTestProfile: function () { return require("RewardTestProgress").active(); }
+      isTestProfile: function () { return require("RewardTestProgress").active(); },
+      playBilling: cc.sys && cc.sys.isNative && cc.sys.os === cc.sys.OS_ANDROID ? require("PlayShopPayments") : null
     });
+    if (cc.sys && cc.sys.isNative && cc.sys.os === cc.sys.OS_ANDROID) cc.game.on(cc.game.EVENT_SHOW, this.resumePayments, this);
     this.build(); this.node.on(cc.Node.EventType.SIZE_CHANGED, this.relayout, this);
     this.addEvent(Config.KinghtFallEventName.RefreshGold, this.refresh);
     this.addEvent(Config.KinghtFallEventName.RefreshDiamond, this.refresh);
@@ -59,14 +85,18 @@ var Shop = cc.Class({
   },
   onEnable: function () {
     if (!this.service) return;
+    this.content.active = true;
     this._language.onChange(this.languageChanged, this); this._renderToken = null; this.relayout();
     this.unschedule(this.tick); this.schedule(this.tick, 1); this.refresh(); this.preparePayments();
   },
   onDisable: function () {
+    this.unschedule(this.applyRequestedTab); this._requestedTab = null;
     this.observeFooter(null); this.unschedule(this.tick); if (this._language) this._language.offChange(this.languageChanged, this);
     this.unschedule(this.hideFeedback); this._feedbackActive = false; this.rememberOffset(); this.closeModal(); this.closeRelicDetails(); this._shopGeneration++; this._visibilityGeneration++;
   },
   onDestroy: function () {
+    if (cc.sys && cc.sys.isNative && cc.sys.os === cc.sys.OS_ANDROID) cc.game.off(cc.game.EVENT_SHOW, this.resumePayments, this);
+    this.unschedule(this.applyRequestedTab);
     this.observeFooter(null); this.unschedule(this.tick); this.unschedule(this.hideFeedback); if (this._language) this._language.offChange(this.languageChanged, this);
     this.closeModal(); this.closeRelicDetails(); this._shopGeneration++; this._visibilityGeneration++; this.node.off(cc.Node.EventType.SIZE_CHANGED, this.relayout, this);
     Object.keys(this._frameParts).forEach(function (key) { this._frameParts[key].destroy(); }, this); this._frameParts = Object.create(null);
@@ -111,7 +141,7 @@ var Shop = cc.Class({
   bind: function (label, key, params) { this._language.bindLabel(label, key, params); },
   named: function (label, offer) { if (offer.nameKey) this.bind(label, offer.nameKey); else label.string = this.T(offer.name || offer.fallbackName || ""); },
   button: function (parent, name, key, handler, fill) {
-    var self = this, item = node(parent, name, 180, 60); buttonSurface(item, fill || COLORS.gold); item._enabled = true;
+    var item = node(parent, name, 180, 60); buttonSurface(item, fill || COLORS.gold); item._enabled = true;
     item._surfaceFill = fill || COLORS.gold;
     item._refreshSurface = function () {
       var skin = !item._enabled || item._alwaysGray ? item.disabledSkin : item._surfaceFill === COLORS.blue ? item.skySkin : item._surfaceFill === COLORS.gold ? item.goldSkin : null;
@@ -125,7 +155,7 @@ var Shop = cc.Class({
     item.disabledSkin = this.icon(item, { bundle: "resources", path: "icons/GUI-Pro/Buttons/Btn_MainButton_Gray", sliced: true, referenceHeight: 145 }, 100, "DisabledSkin", true);
     item.goldSkin.active = !fill || fill === COLORS.gold; item.skySkin.active = fill === COLORS.blue; item.disabledSkin.active = false;
     item.caption = this.text(item, "Caption", 32, true); this.bind(item.caption, key);
-    item.on(cc.Node.EventType.TOUCH_END, function (event) { if (event) event.stopPropagation(); if (item._enabled && cc.isValid(item, true) && item.activeInHierarchy && Layout.tap(event) && self.node.activeInHierarchy) handler(); }, this);
+    onTap(this, item, handler);
     return item;
   },
   sizeButton: function (item, x, y, width, height, enabled, fill) {
@@ -187,9 +217,7 @@ var Shop = cc.Class({
   bindInspection: function (target, item) {
     var owner = this;
     if (!item.relicId && !item.chestId) return;
-    target.on(cc.Node.EventType.TOUCH_END, function (event) {
-      if (event) event.stopPropagation();
-      if (!cc.isValid(target, true) || !target.activeInHierarchy || !owner.node.activeInHierarchy || !Layout.tap(event)) return;
+    onTap(this, target, function () {
       if (item.relicId) owner.openRelicDetails(item.relicId); else owner.chestContents(item.chestId);
     });
   },
@@ -225,19 +253,35 @@ var Shop = cc.Class({
   currencyIcon: function (currency) { return this.cardAsset(Number(currency) === 2002 ? "Icon_ImageIcon_Gem01_s" : "StatusBarIcon_Gold"); },
   isPending: function () { return !!this._acting; },
   isPaymentPending: function () { return this.isPending() || !!(this.view && this.view.pending); },
-  preparePayments: function () {
+  resumePayments: function () {
+    if (this.node.activeInHierarchy && !this.isPending()) this.preparePayments();
+  },
+  preparePayments: function (interactive) {
     if (this._loadingPayments) return;
-    var self = this, generation = this._visibilityGeneration, work = [];
-    ["loadProducts", "restorePurchases"].forEach(function (method) {
-      if (typeof self.service[method] !== "function") return;
-      try { work.push(Promise.resolve(self.service[method]()).catch(function () {})); } catch (_) {}
-    });
-    if (!work.length) return;
+    var self = this, generation = this._visibilityGeneration;
+    var methods = ["loadProducts", "restorePurchases"].filter(function (method) { return typeof self.service[method] === "function"; });
+    var signIn = interactive === true && this.service.connectPayments && this.service.needsPaymentSignIn();
+    if (!methods.length && !signIn) return;
+    function visible() { return !self.isDestroy && cc.isValid(self, true) && self.node.activeInHierarchy; }
+    function current() { return visible() && generation === self._visibilityGeneration; }
+    function load() {
+      return Promise.all(methods.map(function (method) {
+        return Promise.resolve().then(function () { return self.service[method](); }).catch(function () {});
+      }));
+    }
+    function complete() {
+      self._loadingPayments = false;
+      if (visible()) { self._renderToken = null; self.refresh(); }
+    }
     this._loadingPayments = true;
     this._renderToken = null; this.refresh();
-    return Promise.all(work).then(function () {
-      self._loadingPayments = false;
-      if (!self.isDestroy && cc.isValid(self, true) && generation === self._visibilityGeneration && self.node.activeInHierarchy) { self._renderToken = null; self.refresh(); }
+    var connecting = signIn ? Promise.resolve().then(function () { return self.service.connectPayments(); }) : Promise.resolve({ ok: true });
+    return connecting.then(function (result) {
+      if (result && result.ok) return load();
+      if (current()) self.feedback("shop.error." + (result && result.code || "paymentUnavailable"), "shop.error.paymentUnavailable");
+    }).then(complete, function () {
+      complete();
+      if (current()) self.feedback("shop.error.paymentUnavailable");
     });
   },
   build: function () {
@@ -253,7 +297,7 @@ var Shop = cc.Class({
       var item = node(self.tabRoot, "Tab_" + id); item.addComponent(cc.Button).transition = 0;
       item.caption = self.text(item, "Caption", 32, false, "#ffffff", { fontRole: "display", fontFamily: null, outlineWidth: 2, outlineColor: "#000000" }); self.bind(item.caption, "shop.tab." + id);
       item.underline = self.icon(item, { bundle: "resources", path: "icons/GUI-Pro/Buttons/Icon_MenuIcon00_TabMenu_Focus", sliced: true, referenceHeight: 14 }, 100, "ActiveUnderline", true);
-      item.on(cc.Node.EventType.TOUCH_END, function (event) { if (event) event.stopPropagation(); if (Layout.tap(event) && self.node.activeInHierarchy) self.selectTab(id); });
+      onTap(self, item, function () { self.requestTab(id); });
       return item;
     });
     this.daily = node(this.surface, "DailyDeal");
@@ -326,6 +370,24 @@ var Shop = cc.Class({
     place(this.status.node, 0, geometry.listY, w - 24 * s, 120 * s); this.closeModal(); this._renderToken = null; if (this.view) this.renderProducts();
   },
   rememberOffset: function () { if (this.scroll && this.tab && this._renderTab === this.tab) this._offsets[this.tab] = Math.max(0, this.scroll.getScrollOffset().y); },
+  requestTab: function (id) {
+    var requested = this._requestedTab;
+    if (id === (requested || this.tab)) return;
+    this._requestedTab = id;
+    if (requested) return;
+    // A burst of queued touches should build one page after input dispatch.
+    this.scroll.stopAutoScroll();
+    this.content.active = false;
+    this.scheduleOnce(this.applyRequestedTab, 0);
+  },
+  applyRequestedTab: function () {
+    var id = this._requestedTab;
+    this._requestedTab = null;
+    if (!id || this.isDestroy || !this.node.activeInHierarchy) return;
+    this.content.active = true;
+    if (id === this.tab) this.refresh();
+    else this.selectTab(id);
+  },
   selectTab: function (id) {
     if (this.tab === id || TABS.indexOf(id) < 0) return; this.rememberOffset(); this.closeModal(); this.closeRelicDetails(); this.tab = id;
     this._renderToken = null; this.refresh();
@@ -347,18 +409,23 @@ var Shop = cc.Class({
     var timer = view.dailyDeal.claimed ? Layout.time(view.dailyDeal.remainingSeconds) : "once";
     if (this._dailyTimer !== timer) { this._dailyTimer = timer; this.bind(this.dailyTimer, view.dailyDeal.claimed ? "shop.daily.resets" : "shop.daily.once", view.dailyDeal.claimed ? [timer] : undefined); }
     if (this.view.refresh && this.refreshTimer) { var restock = Layout.time(view.refresh.remainingSeconds); if (this._restockTimer !== restock) { this._restockTimer = restock; this.bind(this.refreshTimer, "shop.relics.resets", [restock]); } }
-    if (this._renderToken !== view.token || this._renderTab !== this.tab || this._renderPending !== pending || this._renderPresentation !== Layout.presentationSignature(view)) { this.rememberOffset(); this.renderProducts(); }
+    if (!this._requestedTab && (this._renderToken !== view.token || this._renderTab !== this.tab || this._renderPending !== pending || this._renderPresentation !== Layout.presentationSignature(view))) { this.rememberOffset(); this.renderProducts(); }
   },
   header: function (parent, width, height, offer, scale) {
     scale = scale || 1;
-    var supplied = (offer.rewards || [])[0], bundleIndex = this.tab === "bundles" ? (this.view.bundles || []).indexOf(offer) : 0, theme = this.tab === "bundles" ? bundleIndex % 2 === 1 ? "Purple" : "Green" : this.tab === "resources" && supplied && supplied.id === 2001 ? "Yellow" : this.tab === "resources" && supplied && supplied.id === 2002 ? "Purple" : "Blue";
-    var row = node(parent, "Offer_" + offer.id, width, height), premium = this.tab === "bundles", relic = this.tab === "relics", chest = this.tab === "chests", energy = this.tab === "resources" && supplied && supplied.id === 2033;
+    var premium = this.tab === "bundles", relic = this.tab === "relics", chest = this.tab === "chests";
+    var supplied = (offer.rewards || [])[0], resourceId = this.tab === "resources" && supplied && supplied.id;
+    var bundleIndex = premium ? (this.view.bundles || []).indexOf(offer) : 0;
+    var theme = premium ? BUNDLE_THEMES[offer.id] || (bundleIndex % 2 === 1 ? "Purple" : "Green") :
+      resourceId === 2001 ? "Yellow" : resourceId === 2002 ? "Purple" : "Blue";
+    var row = node(parent, "Offer_" + offer.id, width, height), energy = resourceId === 2033;
     row._kitCard = true; row._cardTheme = theme.toLowerCase(); row._footerHeight = (premium ? 92 : relic ? this._relicConversionRows ? 84 : 66 : chest ? 80 : energy ? 64 : theme === "Purple" ? 96 : 76) * scale;
     row.cardBacking = this.icon(row, Object.assign(this.cardAsset("Frame_CardFrame00_Base"), { sliced: true, referenceHeight: (height + 8 * scale) / (2.2 * scale) }), 100, "CardBacking"); row.cardBacking.color = cc.color("#000000"); fitSkin(row.cardBacking, width + 4 * scale, height + 8 * scale); row.cardBacking.y = -2 * scale;
     if (premium) {
-      row.cardFill = this.icon(row, Object.assign(this.cardAsset("Frame_CardFrame00_Base"), { sliced: true, referenceHeight: (height - 8 * scale) / (2 * scale) }), 100, "CardFill"); row.cardFill.color = cc.color(theme === "Green" ? "#00b271" : "#a229ff"); fitSkin(row.cardFill, width - 4 * scale, height - 8 * scale); row.cardFill.y = 2 * scale;
-      var footer = node(row, "FooterBand", width - 6 * scale, row._footerHeight - 4 * scale); footer.y = -height / 2 + row._footerHeight / 2 + 3 * scale; var g = footer.addComponent(cc.Graphics); g.fillColor = cc.color(theme === "Green" ? "#70d900" : "#ce52fe"); g.roundRect(-footer.width / 2, -footer.height / 2, footer.width, footer.height, 16 * scale); g.rect(-footer.width / 2, 0, footer.width, footer.height / 2); g.fill();
-      row.cardSkin = this.icon(row, Object.assign(this.cardAsset("Frame_CardFrame02_Frame"), { sliced: true, frameRect: [0, 0, 40, 50], insets: [20, 19, 19, 30], referenceHeight: height / (2 * scale) }), 100, "CardSkin"); row.cardSkin.color = cc.color(theme === "Green" ? "#01765c" : "#5c08a7"); fitSkin(row.cardSkin, width, height);
+      var palette = BUNDLE_PALETTES[row._cardTheme];
+      row.cardFill = this.icon(row, Object.assign(this.cardAsset("Frame_CardFrame00_Base"), { sliced: true, referenceHeight: (height - 8 * scale) / (2 * scale) }), 100, "CardFill"); row.cardFill.color = cc.color(palette.fill); fitSkin(row.cardFill, width - 4 * scale, height - 8 * scale); row.cardFill.y = 2 * scale;
+      var footer = node(row, "FooterBand", width - 6 * scale, row._footerHeight - 4 * scale); footer.y = -height / 2 + row._footerHeight / 2 + 3 * scale; var g = footer.addComponent(cc.Graphics); g.fillColor = cc.color(palette.footer); g.roundRect(-footer.width / 2, -footer.height / 2, footer.width, footer.height, 16 * scale); g.rect(-footer.width / 2, 0, footer.width, footer.height / 2); g.fill();
+      row.cardSkin = this.icon(row, Object.assign(this.cardAsset("Frame_CardFrame02_Frame"), { sliced: true, frameRect: [0, 0, 40, 50], insets: [20, 19, 19, 30], referenceHeight: height / (2 * scale) }), 100, "CardSkin"); row.cardSkin.color = cc.color(palette.border); fitSkin(row.cardSkin, width, height);
     } else {
       var bodyHeight = height - row._footerHeight, skin = this.cardAsset("Frame_ListFrame12_" + theme);
       // Preserve the kit's corner sizes independently of the footer height.
@@ -379,14 +446,18 @@ var Shop = cc.Class({
     var rays = this.icon(parent, this.cardAsset("fx_rotate_line_small"), size, "ArtworkRays"); rays.setPosition(x, centerY); rays.scaleX = width / size; rays.scaleY = height / size; rays.color = cc.color(tint); rays.opacity = 110; return glow;
   },
   cardAction: function (parent, name, key, handler, x, y, width, height, enabled, typography) {
-    var self = this, item = node(parent, name, width, height), button = item.addComponent(cc.Button); item.setPosition(x, y); item._enabled = enabled !== false; item._integratedAction = true; button.interactable = item._enabled; button.transition = cc.Button.Transition.SCALE; button.zoomScale = 1.025;
+    var item = node(parent, name, width, height), button = item.addComponent(cc.Button); item.setPosition(x, y); item._enabled = enabled !== false; item._integratedAction = true; button.interactable = item._enabled; button.transition = cc.Button.Transition.SCALE; button.zoomScale = 1.025;
     item.caption = this.text(item, "Caption", 30 * this.geometry.scale, false, item._enabled ? "#ffffff" : "#bdd5ed", Object.assign({ fontRole: "display", fontFamily: null, outlineWidth: 2 * this.geometry.scale, outlineColor: "#000000" }, typography || {})); this.bind(item.caption, key); place(item.caption.node, 0, 0, width - 12 * this.geometry.scale, height - 4 * this.geometry.scale);
-    item.on(cc.Node.EventType.TOUCH_END, function (event) { if (event) event.stopPropagation(); if (item._enabled && cc.isValid(item, true) && item.activeInHierarchy && self.node.activeInHierarchy && Layout.tap(event)) handler(); }); return item;
+    onTap(this, item, handler);
+    return item;
   },
   reward: function (parent, reward, x, y, width, height, possible) {
     var card = node(parent, "Reward_" + reward.id, width, height); card.setPosition(x, y);
     var scale = this.geometry.scale;
-    if (!possible) this.icon(card, this.cardAsset("Frame_ItemFrame01_Color_Green"), Math.min(width, height), "RewardTile");
+    if (!possible && !reward.rarityFrame) {
+      var palette = BUNDLE_PALETTES[parent._cardTheme] || BUNDLE_PALETTES.green;
+      this.icon(card, this.cardAsset("Frame_ItemFrame01_Color_" + palette.rewardFrame), Math.min(width, height), "RewardTile");
+    }
     var displayed = reward.id === 2001 || reward.id === 2002 ? Object.assign({}, reward, { icon: this.currencyIcon(reward.id) }) : reward, icon = this.relicVisual(card, displayed, (possible ? 144 : 110) * scale, "RewardIcon"); icon.y = possible ? 0 : 23 * scale;
     if (possible) icon.getChildByName("Icon").setScale(1.12);
     if (!possible) { var amount = this.text(card, "Quantity", 36 * scale, false, "#ffffff", { fontRole: "display", fontFamily: null, outlineWidth: 2 * scale, outlineColor: "#000000" }); place(amount.node, 0, -55 * scale, width - 10 * scale, 42 * scale); amount.lineHeight = 42 * scale; amount.string = "×" + Layout.formatAmount(reward.num); }
@@ -423,9 +494,10 @@ var Shop = cc.Class({
   },
   storeNotice: function (y, width, scale) {
     var self = this, notice = node(this.content, "StoreNotice", width, 100 * scale); notice.y = y - 50 * scale; cardSurface(notice, false);
+    var signIn = this.service.needsPaymentSignIn && this.service.needsPaymentSignIn();
     var caption = this.text(notice, "Reason", 24 * scale, false); caption.enableWrapText = true;
-    this.bind(caption, this.isPaymentPending() ? "shop.payment.pendingReason" : "shop.payment.unavailableReason"); place(caption.node, -104 * scale, 0, width - 246 * scale, 82 * scale);
-    var retry = this.button(notice, "RestorePurchases", "shop.payment.retry", function () { self.preparePayments(); }, COLORS.blue);
+    this.bind(caption, signIn ? "shop.payment.signInReason" : this.isPaymentPending() ? "shop.payment.pendingReason" : "shop.payment.unavailableReason"); place(caption.node, -104 * scale, 0, width - 246 * scale, 82 * scale);
+    var retry = this.button(notice, "RestorePurchases", signIn ? "shop.payment.connect" : "shop.payment.retry", function () { self.preparePayments(true); }, COLORS.blue);
     this.sizeButton(retry, width / 2 - 110 * scale, 0, 190 * scale, 72 * scale, !this._loadingPayments && !this.isPending(), COLORS.blue); retry.caption.fontSize = 25 * scale;
     return y - 116 * scale;
   },
@@ -434,7 +506,7 @@ var Shop = cc.Class({
     this.closeRelicDetails(); this._shopGeneration++; this._renderToken = view.token; this._renderTab = this.tab; this._renderPending = this.isPending(); this._renderPresentation = Layout.presentationSignature(view); this.refreshTimer = null;
     this.content.children.slice().forEach(function (item) { item.active = false; item.destroy(); }); var y = -8 * s;
     this.layoutCategories();
-    var noticeShown = this.isPaymentPending() || ["bundles", "resources"].some(function (kind) { return (view[kind] || []).some(function (offer) { return offer.payment && (offer.payment.pending || offer.payment.code === "paymentLoading" || offer.payment.code === "accountMismatch"); }); }); this._relicConversionRows = this.tab === "relics" && offers.some(function (offer) { return offer.conversionGold > 0; });
+    var noticeShown = this.isPaymentPending() || ["bundles", "resources"].some(function (kind) { return (view[kind] || []).some(function (offer) { return offer.payment && (offer.payment.pending || ["paymentLoading", "accountMismatch", "paymentSignIn"].indexOf(offer.payment.code) >= 0); }); }); this._relicConversionRows = this.tab === "relics" && offers.some(function (offer) { return offer.conversionGold > 0; });
     if (noticeShown) y = this.storeNotice(y, w, s);
     if (this.tab === "relics") {
       var tools = node(this.content, "RelicRefresh", w, 72 * s); tools.y = y - 36 * s; y -= 88 * s; var strip = this.icon(tools, { bundle: "resources", path: "icons/GUI-Pro/Buttons/Frame_BarFrame_Top01_Navy", sliced: true }, 100, "RefreshStrip"); fitSkin(strip, w, 72 * s);
@@ -493,7 +565,8 @@ var Shop = cc.Class({
         self.costButton(row, offer, 0, -height / 2 + priceY * s, width - 12 * s, priceHeight * s, self.tab, view.token);
         if (offer.conversionGold) { var convert = self.text(row, "ConversionNote", 24 * s, false, "#ffffff", { fontRole: "display", fontFamily: null, outlineWidth: 1.2 * s, outlineColor: "#000000" }); self.bind(convert, "shop.relics.converts", [Layout.formatAmount(offer.conversionGold)]); place(convert.node, 0, -height / 2 + 70 * s, width - 18 * s, 28 * s); convert.lineHeight = 28 * s; }
       } else {
-        self.cardGlow(row, self.tab === "bundles" ? 0 : chestGeometry.iconX, self.tab === "bundles" ? 114 * s : chestGeometry.iconY, (self.tab === "bundles" ? 232 : 172) * s, self.tab === "bundles" ? "#c7ff8f" : "#c6fffa");
+        var glow = self.tab === "bundles" ? BUNDLE_PALETTES[row._cardTheme].glow || "#c7ff8f" : "#c6fffa";
+        self.cardGlow(row, self.tab === "bundles" ? 0 : chestGeometry.iconX, self.tab === "bundles" ? 114 * s : chestGeometry.iconY, (self.tab === "bundles" ? 232 : 172) * s, glow);
         var art = node(row, "ProductImage", (self.tab === "bundles" ? 386 : 228) * s, (self.tab === "bundles" ? 224 : 188) * s); art.setPosition(self.tab === "bundles" ? 0 : chestGeometry.iconX, self.tab === "bundles" ? 114 * s : chestGeometry.iconY);
         if (self.tab === "bundles") { self.icon(art, self.cardAsset("Icon_Chest"), 268 * s, "FeaturedChest").setPosition(-36 * s, 0); self.icon(art, offer.heroIcon || offer.icon, 164 * s, "HeroOverlay").setPosition(110 * s, -12 * s); }
         else self.icon(art, offer.icon, 228 * s, "ChestArtwork");
@@ -506,17 +579,17 @@ var Shop = cc.Class({
           var bodyDivider = node(row, "BodyDivider", 3 * s, 180 * s); bodyDivider.setPosition(-width * .035, 12 * s); var bodyLine = bodyDivider.addComponent(cc.Graphics); bodyLine.strokeColor = cc.color("#4bd4ff"); bodyLine.lineWidth = 3 * s; bodyLine.moveTo(0, -90 * s); bodyLine.lineTo(0, 90 * s); bodyLine.stroke();
           var footerDivider = node(row, "FooterDivider", 3 * s, 56 * s); footerDivider.setPosition(-width * .115, -128 * s); var footerLine = footerDivider.addComponent(cc.Graphics); footerLine.strokeColor = cc.color("#4bd4ff"); footerLine.lineWidth = 3 * s; footerLine.moveTo(0, -28 * s); footerLine.lineTo(0, 28 * s); footerLine.stroke();
         }
-        art.on(cc.Node.EventType.TOUCH_END, function (event) { if (event) event.stopPropagation(); if (Layout.tap(event)) self.contents(offer, view.token); });
+        onTap(self, art, function () { self.contents(offer); });
         var preview = (offer.highlights || offer.rewards || []).slice(0, self.tab === "bundles" ? 3 : 2), previewW = self.tab === "bundles" ? 168 * s : chestGeometry.previewWidth;
         preview.forEach(function (reward, at) { self.reward(row, reward, self.tab === "bundles" ? (at - 1) * width * .274 : chestGeometry.previewX[at], self.tab === "bundles" ? -86 * s : chestGeometry.previewY, previewW, self.tab === "bundles" ? 168 * s : chestGeometry.previewHeight, self.tab === "chests"); });
         var hint;
         if (self.tab === "bundles") {
-          hint = self.cardAction(row, "FullContents", "shop.contents.tap", function () { self.contents(offer, view.token); }, 0, -192 * s, width - 64 * s, 44 * s, true); hint.caption.fontSize = 30 * s; hint.caption.lineHeight = 30 * s; hint.caption.overflow = cc.Label.Overflow.NONE;
+          hint = self.cardAction(row, "FullContents", "shop.contents.tap", function () { self.contents(offer); }, 0, -192 * s, width - 64 * s, 44 * s, true); hint.caption.fontSize = 30 * s; hint.caption.lineHeight = 30 * s; hint.caption.overflow = cc.Label.Overflow.NONE;
           var contentsIcon = self.icon(hint, self.cardAsset("Icon_ImageIcon_Info"), 40 * s, "InfoIcon");
           function centerContents() { if (!cc.isValid(hint, true)) return; var combined = contentsIcon.width + 12 * s + hint.caption.node.width; contentsIcon.setPosition(-combined / 2 + contentsIcon.width / 2, 0); hint.caption.node.setPosition(combined / 2 - hint.caption.node.width / 2, 0); }
           hint.caption.node.on(cc.Node.EventType.SIZE_CHANGED, centerContents); contentsIcon.on(cc.Node.EventType.SIZE_CHANGED, centerContents); if (hint.caption._forceUpdateRenderData) hint.caption._forceUpdateRenderData(true); centerContents();
         }
-        else { hint = self.button(row, "FullContents", "shop.contents.viewRewards", function () { self.contents(offer, view.token); }, COLORS.blue); self.sizeButton(hint, chestGeometry.hintX, chestGeometry.hintY, chestGeometry.hintWidth, chestGeometry.hintHeight, true, COLORS.blue); hint.caption.fontSize = 30 * s; hint.caption.lineHeight = 36 * s; }
+        else { hint = self.button(row, "FullContents", "shop.contents.viewRewards", function () { self.contents(offer); }, COLORS.blue); self.sizeButton(hint, chestGeometry.hintX, chestGeometry.hintY, chestGeometry.hintWidth, chestGeometry.hintHeight, true, COLORS.blue); hint.caption.fontSize = 30 * s; hint.caption.lineHeight = 36 * s; }
         if (self.tab === "chests") {
           self.costButton(row, offer, chestGeometry.buyX, chestGeometry.buyY, chestGeometry.buyWidth, chestGeometry.buyHeight, self.tab, view.token);
           var open = self.button(row, "OpenOwned_" + offer.id, "shop.chests.openCount", function () { self.act("openChest", [offer.id], view.token); }, COLORS.blue);
@@ -562,8 +635,9 @@ var Shop = cc.Class({
     close.caption._shopTypography.isBold = false; close.caption.node.color = cc.color("#ffffff"); close.caption.string = "×"; close.caption.fontSize = 42; close.caption.lineHeight = 48;
     return { root: root, panel: panel, width: width, height: height, scale: scale };
   },
-  contents: function (offer) {
-    var modal = this.modalShell("shop.contents.title", offer), self = this, possible = offer.possibleRewards || [], rewards = offer.rewards || [];
+  contents: function (offer, payment) {
+    var modal = this.modalShell("shop.contents.title", offer, payment ? 964 : undefined);
+    var self = this, possible = offer.possibleRewards || [], rewards = offer.rewards || [];
     var intro = this.text(modal.panel, "Introduction", 24, false);
     if (possible.length && offer.guaranteedDraws) {
       var floors = offer.guaranteedDraws.map(function (floor) { return self._language.t(RARITY_KEYS[floor.quality] || "shop.contents.noFloor") + " ×" + floor.count; }).join(" + ");
@@ -575,7 +649,7 @@ var Shop = cc.Class({
       this.bind(bonus, "shop.contents.runeBonus", [Layout.percent(offer.extraCopyChance)]);
       place(bonus.node, 0, modal.height / 2 - 231, modal.width - 36, 88);
     }
-    var listTop = modal.height / 2 - (possible.length ? 293 : 155), listBottom = -modal.height / 2 + 44;
+    var listTop = modal.height / 2 - (possible.length ? 293 : 155), listBottom = -modal.height / 2 + (payment ? 188 : 44);
     var scrollNode = node(modal.panel, "ContentsScroll", modal.width - 36, listTop - listBottom); scrollNode.y = (listTop + listBottom) / 2;
     var viewport = node(scrollNode, "Viewport", scrollNode.width, scrollNode.height); viewport.addComponent(cc.Mask).type = cc.Mask.Type.RECT;
     var content = node(viewport, "Content", scrollNode.width); content.anchorY = 1; content.y = scrollNode.height / 2;
@@ -600,7 +674,7 @@ var Shop = cc.Class({
       place(label.node, (left + right) / 2, 0, right - left, 88); label.enableWrapText = true; label.horizontalAlign = cc.Label.HorizontalAlign.LEFT;
       self.bindInspection(row, reward);
     }); content.height = Math.max(scrollNode.height, entries.length * 124 + 16);
-    var cue = node(modal.panel, "ScrollCue", modal.width - 56, 32); cue.y = -modal.height / 2 + 22;
+    var cue = node(modal.panel, "ScrollCue", modal.width - 56, 32); cue.y = listBottom - 22;
     var cueCaption = this.text(cue, "MoreRewards", 24, true, COLORS.ink); this.bind(cueCaption, "shop.contents.more"); place(cueCaption.node, 0, 0, cue.width, cue.height);
     function updateCue() {
       if (!cc.isValid(cue, true)) return;
@@ -615,10 +689,22 @@ var Shop = cc.Class({
       scrollEvents.forEach(function (event) { scrollNode.off(event, updateCue, self); }); cue.active = false;
     };
     updateCue();
+    if (payment) {
+      var included = this.text(modal.panel, "ChestCount", 25, false);
+      this.bind(included, "shop.payment.chestsIncluded", [payment.count]);
+      place(included.node, 0, -modal.height / 2 + 122, modal.width - 36, 40);
+      var checkout = this.button(modal.panel, "PlayCheckout", "shop.payment.checkout", function () {
+        self.closeModal();
+        return payment.checkout();
+      });
+      this.bind(checkout.caption, "shop.payment.checkout", [payment.price]);
+      this.sizeButton(checkout, 0, -modal.height / 2 + 62, modal.width - 48, 72, true);
+    }
   },
-  chestContents: function (id) {
+  chestContents: function (id, payment) {
     var chest = this.view && (this.view.chests || []).filter(function (offer) { return offer.id === id; })[0];
-    if (chest) this.contents(chest);
+    if (chest && (!payment || (chest.possibleRewards || []).length)) this.contents(chest, payment);
+    else if (payment) this.feedback("shop.error.paymentUnavailable");
   },
   confirm: function (key, params, action, conversion, conversionKey) {
     var modal = this.modalShell("shop.confirm.title", null, conversion ? 570 : 450), self = this, description = this.text(modal.panel, "Message", 29, false);
@@ -632,7 +718,12 @@ var Shop = cc.Class({
     if (this.isPending()) return;
     if (offer.payment) {
       if (!this.isPaymentPending() && offer.available !== false && offer.payment.available && offer.payment.formattedPrice && !offer.soldOut) {
-        var owner = this, checkout = function () { return owner.act("purchase", [kind, offer.id], token); };
+        var owner = this, banked = (offer.rewards || []).filter(function (row) { return !!row.chestId; })[0];
+        function launch() { return owner.act("purchase", [kind, offer.id], token); }
+        function checkout() {
+          if (!banked) return launch();
+          return owner.chestContents(banked.chestId, { count: banked.num, price: offer.payment.formattedPrice, checkout: launch });
+        }
         if (offer.conversionGold > 0) return this.confirm("shop.confirm.money", [this.T(offer.nameKey || offer.name || offer.fallbackName || ""), offer.payment.formattedPrice], checkout, offer.conversionGold, "shop.bundle.convertConfirm");
         return checkout();
       }

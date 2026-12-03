@@ -25,12 +25,19 @@ test('Transform opponents scores basic attack denial in solo and group encounter
   const alliedAttack = score({ attackMode: 'allies', healthMode: 'custom', temporaryHp: 50, heroMovement: 'wander' });
   const normalAttack = score({ attackMode: 'enemies' });
   const baseline = calculate(direct());
+  const ready = score({ interval: 10, startDelay: 0 });
+  const delayed = score({ interval: 10 });
+  const closingCast = score({ interval: 10, startDelay: 29 });
+  const outsideWindow = score({ interval: 10, startDelay: 30 });
 
   for (const [index, encounter] of defaultScore.cases.entries()) {
     assert(encounter.preventedDps > 0);
     assert(encounter.cp > baseline.cases[index].cp);
     assert.equal(alliedAttack.cases[index].cp, encounter.cp);
     assert.equal(normalAttack.cases[index].cp, baseline.cases[index].cp);
+    close(ready.cases[index].preventedDps, delayed.cases[index].preventedDps * 1.5);
+    close(closingCast.cases[index].preventedDps, ready.cases[index].preventedDps / 9);
+    assert.equal(outsideWindow.cases[index].cp, baseline.cases[index].cp);
   }
 });
 

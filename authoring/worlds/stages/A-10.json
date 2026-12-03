@@ -6390,7 +6390,8 @@
       "y": -8.400244047502262,
       "radius": 150,
       "enabled": true,
-      "graphId": "route-16"
+      "graphId": "route-16",
+      "flyToCastle": true
     }
   ],
   "graphs": [

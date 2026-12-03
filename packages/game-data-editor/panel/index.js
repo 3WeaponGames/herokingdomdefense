@@ -304,7 +304,8 @@ function create(kind){
       input.disabled=!!options.readOnly;input.title=options.help||'';
       const commit=()=>{
         let next=options.boolean?input.checked:input.value;
-        if(typeof value==='number'||options.numeric){if(String(next).trim()===''||!Number.isFinite(Number(next))){input.value=options.percent?value*100:value;this._status('Enter a valid number for '+label+'.',true);return;}next=Number(next);if(options.percent)next/=100;if(options.integer&&!Number.isInteger(next)){this._status(label+' must be a whole number.',true);return;}if(options.min!==undefined&&next<options.min){this._status(label+' must be at least '+options.min+'.',true);return;}if(typeof value==='string')next=String(next);}
+        if(options.optional&&options.numeric&&!String(next).trim()&&!input.validity?.badInput)next=undefined;
+        else if(typeof value==='number'||options.numeric){if(String(next).trim()===''||!Number.isFinite(Number(next))){input.value=value==null?'':options.percent?value*100:value;this._status('Enter a valid number for '+label+'.',true);return;}next=Number(next);if(options.percent)next/=100;if(options.integer&&!Number.isInteger(next)){this._status(label+' must be a whole number.',true);return;}if(options.min!==undefined&&next<options.min){this._status(label+' must be at least '+options.min+'.',true);return;}if(typeof value==='string')next=String(next);}
         if(options.options&&typeof value==='number')next=Number(next);
         if(next!==value||options.commitUnchanged)onchange(next);
       };

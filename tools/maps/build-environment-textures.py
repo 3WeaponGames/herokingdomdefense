@@ -35,6 +35,10 @@ def folder_meta(path):
     })
 
 
+def transparent_pixels(alpha):
+    return alpha.point([255] + [0] * 255)
+
+
 def image_variants(path):
     meta = json.loads(path.with_suffix(path.suffix + '.meta').read_text(encoding='utf-8-sig'))
     with Image.open(path) as image:
@@ -47,12 +51,24 @@ def image_variants(path):
             image = image.convert('RGB')
         # Box sampling keeps the filter footprint within the atlas pages' gutters.
         resample = Image.Resampling.LANCZOS if opaque else Image.Resampling.BOX
+        edge_colors = None
+        if not opaque and path.name.startswith('objects-'):
+            rgb = image.convert('RGB')
+            if Image.composite(rgb, Image.new('RGB', image.size), transparent_pixels(image.getchannel('A'))).getbbox():
+                edge_colors = rgb
         variants = {}
         for preset, (numerator, denominator, quality) in PRESETS.items():
             size = tuple(max(1, (edge * numerator + denominator // 2) // denominator) for edge in image.size)
             variant = DESTINATION / preset / f'{meta["uuid"]}_{width}x{height}.webp'
             output = BytesIO()
-            image.resize(size, resample).save(output, format='WEBP', quality=quality, method=4)
+            resized = image.resize(size, resample)
+            if edge_colors is not None:
+                # Pillow's RGBA resize clears RGB at zero alpha. Restore the
+                # baked edge colors before encoding the reduced atlas.
+                alpha = resized.getchannel('A')
+                resized.paste(edge_colors.resize(size, resample), mask=transparent_pixels(alpha))
+                resized.putalpha(alpha)
+            resized.save(output, format='WEBP', quality=quality, method=4, exact=edge_colors is not None)
             variants[variant] = output.getvalue()
             variants[variant.with_suffix('.webp.meta')] = metadata({
                 'ver': '2.3.7', 'uuid': asset_uuid(variant), 'importer': 'texture', 'type': 'raw',

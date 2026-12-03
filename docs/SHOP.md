@@ -81,24 +81,39 @@ Generic rewards, authored battle rewards (including the existing double-ad settl
 
 ## Store integration
 
-Real-money checkout is intentionally disabled until the release store is selected and configured. All paid offers are visible with clearly labeled USD reference prices; only actual localized store metadata can enable checkout. Test Mode does not bypass payment verification or grant paid products.
+The Android release can use Google Play Billing 9.1.0. The checkout button uses Google Play's localized price and currency. Tapping a paid bundle opens the included chest's odds before the Google Play purchase screen. The shop offers Google sign-in when a player chooses to connect their purchase account. Browser, AdMob demo and unconfigured Android builds show the catalog with checkout disabled. Game Test Mode disables paid purchases.
 
-`ShopPayments.js` is the store/backend boundary. Platform startup may explicitly call `ShopPayments.configure(options)` with:
+### Play Console products
 
-- `accountId`: the authenticated game account that owns the loaded save.
-- `store.getProducts(productIds)`: returns `{productId, formattedPrice, currency}` rows from the store. Currency is its three-letter code; the displayed price is never computed from the reference price.
-- `authorizePurchase({accountId, productId, purchaseLimit, expectedFirstPurchase})`: checks eligibility and **atomically reserves** the lifetime purchase ordinal before charging. A successful result includes `{allowed:true, intentId, accountId, productId, purchaseNumber}`. The backend must bind that ordinal to its intent until verification. Denied results may include trusted `purchaseCount` and `firstPurchaseAvailable` for updated display.
-- `cancelAuthorization(intent)`: releases an unused intent when the displayed quote changes. The backend must also expire abandoned reservations.
-- `store.purchase(productId, {intentId, accountId})`: launches the real store flow. It returns `{status, transactionId, productId, intentId, ...receiptPayload}`; only status `purchased` proceeds to verification. Store bridge implementations must preserve unfinished transactions across restarts.
-- `verifyPurchase(transaction, context)`: verifies the actual store receipt server-side, checks its account/product/intent binding and returns `{status:"verified", receiptId, accountId, productId, purchaseNumber}`. Each product's ordinal and canonical receipt identity must be stable on retries. Client booleans or store success callbacks are insufficient proof.
-- `store.getPendingPurchases()`: returns unfinished transactions for recovery.
-- `store.finish(transaction)`: consumes/acknowledges the store purchase **after** the durable game fulfillment succeeds. Reject or return `false`/`{ok:false}` if acknowledgement needs retrying.
+Register `com.herokingdomdefense.game` in Play Console and complete the merchant payments profile. Create and activate a one-time product with a **Buy** purchase option ID of `buy` for each entry below. Leave multi-quantity, alternative offers and out-of-app purchase surfaces disabled for this catalog. Set the regional availability and prices in Play Console. Use the IDs exactly as shown. [Merchant setup](https://support.google.com/googleplay/android-developer/answer/3092739) · [One-time products](https://support.google.com/googleplay/android-developer/answer/16430488)
 
-Product IDs are `hkd.bundle.<bundle-id>` for bundles and `hkd.gems.<normal-quantity>` for Gem packs. Neither the reference price nor client-provided reward quantities are a payment instruction. Backend verification must use the configured store product catalog.
+| Product | Google Play product ID | USD reference |
+| --- | --- | ---: |
+| Archer Starter | `hkd.bundle.archer_starter` | $1.99 |
+| Guard Kit | `hkd.bundle.guard_kit` | $4.99 |
+| Royal Archer | `hkd.bundle.royal_archer` | $9.99 |
+| King's War Chest | `hkd.bundle.kings_war_chest` | $19.99 |
+| Crown Treasury | `hkd.bundle.crown_treasury` | $49.99 |
+| 100 Gems | `hkd.gems.100` | $0.99 |
+| 550 Gems | `hkd.gems.550` | $4.99 |
+| 1,200 Gems | `hkd.gems.1200` | $9.99 |
+| 2,600 Gems | `hkd.gems.2600` | $19.99 |
+| 7,000 Gems | `hkd.gems.7000` | $49.99 |
+| 15,000 Gems | `hkd.gems.15000` | $99.99 |
 
-The adapter checks the preflight ordinal against both the bundle cap and displayed Gem bonus before launching checkout, and checks verification against that same reserved ordinal. The runtime accepts only private verified-entitlement capabilities from the adapter. It independently journals canonical receipt IDs and per-SKU ordinals, so duplicated or restored callbacks cannot grant twice. Restores can arrive out of order; the original verified first purchase still gets its fixed double award. Local lifetime records supplement the server's account-level eligibility checks and cannot replace them across devices or reinstalls.
+`ShopCatalog.playProducts` maps those Play IDs to existing game SKUs. The verifier limits each bundle to two purchases per connected account and assigns the first-purchase bonus separately for each Gem pack. The game independently journals each receipt and award in the player's save.
 
-Opening the shop or pressing Retry purchases loads product metadata and restores unfinished purchases. Timer ticks do not make network requests. Pending store approval disables further paid checkout, while ordinary currency and owned-chest actions remain available after the checkout callback settles. Closing the page does not cancel a verified paid delivery. Save/verification/acknowledgement failures leave the store transaction unfinished for retry; no unconfirmed purchase grants rewards.
+### Verification service and release build
+
+1. Enable the Google Play Android Developer API and set up a Firestore database in Native mode. Give the verifier's runtime service account Firestore access (`roles/datastore.user`). In Play Console **Users and permissions**, invite that service account and grant access to this app with **View financial data, orders, and cancellation survey responses** and **Manage orders and subscriptions**. [Play Developer API access](https://developers.google.com/android-publisher/getting_started)
+2. Create a Web OAuth client ID for the verifier and an Android OAuth client in the same project for the app's package and signing certificate SHA-1. Use the Play App Signing certificate for Play-installed builds. Register the signing certificate used by any sideloaded test build too. [Google sign-in](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation) · [Signing certificates](https://developers.google.com/android/guides/client-auth)
+3. Build the image using `services/play-billing/Dockerfile` from the repository root and deploy it to an HTTPS host such as Cloud Run with the runtime service account. Set `HKD_PLAY_BILLING_CLIENT_ID` to the Web OAuth client ID and `HKD_PLAY_APPLICATION_ID` to the Play package if it differs from the default. The HTTPS endpoint must accept requests from Android and authenticates them using Google ID tokens. It uses the host's Application Default Credentials for Firestore and Play API calls.
+4. For the Android release export, apply `app/admob.gradle` as described in [Native build setup](../tools/native/README.md#google-play-rewarded-ads). Pass `HKD_PLAY_BILLING_API_URL` with the verifier's HTTPS base URL and `HKD_PLAY_BILLING_CLIENT_ID` with the same Web OAuth client ID as Gradle properties. The release build includes billing when both values are present.
+5. Leave `HKD_PLAY_BILLING_MODE=test` for initial verification. Use a Play **license tester**, their test payment methods and a separate test save. Google Play can charge regular accounts on a testing track. Check successful, declined and pending transactions, retry after reopening the app, and verify that rewards arrive once and Play shows the purchase as processed. Switch the production verifier to `live` after the license tests. The two modes have separate account IDs and ledgers. [Play Billing tests](https://developer.android.com/google/play/billing/test)
+
+`PlayShopPayments.js` uses Google's store and the verifier through `ShopPayments.js`. The verifier reserves a purchase before checkout and reads its Google Play record to check the account, reserved purchase, product, quantity and completed payment state. The game commits the reward and receipt to its save before the verifier consumes the purchase. Opening or resuming the shop and pressing **Retry purchases** check for unfinished orders. Use the same Google account and game installation to recover an unfinished delivery. Already delivered rewards live in the game save.
+
+For the Play submission, describe the Google sign-in and purchase records in the privacy policy and Data safety form. The verifier stores an opaque account ID, the purchase history and the purchase token while a transaction is unfinished. The account deletion request path and its web address need the developer's published support details before public checkout. [Play account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111)
 
 ## Persistence
 
@@ -108,6 +123,6 @@ Normal reads, category switching and timer ticks do not reroll or save unchanged
 
 ## Verification
 
-Run `npm test` for maintained checks, including `shop-*.test.cjs`. They cover the exact catalog, rarity guarantees, private receipt capabilities, server preauthorization, both bundle purchases, all six independent Gem bonuses, out-of-order restores, account mismatch, every durable-write interruption boundary, failed acknowledgement, stale chest tokens, Rune ordering, daily restock, refresh caps and daylight-saving boundaries.
+Run `npm test` for maintained checks, including `shop-*.test.cjs` and `play-billing.test.cjs`. They cover the exact catalog, rarity guarantees, pre-checkout odds, Play SKU mappings, receipt validation, server preauthorization, bundle caps, Gem bonuses, pending approvals, out-of-order restores, account mismatch, durable-write interruption boundaries, failed acknowledgement, stale chest tokens, Rune ordering, daily restock, refresh caps and daylight-saving boundaries.
 
-With Creator's preview running, `node tools/testing/verify-shop.cjs` adds a headless, muted, private-profile integration check. It proves the production singleton is unconfigured, then injects a separate simulated store into a test-only runtime to exercise every paid SKU through the actual journal and UI. It never configures a production payment provider or makes real payments. Screenshots/results stay outside the repository. `COCOS_PREVIEW_URL`, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` select the preview and browser; optional `--out` must name a fresh external artifact directory. The browser is closed after completion.
+With Creator's preview running, `node tools/testing/verify-shop.cjs` adds a headless, muted, private-profile integration check. It checks the disabled browser checkout, then uses a simulated store to exercise every paid SKU through the actual journal and UI. Screenshots and results stay outside the repository. `COCOS_PREVIEW_URL`, `PLAYWRIGHT_MODULE` and `BROWSER_EXECUTABLE` select the preview and browser. Optional `--out` must name a fresh external artifact directory. The browser is closed after completion.

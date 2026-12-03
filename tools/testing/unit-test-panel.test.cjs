@@ -64,7 +64,7 @@ function fixture() {
       const actor = {
         node, rigidBody: { active: true }, attacks: 0,
         initData(id, spawn, lease) {
-          this.cfg = lease.previewCfg || units[id];
+          this.cfg = lease.spawnCfg || units[id];
           this.rigidBody.active = !!this.cfg.BuildingCross;
           placed.push({ id, spawn, path: prefab.path, actor: this });
         },

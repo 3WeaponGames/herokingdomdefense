@@ -13,6 +13,14 @@ function payment(value) {
   return value && productId(value.productId) && (value.purchaseLimit === undefined || positive(value.purchaseLimit)) &&
     (value.expectedFirstPurchase === undefined || typeof value.expectedFirstPurchase === "boolean");
 }
+function eligibilityFrom(config) {
+  var result = Object.create(null), rows = config && config.eligibility;
+  if (rows && typeof rows === "object") Object.keys(rows).forEach(function (id) {
+    var count = rows[id];
+    if (productId(id) && (count === 0 || positive(count))) result[id] = { firstPurchaseAvailable: count === 0, purchaseCount: count };
+  });
+  return result;
+}
 
 exports.create = function (initial) {
   var config = null, generation = 0, products = Object.create(null), requested = Object.create(null), eligibility = Object.create(null);
@@ -83,6 +91,10 @@ exports.create = function (initial) {
     if (!transaction || transaction.status !== "purchased") {
       if (transaction && transaction.status === "cancelled") { delete pending[transaction.transactionId]; return Promise.resolve(failure("paymentCancelled")); }
       if (transaction && transaction.status === "failed") { delete pending[transaction.transactionId]; return Promise.resolve(failure("paymentUnavailable")); }
+      if (transaction && transaction.status === "quoteChanged") {
+        delete products[expectedId];
+        return loadProducts([{ productId: expectedId }]).then(function () { return failure("paymentQuoteChanged"); });
+      }
       uncertain = true; return Promise.resolve(failure("paymentPending"));
     }
     if (!validText(transaction.transactionId) || !productId(transaction.productId) || transaction.productId !== expectedId || !requested[expectedId] ||
@@ -129,7 +141,10 @@ exports.create = function (initial) {
         if (typeof result.purchaseCount === "number" && isFinite(result.purchaseCount) && result.purchaseCount >= 0 && Math.floor(result.purchaseCount) === result.purchaseCount) known.purchaseCount = result.purchaseCount;
         eligibility[value.productId] = known;
       }
-      if (result && result.allowed === false) return failure(result.code === "purchaseLimit" ? "purchaseLimit" : "paymentUnavailable");
+      if (result && result.allowed === false) {
+        if (result.code === "paymentPending") { uncertain = true; return failure("paymentPending"); }
+        return failure(result.code === "purchaseLimit" ? "purchaseLimit" : "paymentUnavailable");
+      }
       if (generation !== current || !result || result.allowed !== true || !validText(result.intentId) || result.accountId !== selected.accountId || result.productId !== value.productId || !positive(result.purchaseNumber) ||
           result.firstPurchase !== undefined && result.firstPurchase !== (result.purchaseNumber === 1)) return failure("paymentUnavailable");
       authorization = result;
@@ -143,7 +158,8 @@ exports.create = function (initial) {
         return cancelled.then(function () { return failure(limitReached ? "purchaseLimit" : "paymentQuoteChanged"); });
       }
       var storeTimeout = positive(selected.checkoutTimeoutMs) ? Math.min(selected.checkoutTimeoutMs, 600000) : 120000;
-      return bounded(function () { return selected.store.purchase(value.productId, { intentId: authorization.intentId, accountId: selected.accountId }); }, storeTimeout, "paymentPending").then(function (transaction) {
+      return bounded(function () { return selected.store.purchase(value.productId, { intentId: authorization.intentId, accountId: selected.accountId,
+        formattedPrice: status.formattedPrice, currency: status.currency }); }, storeTimeout, "paymentPending").then(function (transaction) {
         return delivery(transaction, value.productId, authorization.intentId, fulfill, current, selected, authorization.purchaseNumber);
       });
     }).catch(function (error) {
@@ -179,11 +195,11 @@ exports.create = function (initial) {
   }
   function configure(value) {
     if (active || restoring || loading) throw new Error("Cannot change the store during a payment operation");
-    config = value || null; generation++; products = Object.create(null); eligibility = Object.create(null); pending = Object.create(null); uncertain = false;
+    config = value || null; generation++; products = Object.create(null); eligibility = eligibilityFrom(config); pending = Object.create(null); uncertain = false;
     if (configured()) loadProducts(Object.keys(requested).map(function (id) { return { productId: id }; }));
     return !!configured();
   }
-  config = initial || null;
+  config = initial || null; eligibility = eligibilityFrom(config);
   return { describe: describe, loadProducts: loadProducts, purchase: purchase, consumeVerifiedEntitlement: consumeVerifiedEntitlement,
     restorePending: restorePending, configure: configure };
 };

@@ -100,12 +100,13 @@ function configuredSkills(unit, context) {
   });
 }
 
-function castCount(interval, seconds) { return Math.max(0, Math.ceil(seconds / interval) - 1); }
-function activeShare(interval, duration, seconds) {
-  var casts = castCount(interval, seconds);
+function castCount(interval, seconds, delay) { return Math.max(0, Math.ceil((seconds - delay) / interval)); }
+function activeShare(interval, duration, seconds, delay) {
+  var casts = castCount(interval, seconds, delay);
   if (!casts) return 0;
   var up = Math.min(interval, duration);
-  return ((casts - 1) * up + Math.min(up, seconds - casts * interval)) / seconds;
+  var lastCast = delay + (casts - 1) * interval;
+  return ((casts - 1) * up + Math.min(up, seconds - lastCast)) / seconds;
 }
 function hasteRatio(bonus) {
   return bonus <= -1 ? 0 : (1 + BENCHMARK.referenceWindup) / (1 / (1 + bonus) + BENCHMARK.referenceWindup);
@@ -119,7 +120,7 @@ function cappedStacks(casts, cap, reduction) {
   return reduction * rise * (rise + 1) / 2 + Math.min(1, Math.min(cap, rise + 1) * reduction) * (casts - rise);
 }
 function legacyDamageCut(interval, duration, strength, seconds) {
-  var casts = castCount(interval, seconds);
+  var casts = castCount(interval, seconds, interval);
   if (!casts || !duration) return 0;
   // Between casts, the older stack expires at the same offset of each cycle.
   // Sum the ramp and the capped portion, then clip the final partial cycle.
@@ -156,12 +157,13 @@ function support(setup, a, scenario, rate, slow, dots, hitTargets) {
   }
   setup.skills.forEach(function (skill) {
     var s = skill.setting, id = skill.id, percent = s.percent / 100;
+    var delay = EnemySkills.firstCastDelay(s);
     if (id === "heal") {
       var healed = CombatPower.allies(scenario, s.radius, Math.min(s.maxTargets, recipientLimit));
-      healing += healed * a.referenceHp * percent * castCount(s.interval, seconds) / seconds * healingUse;
+      healing += healed * a.referenceHp * percent * castCount(s.interval, seconds, delay) / seconds * healingUse;
       return;
     }
-    var uptake = activeShare(s.interval, s.duration, seconds);
+    var uptake = activeShare(s.interval, s.duration, seconds, delay);
     if (id === "haste" || id === "damage" || id === "move") {
       var allies = CombatPower.allies(scenario, s.radius, Math.min(s.maxTargets, recipientLimit));
       var benefit = id === "haste" ? hasteRatio(percent) - 1 : id === "move" ? percent * BENCHMARK.movementShare : percent;

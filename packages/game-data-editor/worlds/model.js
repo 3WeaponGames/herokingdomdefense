@@ -4,6 +4,7 @@ const Blockers=require('./blockers'),Physics=require('./physics-polygons'),GateF
 const StageNames=require('./stage-names'),SilverOfferSchedule=require('../../../assets/_script/SilverOfferSchedule');
 const SpawnGroups=require('./spawn-groups');
 const Chokepoint=require('./path-chokepoint');
+const FlightTargeting=require('../../../assets/_script/FlightTargeting');
 const clone=value=>JSON.parse(JSON.stringify(value));
 const BIOMES=['forest','deep-forest','autumn','desert','snow','ice','fire','lava'];
 // Portable storage keys. Only foundation is required in the authored draw order.
@@ -298,6 +299,10 @@ function validateStage(stage,map,units){
   else if(!associated.some(g=>!(g.requiresAnyBuilding||[]).length))issues.push(label+' needs an unconditional fallback route. Assigned paths are '+associated.map(pathLabel).join(', ')+'.');
  }
  const waves=stage.config&&stage.config.WaveCfg;
+ const rejectsGround=(spawnId,unitId)=>{
+  const cfg=units&&units[unitId];
+  return cfg&&spawnsById.get(spawnId)?.flyToCastle===true&&!FlightTargeting.isFlying({cfg});
+ };
  if(!Array.isArray(waves)||!waves.length)issues.push('Waves · A stage requires a non-empty wave array.');
  for(const [waveIndex,wave] of (Array.isArray(waves)?waves:[]).entries()){
   const label='Waves · Wave '+(Number.isSafeInteger(wave?.Wave)?wave.Wave:waveIndex+1);
@@ -309,8 +314,9 @@ function validateStage(stage,map,units){
     if(!encoded)continue;
     const group=label+' · Group '+(index+1);
     if(typeof encoded!=='string'||!encoded.includes('#')){issues.push(group+' — Invalid legacy spawn group.');continue;}
-    const lane=Number(encoded.split('#')[0]);
-    if(!spawnIds.has(lane))issues.push(group+' · '+spawnLabel(lane,spawnsById.get(lane))+' — This group uses a removed or disabled spawn.');
+    const [rawLane,entries]=encoded.split('#'),lane=Number(rawLane),location=group+' · '+spawnLabel(lane,spawnsById.get(lane))+' — ';
+    if(!spawnIds.has(lane))issues.push(location+'This group uses a removed or disabled spawn.');
+    else if(entries.split(';').some(row=>rejectsGround(lane,Number(row.split(',')[0]))))issues.push(location+'Choose a flying unit for this spawn.');
    }
    continue;
   }
@@ -321,6 +327,7 @@ function validateStage(stage,map,units){
    const location=group+' · '+spawnLabel(entry.spawnId,spawnsById.get(entry.spawnId))+' — ';
    if(!Number.isSafeInteger(entry.spawnId)||!spawnIds.has(entry.spawnId))issues.push(location+'This group uses a removed or disabled spawn.');
    if(!Number.isSafeInteger(entry.unitId)||entry.unitId<1||units&&(!units[entry.unitId]?.prefab||[90011,90012].includes(entry.unitId)))issues.push(location+'Choose a spawnable unit.');
+   else if(rejectsGround(entry.spawnId,entry.unitId))issues.push(location+'Choose a flying unit for this spawn.');
    if(!Number.isSafeInteger(entry.count)||entry.count<1||!finite(entry.startSeconds)||entry.startSeconds<0||!finite(entry.intervalSeconds)||entry.intervalSeconds<0||entry.count>1&&entry.intervalSeconds<=0||!finite(entry.startSeconds+(entry.count-1)*entry.intervalSeconds))issues.push(location+'Invalid spawn time, count or interval.');
    if(entry.routeGraphId){
     const routes=graphs.filter(graph=>graph.id===entry.routeGraphId);

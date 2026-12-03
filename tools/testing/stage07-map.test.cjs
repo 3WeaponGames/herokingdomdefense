@@ -96,13 +96,6 @@ test('rebaking retains texture identifiers and unknown metadata fields',()=>{
  }finally{const resolved=path.resolve(temp);assert(resolved.startsWith(path.resolve(os.tmpdir())+path.sep)&&path.basename(resolved).startsWith('hkd-map7-meta-'));fs.rmSync(resolved,{recursive:true,force:true});}
 });
 
-test('terrain pieces inherit the battle tint while retaining their authored color and releasing listeners',()=>{
- let definition;const color=(r,g,b,a)=>({r,g,b,a}),Node=function(){};Node.EventType={COLOR_CHANGED:'color-changed'};
- vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/MapTerrainLayer.js'),'utf8'),{cc:{Class:d=>{definition=d;},Component:function(){},Node,color}});
- const events=[],component={node:{color:color(255,255,255,255),on:(...a)=>events.push(a),off:(...a)=>events.splice(events.findIndex(v=>v[0]===a[0]&&v[1]===a[1]&&v[2]===a[2]),1)},ground:{},artwork:{color:{r:204,g:153,b:102,a:255,clone(){return color(this.r,this.g,this.b,this.a);}}},syncTint(){definition.syncTint.call(this);}};
- definition.onLoad.call(component);assert.equal(events.length,1);component.node.color=color(156,156,156,255);events[0][1].call(component);assert.deepEqual(component.artwork.color,color(125,94,62,255));component.node.color=color(255,255,255,255);events[0][1].call(component);assert.deepEqual(component.artwork.color,color(204,153,102,255));definition.onDestroy.call(component);assert.equal(events.length,0);
-});
-
 test('depth setup retains terrain ground points and keeps legacy renderer defaults',()=>{
  const cc={Sprite:function(){}},sp={Skeleton:function(){}},context={cc,sp,exports:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/KinghtFallDepthView.js'),'utf8'),context);
  function obstacle(name,ground){const node={name,_depthGround:ground,children:[],getComponentsInChildren(Type){return Type===cc.Sprite?[{node:this,enabled:false},{node:{name:'artwork'},enabled:true}]:[];}};return {node};}

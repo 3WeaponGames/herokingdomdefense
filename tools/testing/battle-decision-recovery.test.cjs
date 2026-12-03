@@ -14,7 +14,7 @@ function battle() {
   }) };
   Object.assign(h.modules, {
     TestMode: { TestMode: singleton({ clearGameplayInput: noop, removeGameplayTarget: noop }) },
-    KinghtFallConfig: { KinghtFallEventName: {}, KinghtFallParameter: {}, KinghtFallAudioId: {}, KinghtFallUIID: ids },
+    KinghtFallConfig: { KinghtFallEventName: {}, KinghtFallParameter: { BattleNightStrength: .8 }, KinghtFallAudioId: {}, KinghtFallUIID: ids },
     KinghtFallModle: { KinghtFallGameStage: stages }, KinghtFallGameCtrl: {}, KinghtFallGameCtrlData: { KinghtFallTimeType: {} },
     KinghtFallGameEffect: {}, KinghtFallGameUICtrl: {}, KinghtFallEnum: { KinghtFallEnumBuffCfg: {} },
     KinghtFallPlayerMgr: { KinghtFallPlayerMgr: singleton(player) }, KinghtFallDataMgr: {}, KinghtFallTextConfig: {},
@@ -61,7 +61,7 @@ function failAndKeep(h, index, id) {
 function startDusk(h) {
   const { u, cc } = h, game = u.ctrGame;
   const tint = { color: 'daylight' };
-  game.ndBg.children.push(tint);
+  game.setMapBrightness = brightness => { tint.color = brightness; };
   game.gameData.getBulidList = () => [];
   game.gameData.startRoundGame = noop;
   u.playBattleMusic = noop;
@@ -74,7 +74,6 @@ function startDusk(h) {
     start: noop
   };
   cc.tween = () => tween;
-  cc.Color = function (red) { this.red = red; };
   u.startRoundGame();
   return { game, tint, tween };
 }

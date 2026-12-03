@@ -6,5 +6,11 @@
         <meta-data
             android:name="org.cocos2dx.javascript.ADMOB_REWARDED_UNIT_ID"
             android:value="${hkdAdMobRewardedUnitId}" />
+        <meta-data
+            android:name="org.cocos2dx.javascript.PLAY_BILLING_ENDPOINT"
+            android:value="${hkdBillingEndpoint}" />
+        <meta-data
+            android:name="org.cocos2dx.javascript.PLAY_BILLING_CLIENT_ID"
+            android:value="${hkdBillingClientId}" />
     </application>
 </manifest>

@@ -33,3 +33,26 @@ test('world atlas packing: standalone browser bake uses the same planner without
  const context={WorldRoads:{}};vm.runInNewContext(fs.readFileSync(require.resolve('../worlds/paint'),'utf8'),context);
  const items=[{id:'large',width:900,height:1600},{id:'small',width:900,height:400},{id:'medium',width:900,height:1200}];assert.equal(JSON.stringify(context.WorldPaint.atlasPlan(items)),JSON.stringify(Paint.atlasPlan(items)));
 });
+
+test('masked atlas pages preserve cutout coverage and pad texture edges for bilinear sampling', () => {
+ const Baker = require('../worlds/baker');
+ const PNG = require('../../hkd-characters/lib/png-atlas');
+ const width = 12, height = 10, rgba = Buffer.alloc(width * height * 4);
+ const offset = (x, y) => (y * width + x) * 4;
+ const orange = [240, 152, 42, 255];
+ rgba.set(orange, offset(2, 4));
+ rgba.set([210, 100, 20, 64], offset(2, 5));
+ const frame = { name: 'masked-rock-0-0', atlas: 'objects-0', trimX: 2, trimY: 2, width: 6, height: 6 };
+ const result = Baker.packageResult({ id: 'mask-test' }, {
+  assets: { 'masked-rock': { frames: [frame] } }, ground: [],
+  files: [{ name: 'objects-0', width, height, png: 'data:image/png;base64,' + PNG.encode({ width, height, rgba }).toString('base64') }]
+ });
+ const fixed = PNG.decode(result.writes.find(write => write.file.endsWith('/objects-0.png')).bytes);
+ const sample = (x, y) => [...fixed.rgba.subarray(offset(x, y), offset(x, y) + 4)];
+ assert.deepEqual(sample(2, 4), orange);
+ assert.deepEqual(sample(2, 5), [210, 100, 20, 64]);
+ assert.deepEqual(sample(3, 4), [...orange.slice(0,3), 0]);
+ assert.deepEqual(sample(4, 4), [...orange.slice(0,3), 0]);
+ assert.deepEqual(sample(1, 4), orange);
+ assert.deepEqual(sample(8, 9), [0, 0, 0, 0]);
+});

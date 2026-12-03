@@ -37,8 +37,8 @@ for(const inherited of [false,true])test('Units profile attack speed restores '+
  }finally{f.panel.close();}
 });
 
-function gullStore(){
- const project=path.resolve(__dirname,'../../..'),root=temporary('hkd-gull-profiles-');
+function profileStore(){
+ const project=path.resolve(__dirname,'../../..'),root=temporary('hkd-unit-profiles-');
  for(const file of Object.values(files)){
   const target=path.join(root,file);
   fs.mkdirSync(path.dirname(target),{recursive:true});
@@ -47,8 +47,31 @@ function gullStore(){
  return new Store(root,{validators:[Schema.validate],backupRoot:path.join(root,'backups')});
 }
 
+test('Fighting Profiles edits and clears Orc Shaman’s first cast delay without changing its cooldown',async()=>{
+ const id=101704,store=profileStore(),host=new Element('main');
+ const popup=mountProfile(host,{id,noPreview:true,ipc:async(name,request)=>{
+  if(name==='unit-profiles')return API.read(store,request);
+  if(name==='unit-profile-change')return API.change(store,request);
+  throw Error('Unexpected action '+name);
+ }});
+ const field=label=>all(host).find(node=>node.getAttribute('aria-label')===label);
+ const first=()=>field('First cast delay (seconds)');
+ const saved=()=>store.draftState().A.SoldierCfg[id].EnemySkills.polymorph;
+ try{
+  await popup.ready;
+  assert.equal(first().value,'0');
+  assert.equal(field('Cast interval (seconds)').value,'10');
+  first().value='3';first().onchange();await popup.pending();
+  assert.equal(saved().startDelay,3);
+  first().value='';first().onchange();await popup.pending();
+  assert.equal(saved().startDelay,undefined);
+  assert.equal(saved().interval,10);
+  assert.equal(store.documents.A.original.SoldierCfg[id].EnemySkills.polymorph.startDelay,0);
+ }finally{popup.close();}
+});
+
 test('Gull Vanguard opens, adds a Wrecker draft, and reviews and saves it from Fighting Profiles',async()=>{
- const id=91011,store=gullStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
+ const id=91011,store=profileStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
  const host=new Element('main');
  const popup=mountProfile(host,{id,noPreview:true,ipc:async(name,request)=>{
   if(name==='unit-profiles') return API.read(store,request);
@@ -92,7 +115,7 @@ test('Gull Vanguard opens, adds a Wrecker draft, and reviews and saves it from F
 });
 
 test('choosing Wrecker from the normal Gull profile list creates and selects a single undoable draft',async()=>{
- const Profiles=require('../units/panel-profiles'),id=91011,store=gullStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
+ const Profiles=require('../units/panel-profiles'),id=91011,store=profileStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
  const panel={$detail:new Element('main'),_selected:'enemy:'+id,
   _data(name){return store.documents[name].data;},
   _text(value){return Schema.resolve(value,this._data('catalog'),'en');},

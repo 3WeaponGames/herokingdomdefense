@@ -1,0 +1,15 @@
+{
+  "name": "hero-kingdom-defense-play-billing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "9.4.1",
+    "google-auth-library": "11.3.4"
+  }
+}

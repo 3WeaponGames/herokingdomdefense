@@ -79,7 +79,8 @@ function warm(state, id, allowMuted) {
   try { state.manager.loadClip("KinghtFallAudio", entry.path, entry.path, function () {}); } catch (error) {}
 }
 function movementCue(surface) {
-  return surface === "forest" || surface === "deep-forest" ? "horse-original-loop" : "hooves-" + surface + "-loop";
+  return surface === "forest" || surface === "deep-forest" || surface === "autumn"
+    ? "horse-original-loop" : "hooves-" + surface + "-loop";
 }
 function warmMovement(state, surface) {
   if (state.movementBiome === surface) return;

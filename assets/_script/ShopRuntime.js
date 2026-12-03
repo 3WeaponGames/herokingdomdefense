@@ -18,8 +18,11 @@ exports.create = function (player, dataMgr, options) {
   var random = options.rng || Math.random;
   var payments = options.payments || require("ShopPayments").getInstance();
   var isTestProfile = options.isTestProfile || function () { return false; };
+  var playBilling = options.playBilling;
   var catalog, catalogError, busy = false;
   try { catalog = Catalog.create(dataMgr); } catch (error) { catalogError = error; }
+
+  function needsPaymentSignIn() { return !!playBilling && !isTestProfile() && playBilling.needsSignIn(player); }
 
   function actionToken(state) {
     // A reward or upgrade elsewhere can change whether this purchase awards a
@@ -129,6 +132,9 @@ exports.create = function (player, dataMgr, options) {
       result.payment.accountId = store.accountId || null;
       if (ownedCommerce.accountId && ownedCommerce.accountId !== store.accountId) {
         result.payment.available = false; result.payment.code = "accountMismatch";
+      }
+      if (needsPaymentSignIn()) {
+        result.payment.available = false; result.payment.code = "paymentSignIn"; result.payment.formattedPrice = null;
       }
       result.available = result.available && result.payment.available && !result.payment.pending && !player.shopPaymentPending;
       if (offer.purchaseLimit) {
@@ -285,6 +291,7 @@ exports.create = function (player, dataMgr, options) {
 
   function paidPurchase(offer) {
     if (isTestProfile()) return previewPaymentUnavailable();
+    if (needsPaymentSignIn()) return failure("paymentSignIn", "Connect your Google account to make purchases.");
     var store = payments.describe(offer.payment);
     if (commerce().accountId && commerce().accountId !== store.accountId) return failure("accountMismatch", "The store account does not match this game profile.");
     if (!store.available || store.pending || player.shopPaymentPending) return failure(store.pending || player.shopPaymentPending ? "pending" : "paymentUnavailable", "Store payments are unavailable or another purchase is still pending.");
@@ -368,8 +375,15 @@ exports.create = function (player, dataMgr, options) {
 
     deliverPaid: deliverPaid,
 
+    needsPaymentSignIn: needsPaymentSignIn,
+
+    connectPayments: function () {
+      return needsPaymentSignIn() ? playBilling.connect(player) : Promise.resolve({ ok: true });
+    },
+
     restorePurchases: function () {
       if (isTestProfile()) return Promise.resolve(previewPaymentUnavailable());
+      if (needsPaymentSignIn()) return Promise.resolve(failure("paymentSignIn", "Connect your Google account to recover purchases."));
       return payments.restorePending(deliverPaid);
     },
 

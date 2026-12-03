@@ -73,7 +73,11 @@ function fields(config,settings,catalog,unit,entry) {
     update:(current,value,record,liveConfig,liveSettings)=>setSkill(entry,record,current,value,liveConfig,liveSettings)
   });
   if(setting){
-    const updateField=(current,key,value)=>({...current,[id]:{...current[id],[key]:value}});
+    const updateField=(current,key,value)=>{
+      const next={...current[id]};
+      if(value===undefined)delete next[key];else next[key]=value;
+      return {...current,[id]:next};
+    };
     if(id==='polymorph'){
       const selectedForm=config.SoldierCfg[setting.unitId];
       controls.push({

@@ -48,8 +48,26 @@ test('map shadows follow a multi-root legacy object as one composite and retain 
  const pins=await h.api.prepareStage([a],h.data,{current:()=>true});assert.equal(h.captures.length,1);assert.equal(h.captures[0].length,2);const description=h.api.describe(a);h.captures[0].forEach((p,i)=>p.matrix.forEach((v,k)=>assert(Math.abs(v-description.list[i].matrix[k])<1e-8,'probe keeps affine matrix component '+k)));assert.deepEqual(a.sources.map(n=>n.world()),before);h.api.attach(a);assert.equal(a._mapObjectShadowState.group.node.children.length,1);h.api.detach(a);pins.dispose();
 });
 
-test('map shadows use five percent strength at full night and restore lifted ground tint after disable',()=>{
- const h=fixture(),a=h.owner('ground');a.node.parent=h.down;a.groundOnly=true;a.node.color={r:180,g:160,b:140,a:255};h.api.attach(a);const state=a._mapObjectShadowState;assert.equal(state.group.node.opacity,255);h.light.active=true;h.light.opacity=255*.6;h.tile.color={r:196,g:196,b:196};h.draw();assert.equal(state.group.node.opacity,13);assert.equal(a.node.color.r,Math.round(180*196/255));h.api.detach(a);assert.equal(a.node.color.r,180);h.api.attach(a);h.draw();assert.equal(a.node.color.r,Math.round(180*196/255),'reenabling does not multiply the night tint twice');h.light.opacity=255*.3;h.draw();assert.equal(a._mapObjectShadowState.group.node.opacity,134);h.api.detach(a);
+test('map shadows fade independently of the artwork tint', () => {
+ const h = fixture(), ground = h.owner('ground');
+ ground.node.parent = h.down;
+ ground.groundOnly = true;
+ const tint = ground.node.color;
+ h.api.attach(ground);
+ assert.equal(ground._mapObjectShadowState.group.node.opacity, 255);
+ h.light.active = true;
+ h.light.opacity = 255 * .6;
+ h.tile.color = h.cc.color(196, 196, 196);
+ h.draw();
+ assert.equal(ground._mapObjectShadowState.group.node.opacity, 13);
+ assert.equal(ground.node.color, tint);
+ h.api.detach(ground);
+ h.api.attach(ground);
+ h.light.opacity = 255 * .3;
+ h.draw();
+ assert.equal(ground._mapObjectShadowState.group.node.opacity, 134);
+ assert.equal(ground.node.color, tint);
+ h.api.detach(ground);
 });
 
 test('map shadow cancellation and render failures release stage pins and detached visual probes',async()=>{

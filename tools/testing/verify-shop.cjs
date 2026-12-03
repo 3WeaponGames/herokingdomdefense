@@ -207,7 +207,13 @@ async function inGameChecks() {
             const offer = shop.view[kind].find(o => o.id === id);
             check(offer.available && !!offer.payment.formattedPrice, 'Private test store enables ' + id + ' at a localized price');
             shop.buy(kind, offer, shop.view.token);
-            if (shop.modal) tap(find(shop.modal, 'Confirm'));
+            const confirm = shop.modal && find(shop.modal, 'Confirm');
+            if (confirm) tap(confirm);
+            if (kind === 'bundles') {
+                const checkout = shop.modal && find(shop.modal, 'PlayCheckout');
+                check(checkout && find(shop.modal, 'ContentsScroll'), 'Paid chest odds precede checkout for ' + id);
+                tap(checkout);
+            }
             await until(() => !shop._acting, 'Private checkout completed: ' + id);
             shop.refresh(); return shop.view[kind].find(o => o.id === id);
         }

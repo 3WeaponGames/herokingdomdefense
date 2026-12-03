@@ -33,15 +33,19 @@ function release(record){if(!record||record.refs<=0)return;if(--record.refs)retu
 function night(){try{var ui=require("KinghtFallUIGame").default.instance,light=ui&&ui.ctrUI&&ui.ctrUI.ndLight;if(!light||!light.active)return 0;var maximum=Number(require("KinghtFallConfig").KinghtFallParameter.BattleNightStrength);return maximum>0?Math.max(0,Math.min(1,light.opacity/(255*maximum))):1;}catch(_){return 0;}}
 function groupFor(owner){
  var main=owner.mapMain,group=groups.get(main);if(group&&valid(group.node))return group;
- var parent=owner.shadowParent||main,node=new cc.Node("MapGlobalShadows");node.parent=parent;node.group=main.group;node.zIndex=-1000;node._depthGroundVisual=true;node._mapObjectShadowVisual=true;group={node:node,main:main,parent:parent,owners:new Set(),tint:null};groups.set(main,group);activeGroups.add(group);
- group.sync=function(){if(!valid(node)||!valid(main))return;place(node,matrix(main,parent));node.opacity=Math.round(255*(1-.95*night()));var first=owner.mapBackground&&owner.mapBackground.children&&owner.mapBackground.children[0],tint=first&&first.color,key=tint&&[tint.r,tint.g,tint.b].join(":");if(key&&key!==group.tint){group.tint=key;group.owners.forEach(function(o){if(o.groundOnly&&valid(o.node)){var base=o._mapObjectShadowState.baseTint;o.node.color=cc.color(Math.round(base.r*tint.r/255),Math.round(base.g*tint.g/255),Math.round(base.b*tint.b/255),base.a);}});}};
+ var parent=owner.shadowParent||main,node=new cc.Node("MapGlobalShadows");node.parent=parent;node.group=main.group;node.zIndex=-1000;node._depthGroundVisual=true;node._mapObjectShadowVisual=true;group={node:node,main:main,parent:parent,owners:new Set()};groups.set(main,group);activeGroups.add(group);
+ group.sync = function () {
+  if (!valid(node) || !valid(main)) return;
+  place(node, matrix(main, parent));
+  node.opacity = Math.round(255 * (1 - .95 * night()));
+ };
  cc.director.on(cc.Director.EVENT_BEFORE_DRAW,group.sync);group.sync();return group;
 }
 function attach(owner,data){
  if(owner._mapObjectShadowState||!valid(owner.node)||!valid(owner.mapMain))return;data=data||config();var record=acquire(owner,data);if(!record)return;var group=groupFor(owner),node=new cc.Node("MapObjectGlobalShadow"),image=record.entry.image,description=describe(owner),origin=description.origin,scale=description.scale;node.parent=group.node;node.group=owner.node.group;node.zIndex=record.order;node._mapObjectShadowVisual=true;node.setAnchorPoint(0,0);node.setPosition(origin.x+image.x*scale,origin.y+image.y*scale);node.setContentSize(image.width*scale,image.height*scale);var sprite=node.addComponent(cc.Sprite);sprite.sizeMode=cc.Sprite.SizeMode.CUSTOM;sprite.srcBlendFactor=cc.macro.BlendFactor.ONE;sprite.spriteFrame=record.entry.frame;
- owner._mapObjectShadowState={record:record,group:group,node:node,sprite:sprite,baseTint:owner.node.color.clone?owner.node.color.clone():Object.assign({},owner.node.color)};group.owners.add(owner);group.tint=null;group.sync();
+ owner._mapObjectShadowState={record:record,group:group,node:node,sprite:sprite};group.owners.add(owner);group.sync();
 }
-function detach(owner){var state=owner._mapObjectShadowState;if(!state)return;delete owner._mapObjectShadowState;if(owner.groundOnly&&valid(owner.node))owner.node.color=state.baseTint;if(valid(state.sprite))state.sprite.spriteFrame=null;if(valid(state.node))state.node.destroy();release(state.record);var group=state.group;group.owners.delete(owner);if(!group.owners.size){cc.director.off(cc.Director.EVENT_BEFORE_DRAW,group.sync);groups.delete(group.main);activeGroups.delete(group);if(valid(group.node))group.node.destroy();}}
+function detach(owner){var state=owner._mapObjectShadowState;if(!state)return;delete owner._mapObjectShadowState;if(valid(state.sprite))state.sprite.spriteFrame=null;if(valid(state.node))state.node.destroy();release(state.record);var group=state.group;group.owners.delete(owner);if(!group.owners.size){cc.director.off(cc.Director.EVENT_BEFORE_DRAW,group.sync);groups.delete(group.main);activeGroups.delete(group);if(valid(group.node))group.node.destroy();}}
 async function prepareStage(casters,data,session,progress){
  var root=new cc.Node("MapShadowPreparation");root.parent=cc.director.getScene();root.setPosition(100000,100000);var pins=[];
  function dispose(){pins.forEach(release);pins=[];}

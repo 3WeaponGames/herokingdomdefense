@@ -74,6 +74,7 @@ function capture(owner,game,list,quality){
  if(!cc.Camera||!cc.RenderTexture||!game||!valid(game.ndMain))return null;
  var Depth=require("KinghtFallDepthView"),view=Object.create(Depth.DepthView.prototype),box=list.reduce(function(b,r){return Depth.union(b,Depth.bounds(r,game.ndMain));},null);if(!box)return null;
  view.main=game.ndMain;view.captureMaxEdge=quality&&quality.edge;view.captureDensity=quality&&quality.density;view.nativeCapture=!!(cc.sys&&cc.sys.isNative);view.capture=new cc.Node("ShadowCapture");view.capture.parent=cc.director.getScene();view.capture.active=false;view.cameraNode=new cc.Node("ShadowCamera");view.cameraNode.parent=cc.director.getScene();view.camera=view.cameraNode.addComponent(cc.Camera);
+ view._singleUseCapture=true;
  var camera=view.camera;camera.enabled=false;camera.alignWithScreen=false;camera.ortho=true;camera.nearClip=-1000;camera.farClip=1000;camera.backgroundColor=cc.color(0,0,0,0);camera.clearFlags=cc.Camera.ClearFlags.COLOR|cc.Camera.ClearFlags.DEPTH|cc.Camera.ClearFlags.STENCIL;
  var object={sources:list},hidden=[];
  // Native camera.render(node) includes its descendants. Offer units and pads

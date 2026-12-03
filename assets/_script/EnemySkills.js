@@ -45,6 +45,8 @@ function fields(definition) {
     moveSlow: "Movement speed reduction (%)" };
   var fields = [
     { key: "interval", label: "Cast interval (seconds)", min: 0 },
+    { key: "startDelay", label: "First cast delay (seconds)", min: 0, optional: true, allowZero: true,
+      help: "Set to 0 to start ready. Leave blank to use the cast interval." },
     { key: "radius", label: "Radius", min: 0 },
     { key: "maxTargets", label: "Maximum targets", min: 1, integer: true }
   ];
@@ -79,8 +81,10 @@ function skillIssue(definition, setting, units, settings) {
   }
   for (var field of fields(definition)) {
     var value = setting[field.key];
-    if (!Number.isFinite(value) || value <= 0 || field.max !== undefined && value > field.max || field.integer && !Number.isSafeInteger(value)) {
-      return definition.label + " requires a valid positive value for " + field.label.toLowerCase() +
+    if (field.optional && value === undefined) continue;
+    if (!Number.isFinite(value) || (field.allowZero ? value < 0 : value <= 0) ||
+        field.max !== undefined && value > field.max || field.integer && !Number.isSafeInteger(value)) {
+      return definition.label + " requires a valid " + (field.allowZero ? "non-negative" : "positive") + " value for " + field.label.toLowerCase() +
         (field.max === undefined ? "." : " up to " + field.max + ".");
     }
   }
@@ -114,12 +118,17 @@ function originalEnabled(unit) {
   return setting !== false && (setting === undefined || !!skillIssue(definitions.find(function (item) { return item.id === id; }), setting));
 }
 
+function firstCastDelay(setting) {
+  return setting.startDelay === undefined ? setting.interval : setting.startDelay;
+}
+
 function begin(settings) {
   return definitions.filter(function (definition) {
     var setting = settings[definition.id];
     return setting && !skillIssue(definition, setting);
   }).map(function (definition) {
-    return { id: definition.id, opponents: definition.opponents, setting: settings[definition.id], elapsed: 0 };
+    var setting = settings[definition.id];
+    return { id: definition.id, opponents: definition.opponents, setting: setting, elapsed: 0, delay: firstCastDelay(setting) };
   });
 }
 
@@ -171,15 +180,20 @@ function release(owner, game, cast, current) {
     else recipient.addBuff(types.DamageCut, { subNum: amount, time: setting.duration }, id);
     applied++;
   }
+  return applied;
 }
 
 function update(owner, game, casts, dt, current) {
   for (var cast of casts) {
     cast.elapsed += dt;
-    if (cast.elapsed < cast.setting.interval) continue;
-    cast.elapsed %= cast.setting.interval;
-    release(owner, game, cast, current);
+    if (cast.elapsed < cast.delay) continue;
+    var interval = cast.setting.interval, usesStartDelay = cast.setting.startDelay !== undefined;
+    cast.elapsed = usesStartDelay ? 0 : cast.elapsed % interval;
+    cast.delay = interval;
+    var applied = release(owner, game, cast, current);
     if (!current()) return false;
+    // With a separate opening delay, the cooldown starts when an effect lands.
+    if (usesStartDelay && !applied) cast.delay = 0;
   }
   return true;
 }
@@ -192,5 +206,6 @@ exports.polymorphOptions = polymorphOptions;
 exports.polymorphValue = polymorphValue;
 exports.innate = innate;
 exports.originalEnabled = originalEnabled;
+exports.firstCastDelay = firstCastDelay;
 exports.begin = begin;
 exports.update = update;

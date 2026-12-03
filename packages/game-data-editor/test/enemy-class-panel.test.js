@@ -102,3 +102,20 @@ test('Removing and re-adding a built-in skill restores its native cast',async()=
  assert.equal(field('Settings').value,'original');
  assert.equal(f.store.draftState().A.SoldierCfg[id].EnemySkills,undefined);
 });
+
+test('Orc Shaman first cast delay can be set independently or cleared in the Unit Editor draft',async()=>{
+ const {f,field,choose}=fixture(),id=101704;
+ f.render('enemy:'+id);
+ const original=f.store.documents.A.original.SoldierCfg[id].EnemySkills.polymorph;
+ const current=()=>f.store.draftState().A.SoldierCfg[id].EnemySkills.polymorph;
+ assert.equal(field('First cast delay (seconds)').value,'0');
+ assert.equal(field('Cast interval (seconds)').value,'10');
+ choose('First cast delay (seconds)','2.5');await f.panel._queue;
+ assert.deepEqual(current(),{...original,startDelay:2.5});
+ choose('First cast delay (seconds)','-1');await f.panel._queue;
+ assert.equal(current().startDelay,2.5);
+ choose('First cast delay (seconds)','');await f.panel._queue;
+ assert(!Object.hasOwn(current(),'startDelay'));
+ assert.equal(current().interval,10);
+ assert.equal(original.startDelay,0);
+});

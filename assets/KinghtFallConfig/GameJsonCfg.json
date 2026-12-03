@@ -52990,6 +52990,7 @@
       "EnemySkills": {
         "polymorph": {
           "interval": 10,
+          "startDelay": 0,
           "radius": 214,
           "maxTargets": 1,
           "duration": 2.25,
@@ -80057,6 +80058,7 @@
       "EnemySkills": {
         "polymorph": {
           "interval": 10,
+          "startDelay": 0,
           "radius": 214,
           "maxTargets": 1,
           "duration": 2.25,
@@ -80099,6 +80101,7 @@
       "EnemySkills": {
         "polymorph": {
           "interval": 10,
+          "startDelay": 0,
           "radius": 214,
           "maxTargets": 1,
           "duration": 2.25,
@@ -80141,6 +80144,7 @@
       "EnemySkills": {
         "polymorph": {
           "interval": 10,
+          "startDelay": 0,
           "radius": 214,
           "maxTargets": 1,
           "duration": 2.25,
@@ -80183,6 +80187,7 @@
       "EnemySkills": {
         "polymorph": {
           "interval": 10,
+          "startDelay": 0,
           "radius": 214,
           "maxTargets": 1,
           "duration": 2.25,
@@ -80228,7 +80233,8 @@
           "radius": 300,
           "maxTargets": 1,
           "duration": 4.25,
-          "unitId": 91014
+          "unitId": 91014,
+          "startDelay": 0
         }
       }
     },

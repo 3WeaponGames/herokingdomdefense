@@ -1855,11 +1855,11 @@ DepthView.prototype.prepareObjects = function () {
     if (building) { root._depthBuildingOwner = owner ? objectRoot(owner.node, main) || owner.node : root;root._depthBuildingOrder = owner && Number.isFinite(owner.renderLayerOrder) && owner.renderLayerOrder >= 0 ? owner.renderLayerOrder : null; }
     else { delete root._depthBuildingOwner;delete root._depthBuildingOrder; }
   }
-  function groundNode(node) {
-    if(node.parent!==main){
-      var pose=nodeTransform(node,main),parents=self._groundParents||(self._groundParents=[]);
+  function moveRenderNode(node, parent) {
+    if(node.parent!==parent){
+      var pose=nodeTransform(node,parent),parents=self._groundParents||(self._groundParents=[]);
       parents.push({node:node,parent:node.parent,zIndex:node.zIndex});
-      node.setParent(main);node.setPosition(pose.x,pose.y);node.angle=pose.angle;node.scaleX=pose.scaleX;node.scaleY=pose.scaleY;
+      node.setParent(parent);node.setPosition(pose.x,pose.y);node.angle=pose.angle;node.scaleX=pose.scaleX;node.scaleY=pose.scaleY;
     }
     return node;
   }
@@ -1900,7 +1900,7 @@ DepthView.prototype.prepareObjects = function () {
       var isWall = build.wallHasGate !== undefined || build.buildCfg && build.buildCfg.enumValue === 6;
       var ground = renderer === build.ndAniDown && !isWall;
       if(ground&&renderer.node.parent&&renderer.node.parent.activeInHierarchy===false)return;
-      var root = ground ? groundNode(renderer.node) : renderer.node;
+      var root = ground ? moveRenderNode(renderer.node, main) : renderer.node;
       while (root.parent && root.parent !== main && root.parent !== self.game.ndDown) root = root.parent;
       if (root.parent === self.game.ndDown && self.game.ndDown) {
         var pose = nodeTransform(root, main);
@@ -1913,13 +1913,16 @@ DepthView.prototype.prepareObjects = function () {
       byNode.get(root).push(renderer);
     });
   });
-  Object.keys(buildings).forEach(function (id) {
-    var build = buildings[id];
-    (build.ndLockList || []).filter(Boolean).forEach(function (field) {
-      var root = field;
-      while (root.parent && root.parent !== main && root.parent !== self.game.ndDown) root = root.parent;
-      if (root.parent === self.game.ndDown && self.game.ndDown) { var pose = nodeTransform(root, main);root.setParent(main);root.setPosition(pose.x, pose.y);root.angle = pose.angle;root.scaleX=pose.scaleX;root.scaleY=pose.scaleY; }
-      if (root.parent === main && root !== objectRoot(build.node,main)) { kind(root, true, build);root._depthGroundVisual = true;if(root.setSiblingIndex)root.setSiblingIndex(0); }
+  var mapUI = this.game.ndUI;
+  if (mapUI) Object.keys(buildings).forEach(function (id) {
+    var build = buildings[id], fields = build.ndLockList || [];
+    fields.filter(Boolean).forEach(function (field) {
+      var group = field.parent;
+      // Move all level variants together so their layout and hit areas
+      // continue to use the same world-space coordinates.
+      var dedicated = group && group !== build.node && group !== mapUI && group !== main &&
+        group !== self.game.ndDown && group.children.every(function (child) { return fields.indexOf(child) !== -1; });
+      moveRenderNode(dedicated ? group : field, mapUI);
     });
   });
   (this.game.gameData.obstacles || []).forEach(function (obstacle) {
@@ -2123,12 +2126,13 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   actors.forEach(function(actor){
     var owner=actor.owner,component=owner===hero.node?hero:owner._combatActor;
     var shape=component&&sceneryWorldShape(view,owner,main,bodyVisuals(component),cache),lower=minimum,upper=scenery.length;
-    var behindCliff=upper, solidFront=minimum, underfoot=minimum;
+    var behindCliff=upper, solidFront=minimum, underfoot=minimum, groundedBand=-Infinity;
     behind.length=0;
     if(shape){var visit=function(prop){
       if(!overlaps(shape,prop.box))return;
       var index=prop.group.scenerySlot;
       if(prop.low){
+        if(prop.group.owner._depthMapFlat)groundedBand=Math.max(groundedBand,prop.group.band);
         underfoot=Math.max(underfoot,index+1);
         return;
       }
@@ -2150,7 +2154,13 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
     // A front/equal-ground actor must remain above contacted depth props. A
     // contradictory behind request cannot reverse the authored scenery or
     // hide that front actor. Compatible behind contacts retain exact depth.
-    for(var i=0;i<behind.length;i++)if(behind[i]>=lower)upper=Math.min(upper,behind[i]);
+    for (var i = 0; i < behind.length; i++) {
+      var slot = behind[i], propGroup = scenery[slot];
+      // A surface in a higher grounded layer takes precedence over depth
+      // scenery painted beneath it. Depth contacts within its layer still
+      // use their own ground pivots.
+      if (slot >= lower && (propGroup.building || propGroup.band >= groundedBand)) upper = Math.min(upper, slot);
+    }
     if(!prioritizeCliffs){
       minimum=lower;
       actor.sceneryLimit=upper;
@@ -2521,8 +2531,11 @@ function snapshotSignature(view, object, cache) {
   return signature;
 }
 DepthView.prototype.snapshot = function (object, box, cache) {
-  var self = this, sources = object.sources, signature = snapshotSignature(this, object, cache);
-  if (sameStamp(object.signature,signature)) return;
+  // A fresh shadow has no cached frame to compare. Stock JSB can leave inline
+  // Spine color wrappers registered after these short-lived rigs are destroyed.
+  var self = this, sources = object.sources;
+  var signature = this._singleUseCapture ? null : snapshotSignature(this, object, cache);
+  if (signature && sameStamp(object.signature,signature)) return;
   if (!this.nativeCapture && !object.capture) {
     object.capture = new cc.Node("ObjectAlpha");
     object.capture.parent = this.capture;
@@ -2592,7 +2605,10 @@ DepthView.prototype.renderNative = function (sources, center, height, texture, a
     this.camera.orthoSize = height * Math.hypot(up.x - origin.x, up.y - origin.y) / 2;
   }
   this.camera.targetTexture = texture;
-  var camera = this.camera, first = true, scope=this._nativeCaptureScope, owned=!scope&&this.nativeCapture&&cc.sys&&cc.sys.isNative;
+  var camera = this.camera, first = true, scope=this._nativeCaptureScope;
+  // Keep the ordinary per-source cameras for one-time shadows so capture
+  // suppression never obtains color wrappers from temporary rigs.
+  var owned=!scope&&!this._singleUseCapture&&this.nativeCapture&&cc.sys&&cc.sys.isNative;
   if(owned){scope=new NativeCaptureScope(this);this._nativeCaptureScope=scope;}
   var active=sources.filter(function(source){return source.enabled&&source.node.activeInHierarchy;}),batch=null,self=this;
   var statusArm = actorMask === true && standaloneRecord && typeof spine !== "undefined" && spine._hkdArmCaptureFramebufferStatus;

@@ -126,7 +126,7 @@ var def_KinghtFallEnemyBase = function (t) {
     this._targetSearchCache = null;
     this._unreachableTargets = null;
     this._objectiveBreach = null;
-    this.cfg = (lease && lease.previewCfg) ||
+    this.cfg = (lease && lease.spawnCfg) ||
       $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getSoldierCfgById(t);
     if (this.cfg.UnitAttack) this.cfg = require("UnitAttackRules").runtimeCfg(this.cfg);
     life.cfg = this.cfg;

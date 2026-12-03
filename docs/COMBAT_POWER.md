@@ -76,7 +76,7 @@ A tier 1 Arrow Tower deals 9.6 damage to a lone flying enemy. A tier 2 volley wi
 
 ## Unit skills and transformations
 
-Authored skills can act alongside a basic attack. Their timers start at the authored interval. Each cast inside the reference window gets credit for the useful portion of its duration. Ally coverage is capped by the target limit and available allies, with density scaled by `(radius / 200)²`. Opposing coverage includes the primary target plus nearby opponents and discounts the primary when the skill radius falls short of the attacker’s operating range.
+Authored skills can act alongside a basic attack. The first cast uses its authored delay or the cast interval when the delay is blank. A delay of 0 starts ready. With a separate delay, the skill stays ready until an eligible target is in range and starts the repeat cooldown when the effect lands. The 30-second reference window assumes eligible targets according to each encounter’s coverage. It counts casts from the first delay at the authored interval, and clips the final cast’s duration at the end of the window. Ally coverage is capped by the target limit and available allies, with density scaled by `(radius / 200)²`. Opposing coverage includes the primary target plus nearby opponents and discounts the primary when the skill radius falls short of the attacker’s operating range.
 
 | Skill | CP contribution |
 | --- | --- |
@@ -92,6 +92,8 @@ Authored skills can act alongside a basic attack. Their timers start at the auth
 Ally-only skills have no recipients in the solo case. Independent attack debuffs reduce the remaining output after other denials. Native healing and haste use their actual release rate. A disabled native skill earns zero.
 
 Transform opponents uses the same recipient coverage and uptime in the solo, loose-group, and clustered-group encounters. Keeping the target's normal attacks gives no basic attack denial credit. Troops with disabled attacks start wandering near the point of transformation. Temporary HP, wandering, form damage, and friendly-fire damage carry zero separate credit because their impact depends on the affected actors and battle position. When the target survives using a temporary pool, it returns with the same fraction of its pre-transform current HP as the fraction left in that pool. Reaching zero HP in the temporary pool defeats the unit.
+
+Orc Shaman starts ready on every profile and has a 10-second cooldown. With targets in range, the benchmark counts casts at 0, 10, and 20 seconds. Its 2.25-second transformation covers 22.5% of the window, up from 15% with the former 10-second opening delay. The default Mystic profile rises from 49.64 to 50.74 solo CP and from 49.83 to 51.02 CP in both group encounters. The single-target limit caps both group scores at the same value.
 
 Self-transformation scores each available form. A health trigger spends `1 − threshold` of the first form’s effective HP, then adds the next form’s full effective HP. A time trigger spends `delay × reference DPS` and earns the replacement only if the first form survives that amount. Each phase’s pressure, including its own reach and access, is weighted by the HP spent in that phase. The calculation follows valid additional forms and stops at a missing or repeated form. This also covers the original timed boss forms.
 

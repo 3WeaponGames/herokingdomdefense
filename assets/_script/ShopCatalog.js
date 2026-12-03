@@ -1,5 +1,17 @@
 "use strict";
 
+var paidBundles = { "archer-starter": 199, "guard-kit": 499, "royal-archer": 999, "kings-war-chest": 1999, "crown-treasury": 4999 };
+var paidGems = { 100: 99, 550: 499, 1200: 999, 2600: 1999, 7000: 4999, 15000: 9999 };
+var bundlePurchaseLimit = 2;
+var playProducts = Object.create(null);
+Object.keys(paidBundles).forEach(function (id) {
+  playProducts["hkd.bundle." + id] = { playProductId: "hkd.bundle." + id.replace(/-/g, "_"), priceMinor: paidBundles[id], purchaseLimit: bundlePurchaseLimit };
+});
+Object.keys(paidGems).forEach(function (quantity) {
+  playProducts["hkd.gems." + quantity] = { playProductId: "hkd.gems." + quantity, priceMinor: paidGems[quantity] };
+});
+exports.playProducts = playProducts;
+
 // New storefront prices live here. Authored legacy relic draws, progression,
 // duplicate fragments and overflow conversion continue using their own config.
 var GOLD = 2001, GEMS = 2002, ENERGY = 2033;
@@ -99,8 +111,8 @@ function create(dataMgr) {
     });
     return { id: id, nameKey: "shop.offer." + id, fallbackName: title, icon: image, cost: cost, rewards: contents, highlights: highlights };
   }
-  function paid(value, productId, priceMinor) {
-    value.payment = { productId: productId, currency: "USD", priceMinor: priceMinor }; return value;
+  function paid(value, productId) {
+    value.payment = { productId: productId, currency: "USD", priceMinor: playProducts[productId].priceMinor }; return value;
   }
   function chest(id, title, imagePath, price, gold, energy, draws, floors, odds) {
     var pools = {}, weights = { 4: odds[0], 3: odds[1], 2: odds[2], 1: odds[3] }, guaranteedDraws = floors.map(function (row) { return { quality: row[0], count: row[1] }; });
@@ -139,22 +151,22 @@ function create(dataMgr) {
   function fixedRelic(id) {
     var relic = relicById[id]; if (!relic) throw new Error("Missing fixed bundle relic " + id); return reward(relic.goodId, 1);
   }
-  function bundle(id, title, image, priceMinor, fixedIds, chestId, chestCount, gems, gold, energy) {
+  function bundle(id, title, image, fixedIds, chestId, chestCount, gems, gold, energy) {
     var fixed = fixedIds.map(fixedRelic), token = { chestId: chestId, num: chestCount }, gemReward = reward(GEMS, gems);
     var value = offer(id, title, image, null, fixed.concat([token, gemReward, reward(GOLD, gold), reward(ENERGY, energy)]), [clone(fixed[0]), clone(token), clone(gemReward)]);
-    value.heroIcon = image; value.purchaseLimit = 2;
-    return paid(value, "hkd.bundle." + id, priceMinor);
+    value.heroIcon = image; value.purchaseLimit = bundlePurchaseLimit;
+    return paid(value, "hkd.bundle." + id);
   }
   var bundles = [
-    bundle("archer-starter", "Archer Starter", icon("resources", "icons/2d-minimal/Equipment/Gear_Bow_01"), 199, [120016, 120017], "wooden-chest", 1, 50, 5000, 2),
-    bundle("guard-kit", "Guard Kit", icon("resources", "icons/GUI-Pro/Icons/Icon_Shield"), 499, [120011, 120007], "iron-chest", 1, 250, 10000, 3),
-    bundle("royal-archer", "Royal Archer", icon("resources", "icons/2d-minimal-hero-equipment/Weapons/Weapon_RecurveBowSteel"), 999, [120005, 120015, 120016], "silver-chest", 2, 500, 25000, 5),
-    bundle("kings-war-chest", "King's War Chest", icon("resources", "icons/GUI-Pro/Icons/Icon_Chest"), 1999, [120001, 120006, 120008], "knight-chest", 3, 1200, 60000, 8),
-    bundle("crown-treasury", "Crown Treasury", icon("resources", "icons/GUI-Pro/Icons/Icon_Crown"), 4999, [120002, 120005, 120006], "epic-chest", 3, 3500, 200000, 16)
+    bundle("archer-starter", "Archer Starter", icon("resources", "icons/2d-minimal/Equipment/Gear_Bow_01"), [120016, 120017], "wooden-chest", 1, 50, 5000, 2),
+    bundle("guard-kit", "Guard Kit", icon("resources", "icons/GUI-Pro/Icons/Icon_Shield"), [120011, 120007], "iron-chest", 1, 250, 10000, 3),
+    bundle("royal-archer", "Royal Archer", icon("resources", "icons/2d-minimal-hero-equipment/Weapons/Weapon_RecurveBowSteel"), [120005, 120015, 120016], "silver-chest", 2, 500, 25000, 5),
+    bundle("kings-war-chest", "King's War Chest", icon("resources", "icons/GUI-Pro/Icons/Icon_Chest"), [120001, 120006, 120008], "knight-chest", 3, 1200, 60000, 8),
+    bundle("crown-treasury", "Crown Treasury", icon("resources", "icons/GUI-Pro/Icons/Icon_Crown"), [120002, 120005, 120006], "epic-chest", 3, 3500, 200000, 16)
   ];
-  function gemPack(quantity, priceMinor) {
+  function gemPack(quantity) {
     var contents = [reward(GEMS, quantity)], value = offer("gems-" + quantity, quantity.toLocaleString() + " Gems", goodIcon(good(GEMS)), null, contents, clone(contents));
-    value.firstPurchaseDouble = true; return paid(value, "hkd.gems." + quantity, priceMinor);
+    value.firstPurchaseDouble = true; return paid(value, "hkd.gems." + quantity);
   }
   // Premium Gems have no repeatable Gold exchange. These offers declare store
   // product metadata only; successful verified fulfillment belongs to runtime.
@@ -167,7 +179,7 @@ function create(dataMgr) {
     offer("energy-crate", "Energy Crate", goodIcon(good(ENERGY)), reward(GEMS, 135), [reward(ENERGY, 3)], [reward(ENERGY, 3)]),
     offer("energy-case", "Energy Case", goodIcon(good(ENERGY)), reward(GEMS, 250), [reward(ENERGY, 6)], [reward(ENERGY, 6)]),
     offer("energy-vault", "Energy Vault", goodIcon(good(ENERGY)), reward(GEMS, 450), [reward(ENERGY, 12)], [reward(ENERGY, 12)]),
-    gemPack(100, 99), gemPack(550, 499), gemPack(1200, 999), gemPack(2600, 1999), gemPack(7000, 4999), gemPack(15000, 9999)
+    gemPack(100), gemPack(550), gemPack(1200), gemPack(2600), gemPack(7000), gemPack(15000)
   ];
   var catalog = { version: 1, dailyDeal: offer("daily-supplies", "Daily Deal", icon("resources", "icons/GUI-Pro/Icons/Icon_Gift"), null, [reward(GOLD, 500)], [reward(GOLD, 500)]),
     bundles: bundles, chests: chests, chestById: chestById, resources: resources, relics: relics, relicById: relicById, refreshCosts: REFRESH_COSTS.slice() };

@@ -286,6 +286,50 @@ function opponentFixture(options, random) {
   return { ...h, player, troop, setting, cast: () => h.source.updateCombatTimers(1) };
 }
 
+test('Orc Shaman starts ready and waits for a target before spending the ten-second cooldown', () => {
+  const { GameTools } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  const family = GameTools.unitProfiles.families[91160];
+  for (const id of Object.values(family.profiles)) {
+    const skill = roster[id].EnemySkills.polymorph;
+    assert.equal(skill.startDelay, 0);
+    assert.equal(skill.interval, 10);
+  }
+  const setting = roster[family.defaultProfileId].EnemySkills.polymorph;
+  const { source, player, troop } = opponentFixture(setting);
+  source.node.setPosition(0, 0);
+  player.node.setPosition(setting.radius + 1, 0);
+  troop.node.setPosition(setting.radius + 1, 10);
+  source.updateCombatTimers(1);
+  assert.equal(player._opposingForm, undefined);
+
+  player.node.setPosition(setting.radius, 0);
+  source.updateCombatTimers(.125);
+  const firstForm = player._opposingForm;
+  assert(firstForm, 'the first valid target is transformed before ten seconds');
+  assert.equal(troop._opposingForm, undefined);
+  player.onUpdata(setting.duration);
+  source.updateCombatTimers(9.5);
+  assert.equal(player._opposingForm, undefined);
+  source.updateCombatTimers(.5);
+  assert(player._opposingForm && player._opposingForm !== firstForm);
+
+  player.onUpdata(setting.duration);
+  player.node.setPosition(setting.radius + 1, 0);
+  source.updateCombatTimers(11);
+  assert.equal(player._opposingForm, undefined);
+  player.node.setPosition(setting.radius, 0);
+  source.updateCombatTimers(.125);
+  assert(player._opposingForm, 'a missed cast stays ready even after the first cast');
+});
+
+test('an authored first cast delay is separate from the repeat interval', () => {
+  const { source, player } = opponentFixture({ interval: 10, startDelay: 2.5 });
+  source.updateCombatTimers(2);
+  assert.equal(player._opposingForm, undefined);
+  source.updateCombatTimers(.5);
+  assert(player._opposingForm);
+});
+
 test('a temporary HP pool carries proportional damage back and restores the old maximum on defeat', () => {
   const h = opponentFixture({ healthMode: 'custom', temporaryHp: 80 });
   const { player, troop, source } = h;

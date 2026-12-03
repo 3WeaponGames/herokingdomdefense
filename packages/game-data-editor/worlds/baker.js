@@ -41,7 +41,51 @@ async function renderElectron(spec,artifacts){
   if(!win.isDestroyed())win.destroy();
  }
 }
-function packageResult(map,result){const writes=[],directory='assets/KinghtFallIconMap/Generated/Maps/'+map.id,framesByAtlas={};for(const id of Object.keys(result.assets))for(const f of result.assets[id].frames){if(!framesByAtlas[f.atlas])framesByAtlas[f.atlas]=[];framesByAtlas[f.atlas].push(f);}for(const image of result.files){if(!/^[a-zA-Z0-9_-]+$/.test(image.name)||image.width>2048||image.height>2048)throw Error('Invalid baked texture');const file=directory+'/'+image.name+'.png',key=map.id+'/'+image.name,m=meta(image.name,image.width,image.height,framesByAtlas[image.name],key);let texture=m;if(framesByAtlas[image.name]){texture=Object.assign({},m,{type:'raw',subMetas:{}});const atlas={ver:'1.2.6',uuid:uuid(key+':atlas'),importer:'sprite-atlas',rawTextureUuid:m.uuid,size:{width:image.width,height:image.height},type:'Texture Packer',subMetas:m.subMetas};writes.push({file:directory+'/'+image.name+'.plist',bytes:Buffer.from(plist(image,framesByAtlas[image.name]))},{file:directory+'/'+image.name+'.plist.meta',bytes:Buffer.from(JSON.stringify(atlas,null,2)+'\n')});}writes.push({file,bytes:Buffer.from(image.png.slice(image.png.indexOf(',')+1),'base64')},{file:file+'.meta',bytes:Buffer.from(JSON.stringify(texture,null,2)+'\n')});for(const g of result.ground)if(g.name===image.name)g.frameUuid=m.subMetas[image.name].uuid;for(const id of Object.keys(result.assets))for(const f of result.assets[id].frames)if(f.atlas===image.name)f.frameUuid=m.subMetas[f.name].uuid;}
+const edgeOffsets = [];
+for (let y = -2; y <= 2; y++) {
+ for (let x = -2; x <= 2; x++) if (x || y) edgeOffsets.push({ x, y });
+}
+edgeOffsets.sort((a, b) => (a.x * a.x + a.y * a.y) - (b.x * b.x + b.y * b.y));
+
+function padMaskedAtlas(bytes, frames) {
+ const masks = frames.filter(frame => frame.name.startsWith('masked-'));
+ if (!masks.length) return bytes;
+ const png = require('../../hkd-characters/lib/png-atlas');
+ const image = png.decode(bytes);
+ const { rgba, width, height } = image;
+ const offset = (x, y) => (y * width + x) * 4;
+ for (const frame of masks) {
+  const left = frame.trimX, top = frame.trimY, right = left + frame.width, bottom = top + frame.height;
+  // Bilinear sampling reads RGB on both sides of a cutout. Copy nearby color
+  // into transparent texels while keeping the mask and visible pixels intact.
+  for (let y = top; y < bottom; y++) {
+   for (let x = left; x < right; x++) {
+    const target = offset(x, y);
+    if (rgba[target + 3]) continue;
+    for (const step of edgeOffsets) {
+     const sx = x + step.x, sy = y + step.y;
+     if (sx < left || sx >= right || sy < top || sy >= bottom) continue;
+     const source = offset(sx, sy);
+     if (!rgba[source + 3]) continue;
+     rgba.copy(rgba, target, source, source + 3);
+     break;
+    }
+   }
+  }
+  // A large cutout can span several atlas frames. Duplicate each frame edge
+  // into its padding so sampling its UV boundary cannot reveal a tile seam.
+  for (let y = Math.max(0, top - 2); y < Math.min(height, bottom + 2); y++) {
+   for (let x = Math.max(0, left - 2); x < Math.min(width, right + 2); x++) {
+    if (x >= left && x < right && y >= top && y < bottom) continue;
+    const source = offset(Math.max(left, Math.min(right - 1, x)), Math.max(top, Math.min(bottom - 1, y)));
+    rgba.copy(rgba, offset(x, y), source, source + 4);
+   }
+  }
+ }
+ return png.encode(image);
+}
+
+function packageResult(map,result){const writes=[],directory='assets/KinghtFallIconMap/Generated/Maps/'+map.id,framesByAtlas={};for(const id of Object.keys(result.assets))for(const f of result.assets[id].frames){if(!framesByAtlas[f.atlas])framesByAtlas[f.atlas]=[];framesByAtlas[f.atlas].push(f);}for(const image of result.files){if(!/^[a-zA-Z0-9_-]+$/.test(image.name)||image.width>2048||image.height>2048)throw Error('Invalid baked texture');const file=directory+'/'+image.name+'.png',key=map.id+'/'+image.name,m=meta(image.name,image.width,image.height,framesByAtlas[image.name],key);let texture=m;if(framesByAtlas[image.name]){texture=Object.assign({},m,{type:'raw',subMetas:{}});const atlas={ver:'1.2.6',uuid:uuid(key+':atlas'),importer:'sprite-atlas',rawTextureUuid:m.uuid,size:{width:image.width,height:image.height},type:'Texture Packer',subMetas:m.subMetas};writes.push({file:directory+'/'+image.name+'.plist',bytes:Buffer.from(plist(image,framesByAtlas[image.name]))},{file:directory+'/'+image.name+'.plist.meta',bytes:Buffer.from(JSON.stringify(atlas,null,2)+'\n')});}writes.push({file,bytes:padMaskedAtlas(Buffer.from(image.png.slice(image.png.indexOf(',')+1),'base64'),framesByAtlas[image.name]||[])},{file:file+'.meta',bytes:Buffer.from(JSON.stringify(texture,null,2)+'\n')});for(const g of result.ground)if(g.name===image.name)g.frameUuid=m.subMetas[image.name].uuid;for(const id of Object.keys(result.assets))for(const f of result.assets[id].frames)if(f.atlas===image.name)f.frameUuid=m.subMetas[f.name].uuid;}
  return {writes,ground:result.ground,assets:result.assets,thumbnail:directory+'/thumbnail.png',thumbnailUuid:uuid(map.id+'/thumbnail:thumbnail')};}
 async function bake(root,map,library,options){
  const prepared=spec(root,map,library),sources=new Map(),fileURLToPath=require('url').fileURLToPath;
@@ -56,4 +100,4 @@ async function bake(root,map,library,options){
  for(const [file,before]of sources)if(revision(file)!==before)throw Error('Source artwork changed during baking: '+file+'. Your draft is retained; review the source and retry.');
  return packageResult(map,result);
 }
-module.exports={plist,uuid,meta,spec,renderElectron,rendererSource,hasObjectShadows,packageResult,bake};
+module.exports={plist,uuid,meta,spec,renderElectron,rendererSource,hasObjectShadows,padMaskedAtlas,packageResult,bake};

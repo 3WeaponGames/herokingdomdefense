@@ -96,12 +96,14 @@ function preview(service,request){
  if(!Number.isInteger(buildingLevel)||buildingLevel<1||buildingLevel>4)throw Error('Choose building level 1, 2, 3 or 4.');
  if(!Number.isFinite(radius)||radius<0)throw Error('Unit radius must be finite and non-negative.');
  if(!['closed','open'].includes(gate))throw Error('Choose an open or closed gate.');
- const Grid=require(path.join(service.root,'assets/_script/NavigationGrid')).NavigationGrid,polygons=M.blockerPolygons(map).map(p=>p.points);
- if(!M.hasGlobalBlockers(map))for(const layer of map.layers)if(!layer.hidden)for(const object of layer.objects)for(const shape of object.polygons||[])polygons.push(shape.map(p=>M.toWorld(layer.transform,M.toWorld(object,M.flipPoint(object,p)))));
+ const flyToCastle=spawn.flyToCastle===true;
+ const Grid=require(path.join(service.root,'assets/_script/NavigationGrid')).NavigationGrid,polygons=flyToCastle?[]:M.blockerPolygons(map).map(p=>p.points);
+ if(!flyToCastle&&!M.hasGlobalBlockers(map))for(const layer of map.layers)if(!layer.hidden)for(const object of layer.objects)for(const shape of object.polygons||[])polygons.push(shape.map(p=>M.toWorld(layer.transform,M.toWorld(object,M.flipPoint(object,p)))));
  const documents=typeof service.index==='function'?service.index().documents:null,config=service.previewConfig?service.previewConfig():documents&&documents.A,buildings=stage.buildings.filter(b=>b.enabled!==false&&(b.kind===1||(b.unlock||1)<=hall));
  const sourceModels=new Map();
  const choices=barracksChoices(config),types=request.barracksTypes;
  for(const building of buildings){
+  if(flyToCastle&&building.kind===6)continue;
   const choice=building.kind===3&&types&&(choices.find(row=>String(row.index)===types[building.id])||choices[0]);
   const posed=choice?Object.assign({},building,{previewBranch:choice.index}):building;
   const row=building.kind!==1&&buildingLevel>1&&previewBuildingRow(posed,buildingLevel,config);

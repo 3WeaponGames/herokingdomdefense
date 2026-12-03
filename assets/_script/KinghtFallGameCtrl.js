@@ -36,6 +36,10 @@ var $z1KinghtFallGamePlayCtrl = require("KinghtFallGamePlayCtrl");
 var $z1KinghtFallInterface = require("KinghtFallInterface");
 var $z1KinghtFallSoldierBase = require("KinghtFallSoldierBase");
 var Navigation = require("KinghtFallNavigation");
+function authoredStagePaths(game) {
+  var holder = game.ndPath && game.ndPath.getChildByName("Authored routes");
+  return holder && holder.getComponent && holder.getComponent("AuthoredStagePaths");
+}
 function checkpointTasks(task, resetIndex) {
   var reset = resetIndex !== undefined;
   var saved = { index: reset ? resetIndex : task.index, list: task.list.slice(), stage: reset ? 0 : task.stage };
@@ -110,6 +114,54 @@ function updateProjectiles(projectiles, dt, game, ui, data, epoch, stage) {
     if (projectiles[index] === shot) index++;
   }
 }
+function collectMapColors(game) {
+  var colors = [];
+  function visit(node) {
+    if (node._depthBuilding || node._mapObjectShadowVisual || node === game.ndAggFlag) return;
+    if (node.getComponent(cc.RenderComponent)) colors.push({ node: node, color: node.color.clone() });
+    node.children.forEach(visit);
+  }
+  visit(game.ndBg);
+  if (game.ndDown) visit(game.ndDown);
+  game.ndMain.children.forEach(function (node) {
+    if (node._depthScenery) visit(node);
+  });
+  return colors;
+}
+function bindNativeMapBlends(colors) {
+  if (!cc.sys || !cc.sys.isNative) return null;
+  var blend = cc.macro.BlendFactor, byTexture = new Map(), listeners = [];
+  colors.forEach(function (entry) {
+    var sprite = entry.node.getComponent(cc.Sprite);
+    if (!sprite || !sprite.spriteFrame || sprite.srcBlendFactor !== blend.SRC_ALPHA ||
+        sprite.dstBlendFactor !== blend.ONE_MINUS_SRC_ALPHA) return;
+    var texture = sprite.spriteFrame.getTexture();
+    if (!texture) return;
+    if (!byTexture.has(texture)) byTexture.set(texture, []);
+    byTexture.get(texture).push(sprite);
+  });
+  byTexture.forEach(function (sprites, texture) {
+    function setSourceBlend(factor) {
+      sprites.forEach(function (sprite) {
+        if (cc.isValid(sprite, true) && sprite.srcBlendFactor !== factor) sprite.srcBlendFactor = factor;
+      });
+    }
+    function sync() {
+      // Native WebP pixels are premultiplied by the decoder even when the
+      // asset metadata says otherwise. Use the freshly loaded image because
+      // changing graphics quality can swap a PNG for a WebP or back again.
+      var image = texture._nativeAsset;
+      setSourceBlend(image && image._premultiplyAlpha ? blend.ONE : blend.SRC_ALPHA);
+    }
+    texture.on("load", sync);
+    sync();
+    listeners.push(function () {
+      if (cc.isValid(texture, true)) texture.off("load", sync);
+      setSourceBlend(blend.SRC_ALPHA);
+    });
+  });
+  return function () { listeners.forEach(function (release) { release(); }); };
+}
 var def_KinghtFallGameCtrl = function (t) {
   function _ctor() {
     var e = null !== t && t.apply(this, arguments) || this;
@@ -181,6 +233,8 @@ var def_KinghtFallGameCtrl = function (t) {
     this.ndAggFlag.active = false;
   };
   _ctor.prototype.initMap = function (t) {
+    this.setMapBrightness(255);
+    if (this._releaseMapBlends) this._releaseMapBlends();
     if (this._depthView) this._depthView.destroy();
     this._navigation = null;
     this.moveSize = t.getContentSize();
@@ -197,7 +251,21 @@ var def_KinghtFallGameCtrl = function (t) {
     this.ndAggFlag.setParent(this.ndMain);
     this.gameData.initMap();
     this._depthView = new DepthView(this);
+    this._mapColors = collectMapColors(this);
+    this._releaseMapBlends = bindNativeMapBlends(this._mapColors);
+    this._mapBrightness = 255;
     this._bindMapPhysics(t);
+  };
+  _ctor.prototype.setMapBrightness = function (brightness) {
+    if (!this._mapColors || this._mapBrightness === brightness) return;
+    this._mapBrightness = brightness;
+    var scale = brightness / 255;
+    this._mapColors.forEach(function (entry) {
+      if (!cc.isValid(entry.node, true)) return;
+      var base = entry.color;
+      entry.node.color = brightness === 255 ? base : cc.color(
+        Math.round(base.r * scale), Math.round(base.g * scale), Math.round(base.b * scale), base.a);
+    });
   };
   _ctor.prototype._bindMapPhysics = function (map) {
     if (this._mapPhysicsManager) this._mapPhysicsManager.off("before-step", this._syncMapPhysics, this);
@@ -246,6 +314,9 @@ var def_KinghtFallGameCtrl = function (t) {
     GameToolsOverrides.clear();
     if (this._depthView) this._depthView.destroy();
     this._depthView = null;
+    if (this._releaseMapBlends) this._releaseMapBlends();
+    this._releaseMapBlends = null;
+    this._mapColors = null;
     this._combatEpoch++;
     if (this._unitAttackEffects) require("UnitAttackCombat").clearEffects(this);
     if (this._mapPhysicsManager) this._mapPhysicsManager.off("before-step", this._syncMapPhysics, this);
@@ -1158,13 +1229,24 @@ var def_KinghtFallGameCtrl = function (t) {
       var movement = overrides && overrides.movement, targeting = overrides && overrides.targeting;
       var overrideMovement = movement === "ground" || movement === "flight";
       var overrideTargeting = targeting === "castle" || targeting === "hero";
-      var previewCfg;
+      var spawnCfg = i;
       if (overrideMovement || overrideTargeting) {
-        previewCfg = Object.assign({}, i);
-        if (overrideMovement) previewCfg.BuildingCross = movement === "ground" ? 1 : 0;
-        if (overrideTargeting) previewCfg.EnemyTargeting = { mode: targeting };
+        spawnCfg = Object.assign({}, i);
+        if (overrideMovement) spawnCfg.BuildingCross = movement === "ground" ? 1 : 0;
+        if (overrideTargeting) spawnCfg.EnemyTargeting = { mode: targeting };
       }
-      var spawnCfg = previewCfg || i, areaCollides = !!spawnCfg.BuildingCross;
+      var paths = authoredStagePaths(this), spawn = paths && paths.spawnSpec(e);
+      if (spawn && spawn.flyToCastle === true) {
+        if (FlightTargeting.isFlying({ cfg: spawnCfg })) {
+          if (spawnCfg === i) spawnCfg = Object.assign({}, i);
+          spawnCfg.FlyOverTerrain = true;
+          if (!overrideTargeting) spawnCfg.EnemyTargeting = { mode: "castle" };
+        } else if (!transformSource) {
+          cc.warn("Spawn " + e + " accepts only flying enemies. Rejected unit " + t + ".");
+          return;
+        }
+      }
+      var areaCollides = !!spawnCfg.BuildingCross, cfgOverride = spawnCfg === i ? undefined : spawnCfg;
       var o = function (i) {
         var generation = i._combatGeneration, actor = null;
         function current() { return cc.isValid(n, true) && cc.isValid(n.node, true) && waveCurrent() && n.ndMain === main && $z1KinghtFallUIGame.default.instance === ui && !ui.isclose && ui.ctrGame === n && cc.isValid(i, true) && i._combatGeneration === generation && (!preview || preview.current()) && sourceCurrent(); }
@@ -1189,7 +1271,7 @@ var def_KinghtFallGameCtrl = function (t) {
           var spawnArea = !transformSource && require('SpawnArea').prepare(o, n, e, areaCollides, spawnCfg);
           if (spawnArea === null) { cc.warn('Spawn circle '+e+' has no walkable position for enemy '+t);abandon();return; }
           n._authoredRouteOverride = route;
-          var lease = { generation: generation, previewCfg: previewCfg };
+          var lease = { generation: generation, spawnCfg: cfgOverride };
           if (transformSource) {
             lease.bornInfo = Object.assign({}, transformSource.bornInfo);
             lease.routeInterrupted = transformSource._routeInterrupted;
@@ -1291,8 +1373,7 @@ var def_KinghtFallGameCtrl = function (t) {
       pathList: [],
       nodeIndex: 0
     };
-    var authoredHolder = this.ndPath.getChildByName('Authored routes');
-    var authoredPaths = authoredHolder && authoredHolder.getComponent('AuthoredStagePaths');
+    var authoredPaths = authoredStagePaths(this);
     var i = [];
     var a = this.gameData.getBulidList();
     for (var o = 0; o < a.length; o++) {

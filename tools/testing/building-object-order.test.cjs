@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { Node, Vec2 } = require('../navigation/runtime-harness.cjs');
+const { environment, Node, Vec2 } = require('../navigation/runtime-harness.cjs');
 const file = path.resolve(__dirname, '../../assets/_script/KinghtFallDepthView.js');
 function load(extra = {}) {
   class Sprite {} class Skeleton {}
@@ -79,6 +79,92 @@ test('new terrain objects keep scenery priority through movement and leave no co
   component.frontOfBuildings = true; type.onLoad.call(component); DepthView.prototype.sort.call(view);
   assert.equal(node._depthMapForeground, true); assert(node.zIndex < tower.zIndex, 'Default buildings stay above every object layer');tower._depthBuildingOrder=0;DepthView.prototype.sort.call(view);assert(node.zIndex>tower.zIndex,'a lower building slot allows objects to cover it');
   type.onDestroy.call(component); assert.equal(node._depthMapForeground, undefined);
+});
+
+test('battle artwork across layers restores daylight and uses the native texture alpha when graphics quality changes', () => {
+  const { DepthView, Sprite } = load();
+  const env = environment();
+  env.cc.RenderComponent = Sprite;
+  env.cc.Sprite = Sprite;
+  env.cc.sys = { isNative: true };
+  const blend = { ONE: 1, SRC_ALPHA: 770, ONE_MINUS_SRC_ALPHA: 771 };
+  env.cc.macro = { BlendFactor: blend };
+  env.cc.color = (r, g, b, a = 255) => ({ r, g, b, a, clone() { return env.cc.color(r, g, b, a); } });
+  env.stubs.KinghtFallDepthView = {
+    DepthView: function (game) {
+      Object.assign(this, { main: game.ndMain, game, objects: [] });
+      DepthView.prototype.prepareObjects.call(this);
+    }
+  };
+  const map = new Node('Map');
+  const background = new Node('ndBg', map);
+  const ground = new Node('ndDown', map);
+  const main = new Node('ndMain', map);
+  const pathLayer = new Node('ndPath', map);
+  new Node('ndStar', pathLayer);
+  new Node('ndUI', map);
+  function art(name, parent) {
+    const node = new Node(name, parent);
+    node.addComponent(Sprite);
+    node.color = env.cc.color(204, 153, 102, 190);
+    return node;
+  }
+  const groundTile = art('Ground tile', new Node('Tile group', background));
+  const floor = art('Live ground art', ground);
+  const ridge = new Node('Grounded map object', main);
+  ridge._depthMapFlat = true;
+  const cliffs = new Node('Artwork', ridge);
+  const cliffA = art('Cliff tile A', cliffs);
+  const cliffB = art('Cliff tile B', cliffs);
+  const listeners = new Set();
+  const texture = {
+    _nativeAsset: { _premultiplyAlpha: true },
+    on(event, sync) { assert.equal(event, 'load'); listeners.add(sync); },
+    off(event, sync) { assert.equal(event, 'load'); listeners.delete(sync); }
+  };
+  const tiles = [cliffA, cliffB].map(node => {
+    const sprite = node.getComponent(Sprite);
+    Object.assign(sprite, { spriteFrame: { getTexture: () => texture }, srcBlendFactor: blend.SRC_ALPHA, dstBlendFactor: blend.ONE_MINUS_SRC_ALPHA });
+    return sprite;
+  });
+  const tree = art('Legacy Depth scenery', new Node('Tree', main));
+  const model = art('Tower', main);
+  const shadow = art('Global shadow', ground);
+  shadow._mapObjectShadowVisual = true;
+  const controller = new (env.load('KinghtFallGameCtrl').default)();
+  controller._bindMapPhysics = () => {};
+  controller.ctrPlay = env.game.ctrPlay;
+  controller.ctrPlay.node.color = env.cc.color(255, 255, 255);
+  controller.ctrPlay.node.addComponent(Sprite);
+  controller.ndAggFlag = new Node('Rally');
+  controller.gameData = {
+    initMap() {},
+    bulidPointMap: { 1: { node: model, ndAniMain: model.getComponent(Sprite) } }
+  };
+  controller.initMap(map);
+  assert.equal(listeners.size, 1, 'all tiles on a texture share its load listener');
+  tiles.forEach(sprite => assert.equal(sprite.srcBlendFactor, blend.ONE));
+  texture._nativeAsset = { _premultiplyAlpha: false };
+  listeners.forEach(sync => sync());
+  tiles.forEach(sprite => assert.equal(sprite.srcBlendFactor, blend.SRC_ALPHA));
+  texture._nativeAsset = { _premultiplyAlpha: true };
+  listeners.forEach(sync => sync());
+  tiles.forEach(sprite => assert.equal(sprite.srcBlendFactor, blend.ONE));
+
+  const rgba = ({ color }) => [color.r, color.g, color.b, color.a];
+  const affected = [groundTile, floor, cliffA, cliffB, tree];
+  controller.setMapBrightness(176);
+  affected.forEach(node => assert.deepEqual(rgba(node), [141, 106, 70, 190], node.name));
+  assert.deepEqual(rgba(model), [204, 153, 102, 190]);
+  assert.deepEqual(rgba(shadow), [204, 153, 102, 190]);
+  assert.deepEqual(rgba(controller.ctrPlay.node), [255, 255, 255, 255]);
+  controller.setMapBrightness(255);
+  affected.forEach(node => assert.deepEqual(rgba(node), [204, 153, 102, 190], node.name));
+  controller.setMapBrightness(176);
+  affected.forEach(node => assert.deepEqual(rgba(node), [141, 106, 70, 190], node.name));
+  controller._releaseMapBlends();
+  assert.equal(listeners.size, 0);
+  tiles.forEach(sprite => assert.equal(sprite.srcBlendFactor, blend.SRC_ALPHA));
 });
 
 test('Stage 10 depth sorting lets a cliff cover walkers behind it', () => {
@@ -228,13 +314,21 @@ test('income labels stay in the map overlay and follow the building anchor at ev
 });
 
 
-test('building models and wings share authored object-layer slots while ground art stays below units',()=>{
+test('building and shadow depth still applies while purchase and upgrade cards draw in the map UI',()=>{
  const {DepthView,Skeleton}=load(),main=new Node('ndMain'),down=new Node('ndDown'),hero=new Node('Hero',main,0,1000),owner=new Node('Building',main,0,50),wing=new Node('Door wing',main,10,-90),shadow=new Node('Shadow',down,0,50),fieldParent=new Node('Purchase fields',down,0,-50),field=new Node('Level 0',fieldParent),tree=new Node('Trees',main,0,-500),cliff=new Node('Cliffs',main,0,500);
- tree._depthLayerOrder=3;cliff._depthLayerOrder=1;const model=owner.addComponent(Skeleton),side=wing.addComponent(Skeleton),ground=shadow.addComponent(Skeleton),build={node:owner,ndAniMain:model,ndAniDown:ground,ndAniOther:[side],ndLockList:[field],renderLayerOrder:-1},game={ndDown:down,ctrPlay:{node:hero},gameData:{bulidPointMap:{one:build}}},view={main,game,objects:[]};
+ const mapUI = new Node('ndUI'), upgrade = new Node('Level 1', fieldParent, 20, 10);
+ const purchaseCollider = field.addComponent(class PolygonCollider {});
+ const fieldPosition = field.convertToWorldSpaceAR(new Vec2()), upgradePosition = upgrade.convertToWorldSpaceAR(new Vec2());
+ tree._depthLayerOrder=3;cliff._depthLayerOrder=1;const model=owner.addComponent(Skeleton),side=wing.addComponent(Skeleton),ground=shadow.addComponent(Skeleton),build={node:owner,ndAniMain:model,ndAniDown:ground,ndAniOther:[side],ndLockList:[field,upgrade],renderLayerOrder:-1},game={ndDown:down,ndUI:mapUI,ctrPlay:{node:hero},gameData:{bulidPointMap:{one:build}}},view={main,game,objects:[]};
  const originals=[owner,wing,shadow,fieldParent].map(node=>node.convertToWorldSpaceAR(new Vec2(0,0)));DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);
- assert.equal(wing.zIndex,owner.zIndex,'solid building parts retain one authored Z index');for(const node of [shadow,fieldParent])assert(node.zIndex<hero.zIndex,'ground artwork stays beneath units');assert(owner.zIndex>tree.zIndex&&owner.zIndex>cliff.zIndex,'Default is in front of the last object layer');[owner,wing,shadow,fieldParent].forEach((node,i)=>assert.deepEqual(node.convertToWorldSpaceAR(new Vec2(0,0)),originals[i],'grouping retains world placement'));
- build.renderLayerOrder=2;DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);assert(cliff.zIndex<owner.zIndex&&owner.zIndex<tree.zIndex,'assigning after Cliffs puts the solid building before Trees');assert.equal(wing.zIndex,owner.zIndex);for(const node of [shadow,fieldParent])assert(node.zIndex<hero.zIndex);
+ assert.equal(wing.zIndex,owner.zIndex,'solid building parts retain one authored Z index');assert(shadow.zIndex<hero.zIndex,'ground artwork stays beneath units');assert(owner.zIndex>tree.zIndex&&owner.zIndex>cliff.zIndex,'Default is in front of the last object layer');[owner,wing,shadow,fieldParent].forEach((node,i)=>assert.deepEqual(node.convertToWorldSpaceAR(new Vec2(0,0)),originals[i],'grouping retains world placement'));
+ assert.equal(fieldParent.parent, mapUI);
+ assert.equal(field.getComponent(purchaseCollider.constructor), purchaseCollider);
+ assert.deepEqual(field.convertToWorldSpaceAR(new Vec2()), fieldPosition);
+ assert.deepEqual(upgrade.convertToWorldSpaceAR(new Vec2()), upgradePosition);
+ build.renderLayerOrder=2;DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);assert(cliff.zIndex<owner.zIndex&&owner.zIndex<tree.zIndex,'assigning after Cliffs puts the solid building before Trees');assert.equal(wing.zIndex,owner.zIndex);assert(shadow.zIndex<hero.zIndex);
  build.renderLayerOrder=0;DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);assert(owner.zIndex<cliff.zIndex&&owner.zIndex<tree.zIndex,'ground-only slot places the whole building behind all objects');
+ assert.equal(fieldParent.parent, mapUI);
 });
 
 test('unit depth follows the building footprint at the center and corners', () => {

@@ -312,7 +312,6 @@ var def_KinghtFallUIGame = function (t) {
         game.onLateUpdate(0);
         if (t._battleHud) require("BattleHud").mountTaskSpeaker(t);
         t.initBtnView();
-        // The map UI draws above building models and purchase cards.
         t.ctrUI.ndGuide.setParent(game.ndUI);
         if (!entry && game.loadGame()) {
           if (t._restartWaveTest) game.gameData.setWaveTest(t._restartWaveTest);
@@ -771,12 +770,7 @@ var def_KinghtFallUIGame = function (t) {
     }
     this.ctrGame.gameData.setLight(false);
     this.ctrUI.ndLight.active = false;
-    this.ctrGame.ndBg.children.forEach(function (t) {
-      t.color = cc.Color.WHITE;
-    });
-    this.ctrGame.gameData.obstacles.forEach(function (t) {
-      t.node.color = cc.Color.WHITE;
-    });
+    this.ctrGame.setMapBrightness(255);
   };
   _ctor.prototype.initEvent = function () {
     var t = this;
@@ -1009,16 +1003,11 @@ var def_KinghtFallUIGame = function (t) {
     }, {
       onUpdate: function (e, n) {
         if (!ownsDusk()) return;
-        var i = Math.round(255 - 99 * nightStrength * n);
-        game.ndBg.children.forEach(function (t) {
-          t.color = new cc.Color(i, i, i);
-        });
-        data.obstacles.forEach(function (t) {
-          t.node.color = new cc.Color(i, i, i);
-        });
+        game.setMapBrightness(Math.round(255 - 99 * nightStrength * n));
       }
     }).call(function () {
       if (!ownsDusk()) return;
+      game.setMapBrightness(Math.round(255 - 99 * nightStrength));
       game.gameStatus = phases.Fight;
       t.initView();
     }).start();
@@ -1046,24 +1035,23 @@ var def_KinghtFallUIGame = function (t) {
       dialog.paused = true;
       t.onPauseGame(true, dialog);
       t.openBattleDialog(dialog, $z1KinghtFallConfig.KinghtFallUIID.UIBuff, function () {
-        t.ctrGame.ctrPlay.ndRange.active = false;
-        t.ctrGame.gameData.setLight(false);
+        var game = t.ctrGame;
+        game.ctrPlay.ndRange.active = false;
+        game.gameData.setLight(false);
         cc.tween(t.ctrUI.ndLight).set({
           opacity: Math.round(255 * nightStrength)
         }).to(.5, {
           opacity: 0
         }, {
           onUpdate: function (e, n) {
-            var i = Math.round(255 - 99 * nightStrength * (1 - n));
-            t.ctrGame.ndBg.children.forEach(function (t) {
-              t.color = new cc.Color(i, i, i);
-            });
-            t.ctrGame.gameData.obstacles.forEach(function (t) {
-              t.node.color = new cc.Color(i, i, i);
-            });
+            if (!t.isclose && t.ctrGame === game && game.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Prepare)
+              game.setMapBrightness(Math.round(255 - 99 * nightStrength * (1 - n)));
           }
         }).call(function () {
-          t.ctrUI.ndLight.active = false;
+          if (!t.isclose && t.ctrGame === game && game.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Prepare) {
+            game.setMapBrightness(255);
+            t.ctrUI.ndLight.active = false;
+          }
         }).start();
       }, function (e) {
         if (!dialog.isCurrent()) return;

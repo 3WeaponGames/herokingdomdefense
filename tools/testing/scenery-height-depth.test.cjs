@@ -257,6 +257,25 @@ test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivo
   assert(low.zIndex<h.hero.node.zIndex,'the nearby cactus remains underfoot');
 });
 
+test('the grounded Stage 10 switchback stays below the hero where lower scenery overlaps its edge', () => {
+  const h = fixture();
+  h.view._prioritizeCliffs = true;
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-10.prefab');
+  const terrain = exportedTerrain(h, JSON.parse(fs.readFileSync(file)));
+  terrain.forEach(node => node.setParent(h.main));
+  const ridge = terrain.find(node => node.name === 'Switchback crescent');
+  const lowerTree = terrain.find(node => node.name === 'Small Tree Orange 3' && Math.round(node.y) === -493);
+  assert.equal(ridge._depthMapFlat, true);
+  assert.equal(lowerTree._depthMapFlat, false);
+  assert(lowerTree._depthLayerOrder < ridge._depthLayerOrder);
+  for (const [x, y] of [[200, -440], [250, -195], [275, -160]]) {
+    h.hero.node.setPosition(x, y);
+    h.sort();
+    assert(lowerTree.zIndex < ridge.zIndex, 'keep the authored scenery layer order');
+    assert(ridge.zIndex < h.hero.node.zIndex, `the hero draws over the grounded ridge at ${x}, ${y}`);
+  }
+});
+
 for (const { name, depthId, groundId, xOffset } of [
   { name: 'green pine by the mill', depthId: 'object-567', groundId: 'object-565', xOffset: 0 },
   { name: 'teal pine below the mill', depthId: 'object-520', groundId: 'object-522', xOffset: -13 }

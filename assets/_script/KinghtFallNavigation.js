@@ -172,10 +172,10 @@ Navigation.prototype.shape = function (collider, forcedPoints, authoredPoints, r
   this._shapeCache.set(collider, { forced: !!forcedPoints, round: !!roundPoints, stamp: stamp.slice(), polygon: vertices });
   return vertices;
 };
-function flightBlockers(polygons, owners, mapPolygonCount) {
+function flightBlockers(polygons, owners, mapPolygonCount, overTerrain) {
   // Every wall component has this method, including solid wall runs with no gate.
   return polygons.filter(function (_, i) {
-    return i < mapPolygonCount || !owners[i].getNavigationGateShapes;
+    return i < mapPolygonCount ? !overTerrain : !owners[i].getNavigationGateShapes;
   });
 }
 Navigation.prototype.refresh = function () {
@@ -253,6 +253,7 @@ Navigation.prototype.refresh = function () {
     this._friendlyTerrain = friendlyTerrain;
     this.friendlyGrid = null;
     this._breachGrid = null;
+    this._overTerrainFlightGrid = null;
     this.revision++;
     this.stats.revisions++;
     this.stats.snapshotBuilds++;
@@ -268,6 +269,13 @@ Navigation.prototype.mapGrid = function () {
 Navigation.prototype.gridFor = function (unit) {
   this.refresh();
   if (usesFlightGrid(unit)) {
+    if (unit.cfg.FlyOverTerrain === true) {
+      if (!this._overTerrainFlightGrid) {
+        var blockers = flightBlockers(this._polygons, this.grid.terrainOwners, this._mapPolygonCount, true);
+        this._overTerrainFlightGrid = new NavigationGrid(blockers, this.grid.bounds, this.grid.cellSize);
+      }
+      return this._overTerrainFlightGrid;
+    }
     if (!this._flightGrid) {
       this._flightBlockers = flightBlockers(this._polygons, this.grid.terrainOwners, this._mapPolygonCount);
       this._flightGrid = new NavigationGrid(this._flightBlockers, this.grid.bounds, this.grid.cellSize);
