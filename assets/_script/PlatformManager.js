@@ -7,7 +7,7 @@ var $z1EditorManager = require("EditorManager");
 var $z1Config = require("Config");
 var $z1PlatformSetting = require("PlatformSetting");
 var $z1Platform4399Manager = require("Platform4399Manager");
-var AdMobDemo = require("AdMobDemo");
+var AdMob = require("AdMob");
 var exp_PlatformManager = function () {
   function _ctor() {}
   _ctor.getInstance = function () {
@@ -25,6 +25,7 @@ var exp_PlatformManager = function () {
   _ctor.prototype.initSdk = function () {
     this.currentPaltform || (this.currentPaltform = new $z1EditorManager.EditorManager());
     this.currentPaltform.initSdk();
+    AdMob.preload();
   };
   _ctor.prototype.getIsZhiTou = function () {
     return _ctor.currentPlatform == $z1BasePlatform.Platform.BYTEDANCE && this.currentPaltform.getIsZhiTouUser();
@@ -58,9 +59,12 @@ var exp_PlatformManager = function () {
       t && t(null, null);
     }
   };
-  _ctor.prototype.showVideoAd = function (t, e, n, i, placementId) {
-    var releaseDemoCallback = AdMobDemo.tryShow(placementId, n, i);
-    if (releaseDemoCallback) return releaseDemoCallback;
+  _ctor.prototype.defersRewardedAdShow = function (placementId) {
+    return AdMob.handles(placementId);
+  };
+  _ctor.prototype.showVideoAd = function (t, e, n, i, placementId, onReady) {
+    var releaseAdMobCallback = AdMob.tryShow(placementId, n, i, onReady);
+    if (releaseAdMobCallback) return releaseAdMobCallback;
     this.currentPaltform.showVideoAd(t, n, i, e);
   };
   _ctor.prototype.playMultitonVideo = function (t, e, n, i, a, o) {

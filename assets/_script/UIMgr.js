@@ -400,6 +400,10 @@ var exp_UIMgr = function () {
   _ctor.prototype.getChildByName = function (t) {
     return this.uiRoot.getChildByName(t);
   };
+  _ctor.prototype.showRewardedAdLoading = function (cancel) {
+    var touch = this.uistatck.get($z1Config.UIID.UITouch);
+    return touch && touch.showRewardedAdLoading(cancel);
+  };
   _ctor.prototype.captureOpenTransition = function () {
     var touch = this.uistatck.get($z1Config.UIID.UITouch);
     return touch ? { touch: touch, generation: touch._transitionGeneration || 0 } : null;

@@ -190,8 +190,10 @@ function checkConfiguredAttack(f, attack, startAttack = () => f.actor.doAttackSt
   assert.equal(received[0], actor.getAttack(), actor.cfg.MonsterSource);
 }
 
+const wizardProfiles = config.GameTools.unitProfiles.families[91052].profiles;
 for (const [id, name, skillId, delivery] of [
-  [91052, 'Wizard', 'haste', 'ranged'],
+  [wizardProfiles.mystic, 'Wizard Mystic', 'weaken', 'ranged'],
+  [wizardProfiles.fighter, 'Wizard Fighter', 'haste', 'ranged'],
   [91099, 'Mushroom Walker', 'heal', 'melee']
 ]) {
   test(`${name} attacks on its skill cooldown and can cast again`, () => {
@@ -201,14 +203,23 @@ for (const [id, name, skillId, delivery] of [
     delete actor.getAttSpeed;
     const attack = AttackRules.active(row);
     assert.equal(attack?.delivery, delivery);
-    e.game.gameData.enemies = [actor, { ...f.target, uuid: 'ally', node: new Node('nearby ally', e.game.ndMain, 2, 0) }];
+    const allyEffects = [];
+    const ally = {
+      ...f.target, uuid: 'ally', node: new Node('nearby ally', e.game.ndMain, 2, 0),
+      addBuff(type, value, skill) { allyEffects.push({ type, value, skill }); },
+      addHpPro(amount) { allyEffects.push(amount); }
+    };
+    e.game.gameData.enemies = [actor, ally];
     const cast = actor.time.EnemySkills.find(skill => skill.id === skillId);
-    assert(cast);
-    const isSupportEffect = event => skillId === 'heal' ? event === cast.setting.percent / 100 : event?.skill === skillId;
+    assert(cast, name + ' needs its configured ' + skillId + ' cast');
+    const skillEffects = skillId === 'weaken' ? received : allyEffects;
+    const isSkillEffect = event => skillId === 'heal' ? event === cast.setting.percent / 100 : event?.skill === skillId;
 
-    actor.updateCombatTimers(cast.setting.interval);
-    assert.equal(received.length, 1);
-    assert(isSupportEffect(received.pop()));
+    actor.updateCombatTimers(cast.setting.interval / 2);
+    assert.equal(skillEffects.length, 0, 'The skill waits for its cooldown');
+    actor.updateCombatTimers(cast.setting.interval / 2);
+    assert.equal(skillEffects.length, 1);
+    assert(isSkillEffect(skillEffects.pop()));
 
     checkConfiguredAttack(f, attack, () => actor.onUpdate(0.1));
     assert.equal(received.length, 1);
@@ -216,8 +227,8 @@ for (const [id, name, skillId, delivery] of [
 
     received.length = 0;
     actor.updateCombatTimers(cast.setting.interval);
-    assert.equal(received.length, 1);
-    assert(isSupportEffect(received[0]));
+    assert.equal(skillEffects.length, 1);
+    assert(isSkillEffect(skillEffects[0]));
   });
 }
 

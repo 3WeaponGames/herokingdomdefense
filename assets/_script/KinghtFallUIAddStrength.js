@@ -53,6 +53,7 @@ var def_KinghtFallUIAddStrength = function (t) {
     i.getChildByName("Layout").getChildByName("LabNum").getComponent(cc.Label).string = $z1KinghtFallModle.default.getInstance().numberFomat(a);
     this.ndRight.getChildByName("LabNum").getComponent(cc.Label).string = $z1KinghtFallModle.default.getInstance().numberFomat(this.goldNum[1]);
     (i = this.ndRight.getChildByName("ndBtn")).on(cc.Node.EventType.TOUCH_END, function () {
+      if (t.isclose) return;
       var pending = EarnedAds.get(t, "_energyAdReward");
       if (pending) { pending.retry(); return; }
       if (t._pendingAdEnergy) { t.onBtnBuy(t._pendingAdEnergy); return; }
@@ -68,11 +69,66 @@ var def_KinghtFallUIAddStrength = function (t) {
         if (current() && call) call();
         if (current()) t.closeUI();
       });
-      if (request) $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, "home.energy.refill");
+      if (request) $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, "home.energy.refill", {
+        isCurrent: request.isUI,
+        showLoading: function (cancel) { return t.showAdLoading(cancel); }
+      });
     }, this);
     this.node.getChildByName("bg").on(cc.Node.EventType.TOUCH_END, this.closeUI, this);
     this.initEnergyInfo();
     this.initEnergyItems();
+  };
+  _ctor.prototype.showAdLoading = function (cancel) {
+    var owner = this;
+    var adButton = this.ndRight.getChildByName("ndBtn");
+    var panel = new cc.Node("EnergyAdLoading");
+    panel.parent = this.ndRight;
+    panel.setPosition(adButton.position);
+    panel.setContentSize(264, 110);
+    var language = require("LanguageMgr").LanguageMgr.getInstance();
+    function background(node, fill) {
+      var graphics = node.addComponent(cc.Graphics);
+      graphics.fillColor = cc.color(fill);
+      graphics.strokeColor = cc.color("#7bb1e0");
+      graphics.lineWidth = 2;
+      graphics.roundRect(-node.width / 2, -node.height / 2, node.width, node.height, 12);
+      graphics.fill();
+      graphics.stroke();
+    }
+    function caption(parent, name, key, y, width, height, size) {
+      var node = new cc.Node(name);
+      node.parent = parent;
+      node.setPosition(0, y);
+      var label = node.addComponent(cc.Label);
+      label.fontSize = size;
+      label.lineHeight = height;
+      label.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
+      label.verticalAlign = cc.Label.VerticalAlign.CENTER;
+      label.overflow = cc.Label.Overflow.SHRINK;
+      label.enableWrapText = false;
+      node.setContentSize(width, height);
+      language.bindLabel(label, key);
+    }
+    background(panel, "#1f3154");
+    caption(panel, "Status", "ui.ad.loading", 25, 246, 42, 30);
+    var cancelButton = new cc.Node("CancelAdLoading");
+    cancelButton.parent = panel;
+    cancelButton.setPosition(0, -25);
+    cancelButton.setContentSize(168, 46);
+    background(cancelButton, "#415c8e");
+    cancelButton.addComponent(cc.Button).transition = cc.Button.Transition.SCALE;
+    caption(cancelButton, "Caption", "loading.cancel", 0, 148, 38, 27);
+    cancelButton.on(cc.Node.EventType.TOUCH_END, function (event) {
+      event.stopPropagation();
+      cancel();
+    }, this);
+    adButton.active = false;
+    this._cancelAdLoading = cancel;
+    return function () {
+      if (owner._cancelAdLoading === cancel) owner._cancelAdLoading = null;
+      if (cc.isValid(panel, true)) { panel.active = false; panel.destroy(); }
+      if (cc.isValid(adButton, true)) adButton.active = true;
+    };
   };
   _ctor.prototype.initEnergyItems = function () {
     if (this._energyItemRow) return;
@@ -174,6 +230,7 @@ var def_KinghtFallUIAddStrength = function (t) {
     this.labEnergyOverflow.string = this.T("ui.energy.recovery_overflow");
   };
   _ctor.prototype.onDisable = function () {
+    if (this._cancelAdLoading) this._cancelAdLoading();
     this.unschedule(this.updateEnergyInfo);
     this._energyItemGeneration = (this._energyItemGeneration || 0) + 1;
     if (this._energyItemButton && this._energyItemHandler) this._energyItemButton.off(cc.Node.EventType.TOUCH_END, this._energyItemHandler, this);

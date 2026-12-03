@@ -75,18 +75,20 @@ test('Creator 2.4.13 separates every projected fixture and Box2D never substitut
  for(const poly of Physics.fixtures(regression)){const pieces=partition(poly);assert.equal(pieces.length,1);const vertices=pieces[0].map(p=>new b2.b2Vec2(p.x/32,p.y/32)),shape=new b2.b2PolygonShape();shape.Set(vertices,vertices.length);assert.equal(shape.m_count,3,'a degenerate triangle would produce an unrelated four-vertex fallback box');assert(shape.m_vertices.slice(0,shape.m_count).every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));}
 });
 
-test('Stage 6 ships the authored map blockers and Creator 2.4.13 can partition them',{skip:!fs.existsSync(separator)},()=>{
- const map=require('../../../authoring/worlds/maps/map-original-02-rebuilt.json');
- const prefab=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallIconMap/Generated/Stages/A-6.prefab'),'utf8'));
- const authored=Model.blockerFixtures(map).filter(fixture=>fixture.layerId==='map-blockers').map(fixture=>fixture.points);
- const shipped=prefab.filter(record=>record.__type__==='cc.PhysicsPolygonCollider'&&prefab[record.node.__id__]._name==='Blocker map-blockers')
-  .map(collider=>collider.points.map(({x,y})=>({x,y})));
- assert(authored.length>0);
- assert.deepEqual(shipped,authored);
- const partition=creatorPartition();
- for(const points of shipped) {
-  const parts=partition(points);
-  assert(parts.every(part=>part.length>=3&&Math.abs(area(part))>Physics.MIN_AREA));
-  assert(Math.abs(sum(parts)-Math.abs(area(points)))<1e-6);
- }
-});
+for(const [stage,mapId] of [[6,'map-original-02-rebuilt'],[9,'map-biome-autumn-copperleaf-exchange']]) {
+ test(`Stage ${stage} ships the authored map blockers and Creator 2.4.13 can partition them`,{skip:!fs.existsSync(separator)},()=>{
+  const map=require(`../../../authoring/worlds/maps/${mapId}.json`);
+  const prefab=JSON.parse(fs.readFileSync(path.join(root,`assets/KinghtFallIconMap/Generated/Stages/A-${stage}.prefab`),'utf8'));
+  const authored=Model.blockerFixtures(map).filter(fixture=>fixture.layerId==='map-blockers').map(fixture=>fixture.points);
+  const shipped=prefab.filter(record=>record.__type__==='cc.PhysicsPolygonCollider'&&prefab[record.node.__id__]._name==='Blocker map-blockers')
+   .map(collider=>collider.points.map(({x,y})=>({x,y})));
+  assert(authored.length>0);
+  assert.deepEqual(shipped,authored);
+  const partition=creatorPartition();
+  for(const points of shipped) {
+   const parts=partition(points);
+   assert(parts.every(part=>part.length>=3&&Math.abs(area(part))>Physics.MIN_AREA));
+   assert(Math.abs(sum(parts)-Math.abs(area(points)))<1e-6);
+  }
+ });
+}

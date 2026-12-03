@@ -35,10 +35,12 @@ function fixture(){
 }
 test('25 map world units is the exact small-scenery cutoff, independent of layer or width',()=>{
   const h=fixture(),plant=h.prop('Wide low plant',500,25,0,99),rock=h.prop('Narrow tall rock',12,25.001,0,1);h.sort();
-  assert(plant.root.zIndex<h.hero.node.zIndex,'a low plant stays under the hero even in a high object layer');
   assert(rock.root.zIndex<plant.root.zIndex,'the low plant draws in front of taller scenery in a lower layer');
+  assert(h.hero.node.zIndex<rock.root.zIndex,'a rear depth contact takes precedence over overlapping ground artwork');
   plant.root.x=1000;h.sort();
   assert(h.hero.node.zIndex<rock.root.zIndex,'a distant plant does not lift the hero above a taller prop');
+  h.hero.node.x=1000;h.sort();
+  assert(plant.root.zIndex<h.hero.node.zIndex,'a low plant stays under the hero even in a high object layer');
 });
 test('objects in the same layer use ground Y regardless of size, row order, or a former foreground override',()=>{
   const h=fixture(),cliff=h.prop('Cliff',100,200,0,9),plant=h.prop('Flat prop',100,50,30,9);
@@ -124,6 +126,31 @@ test('contradictory contacts across actors retain foot order, all static roots a
   }
 });
 
+test('a rear ally overlapping distant Ground artwork cannot expose the hero through a Depth tree', () => {
+  const h = fixture();
+  const tree = h.prop('Depth tree', 100, 150);
+  const decoration = h.prop('Ground decoration', 80, 90, -25);
+  decoration.root._depthMapFlat = true;
+  decoration.root.x = 500;
+  const ally = new Node('Ally', h.main, 500, 5);
+  ally.width = 30;
+  ally.height = 50;
+  ally.anchorY = 0;
+  const sprite = ally.addComponent(h.Sprite);
+  sprite.enabled = true;
+  ally._combatActor = { node: ally, spAni: sprite };
+
+  h.hero.node.y = .01;
+  h.sort();
+  assert(ally.zIndex < h.hero.node.zIndex && h.hero.node.zIndex < tree.root.zIndex);
+  assert(tree.root.zIndex < decoration.root.zIndex);
+
+  h.hero.node.y = -.01;
+  h.sort();
+  assert(tree.root.zIndex < decoration.root.zIndex && decoration.root.zIndex < ally.zIndex);
+  assert(ally.zIndex < h.hero.node.zIndex);
+});
+
 test('transparent padding is excluded and a changed sprite fit invalidates cached height',()=>{
   const h=fixture(),plant=h.prop('Padded plant',100,100);plant.sprite.trim=false;
   plant.sprite.spriteFrame={getOriginalSize:()=>({width:100,height:100}),getRect:()=>({width:30,height:20}),getOffset:()=>({x:0,y:0})};h.sort();assert(plant.root.zIndex<h.hero.node.zIndex);
@@ -145,7 +172,7 @@ test('stable scenery reuses its bounds and sorting preserves scene transforms an
   assert.deepEqual([rock.root.x,rock.root.y,rock.root.scaleX,rock.root.scaleY,rock.root.angle,rock.root.parent,rock.root._depthLayerOrder],initial);
 });
 
-function exportedTerrain(h,data,include){
+function exportedTerrain(h,data){
   const type=require('../../packages/game-data-editor/worlds/legacy').script(path.resolve(__dirname,'../..'),'MapTerrainLayer'),objects=[];
   function clone(id,parent,nodes){
     const source=data[id],node=new Node(source._name,parent),trs=source._trs&&source._trs.array;
@@ -155,7 +182,7 @@ function exportedTerrain(h,data,include){
     for(const ref of source._components||[])if(data[ref.__id__].__type__==='cc.Sprite')node.addComponent(h.Sprite).enabled=true;
     for(const child of source._children||[])clone(child.__id__,node,nodes);return node;
   }
-  for(const component of data.filter(value=>value.__type__===type&&include(value))){
+  for(const component of data.filter(value=>value.__type__===type&&(!value.groundOnly||value.orderedGround))){
     const nodes=new Map(),node=clone(component.node.__id__,null,nodes);
     node._depthMapObject=true;
     node._depthMapFlat=!!component.orderedGround;
@@ -166,22 +193,40 @@ function exportedTerrain(h,data,include){
   return objects;
 }
 
-test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab',()=>{
-  const h=fixture(),file=path.join(__dirname,'../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab'),before=fs.readFileSync(file);
-  const objects=exportedTerrain(h,JSON.parse(before),component=>!component.groundOnly);
-  let low=0,tall=0;
-  for(const node of objects){
-    node.setParent(h.main);h.hero.node.setPosition(node.x,node.y+.01);h.sort();
-    const saved=h.view._sceneryShapes.get(node);if(!saved){node.setParent(null);continue;}
-    const box=saved.world,height=box.maxY-box.minY;
-    if(height<=25){low++;assert(node.zIndex<h.hero.node.zIndex,node.name+' stays underfoot');}
-    else if(/^Tree /.test(node.name)){
-      tall++;const ground=node._depthGround||node,p=h.main.convertToNodeSpaceAR(ground.convertToWorldSpaceAR(new Vec2()));h.hero.node.setPosition(p.x,p.y+.01);h.sort();assert(h.hero.node.zIndex<node.zIndex,node.name+' covers the rear hero');
-      h.hero.node.y=p.y-.01;h.sort();assert(node.zIndex<h.hero.node.zIndex,node.name+' reveals the front hero');
+test('the actual Stage 1 terrain uses its exported sprite sizes and ground pivots without rewriting the prefab', () => {
+  const h = fixture();
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-1.prefab');
+  const before = fs.readFileSync(file);
+  const objects = exportedTerrain(h, JSON.parse(before));
+  let grounded = 0, depthTrees = 0;
+  for (const node of objects) {
+    node.setParent(h.main);
+    const ground = node._depthGround || node;
+    const pivot = h.main.convertToNodeSpaceAR(ground.convertToWorldSpaceAR(new Vec2()));
+    h.hero.node.setPosition(pivot.x, pivot.y + .01);
+    h.sort();
+    const bounds = h.view._sceneryShapes.get(node)?.world;
+    if (!bounds) {
+      node.setParent(null);
+      continue;
+    }
+
+    const height = bounds.maxY - bounds.minY;
+    if (node._depthMapFlat || height <= 25) {
+      if (node._depthMapFlat) grounded++;
+      assert(node.zIndex < h.hero.node.zIndex, node.name + ' stays underfoot');
+    } else if (/^Tree /.test(node.name)) {
+      depthTrees++;
+      assert(h.hero.node.zIndex < node.zIndex, node.name + ' covers the rear hero');
+      h.hero.node.y = pivot.y - .01;
+      h.sort();
+      assert(node.zIndex < h.hero.node.zIndex, node.name + ' reveals the front hero');
     }
     node.setParent(null);
   }
-  assert(low>0,'the real map contains low props');assert(tall>0,'the real map contains tall trees');assert.deepEqual(fs.readFileSync(file),before);
+  assert(grounded > 0, 'the real map contains ordered-ground props');
+  assert(depthTrees > 0, 'the real map contains depth-sorted trees');
+  assert.deepEqual(fs.readFileSync(file), before);
 });
 
 test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivot depth rule',()=>{
@@ -191,7 +236,7 @@ test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivo
   const records=objectOrder(map),props=records.filter(({o})=>['object-589','object-597','object-600'].includes(o.id));
   assert.equal(props.length,3);
   const data=JSON.parse(fs.readFileSync(path.join(root,'assets/KinghtFallIconMap/Generated/Stages/A-4.prefab'),'utf8'));
-  const objects=exportedTerrain(h,data,component=>!component.groundOnly||component.orderedGround);
+  const objects=exportedTerrain(h,data);
   for(const node of objects)node.setParent(h.main);
   for(const {o,flat} of props){
     const node=objects.find(node=>node.name===o.name&&node.x===o.x&&node.y===o.y);
@@ -211,3 +256,33 @@ test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivo
   h.sort();
   assert(low.zIndex<h.hero.node.zIndex,'the nearby cactus remains underfoot');
 });
+
+for (const { name, depthId, groundId, xOffset } of [
+  { name: 'green pine by the mill', depthId: 'object-567', groundId: 'object-565', xOffset: 0 },
+  { name: 'teal pine below the mill', depthId: 'object-520', groundId: 'object-522', xOffset: -13 }
+]) {
+  test(`Stage 8 ${name} switches depth when the horse reaches its ground pivot`, () => {
+    const h = fixture();
+    const stage = require('../../authoring/worlds/stages/A-8.json');
+    const map = require(`../../authoring/worlds/maps/${stage.mapId}.json`);
+    const { objectOrder } = require('../../packages/game-data-editor/worlds/paint');
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-8.prefab'), 'utf8'));
+    const terrain = exportedTerrain(h, data);
+    for (const node of terrain) node.setParent(h.main);
+    const records = objectOrder(map);
+    function terrainNode(id) {
+      const { o } = records.find(record => record.o.id === id);
+      return terrain.find(node => node.name === o.name && node.x === o.x && node.y === o.y);
+    }
+    const tree = terrainNode(depthId), decoration = terrainNode(groundId);
+    assert.equal(tree._depthMapFlat, false);
+    assert.equal(decoration._depthMapFlat, true);
+    const ground = tree._depthGround.convertToWorldSpaceAR(new Vec2());
+    for (const offset of [122, 72, 25, .01, 0, -.01, 25]) {
+      h.hero.node.setPosition(ground.x + xOffset, ground.y + offset);
+      h.sort();
+      assert.equal(h.hero.node.zIndex < tree.zIndex, offset > 0, `horse feet at offset ${offset} from the trunk`);
+      assert(tree.zIndex < decoration.zIndex, 'the trees retain their authored painter order');
+    }
+  });
+}

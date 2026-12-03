@@ -118,6 +118,43 @@ test('momentum is independent of hidden HP and uses its exact width and half hei
  const f=fixture('vanguard'),hp=f.hero.ctrHp.node,charge=f.hero._skillHUD.charge.node;assert.equal(hp.active,false);assert.equal(charge.active,true);assert.equal(charge.parent,hp.parent);assert.equal(charge.width,hp.width);assert.equal(charge.height,hp.height/2);assert.equal(charge.y+charge.height/2,hp.y-hp.height/2);
  const nodes=[f.hero._skillHUD.button,f.hero._skillHUD.visual.node,charge];f.hud.clear(f.hero);assert.equal(f.hero._skillHUD,undefined);for(const n of nodes)assert(n.destroyed);
 });
+test('Skirmisher and Vanguard meters follow the visible HP bar through late turns and reparenting', () => {
+ for (const style of ['skirmisher', 'vanguard']) {
+  const f = fixture(style);
+  const hp = f.hero.ctrHp.node;
+  const meter = f.hero._skillHUD.charge.node;
+  hp.anchorX = .25;
+  hp.anchorY = .75;
+  hp.active = true;
+  f.hud.update(f.hero, f.rt);
+  assert(f.hero._skillHUD.charge.node === meter && meter.parent === hp, style + ' attaches to HP');
+
+  function checkEdges() {
+   for (const side of [-1, 1]) {
+    const hpX = (side < 0 ? -hp.anchorX : 1 - hp.anchorX) * hp.width;
+    const bottom = hp.convertToWorldSpaceAR({ x: hpX, y: -hp.height * hp.anchorY });
+    const top = meter.convertToWorldSpaceAR({ x: side * meter.width / 2, y: meter.height / 2 });
+    assert(Math.hypot(top.x - bottom.x, top.y - bottom.y) < 1e-8, style + ' aligns with the HP edge');
+   }
+  }
+  checkEdges();
+  // The health pass can move the bar after the HUD has been drawn for this frame.
+  const hpLayer = new f.Node('Battle health bars');
+  hpLayer.setParent(f.game.ndUI);
+  hp.setParent(hpLayer);
+  for (const facing of [-1, 1]) {
+   f.hero.node.scaleX = facing;
+   hp.setPosition(10 * facing, 104);
+   hp.scaleX = .8;
+   hp.scaleY = 1.2;
+   checkEdges();
+  }
+  hp.active = false;
+  f.hud.update(f.hero, f.rt);
+  assert(meter.parent === hpLayer && meter.active, style + ' is visible when its HP graphic is hidden');
+  checkEdges();
+ }
+});
 test('Fighter shows ten silver points at the Momentum position, refreshes on landed hits and empties after five idle seconds',()=>{
  const f=fixture('fighter'),Skills=require('../../assets/_script/HeroStyleSkills'),hp=f.hero.ctrHp.node;f.rt.state=Skills.createState('fighter');f.hud.update(f.hero,f.rt);const meter=f.hero._skillHUD.charge;
  assert.equal(meter.node.width,hp.width);assert.equal(meter.node.height,hp.height/2);assert.equal(meter.node.y+meter.node.height/2,hp.y-hp.height/2);

@@ -86,7 +86,8 @@ test('upcoming waves from both ends of a side keep their approach heights and cl
   return {record:{ndItem},target:{x,y}};
  }
  const north=marker(-900,1600),south=marker(-900,-1800),farSouth=marker(-600,-2400),east=marker(1200,200);
- const obstacles=[];place.call(f.ui,context.upcomingIndicatorGroups([south,north,east,farSouth]),obstacles);
+ const groups=[south,north,east,farSouth].map(mark=>({members:[mark],portraitCount:1}));
+ const obstacles=[];place.call(f.ui,groups,obstacles);
  assert(north.record.ndItem.y>0);assert(south.record.ndItem.y<0);assert(farSouth.record.ndItem.y<south.record.ndItem.y);
  assert.equal(north.record.ndItem.x,south.record.ndItem.x);
  assert.equal(east.record.ndItem.y,200);assert(east.record.ndItem.x>0);

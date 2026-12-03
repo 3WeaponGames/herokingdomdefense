@@ -153,7 +153,7 @@ var exp_KinghtFallInterface = function (t) {
     if (!current()) return;
     var polymorph = t === p.Polymorph && require("EnemyPolymorph");
     if (polymorph) {
-      i.form = polymorph.begin(this, game, e.unitId, current);
+      i.form = polymorph.begin(this, game, e, current);
       if (!i.form) return false;
     }
     // Pool hits may complete synchronously, so register ownership first.
@@ -161,6 +161,7 @@ var exp_KinghtFallInterface = function (t) {
     if (polymorph) {
       require("GameToolsOverrides").cancel(this);
       this.interruptAttackForTransform();
+      if (current() && buffs.indexOf(i) >= 0) polymorph.applyHealth(this, i.form);
       var index = buffs.indexOf(i);
       if (!current() || index < 0) {
         if (index >= 0) buffs.splice(index, 1);

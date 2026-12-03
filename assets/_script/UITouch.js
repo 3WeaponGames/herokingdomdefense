@@ -95,6 +95,50 @@ var def_UITouch = function (t) {
   _ctor.prototype.onAdStart = function (t) {
     this.ndAd.active = t;
   };
+  _ctor.prototype.showRewardedAdLoading = function (cancel) {
+    var owner = this;
+    var panel = this.ndAd;
+    if (!this._adCancelButton) {
+      var language = require("LanguageMgr").LanguageMgr.getInstance();
+      var status = panel.getComponentInChildren(cc.Label);
+      status.node.setPosition(0, 46);
+      language.bindLabel(status, "ui.ad.loading");
+
+      var button = this._adCancelButton = new cc.Node("CancelAdLoading");
+      button.parent = panel;
+      button.setPosition(0, -62);
+      button.setContentSize(216, 86);
+      var background = button.addComponent(cc.Graphics);
+      background.fillColor = cc.color("#1f3154");
+      background.strokeColor = cc.color("#7bb1e0");
+      background.lineWidth = 3;
+      background.roundRect(-108, -43, 216, 86, 14);
+      background.fill();
+      background.stroke();
+      button.addComponent(cc.Button).transition = cc.Button.Transition.SCALE;
+
+      var caption = new cc.Node("Caption");
+      caption.parent = button;
+      caption.setContentSize(198, 68);
+      var label = caption.addComponent(cc.Label);
+      label.fontSize = 32;
+      label.lineHeight = 38;
+      label.overflow = cc.Label.Overflow.SHRINK;
+      label.enableWrapText = false;
+      language.bindLabel(label, "loading.cancel");
+      button.on(cc.Node.EventType.TOUCH_END, function (event) {
+        event.stopPropagation();
+        if (owner._cancelAdLoading) owner._cancelAdLoading();
+      }, this);
+    }
+    this._cancelAdLoading = cancel;
+    panel.active = true;
+    return function () {
+      if (owner._cancelAdLoading !== cancel) return;
+      owner._cancelAdLoading = null;
+      if (cc.isValid(panel, true)) panel.active = false;
+    };
+  };
   cc__decorate([ccp_property(cc.Node)], _ctor.prototype, "touchNode", undefined);
   cc__decorate([ccp_property({
     displayName: "是否需要点击特效"

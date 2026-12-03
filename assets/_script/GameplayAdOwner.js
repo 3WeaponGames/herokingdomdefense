@@ -55,12 +55,12 @@ function begin(game, owner, extraCurrent) {
       if (accepted && current()) callback(current);
     } finally { try { releasePause(); } finally { unlink(); } }
   };
-  request.openDialog = function (id, from, type, callback) {
+  request.openDialog = function (id, from, type, callback, placement) {
     if (!current() || request.done) return;
     request.dialog = require("UIMgr").UIMgr.getInstance().openUIWithOwner(id, from, {
       parent: ui, isCurrent: current, onCancel: request.cancel,
       onOpened: function (dialogNode) { request.dialogNode = dialogNode; if (!current() || request.done) closeDialog(); }
-    }, type, callback);
+    }, type, callback, placement);
   };
   owner._gameplayAdRequest = request;
   requests.add(request);

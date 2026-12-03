@@ -79,6 +79,25 @@ test('Settings matches the shared concept while Pause keeps details above four d
  }
  assert.deepEqual(f.writes,[]);
 });
+test('Settings exposes the ad privacy form when Google requires an entry point', () => {
+ const f = settings(), ui = f.owner(540, 820);
+ let required = false, opened = 0;
+ f.h.modules.AdMob = { privacyOptionsRequired: () => required, showPrivacyOptions: () => opened++ };
+ const layout = f.load('SettingsPanelLayout'), root = ui.node.getChildByName('root');
+ layout.settings(ui);
+ assert.equal(root.getChildByName('AdPrivacyOptions'), undefined);
+ required = true;
+ layout.settings(ui);
+ const button = root.getChildByName('AdPrivacyOptions');
+ assert.equal(button.active, true);
+ assert(button.y - button.height / 2 > ui.version.node.y + ui.version.node.height / 2);
+ button.handlers.end({ stopPropagation() {} });
+ assert.equal(opened, 1);
+ required = false;
+ layout.settings(ui);
+ assert.equal(button.active, false);
+ assert.deepEqual(f.writes, []);
+});
 test('Android Settings displays the installed APK version instead of analytics metadata', () => {
  const calls = [];
  const f = settings({ jsb: { reflection: { callStaticMethod(...args) { calls.push(args); return '1.0.9'; } } } });

@@ -244,7 +244,7 @@ exports.KinghtFallUICF = ((i = {})[o.UIHome] = {
   name: "KinghtFallUIVideoTips",
   showTop: false,
   showMult: false,
-  zIndex: $z1Appcfg.OrderLayer.pop,
+  zIndex: $z1Appcfg.OrderLayer.pop2,
   bundleName: exp_KinghtFallBundelName.Prefab
 }, i[o.UIGM] = {
   prefab: "gm/KinghtFallUIGM",

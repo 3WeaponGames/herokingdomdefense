@@ -3,6 +3,7 @@ var ProjectileLooks = require("ProjectileLooks");
 var GameToolsOverrides = require("GameToolsOverrides");
 var FlightTargeting = require("FlightTargeting");
 var GameplayAdOwner = require("GameplayAdOwner");
+var AdMob = require("AdMob");
 var i;
 var cc__extends = __extends;
 var cc__decorate = __decorate;
@@ -414,6 +415,19 @@ var def_KinghtFallGameCtrl = function (t) {
     }
     if (this._unitTest) this._unitTest.update(t);
   };
+  _ctor.prototype.offerMapReward = function (offer, point, type, placement, complete) {
+    var live = AdMob.usesLiveAdUnit();
+    if (live || $z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
+      if (live) point.requireExitBeforeNextOffer();
+      offer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, type, complete, placement);
+      return;
+    }
+    $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
+      complete(true);
+    }, function () {
+      complete(false);
+    }, placement);
+  };
   _ctor.prototype.onCommerce = function (t) {
     var e = this;
     this.ctrPlay.node.getPosition(this.vec2_1);
@@ -474,17 +488,7 @@ var def_KinghtFallGameCtrl = function (t) {
 
         });
       };
-      if ($z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
-        silverOffer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, 7, function (t) {
-          n(t);
-        });
-      } else {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-          n(true);
-        }, function () {
-          n(false);
-        }, "battle.map.silver");
-      }
+      this.offerMapReward(silverOffer, silverOfferPoint, 7, "battle.map.silver", n);
       return;
     }
     if (!this.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.FlagWeapon] && this.gameData.weaponBusinessPoints && this.gameData.weaponBusinessPoints.getInClick(this.vec2_1, t)) {
@@ -515,17 +519,7 @@ var def_KinghtFallGameCtrl = function (t) {
 
         });
       };
-      if ($z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
-        weaponOffer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, 6, function (t) {
-          i(t);
-        });
-      } else {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-          i(true);
-        }, function () {
-          i(false);
-        }, "battle.map.weapon1");
-      }
+      this.offerMapReward(weaponOffer, weaponOfferPoint, 6, "battle.map.weapon1", i);
       return;
     }
     if (1 == this.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.FlagWeapon] && $z1KinghtFallModle.KinghtFallSwitch.isMapShopSecondOpen() && this.gameData.weaponBusinessPoints && this.gameData.weaponBusinessPoints.getInClick(this.vec2_1, t)) {
@@ -556,17 +550,7 @@ var def_KinghtFallGameCtrl = function (t) {
 
         });
       };
-      if ($z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
-        weaponUpgradeOffer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, 9, function (t) {
-          a(t);
-        });
-      } else {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-          a(true);
-        }, function () {
-          a(false);
-        }, "battle.map.weapon2");
-      }
+      this.offerMapReward(weaponUpgradeOffer, weaponUpgradeOfferPoint, 9, "battle.map.weapon2", a);
       return;
     }
     if (!this.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.FlagHorse] && this.gameData.horseBusinessPoints && this.gameData.horseBusinessPoints.getInClick(this.vec2_1, t)) {
@@ -596,17 +580,7 @@ var def_KinghtFallGameCtrl = function (t) {
 
         });
       };
-      if ($z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
-        horseOffer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, 5, function (t) {
-          o(t);
-        });
-      } else {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-          o(true);
-        }, function () {
-          o(false);
-        }, "battle.map.horse1");
-      }
+      this.offerMapReward(horseOffer, horseOfferPoint, 5, "battle.map.horse1", o);
       return;
     }
     if (1 == this.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.FlagHorse] && $z1KinghtFallModle.KinghtFallSwitch.isMapShopSecondOpen() && this.gameData.horseBusinessPoints && this.gameData.horseBusinessPoints.getInClick(this.vec2_1, t)) {
@@ -636,17 +610,7 @@ var def_KinghtFallGameCtrl = function (t) {
 
         });
       };
-      if ($z1KinghtFallModle.KinghtFallSwitch.isMapShopOpen()) {
-        horseUpgradeOffer.openDialog($z1KinghtFallConfig.KinghtFallUIID.UIVideoTips, $z1Config.UIID.UINONE, 8, function (t) {
-          r(t);
-        });
-      } else {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-          r(true);
-        }, function () {
-          r(false);
-        }, "battle.map.horse2");
-      }
+      this.offerMapReward(horseUpgradeOffer, horseUpgradeOfferPoint, 8, "battle.map.horse2", r);
       return;
     }
   };

@@ -21,6 +21,7 @@ var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallPlayerMgr = require("KinghtFallPlayerMgr");
 var $z1KinghtFallModle = require("KinghtFallModle");
 var EarnedAds = require("GlobalAdReward");
+var TreasureAdOffer = require("TreasureAdOffer");
 var $z1EventMgr = require("EventMgr");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
@@ -400,7 +401,10 @@ var def_KinghtFallHomeTreasureCtrl = function (t) {
         emit($z1KinghtFallConfig.KinghtFallEventName.UpdateRedPoint, 8);
         if (!shown) emit($z1KinghtFallConfig.KinghtFallEventName.TreasureUpdate);
       });
-      if (request) $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, "home.treasure.draw");
+      var placement = "home.treasure.draw";
+      if (request && !TreasureAdOffer.confirm(t, player, box, request, placement)) {
+        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, placement);
+      }
     }, this);
   };
   _ctor.prototype.getReward = function (count, type, costs, video, tutorial) {

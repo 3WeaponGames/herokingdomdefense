@@ -1,0 +1,49 @@
+// Apply to the app module of an external Cocos Android export.
+def demo = project.ext.has('hkdAdMobDemo') && project.ext.hkdAdMobDemo
+def variant = demo ? 'debug' : 'release'
+def samplePublisher = 'ca-app-pub-3940256099942544'
+def appId = demo ? "${samplePublisher}~3347511713" : providers.gradleProperty('HKD_ADMOB_APP_ID').getOrElse('ca-app-pub-1799688336676251~5930220075')
+def unitId = demo ? "${samplePublisher}/5224354917" : providers.gradleProperty('HKD_ADMOB_REWARDED_UNIT_ID')
+        .orElse(providers.gradleProperty('HKD_ADMOB_ENERGY_UNIT_ID'))
+        .getOrElse('ca-app-pub-1799688336676251/4617138402')
+def playPackage = providers.gradleProperty('HKD_PLAY_APPLICATION_ID').getOrElse('com.herokingdomdefense.game')
+
+if (!demo) {
+    if (!playPackage || !(playPackage ==~ /[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+/)
+            || playPackage.endsWith('.admobtest') || playPackage == 'org.cocos2d.demo') {
+        throw new GradleException('Set HKD_PLAY_APPLICATION_ID to the game’s Google Play package.')
+    }
+    if (!appId || !(appId ==~ /ca-app-pub-[0-9]{16}~[0-9]{10}/)
+            || !unitId || !(unitId ==~ /ca-app-pub-[0-9]{16}\/[0-9]{10}/)
+            || appId.startsWith(samplePublisher + '~') || appId.split('~')[0] != unitId.split('/')[0]) {
+        throw new GradleException('Set HKD_ADMOB_APP_ID and HKD_ADMOB_REWARDED_UNIT_ID to the live App ID and Rewarded ad unit for the same AdMob publisher.')
+    }
+}
+
+android {
+    compileSdkVersion 36
+    defaultConfig {
+        minSdkVersion 24
+        if (!demo) {
+            applicationId playPackage
+            targetSdkVersion 36
+            if (providers.gradleProperty('PROP_NDK_MODE').orNull != 'none') {
+                externalNativeBuild.ndkBuild.arguments 'APP_SUPPORT_FLEXIBLE_PAGE_SIZES=true'
+            }
+        }
+    }
+    buildTypes.named(variant) {
+        if (demo) applicationIdSuffix '.admobtest'
+        manifestPlaceholders += [hkdAdMobAppId: appId, hkdAdMobRewardedUnitId: unitId]
+        proguardFile 'admob/keep-rules.pro'
+    }
+    sourceSets.named(variant) {
+        java.srcDir 'admob/src'
+        manifest.srcFile 'admob/AndroidManifest.xml'
+    }
+}
+
+dependencies {
+    add("${variant}Implementation", 'com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0')
+    add("${variant}Implementation", 'com.google.android.ump:user-messaging-platform:4.0.0')
+}

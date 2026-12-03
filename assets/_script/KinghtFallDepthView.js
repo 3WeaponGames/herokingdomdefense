@@ -2123,15 +2123,17 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   actors.forEach(function(actor){
     var owner=actor.owner,component=owner===hero.node?hero:owner._combatActor;
     var shape=component&&sceneryWorldShape(view,owner,main,bodyVisuals(component),cache),lower=minimum,upper=scenery.length;
-    var behindCliff=upper, solidFront=minimum;
+    var behindCliff=upper, solidFront=minimum, underfoot=minimum;
     behind.length=0;
     if(shape){var visit=function(prop){
       if(!overlaps(shape,prop.box))return;
       var index=prop.group.scenerySlot;
-      // A short prop stays under a unit where they overlap, without changing
-      // the depth of distant units or the authored scenery order.
+      if(prop.low){
+        underfoot=Math.max(underfoot,index+1);
+        return;
+      }
       var ground=prop.building?buildingFrontY(prop.building,main,footprints,actor.feet.x,prop.ground):prop.group.ground;
-      if(!prop.low&&actor.ground>ground){
+      if(actor.ground>ground){
         if(prop.cliff)behindCliff=Math.min(behindCliff,index);
         behind.push(index);
       }else{
@@ -2145,10 +2147,16 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
     // Cliff faces in Stage 10 can span several dressed scenery layers. In a
     // conflicting slot, let the cliff cover the actor before its decorations.
     if(prioritizeCliffs&&behindCliff<lower&&behindCliff>=solidFront)lower=behindCliff;
-    // A front/equal-ground actor must remain above every contacted prop. A
+    // A front/equal-ground actor must remain above contacted depth props. A
     // contradictory behind request cannot reverse the authored scenery or
     // hide that front actor. Compatible behind contacts retain exact depth.
     for(var i=0;i<behind.length;i++)if(behind[i]>=lower)upper=Math.min(upper,behind[i]);
+    if(!prioritizeCliffs){
+      minimum=lower;
+      actor.sceneryLimit=upper;
+    }
+    // Ground decorations stay under actors where the depth contacts allow it.
+    lower=Math.min(upper,Math.max(lower,underfoot));
     // The legacy combined sort counted scenery before this actor. Find that
     // same baseline slot in the already ordered scenery without merging the
     // actors into it just to immediately split the list again.
@@ -2159,9 +2167,21 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
       else right=middle;
     }
     actor.scenerySlot=left;
-    if(!prioritizeCliffs)minimum=actor.scenerySlot;
   });
-  if(prioritizeCliffs)actors.sort(function(a,b){return a.scenerySlot-b.scenerySlot||b.ground-a.ground||a.index-b.index;});
+  if(prioritizeCliffs){
+    actors.sort(function(a,b){return a.scenerySlot-b.scenerySlot||b.ground-a.ground||a.index-b.index;});
+  }else{
+    // Limit rear actors' preferred slots by any scenery that must cover a
+    // nearer actor. Then keep the actors in rear-to-front ground order.
+    var limit=scenery.length;
+    for(var i=actors.length-1;i>=0;i--){
+      limit=Math.min(limit,actors[i].sceneryLimit);
+      actors[i].scenerySlot=Math.min(limit,actors[i].scenerySlot);
+    }
+    for(var i=1;i<actors.length;i++){
+      actors[i].scenerySlot=Math.max(actors[i-1].scenerySlot,actors[i].scenerySlot);
+    }
+  }
   ordered.length=0;
   var next=0;
   for(var index=0;index<=scenery.length;index++){

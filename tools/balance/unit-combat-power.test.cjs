@@ -18,6 +18,22 @@ test('direct CP retains the original geometric score and allied units use their 
   assert.equal(calculate(direct({ ID: 90005, AttackDamage: 50, AttackInterval: .2, Name: 'Poison model' })).effectiveOutput, 10, 'visual names do not invent poison');
 });
 
+test('Transform opponents scores basic attack denial in solo and group encounters', () => {
+  const setting = { unitId: 91014, interval: 8, duration: 3, radius: 200, maxTargets: 3 };
+  const score = options => calculate(direct({ EnemySkills: { polymorph: { ...setting, ...options } } }));
+  const defaultScore = score({});
+  const alliedAttack = score({ attackMode: 'allies', healthMode: 'custom', temporaryHp: 50, heroMovement: 'wander' });
+  const normalAttack = score({ attackMode: 'enemies' });
+  const baseline = calculate(direct());
+
+  for (const [index, encounter] of defaultScore.cases.entries()) {
+    assert(encounter.preventedDps > 0);
+    assert(encounter.cp > baseline.cases[index].cp);
+    assert.equal(alliedAttack.cases[index].cp, encounter.cp);
+    assert.equal(normalAttack.cases[index].cp, baseline.cases[index].cp);
+  }
+});
+
 test('buff scoring uses other recipients, additive attack-speed stacks and authored duration/cast rate', () => {
   const source = buffer(), snapshot = JSON.stringify(source), result = calculate(source);
   const boosted = (1 + .4) / (1 / 2.2 + .4) - 1, recipients = .35 * 1.5 + .15 * 3;

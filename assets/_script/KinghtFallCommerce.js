@@ -40,7 +40,29 @@ var def_KinghtFallCommerce = function (t) {
     }
   };
   _ctor.prototype.getInClick = function (t, e) {
-    return 0 != this.node.active && (t.x >= this.node.x - this.node.width * this.node.anchorX && t.x <= this.node.x + this.node.width * (1 - this.node.anchorX) && t.y >= this.node.y - this.node.height * this.node.anchorY && t.y <= this.node.y + this.node.height * (1 - this.node.anchorY) ? (this.keepTime += e, this.sprPro.fillRange = this.keepTime / this.standTimeMax, this.keepTime >= this.standTimeMax && (this.keepTime = 0, this.sprPro.fillRange = 0, true)) : (this.keepTime -= e, this.keepTime < 0 && (this.keepTime = 0), this.sprPro.fillRange = this.keepTime / this.standTimeMax, false));
+    var node = this.node;
+    if (!node.active) return false;
+    var inside = t.x >= node.x - node.width * node.anchorX && t.x <= node.x + node.width * (1 - node.anchorX) &&
+      t.y >= node.y - node.height * node.anchorY && t.y <= node.y + node.height * (1 - node.anchorY);
+    if (this._waitingForOfferExit) {
+      if (!inside) this._waitingForOfferExit = false;
+      return false;
+    }
+    if (inside) {
+      this.keepTime += e;
+      if (this.keepTime >= this.standTimeMax) {
+        this.keepTime = 0;
+        this.sprPro.fillRange = 0;
+        return true;
+      }
+    } else {
+      this.keepTime = Math.max(0, this.keepTime - e);
+    }
+    this.sprPro.fillRange = this.keepTime / this.standTimeMax;
+    return false;
+  };
+  _ctor.prototype.requireExitBeforeNextOffer = function () {
+    this._waitingForOfferExit = true;
   };
   cc__decorate([ccp_property({
     type: cc.Enum(r),

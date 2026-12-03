@@ -87,9 +87,11 @@ Authored skills can act alongside a basic attack. Their timers start at the auth
 | Weaken opposing attacks | Prevented reference DPS, with overlapping native damage cuts capped at 100% |
 | Attack speed debuff | Prevented DPS using the reference windup and slower cooldown |
 | Move speed debuff | Movement control using strength, recipient coverage, and uptime |
-| Transform opponents | Prevented attacks during polymorph uptime |
+| Transform opponents | Prevented reference DPS while the affected units' basic attacks are disabled or directed at their allies |
 
 Ally-only skills have no recipients in the solo case. Independent attack debuffs reduce the remaining output after other denials. Native healing and haste use their actual release rate. A disabled native skill earns zero.
+
+Transform opponents uses the same recipient coverage and uptime in the solo, loose-group, and clustered-group encounters. Keeping the target's normal attacks gives no basic attack denial credit. Troops with disabled attacks start wandering near the point of transformation. Temporary HP, wandering, form damage, and friendly-fire damage carry zero separate credit because their impact depends on the affected actors and battle position. When the target survives using a temporary pool, it returns with the same fraction of its pre-transform current HP as the fraction left in that pool. Reaching zero HP in the temporary pool defeats the unit.
 
 Self-transformation scores each available form. A health trigger spends `1 − threshold` of the first form’s effective HP, then adds the next form’s full effective HP. A time trigger spends `delay × reference DPS` and earns the replacement only if the first form survives that amount. Each phase’s pressure, including its own reach and access, is weighted by the HP spent in that phase. The calculation follows valid additional forms and stops at a missing or repeated form. This also covers the original timed boss forms.
 
