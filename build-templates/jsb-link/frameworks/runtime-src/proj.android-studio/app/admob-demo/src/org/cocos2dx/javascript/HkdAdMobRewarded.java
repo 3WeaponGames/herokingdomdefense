@@ -26,7 +26,7 @@ public final class HkdAdMobRewarded {
     private static final String TAG = "HkdAdMob";
     private static final String DEMO_APP_ID = "ca-app-pub-3940256099942544~3347511713";
     private static final String DEMO_REWARDED_ID = "ca-app-pub-3940256099942544/5224354917";
-    private static final long LOAD_TIMEOUT_MS = 20_000;
+    private static final long LOAD_TIMEOUT_MS = 75_000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     // The main thread owns the request and the SDK initialization state.
