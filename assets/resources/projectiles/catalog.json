@@ -15762,6 +15762,17 @@
       "impact": "",
       "launchOffsetX": 7,
       "launchOffsetY": 23
+    },
+    "enemy:100198": {
+      "set": "spine-projectile:fly_40",
+      "flight": "spine-projectile:fly_40",
+      "launch": "",
+      "impact": "",
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd",
+      "launchOffsetX": 26,
+      "launchOffsetY": 13,
+      "trailColor": "#94e4ff",
+      "scale": 0.8
     }
   },
   "heroArrowTiers": [
