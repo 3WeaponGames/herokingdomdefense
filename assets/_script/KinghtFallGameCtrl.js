@@ -1734,7 +1734,18 @@ var def_KinghtFallGameCtrl = function (t) {
       if (!Number.isInteger(data.round) || data.round < 1 || !Array.isArray(data.levelCfg.WaveCfg) || data.round > data.levelCfg.WaveCfg.length) return null;
       var saved = this._waveStartCheckpoint;
       if (!saved || saved.data !== data || saved.stage !== stage || saved.round !== data.round) return null;
-      return preservePermanentTaskClaims(JSON.parse(JSON.stringify(saved.checkpoint)));
+      var waveCheckpoint = JSON.parse(JSON.stringify(saved.checkpoint));
+      // The wave snapshot restores combat state. Ad uses belong to the stage run.
+      var paidReroll = "battle.buff.refresh.silverWave";
+      if (data.businessAdd[paidReroll] === data.round && waveCheckpoint.businessList[paidReroll] !== data.round) {
+        var price = require("AdPlacements").RewardedAdPlacements["battle.buff.refresh"].silverCost;
+        waveCheckpoint.coin = Math.max(0, waveCheckpoint.coin - price);
+      }
+      ["battle.retry", "battle.silver.supply", "battle.buff.refresh", "battle.buff.refresh.wave", "battle.buff.takeAll", paidReroll].forEach(function (key) {
+        var value = data.businessAdd[key];
+        if (value > 0) waveCheckpoint.businessList[key] = value;
+      });
+      return preservePermanentTaskClaims(waveCheckpoint);
     }
     if (mode !== "stage") return null;
     // Construct fresh battle data without granting the first wave's permanent
@@ -1774,6 +1785,49 @@ var def_KinghtFallGameCtrl = function (t) {
     if (this._restartRetired) return false;
     if (this.gameData.endless) return true;
     return $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getGameData().setCheckpoint(this.getCheckpoint());
+  };
+  _ctor.prototype.perkSilverCost = function (placement) {
+    var data = this.gameData, rule = require("AdPlacements").RewardedAdPlacements[placement];
+    if (!rule || !rule.silverCost || require("RewardedAdLimits").remaining(data.businessAdd, placement, data)) return 0;
+    if (rule.perWave && (!Number.isSafeInteger(data.round) || data.round < 1 || data.businessAdd[placement + ".silverWave"] === data.round)) return 0;
+    return rule.silverCost;
+  };
+  _ctor.prototype.spendSilverOnPerk = function (placement) {
+    if (this._restartRetired) return false;
+    var data = this.gameData, cost = this.perkSilverCost(placement);
+    if (!cost || !(data.coin >= cost)) return false;
+    data.coin -= cost;
+    if (placement === "battle.buff.refresh") {
+      var key = placement + ".silverWave", before = data.businessAdd[key];
+      data.businessAdd[key] = data.round;
+      if (this.saveGame() === false) {
+        data.coin += cost;
+        if (before === undefined) delete data.businessAdd[key];
+        else data.businessAdd[key] = before;
+        return false;
+      }
+    }
+    return true;
+  };
+  _ctor.prototype.commitPerkAdUse = function (placement) {
+    var data = this.gameData, adLimits = require("RewardedAdLimits");
+    if (this._restartRetired || !adLimits.use(data.businessAdd, placement, data)) return false;
+    if (placement === "battle.buff.refresh" && !data.endless) {
+      // Preserve the last committed wave state when only the reroll count changes.
+      var record = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getGameData(), stage = data.levelCfg.Level;
+      var businessList = Object.assign({}, record.getBusinessList(stage));
+      businessList[placement] = data.businessAdd[placement];
+      businessList[placement + ".wave"] = data.round;
+      record.setCheckpoint({ levelNum: stage, businessList: businessList });
+    }
+    return true;
+  };
+  _ctor.prototype.grantAdSilver = function (placement) {
+    if (this._restartRetired || !require("RewardedAdLimits").use(this.gameData.businessAdd, placement, this.gameData)) return 0;
+    var amount = require("AdPlacements").RewardedAdPlacements[placement].rewardAmount;
+    this.gameData.coin += amount;
+    this.saveGame();
+    return amount;
   };
   cc__decorate([ccp_property({
     type: cc.Camera,

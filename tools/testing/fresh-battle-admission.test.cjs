@@ -97,7 +97,7 @@ function fixture(saved, { native = false } = {}) {
       timer.fn();
     }
   }
-  return { disk, player, user, home, homeView, requests, errors, scheduled, transitions, input, manager, begin, prefabReady, mapReady, earnedSilver,
+  return { disk, player, user, home, homeView, requests, errors, scheduled, transitions, input, manager, cc, begin, prefabReady, mapReady, earnedSilver,
     view: () => mounted, mapSetups, breakMap: () => { partialMapFailure = true; }, success, advance };
 }
 
@@ -141,7 +141,7 @@ test('Endless rejects a two-star stage and admits a three-star stage alongside i
   assert.equal(view.isPauset, false);
   assert.equal(view.ctrGame.gameData.round, 1);
   assert.equal(view._endlessRun.endlessStage, stage);
-  assert.equal(f.user.getPowerNum(), 90);
+  assert.equal(f.user.getPowerNum(), 85);
   assert.equal(f.user.getStage(), 1);
   assert.equal(p.gameData.getRoundNum(stage), 3);
   view.ctrGame.saveGame();
@@ -256,6 +256,35 @@ test('restart replacement applies the captured relic setup before creating build
   assert.equal(f.view()._restartSetup, null, 'A later init cannot inherit the consumed setup');
   assert.equal(f.view().ctrGame.gameData.round, 3); assert.equal(f.view().ctrGame.gameData.coin, 77);
   assert.equal(JSON.stringify(f.user.data), before); assert.equal(f.earnedSilver(), 0);
+});
+
+test('restarting a settled defeat buys one new wave-one entry when its map is ready', () => {
+  const f = fixture();
+  f.begin(); f.prefabReady(); f.mapReady();
+  const previous = f.view(), game = previous.ctrGame, record = f.player.getGameData();
+  const gold = f.user.getGoldNum(), frames = [];
+  game._battleSettlement = record.beginSettlement([{ id: 2001, num: 25 }], stage, 0, false);
+  assert.equal(f.user.getPowerNum(), 100 - cost);
+  assert.equal(f.user.getGoldNum(), gold + 25);
+  assert.equal(record.hasSave(stage), false);
+
+  f.cc.Director = { EVENT_AFTER_DRAW: 'after-draw' };
+  f.cc.director = { once(_event, callback) { frames.push(callback); } };
+  f.manager.closeUI = node => { assert.equal(node, previous.node); previous.closeUI(); };
+  const dialog = { kind: 'end', isCurrent: () => !previous.isclose };
+  assert.equal(previous.restartPausedBattle(dialog, 'stage'), true);
+  assert.equal(previous.restartPausedBattle(dialog, 'stage'), false);
+  frames.shift()();
+  f.prefabReady();
+  assert.equal(f.user.getPowerNum(), 100 - cost);
+  assert.equal(record.hasSave(stage), false);
+  f.mapReady();
+  assert.equal(f.user.getPowerNum(), 100 - 2 * cost);
+  assert.equal(f.user.getGoldNum(), gold + 25);
+  assert.equal(f.view().ctrGame.gameData.round, 1);
+  const saved = harness(f.disk.persist()).player;
+  assert.equal(saved.getGameData().getRoundNum(stage), 1);
+  assert.equal(saved.getUserData().getPowerNum(), 100 - 2 * cost);
 });
 
 test('starting an unsaved earlier stage opens directly and preserves a different stage checkpoint', () => {

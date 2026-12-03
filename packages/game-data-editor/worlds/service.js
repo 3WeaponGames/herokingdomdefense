@@ -14,6 +14,31 @@ const campaignFile=L.configFile('A');
 const clone=M.clone,equal=JSONDoc.equal,bytes=v=>Buffer.from(JSON.stringify(v,null,2)+'\n'),fingerprint=file=>fs.existsSync(file)?L.hash(fs.readFileSync(file)):null;
 function safe(root,file){const absolute=path.resolve(root,file),relative=path.relative(root,absolute);if(!relative||relative==='..'||relative.startsWith('..'+path.sep)||path.isAbsolute(relative))throw Error('Path leaves project');return absolute;}
 function tree(directory){const result={};function visit(dir){if(!fs.existsSync(dir))return;for(const name of fs.readdirSync(dir)){const file=path.join(dir,name);if(fs.statSync(file).isDirectory())visit(file);else result[file]=fingerprint(file);}}visit(directory);return result;}
+function retireMapTextureVariants(root, writes, originals, capture) {
+ const directory = 'assets/resources/environment-textures';
+ const changed = new Set();
+ for (const write of writes) {
+  if (!/\/(?:ground|objects)-[^/]+\.png\.meta$/.test(write.file)) continue;
+  const png = writes.find(item => item.file === write.file.slice(0, -5));
+  if (png && originals[png.file] === L.hash(png.bytes)) continue;
+  changed.add(JSON.parse(write.bytes).uuid);
+ }
+ if (!changed.size) return [];
+ const retired = [];
+ for (const preset of ['medium', 'low']) {
+  const folder = directory + '/' + preset;
+  const absolute = safe(root, folder);
+  if (!fs.existsSync(absolute)) continue;
+  for (const name of fs.readdirSync(absolute)) {
+   const match = /^([0-9a-f-]{36})_\d+x\d+\.webp(?:\.meta)?$/.exec(name);
+   if (!match || !changed.has(match[1])) continue;
+   const file = folder + '/' + name;
+   capture(file);
+   if (originals[file] !== null) retired.push({file, bytes: null});
+  }
+ }
+ return retired;
+}
 function id(prefix){return prefix+'-'+crypto.randomBytes(6).toString('hex');}
 function validJournal(journal){
  if(!journal||!['prepared','recovery-required','committed','rolled-back'].includes(journal.status)||!Array.isArray(journal.files))return false;
@@ -430,6 +455,9 @@ class Service{
  }
  if(fingerprint(safe(this.root,doc.file))!==doc.revision)throw Error('Authoring source changed on disk. Draft retained.');
  this.busy=true;try{const baked=await B.bake(this.root,map,library,{artifacts:this.artifacts,render:this.options.render,shadowSettings:this.shadowSettings()});const writes=baked.writes.slice();
+ // Atlas pixels can move even when a rebake keeps the UUID and dimensions.
+ // Remove the old reduced pages in the same save so runtime uses the original.
+ writes.push(...retireMapTextureVariants(this.root, baked.writes, originals, capture));
  if(publishMap||!keepMapDraft&&mapDoc.revision===null){
   const serialized=clone(map);delete serialized.images;writes.push({file:mapDoc.file,bytes:bytes(serialized)});
  }

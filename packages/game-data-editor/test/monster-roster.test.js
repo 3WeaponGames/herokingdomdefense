@@ -150,11 +150,12 @@ test('pack and kingdom filters, search and wave choices leave drafts and files u
     assert.equal(f.panel._selected, cards[0].key, 'Kingdom browsing starts on the weakest normal unit');
     for (const [name, fightingType, flying, target, rank, delivery, pattern, effects = [], skills = []] of [
         ['Carapace Iron', 'Guardian', false, undefined, 'normal', 'melee', 'single'],
+        ['Devil Bee', 'Vanguard', true, 'buildings-first', 'normal', 'ranged', 'single', ['burn']],
         ['Wing Demon Eye', 'Mystic', true, undefined, 'normal', 'ranged', 'volley', ['slow']],
         ['Horn Rabbit Demon', 'Bruiser', false, undefined, 'elite', 'melee', 'splash', ['lifeSteal'], ['Attack speed boost']],
         ['Demon Wolf', 'Vanguard', false, 'hero', 'normal', 'melee', 'single', ['burn']],
         ['Hellgate Behemoth', 'Wrecker', false, 'castle', 'normal', 'melee', 'splash'],
-        ['Black Goat', 'Fighter', false, undefined, 'boss', 'melee', 'single', [], ['Transform Self']]
+        ['Black Goat', 'Fighter', false, undefined, 'boss', 'melee', 'splash', ['burn'], ['Transform Self']]
     ]) {
         const card = cards.find(row => row.label === name);
         assert(card, name + ' is in the Demon Kingdom');

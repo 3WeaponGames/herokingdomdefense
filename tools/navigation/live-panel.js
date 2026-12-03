@@ -350,7 +350,6 @@
     var cfg = game.gameData.levelCfg.WaveCfg[number-1];
     cfg.RefreshSoldierKind.filter(Boolean).forEach(function (entry) { var parts = entry.split('#'); game.gameData.enemyQueue[parts[0]] = parts[1].split(';').map(function(row) { var fields=row.split(','); return {id:+fields[0],num:+fields[1]*multiplier}; }); });
     waveObserver.begin();
-    game.gameData.videoCoin=cfg.CommerceSliver;
     game.gameData.packInterval = multiplier > 1 ? .05 : .5;
     var originalAdd=game.gameData.addEnemy;
     if(multiplier>1)game.gameData.addEnemy=function(enemy){enemy.hp*=20;enemy.hpMax*=20;if(enemy.hpctrl)enemy.hpctrl.setHp(enemy.hp,enemy.hpMax);return originalAdd.apply(this,arguments);};

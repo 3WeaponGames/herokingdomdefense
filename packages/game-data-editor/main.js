@@ -108,8 +108,10 @@ const messages={
     'world-save'(event,request){reply(event,async()=>{
         const service=getWorlds(),saved=await service.save(request),result=saved.result;
         const files=result&&result.files||[],generated='assets/KinghtFallIconMap/Generated';
-        const imports=files.filter(f=>f.startsWith('assets/')&&!f.endsWith('.meta')&&!f.startsWith(generated+'/'));
+        const variants='assets/resources/environment-textures';
+        const imports=files.filter(f=>f.startsWith('assets/')&&!f.endsWith('.meta')&&!f.startsWith(generated+'/')&&!f.startsWith(variants+'/'));
         if(files.some(f=>f.startsWith(generated+'/')))imports.push(generated);
+        if(files.some(f=>f.startsWith(variants+'/')))imports.push(variants);
         const warnings=await refreshImports(imports);
         let snapshot=saved;
         if(service.version!==saved.version){

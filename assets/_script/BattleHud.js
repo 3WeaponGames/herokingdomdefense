@@ -259,6 +259,8 @@ function rewardSpacing(ui) {
   var width = amount.x + numberWidth; row.width = width;
   button.width = Math.max(131, width + 24);
   row.x = button.width * (.5 - button.anchorX) - width / 2;
+  var count = button.getChildByName("AdUsesRemaining");
+  if (count) count.x = button.width * (.5 - button.anchorX);
   var sprite = button.getComponent(cc.Sprite); if (sprite) sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
   inputs.string = text.string; inputs.fontSize = text.fontSize; inputs.font = font;
   inputs.amountWidth = amount.width; inputs.amountScale = amount.scaleX;
@@ -372,7 +374,8 @@ function layoutFooter(ui) {
   var startChanged = footerBox(startBox, button, ui._completionReward && ui._completionReward.node);
   var rallyChanged = footerBox(rallyBox, rally, rally && rally.getChildByName("labNum"));
   var followChanged = footerBox(followBox, follow, follow && follow.getChildByName("labNum"));
-  var coinChanged = footerBox(coinBox, coin);
+  var coinCount = coin && coin.getChildByName("AdUsesRemaining");
+  var coinChanged = footerBox(coinBox, coin, coinCount);
   if (!startChanged && !rallyChanged && !followChanged && !coinChanged &&
       state.left === left && state.right === right && state.bottom === bottom &&
       state.rodWidth === rod.width && state.rodHeight === rod.height && state.rodScaleX === rod.scaleX && state.rodScaleY === rod.scaleY) {
@@ -385,7 +388,11 @@ function layoutFooter(ui) {
   var margin = 18, gap = 18;
   if (coin && !ui._footerCoinOffset) ui._footerCoinOffset = { x: coin.x - button.x, y: coin.y - button.y };
   button.setPosition((left + right) / 2, bottom + margin - startBox.minY);
-  if (coin && ui._footerCoinOffset) coin.setPosition(button.x + ui._footerCoinOffset.x, button.y + ui._footerCoinOffset.y);
+  if (coin && ui._footerCoinOffset) {
+    var coinY = button.y + ui._footerCoinOffset.y;
+    if (shown(coinCount)) coinY = Math.max(coinY, bottom + margin - coinBox.minY);
+    coin.setPosition(button.x + ui._footerCoinOffset.x, coinY);
+  }
   var commandX = right - margin - Math.max(rally ? rallyBox.maxX : 0, follow ? followBox.maxX : 0);
   var commandLeft = commandX + Math.min(rally ? rallyBox.minX : 0, follow ? followBox.minX : 0);
   var commandBottom = bottom + margin;

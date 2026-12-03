@@ -2,6 +2,7 @@
 // Earned progression rewards outlive their panel. A failed journal creation
 // keeps only the captured claim pending; no SDK request or idle timer repeats.
 var pending = new Set(), retryTimer = null;
+var dailyRequests = new WeakMap();
 function valid(value) { return !!value && (typeof cc === "undefined" || !cc.isValid || cc.isValid(value, true)); }
 function clone(value) { return value === undefined ? undefined : JSON.parse(JSON.stringify(value)); }
 function stopIdleTimer() {
@@ -13,7 +14,7 @@ function retain(request) {
   if (retryTimer === null) retryTimer = setInterval(retryPending, 1000);
 }
 function get(owner, key) { var request = owner && owner[key]; return request && !request.done ? request : null; }
-function create(owner, key, player, work, present, notify) {
+function create(owner, key, player, work, present, notify, onFinish) {
   if (get(owner, key)) return null;
   var node = owner.node, generation = owner._resourceGeneration;
   var records = ["udata", "missionData", "dailyData", "guideData", "gameData"].filter(function (name) { return !!player[name]; }).map(function (name) {
@@ -25,6 +26,7 @@ function create(owner, key, player, work, present, notify) {
   function finish() {
     request.done = true; pending.delete(request);
     if (owner[key] === request) owner[key] = null;
+    if (onFinish) onFinish(request);
     stopIdleTimer();
   }
   request.cancel = function () { if (!request.earned && !request.done) finish(); };
@@ -61,6 +63,29 @@ function create(owner, key, player, work, present, notify) {
 }
 exports.create = create;
 exports.get = get;
+exports.createDaily = function (owner, key, player, placement, rewards, position, track, present) {
+  var existing = dailyRequests.get(player);
+  if (existing && !existing.done) {
+    existing.retry();
+    return null;
+  }
+  var daily = player.getDailyData();
+  if (!daily.remainingRewardedAds(placement)) return null;
+  var request = create(owner, key, player, function () {
+    if (!daily.remainingRewardedAds(placement)) return { done: true, show: false };
+    if (track) {
+      var report = track;
+      track = null;
+      report();
+    }
+    if (!request.isContext()) return { done: true, show: false };
+    return player.grantDailyAdRewards(placement, rewards, position) ? { done: true } : false;
+  }, present, null, function (finished) {
+    if (dailyRequests.get(player) === finished) dailyRequests.delete(player);
+  });
+  if (request) dailyRequests.set(player, request);
+  return request;
+};
 exports.clone = clone;
 exports.point = function (value) { return value ? { x: value.x, y: value.y } : null; };
 exports.events = function (emit) {

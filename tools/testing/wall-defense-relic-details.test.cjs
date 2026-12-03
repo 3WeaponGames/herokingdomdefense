@@ -133,15 +133,15 @@ for(const ownership of ['unowned','owned','maxed'])test('shared read-only Relic 
   assert.equal(JSON.stringify(p.persist()),saved);assert.equal(p.state.writes,0);
 });
 
-test('Vampire Fang displays fractional healing precisely and the live upgrade rows show three then five fragments',()=>{
+test('Vampire Fang displays fractional healing and the live upgrade rows show one then three fragments',()=>{
   const h=setup(),panel=h.detail(),vampire=config.TreasureCfg.find(row=>row.ID===120042);
   panel.T=value=>value;panel.init({...vampire,Describe:'Restore {0} HP per kill'});
-  h.owned.level=2;h.owned.frame=2;panel.start();
+  h.owned.level=2;h.owned.frame=3;panel.start();
   assert.match(panel.labInfo.string,/0\.75%/);
-  assert.equal(panel.ndPro.getChildByName('labPro').getComponent(h.cc.Label).string,'2/5');
-  h.owned.level=1;h.owned.frame=3;panel.initView();
-  assert.match(panel.labInfo.string,/0\.5%/);
   assert.equal(panel.ndPro.getChildByName('labPro').getComponent(h.cc.Label).string,'3/3');
+  h.owned.level=1;h.owned.frame=1;panel.initView();
+  assert.match(panel.labInfo.string,/0\.5%/);
+  assert.equal(panel.ndPro.getChildByName('labPro').getComponent(h.cc.Label).string,'1/1');
   h.owned.level=3;panel.initView();assert.match(panel.labInfo.string,/1%/);assert.equal(panel.ndPro.active,false);
 });
 

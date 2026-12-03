@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { fixture } = require('./backend-ui-harness.cjs');
+const { method } = require('./global-ad-fixture.cjs');
 const singleton = value => ({ getInstance: () => value });
 const noop = () => {};
 
@@ -159,6 +160,52 @@ test('hero recovery starts after wave cleanup retires the old combat epoch', () 
   const panel = h.ui.uistatck.get('perk');
   panel.finishDecision(panel.callBack, [123]); h.flush();
   assert.deepEqual(observed, [[3, 7]]);
+});
+
+test('Retry Wave allows three completed ads with four Silver each and leaves Give Up available', () => {
+  const h = battle(), game = h.u.ctrGame, ads = [];
+  game.gameData.coin = 20;
+  game.gameData.businessAdd = {};
+  game.grantAdSilver = method('KinghtFallGameCtrl', 'grantAdSilver', { require: h.load });
+  h.modules.KinghtFallEnum.KinghtFallEnumAchiEnum = { GetSliver: 'silver' };
+  h.modules.KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData = () => ({ getMaxStage: () => 1 });
+  h.modules.SdkMgr.AdType = { AdFreeTime: 1 };
+  h.modules.SdkMgr.SdkMgr = singleton({ playVideo(_type, success, cancel, placement) { ads.push({ success, cancel, placement }); } });
+  h.u.onRestart = () => { h.outcome.restarts++; h.u.cancelBattleDialog(); game._combatEpoch++; };
+  function retryPanel(index, remaining) {
+    h.u.onGameOver(false); h.flush();
+    h.requests[index].done(null, h.assetFor('retry'));
+    const panel = h.ui.uistatck.get('retry');
+    assert.equal(panel.remainingAds(), remaining);
+    function button() { return { on(_event, callback) { this.press = callback; } }; }
+    panel.btnNewGame = button();
+    panel.btnBreak = button();
+    panel.initBtnEvent();
+    return panel;
+  }
+  for (let i = 0; i < 3; i++) {
+    const panel = retryPanel(i, 3 - i);
+    panel.btnNewGame.press();
+    if (!i) {
+      ads.at(-1).cancel();
+      assert.equal(panel.remainingAds(), 3);
+      panel.btnNewGame.press();
+    }
+    const ad = ads.at(-1);
+    assert.equal(ad.placement, 'battle.retry');
+    ad.success();
+    ad.success();
+    h.flush();
+  }
+  const exhausted = retryPanel(3, 0);
+  exhausted.btnNewGame.press();
+  assert.equal(ads.length, 4);
+  assert.equal(game.gameData.coin, 32);
+  assert.equal(h.outcome.restarts, 3);
+  assert.equal(h.outcome.checkpoints, 3);
+  exhausted.btnBreak.press();
+  h.flush();
+  assert.equal(h.requests.length, 5);
 });
 
 for (const win of [false, true]) test((win ? 'victory' : 'defeat') + ' recovery reaches one settlement only after a successful required open', () => {

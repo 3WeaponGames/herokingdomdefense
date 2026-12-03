@@ -2,11 +2,13 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {harness,config}=require('./persistence-harness.cjs');
 const rules=require('../../assets/_script/GAD_RewardRules');
+const endlessCost=require('../../assets/_script/GAD_Configs').GADConfig.EnergyCost;
 const settings=require('../../assets/gad_configs/GameJsonCfg.json').wallDefenseRewards;
 function settle(h,id,sequence=1){const result=rules.createResult({id:'admission-test-'+sequence,sequence,endReason:'return-home',activeMilliseconds:0,clearedWaves:0},settings,config.TreasureCfg,[],()=>0);result.admissionId=id;return h.player.settleWallDefense(result);}
-test('Campaign costs 5 energy while Wall Defense retains its separate 10 energy admission',()=>{
- assert.equal(Number(config.ParameterCfg['60010'].Value),5);
- assert.equal(require('../../assets/_script/GAD_Configs').GADConfig.EnergyCost,10);
+test('Campaign costs 10 Energy and Endless costs 15 Energy',()=>{
+ assert.equal(Number(config.ParameterCfg['60010'].Value),10);
+ assert.equal(Number(require('../../assets/configs/GameJsonCfg.json').ParameterCfg['60010'].Value),10);
+ assert.equal(endlessCost,15);
 });
 
 test('the Endless button stays tappable while locked and shows the selected stage score once unlocked',()=>{
@@ -28,7 +30,7 @@ test('the Endless button stays tappable while locked and shows the selected stag
   exports.modeState(home,true,score);
   assert.equal(sprite.material,'2d-sprite');assert.equal(cost.active,true);
   assert.equal(endlessCaption.active,true);assert.equal(caption.string,'Best wave '+score);
-  assert.equal(label.string,'10');
+  assert.equal(label.string,'15');
  }
  exports.modeState(home,false,0);
  assert.equal(endlessCaption.active,false);
@@ -36,11 +38,11 @@ test('the Endless button stays tappable while locked and shows the selected stag
 test('Wall Defense charges once, retains an unused entry through reload, and consumes it at settlement',()=>{
  const h=harness(),u=h.player.udata;
  u.data.powerNum=30;u.saveData();const before=u.getPowerNum();assert.equal(before,30);
- const id=h.player.admitWallDefense(10,()=>true);assert.equal(typeof id,'string');assert.equal(u.getPowerNum(),20);
- assert.equal(h.player.admitWallDefense(10,()=>true),id);assert.equal(u.getPowerNum(),20);
- const reboot=harness(h.persist());assert.equal(reboot.player.admitWallDefense(10,()=>true),id);assert.equal(reboot.player.udata.getPowerNum(),20);
+ const id=h.player.admitWallDefense(endlessCost,()=>true);assert.equal(typeof id,'string');assert.equal(u.getPowerNum(),15);
+ assert.equal(h.player.admitWallDefense(endlessCost,()=>true),id);assert.equal(u.getPowerNum(),15);
+ const reboot=harness(h.persist());assert.equal(reboot.player.admitWallDefense(endlessCost,()=>true),id);assert.equal(reboot.player.udata.getPowerNum(),15);
  assert(settle(reboot,id));assert.equal(reboot.player.udata.data.wallDefenseAdmission.used,true);
- const next=reboot.player.admitWallDefense(10,()=>true);assert.notEqual(next,id);assert.equal(reboot.player.udata.getPowerNum(),10);
+ const next=reboot.player.admitWallDefense(endlessCost,()=>true);assert.notEqual(next,id);assert.equal(reboot.player.udata.getPowerNum(),0);
 });
 test('locked, cancelled and unaffordable Wall Defense admissions do not debit energy',()=>{
  const h=harness(),u=h.player.udata;const before=u.getPowerNum();

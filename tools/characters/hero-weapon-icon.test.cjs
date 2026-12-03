@@ -20,7 +20,9 @@ function harness(options={}){
   updateWorldTransform(){this._skeleton.updateWorldTransform();}
  }
  const cc={...f.cc,Component:class{},JsonAsset:class{},Class(def){class Component{}Object.assign(Component.prototype,def);return Component;},resources:{load(resource,_type,callback){callback(null,resource==='characters/catalog'?{json:{assignments:{},profiles:{}}}:assets[resource.slice('hero-maker/wqyl_lead_'.length)]);}}};
- const context={exports:{},cc,sp:{Skeleton,SkeletonData:class{},spine},Promise,require:name=>({HeroItemLooks:{current(){return null;}},HeroMakerRider:{update(){}},KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getEquipCfgList:()=>equipment})}}})[name]};
+ const maker={exports:{},require:name=>require(path.join(root,'assets/_script',name))};
+ vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/HeroMakerRider.js'),'utf8'),maker);
+ const context={exports:{},cc,sp:{Skeleton,SkeletonData:class{},spine},Promise,require:name=>({HeroItemLooks:{current(){return null;}},HeroMakerRider:{update(){},createLobbyIdle:maker.exports.createLobbyIdle},KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getEquipCfgList:()=>equipment})}}})[name]};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script',options.preview?'HeroStylePreview.js':'HeroWeaponIcon.js'),'utf8'),context);
  return{...f,assets,errors,Skeleton,api:context.exports};
 }
@@ -45,6 +47,10 @@ test('the large showcase hides only its own horse shadow and aligns the feet wit
  const preview=h.api.create(parent,{getHeroWeaponLevel:()=>1,getPersonLevel:()=>1},error=>h.errors.push(error));await preview.setStyle('skirmisher');assert.equal(h.errors.length,0);
  const clock=preview.node.components[0];for(let frame=0;frame<3;frame++)clock.lateUpdate();const horse=clock.controller.spAniMa;
  assert.equal(horse.findSlot('ty').getAttachment(),null);assert(h.assets.ma.runtime.defaultSkin.getAttachment(0,'ty'),'The shared horse asset still contains its shadow');
- const offset=new spine.Vector2(),size=new spine.Vector2();horse._skeleton.getBounds(offset,size,[]);assert(Math.abs(parent.y+preview.node.y+offset.y*preview.node.scaleY-(parent.y-parent.height/2-5))<.001);
+ const offset=new spine.Vector2(),size=new spine.Vector2();horse._skeleton.getBounds(offset,size,[]);
+ const feet=()=>parent.y+preview.node.y+offset.y*preview.node.scaleY;
+ assert(Math.abs(feet()-(parent.y-parent.height/2-5))<.001);
+ const scale=preview.node.scaleY;clock.lateUpdate(1.3);assert(preview.node.scaleY>scale);
+ assert(Math.abs(feet()-(parent.y-parent.height/2-5))<.001);
  assert.equal(JSON.stringify(h.assets.ma.skeletonJson),before);preview.destroy();
 });

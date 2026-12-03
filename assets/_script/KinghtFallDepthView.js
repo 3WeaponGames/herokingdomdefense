@@ -2011,10 +2011,35 @@ function sceneryWorldShape(view,node,main,sources,cache) {
     if(old&&sameSceneryAxis(old[0],nx)&&sameSceneryAxis(old[1],ny)&&sameSceneryAxis(old[2],sx)&&sameSceneryAxis(old[3],sy)&&sameSceneryAxis(old[4],angle))return saved.world;
     stamp=[nx,ny,sx,sy,angle];
   }
-  var m=nodeTransform(node,main,cache),x=m.x+local.minX*m.a+local.minY*m.c,y=m.y+local.minX*m.b+local.minY*m.d,w=local.maxX-local.minX,h=local.maxY-local.minY;
-  var box={minX:x+Math.min(0,w*m.a)+Math.min(0,h*m.c),minY:y+Math.min(0,w*m.b)+Math.min(0,h*m.d),maxX:x+Math.max(0,w*m.a)+Math.max(0,h*m.c),maxY:y+Math.max(0,w*m.b)+Math.max(0,h*m.d)};
+  var box=transformSceneryBox(local,nodeTransform(node,main,cache));
   saved.worldStamp=stamp;saved.world=box;
   return box;
+}
+function transformSceneryBox(box, m) {
+  var x=m.x+box.minX*m.a+box.minY*m.c, y=m.y+box.minX*m.b+box.minY*m.d;
+  var w=box.maxX-box.minX, h=box.maxY-box.minY;
+  return {minX:x+Math.min(0,w*m.a)+Math.min(0,h*m.c),minY:y+Math.min(0,w*m.b)+Math.min(0,h*m.d),
+    maxX:x+Math.max(0,w*m.a)+Math.max(0,h*m.c),maxY:y+Math.max(0,w*m.b)+Math.max(0,h*m.d)};
+}
+function groundedArtworkOverlaps(node, shape, main, cache) {
+  var coverage = node._depthGroundCoverage;
+  if (!coverage || !coverage.length || node.opacity === 0) return false;
+  var m = nodeTransform(node, main, cache), determinant = m.a*m.d-m.b*m.c;
+  if (!determinant) return false;
+  var local = transformSceneryBox(shape, {a:m.d/determinant,b:-m.b/determinant,c:-m.c/determinant,d:m.a/determinant,
+    x:(m.c*m.y-m.d*m.x)/determinant,y:(m.b*m.x-m.a*m.y)/determinant});
+  return coverage.some(function (frame) {
+    var first = Math.max(0,Math.floor((local.minY-frame.y)/frame.scaleY));
+    var end = Math.min(frame.rows.length,Math.ceil((local.maxY-frame.y)/frame.scaleY));
+    var left = (local.minX-frame.x)/frame.scaleX, right = (local.maxX-frame.x)/frame.scaleX;
+    for (var y = first; y < end; y++) {
+      var spans = frame.rows[y];
+      for (var i = 0; i < spans.length && spans[i] < right; i += 2) {
+        if (spans[i+1] > left) return true;
+      }
+    }
+    return false;
+  });
 }
 function sceneryProps(view,ordered,main,cache,painter) {
   var props=[];
@@ -2155,7 +2180,9 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
       if(!overlaps(shape,prop.box))return;
       var index=prop.group.scenerySlot;
       if(prop.low){
-        if(prop.group.buildingFloor||prop.group.owner._depthMapFlat)groundedBand=Math.max(groundedBand,prop.group.band);
+        // Stage 10's grounded cliff can cover lower decorations. Only the
+        // painted part of that cliff takes priority over their depth contacts.
+        if(prioritizeCliffs&&groundedArtworkOverlaps(prop.group.owner,shape,main,cache))groundedBand=Math.max(groundedBand,prop.group.band);
         underfoot=Math.max(underfoot,index+1);
         return;
       }
@@ -2179,9 +2206,8 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
     // hide that front actor. Compatible behind contacts retain exact depth.
     for (var i = 0; i < behind.length; i++) {
       var slot = behind[i], propGroup = scenery[slot];
-      // A surface in a higher grounded layer takes precedence over depth
-      // scenery painted beneath it. Depth contacts within its layer still
-      // use their own ground pivots.
+      // The preferred surface can override a lower scenery layer. Ordinary
+      // grounded sprites can have transparent bounds around a Depth contact.
       if (slot >= lower && (propGroup.building || propGroup.band >= groundedBand)) upper = Math.min(upper, slot);
     }
     if(!prioritizeCliffs){

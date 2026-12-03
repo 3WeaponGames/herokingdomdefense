@@ -198,6 +198,12 @@ Runtime.prototype.onImpact=function(target,damage,context){
 Runtime.prototype.deferHitReaction=function(target,context){
   return this.hero._styleRuntime===this&&this.scopeCurrent(this.scope)&&require("RelicCombat").primaryValid(context,target,this.hero)&&Presentation.deferHitReaction&&Presentation.deferHitReaction(this,target,context);
 };
+Runtime.prototype.getSkillCooldown=function(){
+  var cooldown=this.state.tuning.cooldown,data=this.game&&this.game.gameData;
+  if(!data||!data.getGameBuff)return cooldown;
+  var rare=data.getGameBuff(50061),common=data.getGameBuff(50066);
+  return cooldown*Math.max(0,1-(rare?rare.Pamer[0]:0)-(common?common.Pamer[0]:0));
+};
 Runtime.prototype.cast=function(aim,shot){
   if(!this.canCast())return false;
   var h=this.hero,s=this.state,scope=this.scope,o=point(h),target=s.target;
@@ -221,6 +227,7 @@ Runtime.prototype.cast=function(aim,shot){
   var castDelay=Math.max(0,this.settings.visual.castDelay||0);
   var cast=Skills.beginActive(s,{hp:h.hp,maxHp:h.hpMax,damage:h.getAttack(target||h),moveSpeed:h.getSpeed(),attackRate:h.getAttSpeed(),target:target,direction:dir,effectDelay:castDelay,presentationDuration:shot?Timeline.skirmisherReleaseTime(s.tuning,this.settings.visual)+Math.max(0,(timing.sourceDuration||.8333)-(timing.sourceHit||.1667))/Math.max(.05,timing.playback||1):0,impactDelay:(s.style==='guardian'?0:s.style==='mystic'?Timeline.mysticImpactDelay(s.tuning,this.settings.visual):timing.hit)+s.tuning.contactDelay+castDelay});
   if(!cast.ok)return false;
+  s.cooldown=this.getSkillCooldown();
   this.resolvingState=this.state;
   this.aiming=false;this.aimDirection=dir;this.castId=++this.serial;
   var castShape=shot||this.skillArea(dir,this.castRadius());

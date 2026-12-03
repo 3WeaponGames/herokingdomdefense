@@ -119,9 +119,23 @@ test('inferred policies agree with the shipped controller timer anchors and atta
 });
 
 test('profile metadata is safe for missing records and runs in the browser without filesystem or Node globals',()=>{
-  const source=fs.readFileSync(path.join(__dirname,'../lib/attack-profile.js'),'utf8'),context={module:{exports:{}}};
-  vm.runInNewContext(source,context);const browser=context.module.exports;
+  const context=vm.createContext({});
+  for(const script of ['../../../assets/_script/UnitAttackRules.js','../lib/attack-profile.js']){
+    const file=path.resolve(__dirname,script);
+    vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
+  }
+  const browser=context.AttackProfile;
   assert.equal(browser.describe(description(),{},request()).duration,1.6);
   for(const record of [undefined,{}, {AttackInterval:0},{AttackInterval:-1},{AttackInterval:NaN},{AttackInterval:Infinity},{AttackInterval:'1'}])assert.equal(browser.describe(null,null,{type:'ally',id:90004,record}).cooldownRate,0);
   assert.equal(browser.describe(description(),{},request('2')).level,0);
+  for(const input of [
+    {type:'hero',id:'hero'},
+    {type:'ally',id:90004,record:{prefab:'ItemEnemy03'}},
+    {type:'enemy',id:92055,record:{BehaviorTemplate:90006}},
+    {type:'enemy',id:90001,record:{UnitAttack:{delivery:'ranged',pattern:'volley'}}},
+    {type:'enemy',id:90003,record:{UnitAttack:{delivery:'melee',pattern:'single'}}},
+    {type:'enemy',id:90001,record:{UnitAttack:{delivery:'melee',pattern:'volley'}}}
+  ]){
+    assert.equal(browser.describe({}, {}, input).cooldownStart,Profile.describe({}, {}, input).cooldownStart);
+  }
 });

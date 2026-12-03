@@ -45,6 +45,11 @@ var exp_KinghtFallBuildInfo = function () {
   _ctor.prototype.initBuffData = function () {
     if (this.cfg) {
       var t = 1;
+      var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+      if (this.BuildID == $z1KinghtFallEnum.KinghtFallEnumBuildEnum.Wall) {
+        var reinforced = data.getGameBuff(50067);
+        if (reinforced) t += reinforced.Pamer[0];
+      }
       if (this.BuildID == $z1KinghtFallEnum.KinghtFallEnumBuildEnum.ArrowTower) {
         var e = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff39);
         e && (t += e.Pamer[0]);

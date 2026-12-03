@@ -32,6 +32,47 @@ function fixture({legacyLink=false}={}){const directory=temp('hkd-world-project-
  }
  return {directory,artifacts,service:new Service(directory,{artifacts,render:fixtureBake})};}
 
+test('rebaking pixels at unchanged atlas dimensions retires only that page’s reduced variants',async()=>{
+ const {directory,service}=fixture();
+ const {uuid}=require('../worlds/baker'),{encode}=require('../../hkd-characters/lib/png-atlas');
+ const snap=service.snapshot('map:Map01'),value=clone(snap.value);
+ const first=encode({width:2,height:2,rgba:Buffer.alloc(16,255)});
+ const second=encode({width:2,height:2,rgba:Buffer.from([0,0,0,255,...Buffer.alloc(12,255)])});
+ const mapFolder='assets/KinghtFallIconMap/Generated/Maps/'+value.id;
+ const changedPage='objects-0',unchangedPage='objects-1';
+ const variants=Object.fromEntries([changedPage,unchangedPage].map(name=>[name,
+  ['medium','low'].flatMap(quality=>{
+   const file='assets/resources/environment-textures/'+quality+'/'+uuid(value.id+'/'+name+':texture')+'_2x2.webp';
+   return [file,file+'.meta'];
+  })
+ ]));
+ for(const name of [changedPage,unchangedPage]){
+  const png=path.join(directory,mapFolder,name+'.png');
+  fs.mkdirSync(path.dirname(png),{recursive:true});
+  fs.writeFileSync(png,first);
+  for(const relative of variants[name]){
+   const file=path.join(directory,relative);
+   fs.mkdirSync(path.dirname(file),{recursive:true});
+   fs.writeFileSync(file,'fixture variant');
+  }
+ }
+ service.options.render=async spec=>{
+  const result=await fixtureBake(spec);
+  result.files=[changedPage,unchangedPage].map(name=>({name,width:2,height:2,
+   png:'data:image/png;base64,'+(name===changedPage?second:first).toString('base64')}));
+  return result;
+ };
+ value.name+=' updated';
+ service.change({key:snap.key,version:service.version,value});
+ const {result}=await service.save({key:snap.key,version:service.version});
+ for(const relative of variants[changedPage]){
+  assert(result.files.includes(relative));
+  assert(!fs.existsSync(path.join(directory,relative)));
+  assert.equal(fs.readFileSync(path.join(result.backup,relative),'utf8'),'fixture variant');
+ }
+ for(const relative of variants[unchangedPage])assert.equal(fs.readFileSync(path.join(directory,relative),'utf8'),'fixture variant');
+});
+
 test('the Silver offer schedule saves to the runtime prefab and reopens in the stage editor',async()=>{
  const f=fixture(),s=f.service,key='stage:A-1',file='assets/KinghtFallIconMap/Generated/Stages/A-1.prefab';
  const opened=s.snapshot(key),value=clone(opened.value),offers=value.specials.filter(offer=>offer.kind===0);

@@ -138,7 +138,7 @@ function open(ui, fromPause) {
         require("RewardTestProgress").start(require("KinghtFallPlayerMgr").KinghtFallPlayerMgr.getInstance());
       }
       if (fighting) {
-        if (!ui.restartPausedBattle(dialog, "wave", test)) message.string = "The wave could not be restarted.";
+        if (!ui.restartPausedBattle(dialog, "wave", test)) message.string = language.t("testing.waves.restartFailed");
         return;
       }
       if (data.setWaveTest(test)) close();
@@ -150,7 +150,7 @@ function open(ui, fromPause) {
   function clearStage(stars) {
     if (!current()) return;
     try {
-      if (!ui.clearPausedStageForTest(dialog, stars, saveToProgress)) message.string = "The stage could not be cleared.";
+      if (!ui.clearPausedStageForTest(dialog, stars, saveToProgress)) message.string = language.t("testing.waves.clearStageFailed");
     } catch (error) {
       message.string = error.message;
     }
@@ -159,7 +159,7 @@ function open(ui, fromPause) {
   function completeWave() {
     if (!current()) return;
     try {
-      if (!ui.completePausedWaveForTest(dialog, saveToProgress)) message.string = "The wave could not be completed.";
+      if (!ui.completePausedWaveForTest(dialog, saveToProgress)) message.string = language.t("testing.waves.completeFailed");
     } catch (error) {
       message.string = error.message;
     }

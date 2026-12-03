@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
-const { harness: persistence } = require('./persistence-harness.cjs');
+const { harness: persistence, config } = require('./persistence-harness.cjs');
 
 function harness() {
   const state = { ready: false, spent: 0, opened: 0, resumed: 0, closed: 0, reset: 0 };
@@ -69,31 +69,35 @@ test('defeat shows its action row and victory shows Continue and the reward ad',
   assert.equal(ui.btnVideo.active, true);
 });
 
-test('defeat restart saves wave one at zero energy after the result is settled', () => {
-  const h = harness(), ui = h.screen(), frames = [], entries = [];
+test('a rewarded defeat consumes its paid entry and Restart stage requests a new admission', () => {
+  const h = harness(), ui = h.screen(), frames = [], entries = [], refills = [];
   const disk = persistence(), player = disk.player, record = player.getGameData(), user = player.getUserData();
-  user.data.powerNum = 0;
+  const cost = Number(config.ParameterCfg[60010].Value);
+  h.context.$z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance = () => ({ getParamsCfgById: () => cost });
+  const stamina = disk.load('KinghtFallEnum').KinghtFallEnumGoodsCfg.stamina;
+  user.data.powerNum = cost;
   user.saveData();
   const gold = user.getGoldNum();
   const waveOne = { levelNum: 6, roundNum: 1, coin: 8, buffList: [], buildingLevel: [], businessList: {},
     restartSetup: { treasureAddTime: {} } };
   assert.equal(record.setCheckpoint({ ...waveOne, levelNum: 3, roundNum: 2 }), true);
-  assert.equal(record.setCheckpoint({ ...waveOne, roundNum: 4, coin: 23 }), true);
+  const attempt = { ...waveOne, roundNum: 4, coin: 23 };
+  assert.equal(player.purchase([{ id: stamina, num: cost }], () => record.setCheckpoint(attempt)), true);
+  assert.equal(user.getPowerNum(), 0);
   disk.state.failKeys.add(record.gameKey);
-  record.beginSettlement([{ id: 2001, num: 10 }], 6, 0, false);
+  const settlement = record.beginSettlement([{ id: 2001, num: 10 }], 6, 0, false);
   Object.assign(ui, { fromId: 'game', node: {} });
-  const battle = { node: {}, _stopTestMovement() {}, ctrGame: {
-    _combatEpoch: 1, gameData: { levelCfg: { Level: 6 } },
-    getRestartCheckpoint(mode) { assert.equal(mode, 'stage'); return waveOne; }
+  const battle = { uid: 'game', node: {}, _stopTestMovement() {}, ctrGame: {
+    _combatEpoch: 1, _battleSettlement: settlement, gameData: { levelCfg: { Level: 6 } },
+    getRestartCheckpoint() { assert.fail('A settled run has no paid checkpoint to reopen'); }
   } };
-  battle._battleDialog = { node: ui.node, isCurrent: () => !battle.isclose };
+  battle._battleDialog = { kind: 'end', node: ui.node, isCurrent: () => !battle.isclose };
   const ids = h.context.$z1KinghtFallConfig.KinghtFallUIID;
-  Object.assign(ids, { UIGame: 'game', UIHome: 'home' });
+  Object.assign(ids, { UIGame: 'game', UIHome: 'home', UIAddStrength: 'energy' });
   const manager = {
     getUIById: id => id === 'game' ? battle : null,
     closeUI() { h.state.closed++; battle.isclose = battle.node.destroyed = true; },
-    openUI() { assert.fail('Restart should never open the energy dialog'); },
-    openUIWithOwner(...args) { entries.push(args); }
+    openUIWithOwner(...args) { (args[0] === 'energy' ? refills : entries).push(args); }
   };
   h.context.$z1UIMgr.UIMgr.getInstance = () => manager;
   h.context.$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance = () => player;
@@ -107,27 +111,34 @@ test('defeat restart saves wave one at zero energy after the result is settled',
   assert.ok(record.data.pendingSettlement);
   assert.equal(h.state.closed, 0);
   assert.equal(frames.length, 0);
+  assert.equal(refills.length, 0);
   assert.equal(ui.finished, false);
   disk.state.failKeys.delete(record.gameKey);
   assert.equal(record.readyForNewBattle(), true);
   assert.equal(record.hasSave(6), false);
-  disk.state.failKeys.add(record.gameKey);
   restart();
   assert.equal(record.hasSave(6), false);
   assert.equal(h.state.closed, 0);
+  assert.equal(refills.length, 1);
   assert.equal(ui.finished, false);
-  disk.state.failKeys.delete(record.gameKey);
+  assert.equal(user.getPowerNum(), 0);
+  assert.equal(user.getGoldNum(), gold + 10);
+
+  user.data.powerNum = cost;
+  assert.equal(user.saveData(), true);
   restart(); restart();
   assert.equal(h.state.closed, 1);
   assert.equal(frames.length, 1);
   frames[0]();
   assert.equal(entries.length, 1);
   assert.equal(entries[0][3], 6);
-  assert.equal(entries[0][4], null, 'The replacement resumes the paid entry');
+  assert.equal(entries[0][4].cost, cost);
+  assert.equal(entries[0][5], null, 'Fresh admission initializes a new stage');
+  assert.equal(refills[0][2].isCurrent(), false, 'the refill dialog owner expires with the result');
   const reloaded = persistence(disk.persist()).player;
-  assert.equal(reloaded.getGameData().getRoundNum(6), 1);
+  assert.equal(reloaded.getGameData().hasSave(6), false, 'Admission is saved after the replacement map loads');
   assert.equal(reloaded.getGameData().getRoundNum(3), 2);
-  assert.equal(reloaded.getUserData().getPowerNum(), 0);
+  assert.equal(reloaded.getUserData().getPowerNum(), cost);
   assert.equal(reloaded.getUserData().getGoldNum(), gold + 10);
 });
 

@@ -15,12 +15,17 @@ function simulate(settings,relative,nominal=1,seconds=12){
  return {releases,p,h};
 }
 
-test('hero CP follows the actual release clock at normal, slow, fast and frozen playback',()=>{
+test('hero CP uses the actual attack clock and accounts for time spent casting',()=>{
  const settings={timingDefaults:{'hero:hero:default':{attack:.4}}};
  for(const speed of [.5,1,2]){
-  const value=Loadout.calculate(config(settings),user,undefined,{unitAnimationSpeed:speed,duration:100}),run=simulate(settings,speed),hits=run.releases;
+  const timing={unitAnimationSpeed:speed};
+  const value=Loadout.calculate(config(settings),user,undefined,timing),run=simulate(settings,speed),hits=run.releases;
   assert(hits.length>3);const period=(hits.at(-1)-hits[0])/(hits.length-1);
-  close(period,1+.4/speed,.002);close(value.effectiveAttackRate,1/period,.002);close(value.directDps,20/(1+.4/speed));
+  close(period,1+.4/speed,.002);close(value.effectiveAttackRate,1/period,.002);
+  assert(value.directDps>0);
+  const locked=Loadout.calculate(config(settings),user,undefined,{...timing,duration:100});
+  assert.equal(locked.directDps,0,'the long active animation leaves no ordinary attack time');
+  assert(locked.skillDps>0&&locked.cp<value.cp);
   assert.equal(value.attackRate,1,'the equipment cooldown stat remains unchanged');
  }
  const paused=Loadout.calculate(config(settings),user,undefined,{unitAnimationSpeed:0}),run=simulate(settings,0);

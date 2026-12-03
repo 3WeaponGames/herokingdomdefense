@@ -17,6 +17,8 @@ var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallPlayerMgr = require("KinghtFallPlayerMgr");
 var $z1KinghtFallModle = require("KinghtFallModle");
 var EarnedAds = require("GlobalAdReward");
+var AdLimits = require("RewardedAdLimits");
+var AdPlacements = require("AdPlacements").RewardedAdPlacements;
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
@@ -50,39 +52,38 @@ var def_KinghtFallUIAddCurrency = function (t) {
         var a = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getLevelCfgById2(i);
         this.goldNum = Math.round(parseInt(n) * a.GoldSupplyCoefficient);
         this.sprIcon.spriteFrame = this.sprFrames[0];
+        this._adPlacement = "home.currency.gold";
         break;
       case $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Diamond:
-        var o = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.DiamondSupply);
-        this.goldNum = parseInt(o);
+        this._adPlacement = "home.currency.gems";
+        this.goldNum = AdPlacements[this._adPlacement].rewardAmount;
         this.sprIcon.spriteFrame = this.sprFrames[1];
     }
     this.labNum.string = $z1KinghtFallModle.default.getInstance().numberFomat(this.goldNum);
+    this.updateAdLimit();
+    this.addEvent($z1KinghtFallConfig.KinghtFallEventName.DailyUpdate, this.updateAdLimit);
     this.btnClose.on(cc.Node.EventType.TOUCH_END, function () {
       t.callFail && t.callFail();
       t.closeUI();
     }, this);
     this.btnReward.on(cc.Node.EventType.TOUCH_END, function () {
+      if (t.isclose || !t._adPlacement) return;
       var pending = EarnedAds.get(t, "_currencyAdReward");
       if (pending) { pending.retry(); return; }
       if (t._adRewardPending) { t.completeAdReward(); return; }
       var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), good = t.goodId, amount = t.goldNum, call = t.call;
-      // The legacy custom callback is owned by this panel; that branch has
-      // never credited the account's global currency balance.
-      var position = EarnedAds.point(t.sprIcon.node.convertToWorldSpaceAR(cc.Vec2.ZERO)), stage = player.getUserData().getMaxStage(), tracked = false;
-      var request = EarnedAds.create(t, "_currencyAdReward", player, function () {
-        if (!call) {
-          if (!tracked) { tracked = true; switch (good) {
-            case $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Coin:
-              $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.gold);
-              $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_gold_Y, stage);
-              break;
-            case $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Diamond:
-              $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.diamond);
-              $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_diamond_Y, stage);
-          } }
-          if (!player.grantAdRewards([{ id: good, num: amount }], position)) return false;
-        }
-        return { done: true };
+      var placement = t._adPlacement, rewards = call ? [] : [{ id: good, num: amount }];
+      if (!player.getDailyData().remainingRewardedAds(placement)) {
+        t.updateAdLimit();
+        AdLimits.explainDailyLimit(t);
+        return;
+      }
+      var position = call ? null : EarnedAds.point(t.sprIcon.node.convertToWorldSpaceAR(cc.Vec2.ZERO));
+      var stage = player.getUserData().getMaxStage(), gold = placement === "home.currency.gold";
+      var request = EarnedAds.createDaily(t, "_currencyAdReward", player, placement, rewards, position, !call && function () {
+        var track = $z1PlayerMgr.PlayerMgr.getInstance().getTrackData(), ids = $z1GameTrackDataEvent.TrackId;
+        track.youmengTrack(gold ? ids.gold : ids.diamond);
+        track.youmengTrack(gold ? ids.pay_gold_Y : ids.pay_diamond_Y, stage);
       }, function (_value, current) {
         t._adRewardPending = false;
         $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.gold_reward);
@@ -90,14 +91,21 @@ var def_KinghtFallUIAddCurrency = function (t) {
         if (current()) t.closeUI();
       });
       if (request) $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, good === $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Coin ? "home.currency.gold" : "home.currency.gems");
+      else t.updateAdLimit();
     }, this);
+  };
+  _ctor.prototype.updateAdLimit = function () {
+    if (!this._adPlacement) return;
+    var daily = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getDailyData();
+    AdLimits.show(this.btnReward, this._adPlacement, daily.remainingRewardedAds(this._adPlacement), true);
   };
   _ctor.prototype.completeAdReward = function () {
     var request = EarnedAds.get(this, "_currencyAdReward");
     if (request) return request.retry();
     if (!this._adRewardPending) return false;
     var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
-    if (!player.grantAdRewards([{ id: this.goodId, num: this.goldNum }], this.sprIcon.node.convertToWorldSpaceAR(cc.Vec2.ZERO))) return false;
+    var placement = this.goodId === $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Coin ? "home.currency.gold" : "home.currency.gems";
+    if (!player.grantDailyAdRewards(placement, [{ id: this.goodId, num: this.goldNum }], this.sprIcon.node.convertToWorldSpaceAR(cc.Vec2.ZERO))) return false;
     this._adRewardPending = false;
     $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.gold_reward);
     this.closeUI();

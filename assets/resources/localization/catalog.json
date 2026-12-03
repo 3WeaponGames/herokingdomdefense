@@ -54,6 +54,8 @@
     "data.goodscfg.2033.name": {"en":"Energy Drink","zh":"体力药水","context":"Banked consumable · use one to gain20Energy"},
     "ui.ad.loading": {"en":"Loading ad…","zh":"正在加载广告…","context":"Rewarded ads · while the ad is getting ready"},
     "ui.ad.watch": {"en":"Watch ad","zh":"观看广告","context":"Rewarded ads · confirmation button"},
+    "ui.ad.dailyExhausted": {"en":"You've used all your ads for this reward today. Come back tomorrow.","zh":"今天此奖励的广告次数已用完，请明天再来。","context":"Shown when tapping a spent daily rewarded ad offer"},
+    "ui.ad.stage.retryExhausted": {"en":"No retries left this stage","zh":"本关卡的复活次数已用完","context":"Defeat panel after using all rewarded wave retries"},
     "ui.ad.treasure.title": {"en":"Random relic draw","zh":"随机遗物抽取","context":"Rewarded relic draw confirmation"},
     "ui.ad.treasure.details": {"en":"Watch one ad for a random relic.\nScroll for possible rewards.","zh":"观看一次广告，随机获得一种遗物。\n滑动可查看可能获得的奖励。","context":"Rewarded relic draw · action and possible rewards"},
     "ui.ad.treasure.progress": {"en":"Watch {0} more ads for a random relic.\nScroll for possible rewards.","zh":"再观看{0}次广告可随机获得一种遗物。\n滑动可查看可能获得的奖励。","context":"Rewarded relic draw · remaining ads including this one"},
@@ -282,6 +284,46 @@
       "en": "Reward Testing",
       "zh": "奖励测试",
       "context": "Button under the resources in the Battle lobby when Test Mode is enabled"
+    },
+    "testing.saves.startingBalance": {
+      "en": "Starting {0} gold  ·  {1} gems",
+      "zh": "初始金币 {0}  ·  宝石 {1}",
+      "context": "Test save slot starting balance"
+    },
+    "testing.saves.renamed": {
+      "en": "Save renamed to {0}.",
+      "zh": "存档已重命名为“{0}”。",
+      "context": "Test save slot rename confirmation"
+    },
+    "testing.saves.creating": {
+      "en": "Creating a fresh save slot…",
+      "zh": "正在创建新存档…",
+      "context": "Test save slot creation status"
+    },
+    "testing.saves.loading": {
+      "en": "Loading {0}…",
+      "zh": "正在加载“{0}”…",
+      "context": "Loading a named test save slot"
+    },
+    "testing.saves.loadingProgress": {
+      "en": "Loading your saved progress…",
+      "zh": "正在加载你的存档进度…",
+      "context": "Returning to saved progress from test mode"
+    },
+    "testing.waves.restartFailed": {
+      "en": "The wave could not be restarted.",
+      "zh": "无法重新开始这一波。",
+      "context": "Wave Test restart failure"
+    },
+    "testing.waves.clearStageFailed": {
+      "en": "The stage could not be cleared.",
+      "zh": "无法将此关卡标记为通关。",
+      "context": "Wave Test clear stage failure"
+    },
+    "testing.waves.completeFailed": {
+      "en": "The wave could not be completed.",
+      "zh": "无法完成这一波。",
+      "context": "Wave Test complete wave failure"
     },
     "testing.adUnavailable": {
       "en": "No ad is available right now. Please try again.",
@@ -792,6 +834,96 @@
       "en": "Compound V",
       "zh": "五号化合物",
       "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.56.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.56.Name"
+    },
+    "data.buffcfg.58.name": {
+      "en": "Sniper Power II",
+      "zh": "狙击塔强化II",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.57.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.57.Name"
+    },
+    "data.buffcfg.58.describe": {
+      "en": "Sniper Tower damage <color=#5fe33a>+{0}</c>",
+      "zh": "狙击塔伤害<color=#5fe33a>+{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.57.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.57.Describe; assets\\configs\\GameJsonCfg.json:BuffCfg.62.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.62.Describe"
+    },
+    "data.buffcfg.59.name": {
+      "en": "Arrow Power II",
+      "zh": "箭塔强化II",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.58.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.58.Name"
+    },
+    "data.buffcfg.59.describe": {
+      "en": "Arrow Tower damage <color=#5fe33a>+{0}</c>",
+      "zh": "箭塔伤害<color=#5fe33a>+{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.58.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.58.Describe; assets\\configs\\GameJsonCfg.json:BuffCfg.63.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.63.Describe"
+    },
+    "data.buffcfg.60.name": {
+      "en": "Cannon Power II",
+      "zh": "加农炮塔强化II",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.59.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.59.Name"
+    },
+    "data.buffcfg.60.describe": {
+      "en": "Cannon Tower damage <color=#5fe33a>+{0}</c>",
+      "zh": "加农炮塔伤害<color=#5fe33a>+{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.59.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.59.Describe; assets\\configs\\GameJsonCfg.json:BuffCfg.64.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.64.Describe"
+    },
+    "data.buffcfg.61.name": {
+      "en": "Quick Cast II",
+      "zh": "快速施法II",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.60.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.60.Name"
+    },
+    "data.buffcfg.61.describe": {
+      "en": "Hero skill cooldown <color=#5fe33a>-{0}</c>",
+      "zh": "英雄技能冷却时间<color=#5fe33a>-{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.60.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.60.Describe; assets\\configs\\GameJsonCfg.json:BuffCfg.65.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.65.Describe"
+    },
+    "data.buffcfg.62.name": {
+      "en": "Armed Harvest",
+      "zh": "武装收获",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.61.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.61.Name"
+    },
+    "data.buffcfg.62.describe": {
+      "en": "Mill bomb and scarecrow damage <color=#5fe33a>+{0}</c>",
+      "zh": "磨坊炸弹和稻草人的伤害<color=#5fe33a>+{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.61.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.61.Describe"
+    },
+    "data.buffcfg.63.name": {
+      "en": "Sniper Power I",
+      "zh": "狙击塔强化I",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.62.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.62.Name"
+    },
+    "data.buffcfg.64.name": {
+      "en": "Arrow Power I",
+      "zh": "箭塔强化I",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.63.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.63.Name"
+    },
+    "data.buffcfg.65.name": {
+      "en": "Cannon Power I",
+      "zh": "加农炮塔强化I",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.64.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.64.Name"
+    },
+    "data.buffcfg.66.name": {
+      "en": "Quick Cast I",
+      "zh": "快速施法I",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.65.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.65.Name"
+    },
+    "data.buffcfg.67.name": {
+      "en": "Reinforced Walls",
+      "zh": "加固城墙",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.66.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.66.Name"
+    },
+    "data.buffcfg.67.describe": {
+      "en": "Wall HP <color=#5fe33a>+{0}</c>",
+      "zh": "城墙生命值<color=#5fe33a>+{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.66.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.66.Describe"
+    },
+    "data.buffcfg.68.name": {
+      "en": "Rapid Reinforcements",
+      "zh": "快速增援",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.67.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.67.Name"
+    },
+    "data.buffcfg.68.describe": {
+      "en": "Barracks troop respawn time <color=#5fe33a>-{0}</c>",
+      "zh": "兵营士兵复活时间<color=#5fe33a>-{0}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.67.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.67.Describe"
     },
     "data.buildenum.1.name": {
       "en": "Castle Keep",
@@ -3012,8 +3144,8 @@
       "context": "assets\\KinghtFallPrefabs\\game\\KinghtFallUIGameBack.prefab:title"
     },
     "ui.kinghtfalluigameback.title.31": {
-      "en": "Retry this wave with +10 silver",
-      "zh": "返回上次战斗准备并增加10",
+      "en": "Retry this wave with +4 Silver",
+      "zh": "重试本波并获得4银币",
       "context": "assets\\KinghtFallPrefabs\\game\\KinghtFallUIGameBack.prefab:title"
     },
     "ui.kinghtfalluigameback.effectlabel.42": {
@@ -3702,8 +3834,8 @@
       "context": "assets\\_script\\KinghtFallTextConfig.js:37"
     },
     "script.kinghtfalltextconfig.gameend01.38": {
-      "en": "Retry this wave with +{0} silver",
-      "zh": "返回上次战斗准备并增加{0}",
+      "en": "Retry this wave with +{0} Silver",
+      "zh": "重试本波并获得{0}银币",
       "context": "assets\\_script\\KinghtFallTextConfig.js:38"
     },
     "script.kinghtfalltextconfig.game01.39": {
@@ -4252,8 +4384,8 @@
       "context": "assets\\KinghtFallPrefabs\\game\\KinghtFallUIGame.prefab:KinghtFallUIGame/KinghtFallGameUICtrl/ndRevie/btnRevive/labName (localized control layout)"
     },
     "ui.layout.kinghtfalluigameback.31": {
-      "en": "Retry this wave with +10 silver",
-      "zh": "返回上次战斗准备并增加10",
+      "en": "Retry this wave with +4 Silver",
+      "zh": "重试本波并获得4银币",
       "context": "assets\\KinghtFallPrefabs\\game\\KinghtFallUIGameBack.prefab:KinghtFallUIGameBack/root/New Layout/title (localized control layout)"
     },
     "ui.layout.kinghtfalluigameback.42": {
@@ -6080,6 +6212,11 @@
       "en": "+{0} silver on completion",
       "zh": "完成后获得 +{0} 银币",
       "context": "Silver awarded after the current wave; shown below Start Battle in English."
+    },
+    "format.perk.silverPrice": {
+      "en": "{0} Silver",
+      "zh": "{0}银币",
+      "context": "Battle Perks · price when ad uses are exhausted"
     },
     "format.perk.minimumQuality": {
       "en": "{0}+",
@@ -15730,9 +15867,9 @@
     },
     "ui.layout.uiguide.27": {
       "en": {
-        "width": 372,
+        "width": 392,
         "wrap": false,
-        "overflow": "SHRINK",
+        "overflow": "CLAMP",
         "height": 92.64,
         "horizontalAlign": 1,
         "fontSize": 60,
@@ -15742,7 +15879,7 @@
         "fontSize": 67,
         "lineHeight": 78,
         "width": 372,
-        "overflow": "SHRINK",
+        "overflow": "CLAMP",
         "wrap": false
       }
     },
@@ -16066,19 +16203,20 @@
     },
     "ui.layout.kinghtfalluiaddstrength.67": {
       "en": {
-        "width": 156,
-        "wrap": true,
-        "overflow": "RESIZE_HEIGHT",
-        "height": 102.72,
-        "fontSize": 72,
-        "lineHeight": 83
+        "width": 284,
+        "wrap": false,
+        "overflow": "CLAMP",
+        "height": 104,
+        "fontSize": 64,
+        "lineHeight": 74
       },
       "zh": {
-        "fontSize": 72,
-        "lineHeight": 83,
-        "width": 156,
-        "overflow": "RESIZE_HEIGHT",
-        "wrap": true
+        "fontSize": 66,
+        "lineHeight": 74,
+        "width": 284,
+        "height": 104,
+        "overflow": "CLAMP",
+        "wrap": false
       }
     },
     "ui.layout.kinghtfalluigame.69": {

@@ -109,7 +109,7 @@ function runPython(script) {
   return JSON.parse(result.stdout);
 }
 
-test('remaining monster regions preserve exact source pixels, expressions, effects and every skin', {skip: !pillowAvailable}, () => {
+test('remaining monster regions preserve source or approved recolored pixels, expressions, effects and every skin', {skip: !pillowAvailable}, () => {
   const result = runPython(String.raw`
 import hashlib,json,sys
 from pathlib import Path
@@ -118,6 +118,11 @@ from PIL import Image
 root=Path(sys.argv[1]);regions_checked=0;rigs_checked=0;expressions=0;effects=0;parts_checked=0
 boss=json.loads((root/'assets/resources/unit-library/fantasy-bosses/catalog.json').read_text(encoding='utf-8-sig'))
 effect_ids={entry['id'] for entry in boss.get('effectAssets',[])}
+recolors={
+ 'Units/DemonVariants/Evilmass_CrimsonRegent.png': ('monster3/Evilmass_Angry','9fadb3238524f596c15f4345219ce7a2579e6cf1d3cb066f29bba2f0519257f1'),
+ 'Units/DemonVariants/OrcSmasher_PyreExecutioner.png': ('monster3/OrcSmasher_Red','75f4e0ab84bab4444bd04d52a5ca2c0a94ea32e6004432426a0c8e5c688f39ff'),
+}
+checked_recolors=set()
 for pack in ['monster3','fantasy-monsters','fantasy-bosses']:
  base=root/'assets/resources/unit-library'/pack
  catalog=json.loads((base/'catalog.json').read_text(encoding='utf-8-sig'))
@@ -164,7 +169,15 @@ for pack in ['monster3','fantasy-monsters','fantasy-bosses']:
    packed=image(texture);x,y=xy;w,h=size
    assert x>=0 and y>=0 and x+w<=packed.width and y+h<=packed.height,name+' image bounds'
    interior=packed.crop((x,y,x+w,y+h))
-   if part:
+   recolor=texture.relative_to(base).as_posix()
+   if pack=='monster3' and recolor in recolors:
+    source,digest=recolors[recolor]
+    assert model.get('variantOf')==source,'unrecognized recolored variant: '+recolor
+    assert interior.getchannel('A').getbbox(),name+' recolored region has no visible pixels'
+    if recolor not in checked_recolors:
+     assert hashlib.sha256(packed.tobytes()).hexdigest()==digest,'reviewed artwork changed: '+recolor
+     checked_recolors.add(recolor)
+   elif part:
     with Image.open(root/part['image']) as picture:original=picture.convert('RGBA')
     assert interior.size==original.size and interior.tobytes()==original.tobytes(),name+' source pixels changed'
    else:
@@ -207,6 +220,7 @@ for pack in ['monster3','fantasy-monsters','fantasy-bosses']:
    effects+=bool(effect)
   rigs_checked+=1
  image.cache_clear()
+assert checked_recolors==set(recolors),'missing released recolored atlas'
 print(json.dumps({'regions':regions_checked,'rigs':rigs_checked,'parts':parts_checked,'expressions':expressions,'effects':effects}))
 `);
   assert(result.rigs >= modelCount);

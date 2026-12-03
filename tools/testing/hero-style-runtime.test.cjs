@@ -63,6 +63,22 @@ function scene(style,options={}){
  return {...h,hero,rt,enemy,poses,clears,hpUpdates,buffs,retimes,attacks};
 }
 
+test('Quick Cast applies the authored perk reduction to every active hero skill', () => {
+ for (const style of ['skirmisher', 'fighter', 'vanguard', 'mystic', 'bruiser', 'guardian']) {
+  for (const [perks, multiplier] of [[[50066], .75], [[50061], .6], [[50066, 50061], .35]]) {
+   const h = scene(style, {attackRate: 10});
+   h.enemy(100);
+   perks.forEach(id => h.d.addGameBuff(id));
+   if (style === 'mystic') h.rt.update(.25);
+   const authored = h.rt.state.tuning.cooldown;
+   assert(h.rt.cast(), style);
+   close(h.rt.state.cooldown, authored * multiplier);
+   close(h.rt.getSkillCooldown(), authored * multiplier);
+   assert.equal(h.rt.state.tuning.cooldown, authored);
+  }
+ }
+});
+
 test('Mystic beam can attack flight and Bruiser swings skip flight inside their area',()=>{
  const mystic=scene('mystic',{attackRate:10}),air=mystic.enemy(100),distant=mystic.enemy(150);
  air.cfg={BuildingCross:0};

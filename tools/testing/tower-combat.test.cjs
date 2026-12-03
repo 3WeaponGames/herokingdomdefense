@@ -183,6 +183,25 @@ test('campaign tower tiers use the workbook damage and rate, then choose by clas
   assert.equal(TowerCombat.damageFor(nearFlying, 14, keep), 14);
 });
 
+test('common and rare damage perks boost only their own tower branch, at every tier', () => {
+  const { BuildEnum } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  for (const [type, common, rare] of [['sniper', 50063, 50058], ['arrow', 50064, 50059], ['cannon', 50065, 50060]]) {
+    for (const [perks, bonus] of [[[common], .2], [[rare], .35], [[common, rare], .55]]) {
+      const h = setup();
+      perks.forEach(id => h.d.addGameBuff(id));
+      for (const row of BuildEnum[2].levelList) {
+        const t = tower(h, row);
+        t.buildInfo.initBuffData = () => {};
+        t.node.addComponent(h.e.cc.CircleCollider);
+        t.startRoundGame();
+        const expected = row.Data[0] * (1 + (row.Tower.attackType === type ? bonus : 0));
+        assert.ok(Math.abs(t.getAttack() - expected) < 1e-9);
+        assert.equal(t.time.AttackSpeed, row.Data[1]);
+      }
+    }
+  }
+});
+
 test('tower impacts apply 120% damage per matching target in solo shots, volleys, blasts and piercing', () => {
   const { BuildEnum } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   function verify(type, level, targets, amounts) {

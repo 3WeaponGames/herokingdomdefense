@@ -276,7 +276,7 @@ function layout(hud,rt) {
 }
 function paintButton(hud,rt) {
   var s=rt.state,planning=waiting(rt),can=!planning&&usable(rt),remaining=!planning&&s.cooldown>COOLDOWN_EPSILON?s.cooldown:0,cooldown=remaining?Math.ceil(remaining):0;
-  if(hud.art)hud.art.set({style:s.style,usable:can,planning:planning,aiming:!!rt.aiming,cooldown:remaining,totalCooldown:s.tuning&&s.tuning.cooldown||rt.settings&&rt.settings.cooldown||12});
+  if(hud.art)hud.art.set({style:s.style,usable:can,planning:planning,aiming:!!rt.aiming,cooldown:remaining,totalCooldown:rt.getSkillCooldown?rt.getSkillCooldown():s.tuning&&s.tuning.cooldown||rt.settings&&rt.settings.cooldown||12});
   paintAutoToggle(hud.autoToggle);
   if(hud.buttonSignature===cooldown)return;hud.buttonSignature=cooldown;
   hud.cooldownCount.node.active=!!cooldown;

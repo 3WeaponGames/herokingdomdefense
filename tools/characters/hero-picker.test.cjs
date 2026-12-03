@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const Weapons=require('../../assets/_script/HeroWeapons'),equipment=require('../../assets/KinghtFallConfig/GameJsonCfg.json').EquipCfg;
 const {fixture}=require('./hero-picker-harness.cjs');
 const user=()=>({getHeroWeapon:()=>Weapons.find('guardian'),getHeroWeaponLevel:()=>1});
-const selectable=Weapons.styles.filter(style=>style.id!=='vanguard');
+const selectable=Weapons.styles;
 
 test('the Royal Advisor explains the choice while the weapon cards, Equip and Close stay usable',()=>{
  const data={};
@@ -56,35 +56,33 @@ test('six square cards center padded weapon poses, keep the Equipped badge above
 test('the Equip button sits below the skill details inside the panel and each card keeps its own tier frame',()=>{
  const levels={skirmisher:1,fighter:11,vanguard:21,mystic:31,bruiser:41,guardian:1},f=fixture({...user(),getHeroWeaponLevel:(style,slot)=>slot===4?levels[style]:50}),owner={node:f.canvas};f.api.open(owner);
  const panel=f.find('Cream panel'),action=f.find('Equipped action'),skill=f.find('Skill panel outline');assert(action.y-action.height/2>panel.y-panel.height/2);assert(action.y+action.height/2<skill.y-skill.height/2);assert(action.height>0);
- const frames=['wg_rw_zbd','wg_rw_zbd2','wg_rw_zbd3','wg_rw_zbd4','wg_rw_zbd'];
+ const frames=['wg_rw_zbd','wg_rw_zbd2','wg_rw_zbd','wg_rw_zbd3','wg_rw_zbd4','wg_rw_zbd'];
  assert.deepEqual(f.tierFrames,frames);
  assert.equal(f.find('Style fighter').getChildByName('Tier clip').getChildByName('Tier card').color,'#ffffff');
  f.tap(f.find('Style fighter'));assert.deepEqual(f.tierFrames,frames);f.api.close(owner);
 });
 
-test('Vanguard stays gray and ignores taps even when it was equipped in saved progress',()=>{
- for(const [name,language,caption] of [['guardian','en','Coming soon'],['vanguard','zh','敬请期待']]){
+test('Vanguard can be previewed and equipped while retaining saved gear progress',()=>{
+ for(const [name,language] of [['guardian','en'],['vanguard','zh']]){
   const data={heroWeapon:{selected:name,levels:{vanguard:{3:8,4:12}}}},before=structuredClone(data);
   const equipped=[],f=fixture({getHeroWeapon:()=>Weapons.selected(data),getHeroWeaponLevel:()=>1,setHeroWeapon(id){equipped.push(id);return Weapons.select(data,id);}},{language});
   const owner={node:f.canvas,initView(){}};f.api.open(owner);
-  const selected=name==='vanguard'?'skirmisher':name;
-  assert.deepEqual(f.previews[0].styles,[selected]);
+  assert.deepEqual(f.previews[0].styles,[name]);
   for(const rebuild of [false,true]){
    if(rebuild)f.ready();
    const tile=f.find('Style vanguard');
-   assert.equal(tile.getChildByName('Availability').getComponent(f.cc.Label).string,caption);
-   assert(tile.getChildByName('Unavailable card face'));
-   assert(tile.getComponent(f.cc.BlockInputEvents));
-   assert.equal(tile.handlers.tap,undefined);
-   assert.equal(tile.getChildByName('Selection frame'),undefined);
+   assert(tile.getChildByName('Weapon pose'));
+   assert.equal(typeof tile.handlers.tap,'function');
    f.tap(tile);
-   assert.equal(f.previews[0].styles.at(-1),selected);
+   assert.equal(f.previews[0].styles.at(-1),'vanguard');
+   assert(tile.getChildByName('Selection frame').active);
    assert.deepEqual(data,before);
    assert.deepEqual(equipped,[]);
   }
-  f.tap(f.find('Style fighter'));f.tap(f.find('Equip Fighter'));
-  assert.deepEqual(equipped,['fighter']);
-  assert.equal(Weapons.selected(data).id,'fighter');
+  const next=name==='vanguard'?'fighter':'vanguard';
+  f.tap(f.find('Style '+next));f.tap(f.find('Equip '+Weapons.find(next).name));
+  assert.deepEqual(equipped,[next]);
+  assert.equal(Weapons.selected(data).id,next);
   assert.deepEqual(data.heroWeapon.levels.vanguard,before.heroWeapon.levels.vanguard);
   assert.equal(owner._weaponPicker,null);
  }

@@ -186,6 +186,7 @@ function exportedTerrain(h,data){
     const nodes=new Map(),node=clone(component.node.__id__,null,nodes);
     node._depthMapObject=true;
     node._depthMapFlat=!!component.orderedGround;
+    if(component.groundCoverage)node._depthGroundCoverage=JSON.parse(component.groundCoverage);
     node._depthLayerOrder=component.objectLayerOrder*2+1;
     node._depthGround=component.ground&&nodes.get(component.ground.__id__);
     objects.push(node);
@@ -257,8 +258,9 @@ test('Stage 4 palms and the stone statue near the Advisor follow the ground-pivo
   assert(low.zIndex<h.hero.node.zIndex,'the nearby cactus remains underfoot');
 });
 
-test('the grounded Stage 10 switchback stays below the hero where lower scenery overlaps its edge', () => {
+test('the Stage 10 switchback takes priority only where its painted cliff overlaps the hero', () => {
   const h = fixture();
+  h.horse.skeletonData = { skeletonJson: require('../../assets/KinghtFallEnemyAni/wqyl_lead/wqyl_lead_ma/wqyl_lead_ma.json') };
   h.view._prioritizeCliffs = true;
   const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-10.prefab');
   const terrain = exportedTerrain(h, JSON.parse(fs.readFileSync(file)));
@@ -266,13 +268,22 @@ test('the grounded Stage 10 switchback stays below the hero where lower scenery 
   const ridge = terrain.find(node => node.name === 'Switchback crescent');
   const lowerTree = terrain.find(node => node.name === 'Small Tree Orange 3' && Math.round(node.y) === -493);
   assert.equal(ridge._depthMapFlat, true);
+  assert(ridge._depthGroundCoverage.length > 0);
   assert.equal(lowerTree._depthMapFlat, false);
   assert(lowerTree._depthLayerOrder < ridge._depthLayerOrder);
-  for (const [x, y] of [[200, -440], [250, -195], [275, -160]]) {
-    h.hero.node.setPosition(x, y);
+  h.hero.node.setPosition(200, -440);
+  h.sort();
+  assert(lowerTree.zIndex < ridge.zIndex && ridge.zIndex < h.hero.node.zIndex, 'hero stays above the painted cliff edge');
+
+  const map = require('../../authoring/worlds/maps/map-concept-07-crescent-ridge.json');
+  const placed = map.layers.flatMap(layer => layer.objects).find(object => object.id === 'object-758');
+  const tree = terrain.find(node => node.name === placed.name && node.x === placed.x && node.y === placed.y);
+  const ground = tree._depthGround.convertToWorldSpaceAR(new Vec2());
+  for (const offset of [8, .125, -.125, 8]) {
+    h.hero.node.setPosition(ground.x - 20, ground.y + offset);
     h.sort();
-    assert(lowerTree.zIndex < ridge.zIndex, 'keep the authored scenery layer order');
-    assert(ridge.zIndex < h.hero.node.zIndex, `the hero draws over the grounded ridge at ${x}, ${y}`);
+    assert(tree.zIndex < ridge.zIndex, 'keep the authored scenery layer order');
+    assert.equal(h.hero.node.zIndex < tree.zIndex, offset > 0, 'the transparent switchback preserves tree depth');
   }
 });
 
@@ -302,6 +313,28 @@ test('Stage 11 keeps the grounded snow splash behind the Royal Advisor and hero'
   assert(splash.zIndex < advisor.zIndex);
 });
 
+function prepareMill(h, data, id) {
+  const mill = data.find(value => value.ID === id && value.ndAniDown);
+  const down = new Node('ndDown');
+  function rig(ref, parent, skeletonJson) {
+    const source = data[data[ref.__id__].node.__id__];
+    const [x, y] = source._trs.array;
+    const node = new Node(source._name, parent, x, y);
+    node.scaleX = source._trs.array[7];
+    node.scaleY = source._trs.array[8];
+    node.angle = source._eulerAngles.z;
+    return Object.assign(node.addComponent(h.Skeleton), { enabled: true, skeletonData: { skeletonJson } });
+  }
+  const body = rig(mill.ndAniMain, h.main, require('../../assets/KinghtFallIconMap/com/Ani/mf/mf.json'));
+  const plots = rig(mill.ndAniDown, down, require('../../assets/KinghtFallIconMap/com/Ani/td/td.json'));
+  const buildCfg = { enumValue: 5 };
+  const building = { node: body.node, buildCfg, ndAniMain: body, ndAniDown: plots, renderLayerOrder: mill.renderLayerOrder };
+  Object.assign(h.view, { objects: [] });
+  Object.assign(h.view.game, { ndDown: down, gameData: { bulidPointMap: { [mill.ID]: building } } });
+  h.DepthView.prototype.prepareObjects.call(h.view);
+  return { body, plots };
+}
+
 test('Stage 11 mill plots follow the mill layer and stay under passing units', () => {
   const h = fixture();
   const stage = require('../../authoring/worlds/stages/A-11.json');
@@ -318,24 +351,7 @@ test('Stage 11 mill plots follow the mill layer and stay under passing units', (
   const snow = placedObject('object-732');
   const tree = placedObject('object-634');
   assert(snow._depthMapFlat);
-
-  const mill = data.find(value => value.ID === 42 && value.ndAniDown);
-  const down = new Node('ndDown');
-  function rig(ref, parent, skeletonJson) {
-    const source = data[data[ref.__id__].node.__id__];
-    const [x, y] = source._trs.array;
-    const node = new Node(source._name, parent, x, y);
-    node.scaleX = source._trs.array[7];
-    node.scaleY = source._trs.array[8];
-    return Object.assign(node.addComponent(h.Skeleton), { enabled: true, skeletonData: { skeletonJson } });
-  }
-  const body = rig(mill.ndAniMain, h.main, require('../../assets/KinghtFallIconMap/com/Ani/mf/mf.json'));
-  const plots = rig(mill.ndAniDown, down, require('../../assets/KinghtFallIconMap/com/Ani/td/td.json'));
-  const buildCfg = { enumValue: stage.buildings.find(value => value.id === mill.ID).kind };
-  const building = { node: body.node, buildCfg, ndAniMain: body, ndAniDown: plots, renderLayerOrder: mill.renderLayerOrder };
-  Object.assign(h.view, { objects: [] });
-  Object.assign(h.view.game, { ndDown: down, gameData: { bulidPointMap: { [mill.ID]: building } } });
-  h.DepthView.prototype.prepareObjects.call(h.view);
+  const { body, plots } = prepareMill(h, data, 42);
 
   h.hero.node.setPosition(body.node.x + 140, body.node.y + 60);
   h.sort();
@@ -347,6 +363,37 @@ test('Stage 11 mill plots follow the mill layer and stay under passing units', (
   h.hero.node.setPosition(body.node.x, body.node.y + 20);
   h.sort();
   assert(plots.node.zIndex < h.hero.node.zIndex && h.hero.node.zIndex < body.node.zIndex);
+});
+
+test('Stage 12 shoreline trees keep their depth through the grounded lake bounds', () => {
+  const h = fixture();
+  const stage = require('../../authoring/worlds/stages/A-12.json');
+  const map = require(`../../authoring/worlds/maps/${stage.mapId}.json`);
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-12.prefab');
+  const terrain = exportedTerrain(h, JSON.parse(fs.readFileSync(file)));
+  for (const node of terrain) node.setParent(h.main);
+  const objects = map.layers.flatMap(layer => layer.objects);
+  function placedNode(id) {
+    const object = objects.find(value => value.id === id);
+    return terrain.find(node => node.name === object.name && node.x === object.x && node.y === object.y);
+  }
+  const lake = placedNode('object-344');
+  assert.equal(lake._depthMapFlat, true);
+
+  for (const [id, xOffset] of [['object-731', 0], ['object-735', 18]]) {
+    const tree = placedNode(id);
+    assert.equal(tree._depthMapFlat, false);
+    const ground = tree._depthGround.convertToWorldSpaceAR(new Vec2());
+    for (const offset of [84, 24, .01, 0, -.01, 24]) {
+      h.hero.node.setPosition(ground.x + xOffset, ground.y + offset);
+      h.sort();
+      assert.equal(h.hero.node.zIndex < tree.zIndex, offset > 0, `${tree.name} at ${offset} from its ground point`);
+      assert(tree.zIndex < lake.zIndex, 'scenery keeps its authored layer order');
+    }
+  }
+  h.hero.node.setPosition(350, -455);
+  h.sort();
+  assert(lake.zIndex < h.hero.node.zIndex, 'the grounded lake stays under the hero away from the trees');
 });
 
 for (const { name, depthId, groundId, xOffset } of [
@@ -361,6 +408,7 @@ for (const { name, depthId, groundId, xOffset } of [
     const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-8.prefab'), 'utf8'));
     const terrain = exportedTerrain(h, data);
     for (const node of terrain) node.setParent(h.main);
+    if (depthId === 'object-567') prepareMill(h, data, 17);
     const records = objectOrder(map);
     function terrainNode(id) {
       const { o } = records.find(record => record.o.id === id);

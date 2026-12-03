@@ -4,6 +4,8 @@ var EnemyStageProfiles = require("EnemyStageProfiles");
 var UnitCombatPower = require("UnitCombatPower");
 var battleHudModule;
 var GameplayAdOwner = require("GameplayAdOwner");
+var AdLimits = require("RewardedAdLimits");
+var AdPlacements = require("AdPlacements").RewardedAdPlacements;
 var i;
 var cc__extends = __extends;
 var cc__decorate = __decorate;
@@ -235,7 +237,6 @@ var def_KinghtFallUIGame = function (t) {
     e.speed = 1;
     e.ctrGame = null;
     e.levelId = 1;
-    e.isGet = false;
     e.canStart = true;
     e.canBreak = true;
     e.spIdx = 0;
@@ -410,7 +411,9 @@ var def_KinghtFallUIGame = function (t) {
       t._pressStartBattle();
     });
     this.btnAddCoin.on(cc.Node.EventType.TOUCH_END, function () {
-      var game = t.ctrGame, data = game.gameData, amount = data.videoCoin;
+      var game = t.ctrGame;
+      if (!t.btnAddCoin.activeInHierarchy || game.gameStatus !== $z1KinghtFallModle.KinghtFallGameStage.Prepare ||
+          !AdLimits.remaining(game.gameData.businessAdd, "battle.silver.supply", game.gameData)) return;
       var offer = GameplayAdOwner.begin(game, t), showCoins = false;
       if (!offer) return;
       $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
@@ -434,8 +437,10 @@ var def_KinghtFallUIGame = function (t) {
         if (!offer.isCurrent()) return;
         $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_button_coin_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
         if (!offer.isCurrent()) return;
-        data.coin += amount;
+        if (!game.grantAdSilver("battle.silver.supply")) return;
+        if (!offer.isCurrent()) return;
         t.initView();
+        if (offer.isCurrent()) t.refreshSilverAd();
         showCoins = offer.isCurrent();
         });
       }, function () {
@@ -632,6 +637,7 @@ var def_KinghtFallUIGame = function (t) {
     mode = mode || "stage";
     if (mode !== "stage" && mode !== "wave" || mode === "wave" && !this.isWaveInProgress()) return false;
     var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
+    var manager = $z1UIMgr.UIMgr.getInstance(), ids = $z1KinghtFallConfig.KinghtFallUIID;
     var game = this.ctrGame, stage = game.gameData.levelCfg.Level;
     var entry = null, setup = null, test = null;
     if (this._endless) {
@@ -644,10 +650,25 @@ var def_KinghtFallUIGame = function (t) {
       var record = player.getGameData();
       test = mode === "wave" ? (waveTest === undefined ? game.gameData._waveTest : waveTest) : null;
       if (!record.readyForNewBattle() || !dialog.isCurrent()) return false;
-      var snapshot = game.getRestartCheckpoint(mode);
-      // Save the replacement checkpoint before tearing down this battle.
-      if (!snapshot || record.setCheckpoint(snapshot) === false) return false;
-      setup = snapshot.restartSetup;
+      if (dialog.kind === "end") {
+        // The result paid out the wave rewards and closed this admission.
+        // Use fresh entry so the new charge and checkpoint are saved together.
+        var settlement = game._battleSettlement;
+        if (mode !== "stage" || !settlement || settlement.isWin || settlement.stage !== stage ||
+            !record.completeSettlement(settlement) || record.hasSave(stage)) return false;
+        var cost = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost), 10);
+        if (!Number.isSafeInteger(cost) || cost < 0) return false;
+        if (player.getUserData().getPowerNum() < cost) {
+          manager.openUIWithOwner(ids.UIAddStrength, this.uid, { parent: this, isCurrent: dialog.isCurrent });
+          return false;
+        }
+        entry = { cost: cost };
+      } else {
+        var snapshot = game.getRestartCheckpoint(mode);
+        // Save the replacement checkpoint before tearing down this battle.
+        if (!snapshot || record.setCheckpoint(snapshot) === false) return false;
+        setup = snapshot.restartSetup;
+      }
     }
     this._restartPending = true;
     game._restartRetired = true;
@@ -656,11 +677,9 @@ var def_KinghtFallUIGame = function (t) {
     this.canStart = this.canBreak = false;
     dialog.paused = false; // Closing the old dialog must never resume this run.
     this._stopTestMovement();
-    var manager = $z1UIMgr.UIMgr.getInstance();
     var generation = manager._campaignRestartGeneration = (manager._campaignRestartGeneration || 0) + 1;
     // Recreate the entire game prefab. Typed barracks, actors, queues, timers,
     // projectiles and callbacks belong to the discarded controller, not the new run.
-    // Endless reuses its reserved admission. Campaign reopens the checkpoint.
     this.cache = false;
     var previousNode = this.node;
     if (manager.uichace && manager.uichace.get(this.uid) === this) manager.uichace.delete(this.uid);
@@ -801,8 +820,8 @@ var def_KinghtFallUIGame = function (t) {
     var guide = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getGuideData();
     this.btnStartFight.active = this.ctrGame.gameData.baseBuild.getLevel() >= 1 && !require("TutorialFlow").openingHouse(this, guide);
     this._refreshStartBattleHand();
-    this.btnAddCoin.active = !this.isGet && this.ctrGame.gameData.baseBuild.getLevel() >= 1;
-    this.btnAddCoin.getChildByName("lay1").getChildByName("labNum").getComponent(cc.Label).string = "" + this.ctrGame.gameData.videoCoin;
+    this.btnAddCoin.active = this.ctrGame.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Prepare && this.ctrGame.gameData.baseBuild.getLevel() >= 1;
+    this.refreshSilverAd();
     var next = this.ctrGame.gameData.getWaveAt(this.ctrGame.gameData.round + 1);
     if (next) {
       this.btnStartFight.getChildByName("labNum").getComponent(cc.Label).string = "+" + next.StartSliver;
@@ -823,6 +842,12 @@ var def_KinghtFallUIGame = function (t) {
         break;
       }
     }
+  };
+  _ctor.prototype.refreshSilverAd = function () {
+    var data = this.ctrGame.gameData, placement = "battle.silver.supply";
+    var amount = this.btnAddCoin.getChildByName("lay1").getChildByName("labNum").getComponent(cc.Label);
+    amount.string = String(AdPlacements[placement].rewardAmount);
+    AdLimits.show(this.btnAddCoin, placement, AdLimits.remaining(data.businessAdd, placement, data), false, data);
   };
   _ctor.prototype._refreshStartBattleHand = function () {
     var hand = this.btnStartFight.getChildByName("ndHead");
@@ -927,18 +952,20 @@ var def_KinghtFallUIGame = function (t) {
         e.openBattleDialog(dialog, $z1KinghtFallConfig.KinghtFallUIID.UIGameEnd, null, t, testChallengeMask);
       } else {
         $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.fail_X_Y, e.ctrGame.gameData.levelCfg.Level + "_" + e.ctrGame.gameData.round);
-        e.openBattleDialog(dialog, $z1KinghtFallConfig.KinghtFallUIID.UIGameBack, null, function (n) {
+        e.openBattleDialog(dialog, $z1KinghtFallConfig.KinghtFallUIID.UIGameBack, null, function (accepted) {
           if (!dialog.isCurrent() || dialog.decided) return;
           dialog.decided = true;
+          var n = accepted && e.ctrGame.grantAdSilver("battle.retry");
           if (n) {
             $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.game_revive);
             $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_game_revive_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
-            e.ctrGame.gameData.coin += n;
             $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getMissionData().addAchNum($z1KinghtFallEnum.KinghtFallEnumAchiEnum.GetSliver, n);
             e.onRestart(false);
           } else {
             e.openBattleDialog(dialog, $z1KinghtFallConfig.KinghtFallUIID.UIGameEnd, null, t);
           }
+        }, function () {
+          return dialog.isCurrent() && !dialog.decided ? AdLimits.remaining(e.ctrGame.gameData.businessAdd, "battle.retry") : 0;
         });
       }
     }, 1);
@@ -985,7 +1012,6 @@ var def_KinghtFallUIGame = function (t) {
     this.btnStartFight.active = false;
     this.btnAddCoin.active = false;
     this.ctrUI.ndLight.active = true;
-    this.isGet = false;
     game.gameStatus = phases.Transition;
     // Planning portraits belong to the preview, never to the spawn queue that
     // continues draining during combat. Hide them before the transition starts.
@@ -1742,7 +1768,8 @@ var def_KinghtFallUIGame = function (t) {
     }
   };
   _ctor.prototype.aniBtnAddCoin = function () {
-    if (!this.isGet) {
+    var data = this.ctrGame.gameData;
+    if (AdLimits.remaining(data.businessAdd, "battle.silver.supply", data)) {
       var t = this.btnAddCoin.getComponent(cc.Animation);
       t.play(t.defaultClip.name);
     }

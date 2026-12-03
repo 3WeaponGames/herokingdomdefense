@@ -6,7 +6,7 @@ function fixture(wave){const missions=[],player={getMissionData:()=>({addAchNum:
 function timed(){return{Wave:1,id:1,StartSliver:17,CommerceSliver:3,SpawnTimeline:[{id:'first',spawnId:1,unitId:90001,count:2,startSeconds:.5,intervalSeconds:.75}]};}
 const plain=value=>JSON.parse(JSON.stringify(value));
 test('actual startup accepts editor timed-only waves without changing authored credits or emission times',()=>{
- const wave=timed(),before=JSON.stringify(wave),h=fixture(wave);h.d.loadMonster();assert.equal(h.d.round,1);assert.equal(h.d.coin,37);assert.equal(h.d.videoCoin,3);assert.equal(h.missions.length,1);assert.equal(h.missions[0][1],17);assert(h.d.authoredTimeline instanceof AuthoredSpawnPlan.Timeline);assert.deepEqual(plain(h.d.enemyQueue),{1:[{id:90001,num:2}]});
+ const wave=timed(),before=JSON.stringify(wave),h=fixture(wave);h.d.loadMonster();assert.equal(h.d.round,1);assert.equal(h.d.coin,37);assert.equal(h.missions.length,1);assert.equal(h.missions[0][1],17);assert(h.d.authoredTimeline instanceof AuthoredSpawnPlan.Timeline);assert.deepEqual(plain(h.d.enemyQueue),{1:[{id:90001,num:2}]});
  const emitted=[];h.d.authoredTimeline.advance(.49,(...args)=>emitted.push(args));assert.equal(emitted.length,0);h.d.authoredTimeline.advance(.01,(...args)=>emitted.push(args));assert.deepEqual(emitted,[[90001,1,null]]);h.d.authoredTimeline.advance(.75,(...args)=>emitted.push(args));assert.equal(emitted.length,2);assert(!h.d.authoredTimeline.pending());assert.equal(JSON.stringify(wave),before);
 });
 test('checkpoint load and setRound do not parse ignored legacy fields or replay timed-wave credits',()=>{

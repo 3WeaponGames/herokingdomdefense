@@ -20,6 +20,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
         (!battle.canBreak || battle.isclose || battle.isPauset && !fromPause || battle._unitTestPanel || battle._waveTestPanel)) return false;
   }
   if (!scene || !parent || !cc.isValid(parent, true)) return false;
+  var language = require("LanguageMgr").LanguageMgr.getInstance();
   var height = startScreen || stageSaves ? SAVES_HEIGHT : REWARDS_HEIGHT;
   var root = node(null, "RewardTestOverlay", 0, 0, 0, 0);
   root.active = false;
@@ -130,7 +131,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
       if (!save) return;
       var currentSave = saveList.current === save.id;
       row.caption.string = save.name + (currentSave ? "  ·  Current" : "");
-      if (row.balance) row.balance.string = "Starting " + save.gold.toLocaleString() + " gold  ·  " + save.gems.toLocaleString() + " gems";
+      if (row.balance) row.balance.string = language.t("testing.saves.startingBalance", [save.gold.toLocaleString(), save.gems.toLocaleString()]);
       row.load.setEnabled(!restarting && (startScreen || !currentSave || Progress.active()));
       if (row.rename) row.rename.setEnabled(!restarting);
       row.remove.caption.string = confirmation && confirmation.id === save.id ? "Confirm" : stageSaves ? "Reset" : "Delete";
@@ -157,7 +158,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
         var name = Progress.renameSave(save.id, field.string, revision);
         cancel();
         refreshSaves();
-        if (saveList) message.string = "Save renamed to " + name + ".";
+        if (saveList) message.string = language.t("testing.saves.renamed", [name]);
       } catch (error) {
         refreshSaves();
         errorLabel.string = error.message;
@@ -178,7 +179,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
     newSave = button(panel, "New save", "New save", 24, 78, 164, 48, function () {
       confirmation = null;
       mutate(function () {
-        message.string = "Creating a fresh save slot…";
+        message.string = language.t("testing.saves.creating");
         Progress.requestNewPlayer(player, saveList.revision);
         return true;
       });
@@ -203,7 +204,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
       row.load = button(row.node, "Load", "Load", stageSaves ? 437 : 337, 3, 92, 40, function () {
         confirmation = null;
         mutate(function () {
-          message.string = "Loading " + row.save.name + "…";
+          message.string = language.t("testing.saves.loading", [row.save.name]);
           if (stageSaves) Progress.openStageSave(row.save.stage, player, saveList.revision, false);
           else Progress.loadSave(row.save.id, player, saveList.revision);
           return true;
@@ -248,7 +249,7 @@ exports.toggle = function (mode, startScreen, fromPause, stageSaves) {
       if (!Progress.active()) return;
       confirmation = null;
       mutate(function () {
-        message.string = "Loading your saved progress…";
+        message.string = language.t("testing.saves.loadingProgress");
         Progress.returnToSavedProgress();
         return true;
       });

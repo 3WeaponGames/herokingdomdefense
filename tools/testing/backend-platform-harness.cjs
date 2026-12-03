@@ -1,7 +1,7 @@
 // Silent actual-module platform harness; every host, transport, timer and store is in memory.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'../..'),source=path.join(root,'assets/_script');
-const files=['SdkMgr','PlatformManager','Platform4399Manager','EditorManager','SubscribeManager','FeedCardMgr','FeedPlayableMgr','LiveMgr','WechatPayMgr'];
+const files=['SdkMgr','PlatformManager','Platform4399Manager','EditorManager','SubscribeManager','FeedCardMgr','FeedPlayableMgr','LiveMgr','WechatPayMgr','AdMob'];
 function harness(platform='editor',options={}){
  let now=0; const modules={},requests=[],intervals=[],timeouts=[],events=[],storage=new Map(),sounds={pause:0,resume:0},toasts=[],payments=[];
  const singleton=value=>({getInstance:()=>value}),noop=()=>{};

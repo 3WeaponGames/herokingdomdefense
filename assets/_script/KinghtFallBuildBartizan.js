@@ -196,8 +196,16 @@ var def_KinghtFallBuildBartizan = function (t) {
           c += h[o][0];
         }
       }
-      var g = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff46);
+      var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+      var g = data.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff46);
       g && (c += g.Pamer[0]);
+      var tower = this.getTowerSettings();
+      var perks = { arrow: [50059, 50064], cannon: [50060, 50065], sniper: [50058, 50063] };
+      var ids = perks[tower ? tower.attackType : "arrow"];
+      ids.forEach(function (id) {
+        var perk = data.getGameBuff(id);
+        if (perk) c += perk.Pamer[0];
+      });
       this.time[r.AttackNum] = this.buildInfo.cfg.Data[0] * c;
     }
   };

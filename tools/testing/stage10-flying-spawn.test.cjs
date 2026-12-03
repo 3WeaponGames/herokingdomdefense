@@ -40,7 +40,7 @@ test('Stage 10 publishes a flying-only Spawn 16 for campaign and Endless waves',
   assert(rejected());
 });
 
-test('Spawn 16 flies directly toward the castle across the published Stage 10 cliff', () => {
+test('Spawn 16 flies directly to the castle from behind, even over blocking terrain', () => {
   const { e, g, d, pending } = setup();
   installIntersection(e.cc);
   g.gameStatus = 1;
@@ -107,6 +107,12 @@ test('Spawn 16 flies directly toward the castle across the published Stage 10 cl
   assert.equal(target.canAtt, false);
   const destination = e.nav.attackPositionOf(target, enemy, g);
   const navigation = e.nav.get(g), radius = navigation.radius(enemy, true);
+  assert(navigation.gridFor(enemy).segmentClear(marker, destination, radius));
+
+  // Keep testing the terrain exception when a map edit opens the direct approach.
+  const cliff = e.box((marker.x + destination.x) / 2, (marker.y + destination.y) / 2, 60, 160, false, g.ndMain);
+  d.obstacles.push({ node: cliff.node });
+  e.nav.invalidate(g);
   const ordinaryFlight = { cfg: authored.SoldierCfg[unitId] };
   assert(!navigation.gridFor(ordinaryFlight).segmentClear(marker, destination, radius));
   assert(navigation.gridFor(enemy).segmentClear(marker, destination, radius));

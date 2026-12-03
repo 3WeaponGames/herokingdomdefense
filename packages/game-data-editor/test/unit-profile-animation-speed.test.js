@@ -37,12 +37,26 @@ for(const inherited of [false,true])test('Units profile attack speed restores '+
  }finally{f.panel.close();}
 });
 
-function profileStore(){
+function profileStore(withoutGullWrecker=false){
  const project=path.resolve(__dirname,'../../..'),root=temporary('hkd-unit-profiles-');
  for(const file of Object.values(files)){
   const target=path.join(root,file);
   fs.mkdirSync(path.dirname(target),{recursive:true});
   fs.copyFileSync(path.join(project,file),target);
+ }
+ if(withoutGullWrecker){
+  const file=path.join(root,files.A),config=JSON.parse(fs.readFileSync(file,'utf8'));
+  const profiles=config.GameTools.unitProfiles,gull=profiles.families[91011],wrecker=gull.profiles.wrecker;
+  delete gull.profiles.wrecker;
+  delete gull.defaultProfileId;
+  delete profiles.entries[wrecker];
+  delete config.SoldierCfg[wrecker];
+  delete config.GameTools.unitTypeAssignments['enemy:'+wrecker+':default'];
+  for(const stage of config.LevelCfg)for(const wave of stage.WaveCfg){
+   for(const group of wave.SpawnTimeline||[])if(group.unitId===wrecker)group.unitId=91011;
+   wave.RefreshSoldierKind=wave.RefreshSoldierKind.map(line=>line.replace(new RegExp('([#;])'+wrecker+'(?=,)','g'),(_match,separator)=>separator+91011));
+  }
+  fs.writeFileSync(file,JSON.stringify(config));
  }
  return new Store(root,{validators:[Schema.validate],backupRoot:path.join(root,'backups')});
 }
@@ -71,7 +85,7 @@ test('Fighting Profiles edits and clears Orc Shaman’s first cast delay without
 });
 
 test('Gull Vanguard opens, adds a Wrecker draft, and reviews and saves it from Fighting Profiles',async()=>{
- const id=91011,store=profileStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
+ const id=91011,store=profileStore(true),file=store.absolute(files.A),before=fs.readFileSync(file);
  const host=new Element('main');
  const popup=mountProfile(host,{id,noPreview:true,ipc:async(name,request)=>{
   if(name==='unit-profiles') return API.read(store,request);
@@ -115,7 +129,7 @@ test('Gull Vanguard opens, adds a Wrecker draft, and reviews and saves it from F
 });
 
 test('choosing Wrecker from the normal Gull profile list creates and selects a single undoable draft',async()=>{
- const Profiles=require('../units/panel-profiles'),id=91011,store=profileStore(),file=store.absolute(files.A),before=fs.readFileSync(file);
+ const Profiles=require('../units/panel-profiles'),id=91011,store=profileStore(true),file=store.absolute(files.A),before=fs.readFileSync(file);
  const panel={$detail:new Element('main'),_selected:'enemy:'+id,
   _data(name){return store.documents[name].data;},
   _text(value){return Schema.resolve(value,this._data('catalog'),'en');},

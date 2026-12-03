@@ -9,6 +9,8 @@ map sprites. Sprite frames use the authored map coordinates at every preset.
 
 After changing the source map art, rebuild its shipped WebP variants with Python
 and Pillow. Run the same command without `--write` to check the existing variants.
+Saving a rebaked atlas removes its stale variants. The game uses the original
+atlas for that page until the reduced variants are rebuilt.
 
 ```powershell
 python tools/maps/build-environment-textures.py --write

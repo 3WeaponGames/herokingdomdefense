@@ -1,6 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {fixture,sdkAvailable}=require('./global-ad-fixture.cjs');
+const {fixture,node,sdkAvailable}=require('./global-ad-fixture.cjs');
+const {harness}=require('./persistence-harness.cjs');
 const needsSdk={skip:!sdkAvailable?'Install Creator2.4.13 for actual SDK destruction integration':false};
 const owners=['currency','energy','talent','sign','treasure','treasure-result','pass'];
 for(const kind of owners)for(const destroyed of [false,true])test(kind+' grants its original earned reward once '+(destroyed?'after actual SDK destruction':'with a current panel'),destroyed?needsSdk:{},()=>{
@@ -56,4 +57,57 @@ test('currency custom callback belongs to the original live panel and is not an 
 });
 test('a current panel retries its earned failed journal without another SDK offer',()=>{
  for(const kind of owners){const f=fixture(kind);f.trigger();f.state.failKeys.add(f.player.rewardJournalKey());f.pending[0].success();assert.equal(f.timers.size,1);f.state.failKeys.clear();f.trigger();assert.equal(f.pending.length,1);assert.equal(f.amount(),f.expected);assert.equal(f.timers.size,0);}
+});
+
+for (const [name, kind, goodId, placement, limit] of [
+ ['Gems','currency',2002,'home.currency.gems',10],
+ ['Gold','currency',2001,'home.currency.gold',10],
+ ['Energy','energy',2005,'home.energy.refill',3]
+]) test(name+' daily ads count completed views, persist the cap and show the wait message until tomorrow', () => {
+ const f=fixture(kind,{goodId}), daily=f.player.getDailyData(), start=f.amount();
+ const button=kind==='energy' ? f.ui.ndRight.getChildByName('ndBtn') : f.ui.btnReward;
+ const date=new Date();
+ assert.equal(button.remainingAds, limit+'/'+limit);
+ f.trigger(); f.pending[0].cancel();
+ assert.equal(daily.remainingRewardedAds(placement),limit);
+ assert.equal(f.amount(),start);
+ for(let index=1;index<=limit;index++){
+  f.trigger();
+  assert.equal(f.pending[index].placement,placement);
+  f.pending[index].success();
+  f.pending[index].success();
+  f.ui.isclose=false;
+  f.ui.updateAdLimit();
+  assert.equal(button.remainingAds,(limit-index)+'/'+limit);
+ }
+ assert.equal(f.amount()-start,name==='Gems'?1000:limit*f.expected);
+ f.trigger();
+ assert.equal(f.pending.length,limit+1);
+ assert.deepEqual(f.tips,[{id:'tips',message:'ui.ad.dailyExhausted'}]);
+ assert.equal(harness(f.persist()).player.getDailyData().remainingRewardedAds(placement),0);
+ for (const other of ['home.currency.gems','home.currency.gold','home.energy.refill']) {
+  if(other!==placement)assert.equal(daily.remainingRewardedAds(other),f.scope.AdPlacements[other].limit);
+ }
+ date.setDate(date.getDate()+1);
+ daily._rewardTestClock=()=>date.getTime();
+ f.ui.updateAdLimit();
+ assert.equal(button.remainingAds,limit+'/'+limit);
+ f.trigger(); f.pending.at(-1).success();
+ assert.equal(daily.remainingRewardedAds(placement),limit-1);
+});
+
+test('a reopened popup cannot start another daily ad while its final earned view is waiting for a save', () => {
+ const f=fixture('currency'), daily=f.player.getDailyData(), placement='home.currency.gems';
+ daily.data.rewardedAdUses={[placement]:9};
+ f.trigger();
+ f.state.failKeys.add(f.player.rewardJournalKey());
+ f.pending[0].success();
+ const reopened={node:node('reopened')};
+ const request=f.helper.createDaily(reopened,'reward',f.player,placement,[{id:2002,num:100}],null);
+ assert.equal(request,null);
+ assert.equal(daily.remainingRewardedAds(placement),1);
+ assert.equal(f.amount(),0);
+ f.state.failKeys.clear();f.tick();
+ assert.equal(f.amount(),100);
+ assert.equal(daily.remainingRewardedAds(placement),0);
 });

@@ -73,11 +73,15 @@ test('a full battle restart discards a prior tower pulse cooldown even when its 
 test('Spirit Bell rebuilds replacement delay from the authored timer rather than compounding',()=>{
   const f=fixture({120038:[.07]}),b={buildInfo:{cfg:{Data:[1,90001,10]}},ndPro:{},time:{},initSoldier(){}};
   const game={gameData:f.data};
-  const set=method('KinghtFallBuildBarracks','setLevel',{
+  const scope={
     t:{prototype:{setLevel(){}}},r:{Reborn:'Reborn',RebornMax:'RebornMax'},RelicBattle:f.Battle,RelicRuntime:f.Runtime,
     Navigation:{invalidate(owner){assert.equal(owner,game);}},$z1KinghtFallUIGame:{default:{instance:{ctrGame:game}}}
-  });
+  };
+  b.refreshRespawnInterval=method('KinghtFallBuildBarracks','refreshRespawnInterval',scope);
+  const set=method('KinghtFallBuildBarracks','setLevel',scope);
   set.call(b,1);assert(Math.abs(b.time.RebornMax-9.3)<1e-9);set.call(b,1);assert(Math.abs(b.time.RebornMax-9.3)<1e-9);
+  f.data.getGameBuff=id=>id===50068?{Pamer:[.5]}:null;
+  set.call(b,1);assert(Math.abs(b.time.RebornMax-4.65)<1e-9);set.call(b,1);assert(Math.abs(b.time.RebornMax-4.65)<1e-9);
 });
 
 test('bank interest uses the banked balance with a three-payment cap and a checkpointed once receipt',()=>{

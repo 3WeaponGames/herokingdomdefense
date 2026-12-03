@@ -1396,7 +1396,7 @@
       "enumKey": "Buff12",
       "Name": "[[loc:data.buffcfg.12.name]]",
       "Unlock": 100021,
-      "Quality": 3,
+      "Quality": 1,
       "Describe": "[[loc:data.buffcfg.12.describe]]",
       "Weight": 3,
       "Image": "@icon/Stats Icons/tower-construction",
@@ -1743,7 +1743,7 @@
       "enumValue": 50033,
       "enumKey": "Buff33",
       "Name": "[[loc:data.buffcfg.33.name]]",
-      "Quality": 1,
+      "Quality": 2,
       "Describe": "[[loc:data.buffcfg.33.describe]]",
       "Weight": 70,
       "Image": "@icon/Stats Icons/ranged-suppression",
@@ -2151,6 +2151,182 @@
       ],
       "isPerecentage": [
         1,
+        1
+      ]
+    },
+    {
+      "ID": 50058,
+      "enumValue": 50058,
+      "enumKey": "Buff58",
+      "Name": "[[loc:data.buffcfg.58.name]]",
+      "Quality": 2,
+      "Describe": "[[loc:data.buffcfg.58.describe]]",
+      "Weight": 10,
+      "Image": "@icon/Stats Icons/attack-range",
+      "Pamer": [
+        0.35
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50059,
+      "enumValue": 50059,
+      "enumKey": "Buff59",
+      "Name": "[[loc:data.buffcfg.59.name]]",
+      "Quality": 2,
+      "Describe": "[[loc:data.buffcfg.59.describe]]",
+      "Weight": 10,
+      "Image": "@icon/Stats Icons/reign-of-arrows",
+      "Pamer": [
+        0.35
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50060,
+      "enumValue": 50060,
+      "enumKey": "Buff60",
+      "Name": "[[loc:data.buffcfg.60.name]]",
+      "Quality": 2,
+      "Describe": "[[loc:data.buffcfg.60.describe]]",
+      "Weight": 10,
+      "Image": "@icon/Stats Icons/explosive-damage",
+      "Pamer": [
+        0.35
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50061,
+      "enumValue": 50061,
+      "enumKey": "Buff61",
+      "Name": "[[loc:data.buffcfg.61.name]]",
+      "Quality": 2,
+      "Describe": "[[loc:data.buffcfg.61.describe]]",
+      "Weight": 10,
+      "Image": "@icon/Stats Icons/cooldown",
+      "Pamer": [
+        0.4
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50062,
+      "enumValue": 50062,
+      "enumKey": "Buff62",
+      "Name": "[[loc:data.buffcfg.62.name]]",
+      "Quality": 2,
+      "Describe": "[[loc:data.buffcfg.62.describe]]",
+      "Weight": 10,
+      "Image": "@icon/Stats Icons/explosive-damage",
+      "Pamer": [
+        0.5
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50063,
+      "enumValue": 50063,
+      "enumKey": "Buff63",
+      "Name": "[[loc:data.buffcfg.63.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.58.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/attack-range",
+      "Pamer": [
+        0.2
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50064,
+      "enumValue": 50064,
+      "enumKey": "Buff64",
+      "Name": "[[loc:data.buffcfg.64.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.59.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/reign-of-arrows",
+      "Pamer": [
+        0.2
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50065,
+      "enumValue": 50065,
+      "enumKey": "Buff65",
+      "Name": "[[loc:data.buffcfg.65.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.60.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/explosive-damage",
+      "Pamer": [
+        0.2
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50066,
+      "enumValue": 50066,
+      "enumKey": "Buff66",
+      "Name": "[[loc:data.buffcfg.66.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.61.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/cooldown",
+      "Pamer": [
+        0.25
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50067,
+      "enumValue": 50067,
+      "enumKey": "Buff67",
+      "Name": "[[loc:data.buffcfg.67.name]]",
+      "Quality": 3,
+      "Describe": "[[loc:data.buffcfg.67.describe]]",
+      "Weight": 3,
+      "Image": "@icon/Stats Icons/hollow-strength",
+      "Pamer": [
+        1
+      ],
+      "isPerecentage": [
+        1
+      ]
+    },
+    {
+      "ID": 50068,
+      "enumValue": 50068,
+      "enumKey": "Buff68",
+      "Name": "[[loc:data.buffcfg.68.name]]",
+      "Quality": 3,
+      "Describe": "[[loc:data.buffcfg.68.describe]]",
+      "Weight": 3,
+      "Image": "@icon/Stats Icons/reborn-fury",
+      "Pamer": [
+        0.5
+      ],
+      "isPerecentage": [
         1
       ]
     }
@@ -47084,7 +47260,7 @@
     "60010": {
       "enumValue": 60010,
       "enumKey": "StaminaCost",
-      "Value": "5"
+      "Value": "10"
     },
     "60014": {
       "enumValue": 60014,
@@ -87260,7 +87436,7 @@
           "id": 120001,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             1
           ],
@@ -87272,7 +87448,7 @@
           "id": 120001,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             2
           ],
@@ -87308,7 +87484,7 @@
           "id": 120002,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.2
           ],
@@ -87320,7 +87496,7 @@
           "id": 120002,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -87356,7 +87532,7 @@
           "id": 120003,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             1
           ],
@@ -87368,7 +87544,7 @@
           "id": 120003,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             2
           ],
@@ -87404,7 +87580,7 @@
           "id": 120004,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             1
           ],
@@ -87416,7 +87592,7 @@
           "id": 120004,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             2
           ],
@@ -87452,7 +87628,7 @@
           "id": 120005,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87464,7 +87640,7 @@
           "id": 120005,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -87500,7 +87676,7 @@
           "id": 120006,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87512,7 +87688,7 @@
           "id": 120006,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -87548,7 +87724,7 @@
           "id": 120007,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87560,7 +87736,7 @@
           "id": 120007,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -87596,7 +87772,7 @@
           "id": 120008,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87608,7 +87784,7 @@
           "id": 120008,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -87644,7 +87820,7 @@
           "id": 120009,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             1
           ],
@@ -87656,7 +87832,7 @@
           "id": 120009,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             2
           ],
@@ -87692,7 +87868,7 @@
           "id": 120010,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87704,7 +87880,7 @@
           "id": 120010,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -87740,7 +87916,7 @@
           "id": 120011,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87752,7 +87928,7 @@
           "id": 120011,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -87791,7 +87967,7 @@
           "id": 120012,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87803,7 +87979,7 @@
           "id": 120012,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -87839,7 +88015,7 @@
           "id": 120013,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87851,7 +88027,7 @@
           "id": 120013,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -87887,7 +88063,7 @@
           "id": 120014,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.08
           ],
@@ -87899,7 +88075,7 @@
           "id": 120014,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.12
           ],
@@ -87938,7 +88114,7 @@
           "id": 120015,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87950,7 +88126,7 @@
           "id": 120015,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -87986,7 +88162,7 @@
           "id": 120016,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -87998,7 +88174,7 @@
           "id": 120016,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -88034,7 +88210,7 @@
           "id": 120017,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.05
           ],
@@ -88046,7 +88222,7 @@
           "id": 120017,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.1
           ],
@@ -88082,7 +88258,7 @@
           "id": 120018,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88094,7 +88270,7 @@
           "id": 120018,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88136,7 +88312,7 @@
           "id": 120019,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88148,7 +88324,7 @@
           "id": 120019,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88184,7 +88360,7 @@
           "id": 120020,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88196,7 +88372,7 @@
           "id": 120020,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88232,7 +88408,7 @@
           "id": 120021,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88244,7 +88420,7 @@
           "id": 120021,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88280,7 +88456,7 @@
           "id": 120022,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88292,7 +88468,7 @@
           "id": 120022,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88328,7 +88504,7 @@
           "id": 120023,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             1
           ],
@@ -88340,7 +88516,7 @@
           "id": 120023,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             2
           ],
@@ -88376,7 +88552,7 @@
           "id": 120024,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.2
           ],
@@ -88388,7 +88564,7 @@
           "id": 120024,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -88427,7 +88603,7 @@
           "id": 120025,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.08
           ],
@@ -88439,7 +88615,7 @@
           "id": 120025,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.12
           ],
@@ -88478,7 +88654,7 @@
           "id": 120026,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.08
           ],
@@ -88490,7 +88666,7 @@
           "id": 120026,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.12
           ],
@@ -88529,7 +88705,7 @@
           "id": 120027,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -88541,7 +88717,7 @@
           "id": 120027,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -88580,7 +88756,7 @@
           "id": 120028,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.15
           ],
@@ -88592,7 +88768,7 @@
           "id": 120028,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.2
           ],
@@ -88628,7 +88804,7 @@
           "id": 120029,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.05
           ],
@@ -88640,7 +88816,7 @@
           "id": 120029,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.08
           ],
@@ -88679,7 +88855,7 @@
           "id": 120030,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.2
           ],
@@ -88691,7 +88867,7 @@
           "id": 120030,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.3
           ],
@@ -88730,7 +88906,7 @@
           "id": 120031,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.01
           ],
@@ -88742,7 +88918,7 @@
           "id": 120031,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.02
           ],
@@ -88778,7 +88954,7 @@
           "id": 120032,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.1
           ],
@@ -88790,7 +88966,7 @@
           "id": 120032,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.15
           ],
@@ -88826,7 +89002,7 @@
           "id": 120033,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.06
           ],
@@ -88838,7 +89014,7 @@
           "id": 120033,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.09
           ],
@@ -88877,7 +89053,7 @@
           "id": 120034,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -88889,7 +89065,7 @@
           "id": 120034,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -88928,7 +89104,7 @@
           "id": 120035,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.05
           ],
@@ -88940,7 +89116,7 @@
           "id": 120035,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.08
           ],
@@ -88979,7 +89155,7 @@
           "id": 120036,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -88991,7 +89167,7 @@
           "id": 120036,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -89030,7 +89206,7 @@
           "id": 120037,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.4
           ],
@@ -89042,7 +89218,7 @@
           "id": 120037,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.6
           ],
@@ -89078,7 +89254,7 @@
           "id": 120038,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -89090,7 +89266,7 @@
           "id": 120038,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -89126,7 +89302,7 @@
           "id": 120039,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -89138,7 +89314,7 @@
           "id": 120039,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -89177,7 +89353,7 @@
           "id": 120040,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.05
           ],
@@ -89189,7 +89365,7 @@
           "id": 120040,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.08
           ],
@@ -89228,7 +89404,7 @@
           "id": 120041,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.06
           ],
@@ -89240,7 +89416,7 @@
           "id": 120041,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.09
           ],
@@ -89279,7 +89455,7 @@
           "id": 120042,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.005
           ],
@@ -89291,7 +89467,7 @@
           "id": 120042,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.0075
           ],
@@ -89330,7 +89506,7 @@
           "id": 120043,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.08
           ],
@@ -89342,7 +89518,7 @@
           "id": 120043,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.12
           ],
@@ -89378,7 +89554,7 @@
           "id": 120044,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -89390,7 +89566,7 @@
           "id": 120044,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -89429,7 +89605,7 @@
           "id": 120045,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -89441,7 +89617,7 @@
           "id": 120045,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.05
           ],
@@ -89477,7 +89653,7 @@
           "id": 120046,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.06
           ],
@@ -89489,7 +89665,7 @@
           "id": 120046,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.09
           ],
@@ -89525,7 +89701,7 @@
           "id": 120047,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.02
           ],
@@ -89537,7 +89713,7 @@
           "id": 120047,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.03
           ],
@@ -89573,7 +89749,7 @@
           "id": 120048,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.4
           ],
@@ -89585,7 +89761,7 @@
           "id": 120048,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.55
           ],
@@ -89624,7 +89800,7 @@
           "id": 120049,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             0.03
           ],
@@ -89636,7 +89812,7 @@
           "id": 120049,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             0.04
           ],
@@ -89675,7 +89851,7 @@
           "id": 120050,
           "Level": 1,
           "GoldCost": 1000,
-          "PieceCost": 3,
+          "PieceCost": 1,
           "param": [
             2
           ],
@@ -89687,7 +89863,7 @@
           "id": 120050,
           "Level": 2,
           "GoldCost": 6000,
-          "PieceCost": 5,
+          "PieceCost": 3,
           "param": [
             3
           ],

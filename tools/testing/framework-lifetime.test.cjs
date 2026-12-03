@@ -278,11 +278,20 @@ test('actual Creator NodePool honors the watermark, ignores duplicate returns an
 function decisions(h) {
   const ads = [];
   h.modules.SdkMgr = { AdType: { AdFreeTime: 1 }, SdkMgr: { getInstance: () => ({ playVideo(type, success, failure) { ads.push({ success, failure }); } }) } };
-  function button() { return { on(event, callback, target) { this.press = () => callback.call(target); } }; }
+  h.cc.Label = { Overflow: { SHRINK: 2 } };
+  const language = { bindLabel(label, key) { label.string = key; } };
+  h.modules.LanguageMgr.LanguageMgr = { getInstance: () => language };
+  function label() { return { node: { setPosition() {}, setContentSize() {} } }; }
+  function button() {
+    return {
+      getChildByName: () => ({ getComponent: label }),
+      on(event, callback, target) { this.press = () => callback.call(target); }
+    };
+  }
   const Video = h.load('KinghtFallUIVideoTips').default, ui = new Video();
   const outcomes = [];
   ui.onOpened(); ui.init(1, value => outcomes.push(value));
-  ui.labTitle = {}; ui.labInfo = {}; ui.sprIcon = {}; ui.T = value => value;
+  ui.labTitle = label(); ui.labInfo = {}; ui.sprIcon = {}; ui.T = value => value;
   ui.btnClose = button(); ui.btnVideo = button(); ui.start();
   return { ui, ads, outcomes, button };
 }
@@ -306,8 +315,9 @@ test('ad failure permits a retry while a previous lifetime completion cannot cha
 
 test('battle retry and building branch handlers resolve exactly one choice', () => {
   const h = harness(), f = decisions(h), outcomes = [];
+  h.modules.AdPlacements = require('../../assets/_script/AdPlacements');
   const Back = h.load('KinghtFallUIGameBack').default, back = new Back();
-  back.onOpened(); back.init(value => outcomes.push(value)); back.addCoin = 10;
+  back.onOpened(); back.init(value => outcomes.push(value), () => 3);
   back.btnBreak = f.button(); back.btnNewGame = f.button(); back.initBtnEvent();
   back.btnNewGame.press(); back.btnBreak.press(); f.ads[0].success(); assert.deepEqual(outcomes, [0]);
   const rows = [];

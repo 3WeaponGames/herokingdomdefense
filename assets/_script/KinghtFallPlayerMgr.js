@@ -253,13 +253,17 @@ var exp_KinghtFallPlayerMgr = function () {
     }
     return settled;
   };
-  _ctor.prototype.grantAdRewards = function (rewards, position) {
+  _ctor.prototype.grantAdRewards = function (rewards, position, markClaim) {
     if (!this.restorePendingRewards()) return false;
     var previous = this.pendingRewardJournal;
-    var granted = this.claimRewards(rewards, 1, position, function () {}, function () { return true; });
+    var granted = this.claimRewards(rewards, 1, position, markClaim || function () {}, function () { return true; });
     // A failed target write still owns a durable award. A failed journal write
     // leaves the earned reward on its panel so Retry never requires another ad.
     return !!granted || !!this.pendingRewardJournal && this.pendingRewardJournal !== previous;
+  };
+  _ctor.prototype.grantDailyAdRewards = function (placement, rewards, position) {
+    var daily = this.getDailyData();
+    return this.grantAdRewards(rewards, position, function () { return daily.useRewardedAd(placement); });
   };
   // Run all changes on staged records. A successful journal contains the debit,
   // award, counters and checkpoint together before any target record is saved.

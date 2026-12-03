@@ -57,13 +57,21 @@ var def_KinghtFallBuildBarracks = function (t) {
     if (this.buildInfo.cfg) {
       Navigation.invalidate($z1KinghtFallUIGame.default.instance.ctrGame);
       this.time[r.Reborn] = 0;
-      this.time[r.RebornMax] = RelicBattle.replacementInterval(RelicRuntime.current(), this.buildInfo.cfg.Data[2]);
+      this.refreshRespawnInterval();
       this.initSoldier();
       this.waitEnemy = [];
     } else {
       this._rosterSignature = null;
       this._rosterRequests = {};
     }
+  };
+  _ctor.prototype.refreshRespawnInterval = function () {
+    var cfg = this.buildInfo && this.buildInfo.cfg;
+    if (!cfg) return;
+    var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+    var perk = data.getGameBuff && data.getGameBuff(50068);
+    var interval = RelicBattle.replacementInterval(RelicRuntime.current(), cfg.Data[2]);
+    this.time[r.RebornMax] = interval * (perk ? Math.max(0, 1 - perk.Pamer[0]) : 1);
   };
   _ctor.prototype.onUpgradeCommitted = function () {
     if (BattleSounds.effect) BattleSounds.effect("barracks-squad-spawn", this);
@@ -182,7 +190,7 @@ var def_KinghtFallBuildBarracks = function (t) {
         if (pending && pending._spawnPending && this.waitEnemy.indexOf(pending) < 0 && !this._placeSoldier(pending, pendingIndex)) this._spawnRetryTime = .25;
       }
     }
-    if (this.waitEnemy.length > 0 && (this.ndPro.getChildByName("sprPro").getComponent(cc.Sprite).fillRange = this.time[r.Reborn] / this.time[r.RebornMax], this.time[r.Reborn] += t, this.time[r.Reborn] >= this.time[r.RebornMax]) && retryReady) {
+    if (this.waitEnemy.length > 0 && (this.ndPro.getChildByName("sprPro").getComponent(cc.Sprite).fillRange = this.time[r.RebornMax] > 0 ? this.time[r.Reborn] / this.time[r.RebornMax] : 1, this.time[r.Reborn] += t, this.time[r.Reborn] >= this.time[r.RebornMax]) && retryReady) {
       var n = this.waitEnemy[0], found = false;
       for (var i = 0; i < this.enemyList.length; i++) {
         var a = this.enemyList[i];
@@ -231,6 +239,7 @@ var def_KinghtFallBuildBarracks = function (t) {
   };
   _ctor.prototype.startRoundGame = function () {
     this.buildInfo.initBuffData();
+    this.refreshRespawnInterval();
   };
   _ctor.prototype.endRoundGame = function () {
     t.prototype.endRoundGame.call(this);

@@ -61,7 +61,11 @@ const PERK_LABELS = {
   50042:['Attack speed bonus','Attack reduction'],50043:['Soldier attack bonus'],50044:['Attack speed bonus','Movement reduction'],50045:['Range bonus','HP reduction'],
   50046:['Tower damage bonus','Building HP reduction'],50047:['House silver cost reduction','Barracks silver cost increase'],50048:['Wall HP bonus','Castle HP reduction'],
   50049:['Hero attack bonus'],50050:['Attack speed bonus'],50051:['Attack range bonus'],50052:['Soldier movement bonus'],50053:['Soldier HP bonus'],
-  50054:['Castle attack bonus'],50055:['Tower HP bonus'],50056:['Ranged enemy attack reduction'],50057:['Soldier HP bonus','Soldier attack bonus']
+  50054:['Castle attack bonus'],50055:['Tower HP bonus'],50056:['Ranged enemy attack reduction'],50057:['Soldier HP bonus','Soldier attack bonus'],
+  50058:['Sniper Tower damage bonus'],50059:['Arrow Tower damage bonus'],50060:['Cannon Tower damage bonus'],
+  50061:['Hero skill cooldown reduction'],50062:['Mill defense damage bonus'],
+  50063:['Sniper Tower damage bonus'],50064:['Arrow Tower damage bonus'],50065:['Cannon Tower damage bonus'],
+  50066:['Hero skill cooldown reduction'],50067:['Wall HP bonus'],50068:['Barracks troop respawn time reduction']
 };
 const UNIT_DATA = {
   90006:['Attack speed bonus','Effect duration (seconds)','Effect radius','Maximum targets'],

@@ -56,3 +56,30 @@ test('masked atlas pages preserve cutout coverage and pad texture edges for bili
  assert.deepEqual(sample(1, 4), orange);
  assert.deepEqual(sample(8, 9), [0, 0, 0, 0]);
 });
+
+test('the switchback bake saves visible spans in ground coordinates for its ordered cliff', () => {
+ const Baker = require('../worlds/baker');
+ const PNG = require('../../hkd-characters/lib/png-atlas');
+ const width = 10, height = 9, rgba = Buffer.alloc(width * height * 4);
+ const frame = { name: 'cliff-0-0', atlas: 'objects-0', trimX: 2, trimY: 2, width: 5, height: 4,
+  x: -7, y: 4, worldWidth: 10, worldHeight: 2 };
+ for (const [x, y, alpha] of [[3, 2, 255], [4, 2, 64], [2, 5, 255], [6, 5, 128], [1, 4, 255]]) {
+  rgba[(y * width + x) * 4 + 3] = alpha;
+ }
+ const placement = { assetId: 'cliff', name: 'Cliff', renderDepth: 'ground', x: 0, y: 0, scale: 1, angle: 0 };
+ const map = {
+  id: 'map-concept-07-crescent-ridge',
+  layers: [
+   { id: 'trees', objects: [{ ...placement, id: 'tree', renderDepth: 'world' }] },
+   { id: 'layer-4', objects: [{ ...placement, id: 'ridge' }] },
+   { id: 'decorations', objects: [{ ...placement, id: 'covered-elsewhere' }] }
+  ]
+ };
+ const result = Baker.packageResult(map, {
+  assets: { cliff: { frames: [frame] } }, ground: [],
+  files: [{ name: 'objects-0', width, height, png: PNG.encode({ width, height, rgba }).toString('base64') }]
+ });
+ assert.deepEqual(result.groundCoverage, {
+  ridge: [{ x: -7, y: 4, scaleX: 2, scaleY: .5, rows: [[0, 1, 4, 5], [], [], [1, 3]] }]
+ });
+});

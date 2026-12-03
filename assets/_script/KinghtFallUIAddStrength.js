@@ -17,6 +17,7 @@ var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallPlayerMgr = require("KinghtFallPlayerMgr");
 var $z1KinghtFallModle = require("KinghtFallModle");
 var EarnedAds = require("GlobalAdReward");
+var AdLimits = require("RewardedAdLimits");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
@@ -57,12 +58,16 @@ var def_KinghtFallUIAddStrength = function (t) {
       var pending = EarnedAds.get(t, "_energyAdReward");
       if (pending) { pending.retry(); return; }
       if (t._pendingAdEnergy) { t.onBtnBuy(t._pendingAdEnergy); return; }
-      var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), amount = t.goldNum[1], call = t.call, stage = player.getUserData().getMaxStage(), tracked = false;
-      var request = EarnedAds.create(t, "_energyAdReward", player, function () {
-        if (!tracked) { tracked = true;
+      var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), amount = t.goldNum[1], call = t.call, stage = player.getUserData().getMaxStage();
+      if (!player.getDailyData().remainingRewardedAds("home.energy.refill")) {
+        t.updateAdLimit();
+        AdLimits.explainDailyLimit(t);
+        return;
+      }
+      var rewards = [{ id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.stamina, num: amount }];
+      var request = EarnedAds.createDaily(t, "_energyAdReward", player, "home.energy.refill", rewards, null, function () {
         $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.power);
-        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_power_Y, stage); }
-        return player.grantAdRewards([{ id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.stamina, num: amount }]) ? { done: true } : false;
+        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_power_Y, stage);
       }, function (_value, current) {
         t._pendingAdEnergy = 0;
         $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.gold_reward);
@@ -73,10 +78,17 @@ var def_KinghtFallUIAddStrength = function (t) {
         isCurrent: request.isUI,
         showLoading: function (cancel) { return t.showAdLoading(cancel); }
       });
+      else t.updateAdLimit();
     }, this);
+    this.updateAdLimit();
+    this.addEvent($z1KinghtFallConfig.KinghtFallEventName.DailyUpdate, this.updateAdLimit);
     this.node.getChildByName("bg").on(cc.Node.EventType.TOUCH_END, this.closeUI, this);
     this.initEnergyInfo();
     this.initEnergyItems();
+  };
+  _ctor.prototype.updateAdLimit = function () {
+    var daily = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getDailyData();
+    AdLimits.show(this.ndRight.getChildByName("ndBtn"), "home.energy.refill", daily.remainingRewardedAds("home.energy.refill"), true);
   };
   _ctor.prototype.showAdLoading = function (cancel) {
     var owner = this;
@@ -239,7 +251,7 @@ var def_KinghtFallUIAddStrength = function (t) {
   _ctor.prototype.onBtnBuy = function (t) {
     if (t) {
       this._pendingAdEnergy = t;
-      if (!$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().grantAdRewards([{ id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.stamina, num: t }])) return false;
+      if (!$z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().grantDailyAdRewards("home.energy.refill", [{ id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.stamina, num: t }])) return false;
       this._pendingAdEnergy = 0;
     }
     $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.gold_reward);

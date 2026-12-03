@@ -9,8 +9,9 @@ var $z1SdkMgr = require("SdkMgr");
 var $z1Utils = require("Utils");
 var $z1KinghtFallTextConfig = require("KinghtFallTextConfig");
 var $z1KinghtFallEnum = require("KinghtFallEnum");
-var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallItemGood = require("KinghtFallItemGood");
+var AdLimits = require("RewardedAdLimits");
+var retry = require("AdPlacements").RewardedAdPlacements["battle.retry"];
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
@@ -22,20 +23,23 @@ var def_KinghtFallUIGameBack = function (t) {
     e.btnBreak = null;
     e.btnNewGame = null;
     e.breakCall = null;
-    e.addCoin = 10;
     return e;
   }
   cc__extends(_ctor, t);
-  _ctor.prototype.init = function (t) {
-    this.breakCall = t;
+  _ctor.prototype.init = function (callback, remainingAds) {
+    this.breakCall = callback;
+    this.remainingAds = remainingAds;
   };
   _ctor.prototype.start = function () {
-    this.addCoin = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.BackToReady));
+    var left = this.remainingAds();
     this.itemGood.initView({
       id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.SilverCoin,
-      num: this.addCoin
+      num: retry.rewardAmount
     });
-    this.labInfo.string = $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.GameEnd01), this.addCoin);
+    this.itemGood.node.active = left > 0;
+    this.labInfo.string = left ? $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.GameEnd01), retry.rewardAmount)
+      : this.T("ui.ad.stage.retryExhausted");
+    AdLimits.show(this.btnNewGame, "battle.retry", left);
     this.initBtnEvent();
   };
   _ctor.prototype.initBtnEvent = function () {
@@ -44,12 +48,13 @@ var def_KinghtFallUIGameBack = function (t) {
       t.finishDecision(t.breakCall, 0);
     }, this);
     this.btnNewGame.on(cc.Node.EventType.TOUCH_END, function () {
-      if (t.isclose || t._decisionCompleted || t._decisionPending) return;
+      if (t.isclose || t._decisionCompleted || t._decisionPending || !t.remainingAds()) return;
       t._decisionPending = true;
       var generation = t._resourceGeneration;
       $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () {
-        if (generation === t._resourceGeneration) t._decisionPending = false;
-        t.finishDecision(t.breakCall, t.addCoin, generation);
+        if (generation !== t._resourceGeneration) return;
+        t._decisionPending = false;
+        if (t.remainingAds()) t.finishDecision(t.breakCall, true, generation);
       }, function () {
         if (generation === t._resourceGeneration) t._decisionPending = false;
       }, "battle.retry");

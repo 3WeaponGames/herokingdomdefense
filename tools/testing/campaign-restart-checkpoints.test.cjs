@@ -9,7 +9,8 @@ const single = value => ({getInstance: () => value});
 function fixture(extraStubs = {}) {
   const persistence = harness();
   const h = setup({AuthoredSpawnPlan: require('../../assets/_script/AuthoredSpawnPlan'),
-    KinghtFallPlayerMgr: {KinghtFallPlayerMgr: single(persistence.player)}, KinghtFallEnum: persistence.load('KinghtFallEnum'), ...extraStubs});
+    KinghtFallPlayerMgr: {KinghtFallPlayerMgr: single(persistence.player)}, KinghtFallEnum: persistence.load('KinghtFallEnum'),
+    RewardedAdLimits: persistence.load('RewardedAdLimits'), AdPlacements: persistence.load('AdPlacements'), ...extraStubs});
   const config = h.e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
   Object.assign(config, {getLevelCfgById: id => authored.LevelCfg.find(row => row.Level === id),
     getGameTask: () => ({...authored.InGameTaskCfg[0], MissionType: 1}),
@@ -48,6 +49,76 @@ test('wave retry explicitly clears relic charges acquired after a legacy start w
   assert.equal(record.setCheckpoint(h.g.getRestartCheckpoint('wave')), true);
   assert.equal(record.getCheckpoint(3).relicState, null);
   assert.deepEqual(clone(record.getCheckpoint(3).restartSetup), {treasureAddTime: {}}, 'Retry setup survives an interrupted replacement load');
+});
+
+test('rewarded stage uses are saved with Silver and carried across wave checkpoints', () => {
+  const h = fixture(), supply = 'battle.silver.supply', retry = 'battle.retry';
+  assert.equal(h.g.grantAdSilver(supply), 4);
+  assert.equal(h.g.captureWaveStart(), true);
+  assert.equal(h.g.grantAdSilver(retry), 4);
+  const record = harness(h.persistence.persist()).player.getGameData();
+  assert.equal(record.getCoin(3), 51);
+  assert.equal(record.getBusinessList(3)[supply], 1);
+  assert.equal(record.getBusinessList(3)[retry], 1);
+  const wave = h.g.getRestartCheckpoint('wave'), fresh = h.g.getRestartCheckpoint('stage');
+  assert.equal(wave.businessList[supply], 1);
+  assert.equal(wave.businessList[retry], 1);
+  assert.equal(fresh.businessList[supply], undefined);
+  assert.equal(fresh.businessList[retry], undefined);
+});
+
+test('perk ad uses survive campaign saves and wave retries and reset for a fresh stage', () => {
+  const h = fixture(), reroll = 'battle.buff.refresh', collect = 'battle.buff.takeAll';
+  const record = h.persistence.player.getGameData();
+  assert.equal(h.g.saveGame(), true);
+  assert.equal(h.g.captureWaveStart(), true);
+
+  h.d.coin += 9;
+  assert.equal(h.g.commitPerkAdUse(reroll), true);
+  assert.equal(h.g.commitPerkAdUse(reroll), true);
+  assert.equal(h.g.commitPerkAdUse(reroll), false);
+  assert.equal(record.getCoin(3), 43, 'Spending a reroll leaves the committed battle state intact');
+  assert.equal(record.getBusinessList(3)[reroll], 2);
+  assert.equal(record.getBusinessList(3)[reroll + '.wave'], 3);
+
+  assert.equal(h.g.commitPerkAdUse(collect), true);
+  h.d.buffList.push({id: 50002});
+  assert.equal(h.g.saveGame(), true);
+  const reopened = harness(h.persistence.persist()).player.getGameData();
+  assert.equal(reopened.getBusinessList(3)[collect], 1);
+  assert.deepEqual(clone(reopened.getBuffList(3)), [50001, 50002]);
+
+  const wave = h.g.getRestartCheckpoint('wave'), fresh = h.g.getRestartCheckpoint('stage');
+  assert.equal(wave.businessList[reroll], 2);
+  assert.equal(wave.businessList[reroll + '.wave'], 3);
+  assert.equal(wave.businessList[collect], 1);
+  assert.deepEqual(clone(fresh.businessList), {});
+});
+
+test('a paid reroll saves its Silver and wave use together, and rolls back failed writes', () => {
+  const h = fixture(), reroll = 'battle.buff.refresh', paidWave = reroll + '.silverWave';
+  assert(h.g.saveGame());
+  assert(h.g.captureWaveStart());
+  assert.equal(h.g.spendSilverOnPerk(reroll), false, 'Spend the ad allowance first');
+  h.g.commitPerkAdUse(reroll);
+  h.g.commitPerkAdUse(reroll);
+  const save = h.g.saveGame;
+  h.g.saveGame = () => false;
+  assert.equal(h.g.spendSilverOnPerk(reroll), false);
+  assert.equal(h.d.coin, 43);
+  assert.equal(h.d.businessAdd[paidWave], undefined);
+
+  h.g.saveGame = save;
+  assert.equal(h.g.spendSilverOnPerk(reroll), true);
+  assert.equal(h.g.spendSilverOnPerk(reroll), false);
+  const reopened = harness(h.persistence.persist()).player.getGameData();
+  assert.equal(reopened.getCoin(3), 33);
+  assert.equal(reopened.getBusinessList(3)[paidWave], 3);
+  const retry = h.g.getRestartCheckpoint('wave');
+  assert.equal(retry.coin, 33);
+  assert.equal(retry.businessList[paidWave], 3);
+  assert(h.g.captureWaveStart());
+  assert.equal(h.g.getRestartCheckpoint('wave').coin, 33, 'An already paid checkpoint does not charge again');
 });
 
 test('wave restart rejects an uncaptured, stale data, stage, round, or retired controller lifetime', () => {

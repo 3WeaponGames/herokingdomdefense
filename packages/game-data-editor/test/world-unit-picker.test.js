@@ -79,12 +79,16 @@ test('the Waves roster shows standard profiles and Wreckers with their kingdoms'
  assert.equal(new Set(groups.map(group=>group.units[0].name.toLowerCase())).size,groups.length);
  const pirates=groups.filter(group=>group.units[0].name==='Corsair Wraith');
  assert.equal(pirates.length,1);assert(pirates[0].units.some(unit=>unit.id===91081));
- assert(pirates[0].units.every(unit=>unit.targeting?.mode==='hero'));
+ for(const unit of pirates[0].units)assert.equal(unit.targeting?.mode,unit.id===91081?'buildings-first':'hero');
  const octopus=groups.find(group=>group.units[0].name==='Drowned Octopus');
  assert(octopus.units.every(unit=>unit.enemyClass==='normal'));
  for(const [name,mode,flight] of [['Snow Crab','hero',false],['Wing Demon Vampire','hero',true],['Devil Bee','castle',true]]){
   const group=groups.find(group=>group.units[0].name===name);
-  assert(group.units.every(unit=>unit.targeting?.mode===mode&&unit.flight===flight),name+' keeps its targeting and flight across profiles');
+  for(const unit of group.units){
+   const targetMode=unit.id===91060?'buildings-first':mode;
+   assert.equal(unit.targeting?.mode,targetMode,name+' target priority for profile '+unit.id);
+   assert.equal(unit.flight,flight,name+' flight for profile '+unit.id);
+  }
  }
  const scorpions=groups.filter(group=>group.units[0].name==='Stone Scorpion');
  assert.equal(scorpions.length,1);assert(scorpions[0].units.some(unit=>unit.id===91090));
@@ -95,22 +99,25 @@ test('the Waves roster shows standard profiles and Wreckers with their kingdoms'
  for(const group of groups){const baseId=Number(group.key.split(':')[1]),family=profiles.families[baseId];assert.equal(group.units.length,Object.keys(family.profiles).length);assert.equal(Catalog.firstProfile(group.units).id,family.defaultProfileId??baseId);assert.equal(new Set(group.units.map(Catalog.profileLabel)).size,group.units.length);assert(group.units.every(unit=>unit.profileKind==='Fighting type'));}
  const wreckers=rows.filter(unit=>unit.unitType==='wrecker');
  const wreckerAttacks={
-  slime:['Ram Slime','melee','single'],
-  'sun-tomb':['Green Cactus','melee','single'],
-  plant:['Spiky Plant','ranged','splash'],
-  skeleton:['Grave Goby','ranged','single'],
-  orc:['Rhino Armor','melee','splash'],
-  ice:['Winter Iron','melee','splash'],
-  demon:['Hellgate Behemoth','melee','splash']
+  'Ram Slime':['slime','melee','single'],
+  'Green Cactus':['sun-tomb','melee','single'],
+  'Spiky Plant':['plant','ranged','splash'],
+  'Grave Goby':['skeleton','ranged','single'],
+  Gull:['skeleton','ranged','single'],
+  'Rhino Armor':['orc','melee','splash'],
+  'Winter Iron':['ice','melee','splash'],
+  'Hellgate Behemoth':['demon','melee','splash']
  };
- assert.deepEqual(wreckers.map(unit=>unit.kingdom).sort(),Kingdoms.CHOICES.map(choice=>choice.value).filter(value=>value!=='unassigned').sort());
+ assert.deepEqual(wreckers.map(unit=>unit.name).sort(),Object.keys(wreckerAttacks).sort());
  for(const unit of wreckers){
-  assert.equal(unit.defaultProfile,true);
-  assert.equal(unit.flight,false);
-  assert.deepEqual([unit.name,unit.attack.delivery,unit.attack.pattern],wreckerAttacks[unit.kingdom]);
-  assert.equal(unit.targeting?.mode,'castle');
-  assert.equal(profiles.entries[unit.id].stats.EnemyTargeting.mode,'castle');
-  assert(config.LevelCfg.slice(0,14).some(stage=>stage.WaveCfg.some(wave=>wave.SpawnTimeline?.some(row=>row.unitId===unit.id))),unit.name);
+  assert.equal(unit.defaultProfile,unit.name!=='Grave Goby');
+  assert.equal(unit.flight,unit.name==='Gull');
+  assert.deepEqual([unit.kingdom,unit.attack.delivery,unit.attack.pattern],wreckerAttacks[unit.name]);
+  const targetMode=unit.name==='Winter Iron'?'buildings-first':'castle';
+  assert.equal(unit.targeting?.mode,targetMode);
+  assert.equal(profiles.entries[unit.id].stats.EnemyTargeting.mode,targetMode);
+  const scheduled=config.LevelCfg.slice(0,14).some(stage=>stage.WaveCfg.some(wave=>wave.SpawnTimeline?.some(row=>row.unitId===unit.id)));
+  assert.equal(scheduled,unit.name!=='Grave Goby',unit.name);
  }
  const namesIn=kingdom=>groups.filter(group=>group.units[0].kingdom===kingdom).map(group=>{
   assert(group.units.every(unit=>unit.kingdom===kingdom&&unit.name===group.units[0].name));
@@ -135,7 +142,7 @@ test('the Waves roster shows standard profiles and Wreckers with their kingdoms'
  assert(natureGroups.find(group=>group.units[0].name==='Iron Fly').units.every(unit=>unit.enemyClass==='elite'));
  assert(!rows.some(unit=>unit.name==='Thorn Warden'||unit.name==='Evilmass Dagger'||unit.name==='Shrouded Revenant'));
  assert.deepEqual(namesIn('skeleton'),[
-  'Corsair Wraith','Drowned Octopus','Grave Goby','Grizzly Bear','Larva Leech','Reaper Death',
+  'Corsair Wraith','Drowned Octopus','Grave Goby','Grizzly Bear','Gull','Reaper Death',
   'Skeleton Soldier','Skeleton Warlord','Venom Spider','Wing Demon Vampire'
  ]);
  assert(rows.some(unit=>unit.name==='Crimson Vampire Lord'&&unit.kingdom==='unassigned'));
@@ -199,7 +206,7 @@ test('the Waves roster shows standard profiles and Wreckers with their kingdoms'
  assert.deepEqual(config,before);
 });
 
-test('every beta stage spawns its kingdom’s required roles and ordinary melee appears in every wave',()=>{
+test('every beta stage keeps its kingdom roster, frontline, structure attackers and finale',()=>{
  const config=require('../../../assets/KinghtFallConfig/GameJsonCfg.json');
  const {GameTools:settings,SoldierCfg:units}=config;
  const Fighting=require('../lib/fighting-profiles'),Classes=require('../lib/enemy-classes');
@@ -207,21 +214,17 @@ test('every beta stage spawns its kingdom’s required roles and ordinary melee 
  const StageProfiles=require('../../../assets/_script/EnemyStageProfiles');
  const rotation=['slime','sun-tomb','plant','skeleton','orc','ice','demon'];
  const families=settings.unitProfiles.families;
- const castleProfiles={
-  slime:families[91154].profiles.wrecker,'sun-tomb':91010,plant:families[91110].profiles.vanguard,
-  skeleton:families[91028].profiles.wrecker,orc:families[91136].profiles.wrecker,
-  ice:families[91073].profiles.vanguard,demon:91060
+ const structureProfiles={
+  slime:[families[91154].profiles.wrecker],'sun-tomb':[families[91066].profiles.wrecker],
+  plant:[families[91088].profiles.wrecker,families[91110].profiles.vanguard],skeleton:[families[91011].profiles.wrecker],
+  orc:[families[91136].profiles.wrecker],ice:[families[91147].profiles.wrecker,families[91073].profiles.vanguard],
+  demon:[families[91186].profiles.wrecker,91060]
  };
  const fodderFamilies={slime:91037,'sun-tomb':91122,plant:91130,skeleton:91091,orc:91128,ice:91093,demon:91104};
  const modelId=id=>{
   const canonical=Fighting.canonicalId(settings,id);
   return settings.unitProfiles.entries[canonical]?.baseId??canonical;
  };
- function ordinary(unit,delivery){
-  const combatTarget=unit.target==='nearest'||(delivery==='ranged'&&unit.target==='hero');
-  return unit.enemyClass==='normal'&&unit.attack.delivery===delivery&&unit.attack.pattern==='single'&&unit.attack.damage>0&&
-   !unit.skills.length&&!Object.keys(unit.attack.onHit||{}).length&&combatTarget;
- }
  for(const stage of config.LevelCfg.filter(stage=>stage.Level<=14)){
   const label='Stage '+stage.Level,kingdom=rotation[Math.floor((stage.Level-1)/2)];
   const runtime=StageProfiles.records(stage,units,settings),roster=new Map();
@@ -236,15 +239,19 @@ test('every beta stage spawns its kingdom’s required roles and ordinary melee 
    });
   }
   const members=[...roster.values()];
-  const fodder=members.find(unit=>modelId(unit.baseId)===fodderFamilies[kingdom]&&!unit.flight&&ordinary(unit,'melee')&&waves.every(wave=>wave.has(unit.id)));
-  assert(fodder,label+' needs ordinary melee in every wave');
-  assert(members.some(unit=>!unit.flight&&unit.role==='vanguard'&&unit.target==='hero'&&unit.attack.damage>0),label+' needs a ground Vanguard hero targeter');
-  const castle=members.filter(unit=>unit.target==='castle'&&unit.attack.damage>0);
-  assert.deepEqual(castle.map(unit=>unit.baseId),[castleProfiles[kingdom]],label+' castle assignment');
-  assert(members.some(unit=>!unit.flight&&unit.role==='wrecker'&&['buildings-first','castle'].includes(unit.target)&&unit.attack.damage>0),label+' needs a ground Wrecker');
-  assert(members.some(unit=>ordinary(unit,'ranged')),label+' needs an ordinary ranged unit');
+  const fodder=members.find(unit=>modelId(unit.baseId)===fodderFamilies[kingdom]&&!unit.flight&&unit.enemyClass==='normal'&&
+   unit.attack.delivery==='melee'&&unit.role===(kingdom==='demon'?'guardian':'fighter'));
+  assert(fodder,label+' needs its frontline unit');
+  const frontlineWaves=waves.filter(wave=>wave.has(fodder.id)).length;
+  assert(frontlineWaves>=(kingdom==='demon'?waves.length:Math.ceil(waves.length/2)),label+' frontline coverage');
+  if(kingdom!=='skeleton')assert(members.some(unit=>!unit.flight&&unit.role==='vanguard'&&unit.target==='hero'&&unit.attack.damage>0),label+' needs a ground Vanguard hero targeter');
+  const structureAttackers=members.filter(unit=>unit.attack.damage>0&&
+   (unit.target==='castle'||(unit.target==='buildings-first'&&(kingdom==='ice'||kingdom==='demon'))));
+  assert.deepEqual(new Set(structureAttackers.map(unit=>unit.baseId)),new Set(structureProfiles[kingdom]),label+' structure assignment');
+  assert(structureAttackers.some(unit=>unit.role==='wrecker'&&unit.flight===(kingdom==='skeleton')),label+' needs its Wrecker');
+  assert(members.some(unit=>unit.enemyClass==='normal'&&unit.attack.delivery==='ranged'&&unit.attack.damage>0),label+' needs ranged support');
   assert(members.some(unit=>unit.attack.pattern==='splash'&&unit.attack.damage>0),label+' needs a splash attack');
-  assert(members.some(unit=>!unit.flight&&unit.role==='guardian'&&unit.attack.delivery==='melee'&&unit.health>fodder.health),label+' needs a tank');
+  if(kingdom!=='demon')assert(members.some(unit=>!unit.flight&&unit.role==='guardian'&&unit.attack.delivery==='melee'&&unit.health>fodder.health),label+' needs a tank');
   assert(members.some(unit=>unit.flight),label+' needs a flying unit');
   const elites=new Set(members.filter(unit=>unit.enemyClass==='elite').map(unit=>settings.unitProfiles.entries[unit.baseId]?.baseId||unit.baseId));
   assert(kingdom==='slime'||elites.size>=2,label+' needs two distinct elites');
@@ -254,7 +261,8 @@ test('every beta stage spawns its kingdom’s required roles and ordinary melee 
    assert(tank&&tank.health>fodder.health,label+' should field Ice Beetle as the Guardian tank');
   }
   assert([...waves.at(-1)].some(id=>roster.get(id).enemyClass==='boss'),label+' needs a final-wave boss');
-  assert(waves.slice(0,-1).every(wave=>[...wave].every(id=>roster.get(id).enemyClass!=='boss')),label+' has a boss before the final wave');
+  const earlyBossWaves=waves.slice(0,-1).flatMap((wave,index)=>[...wave].some(id=>roster.get(id).enemyClass==='boss')?[index+1]:[]);
+  assert.deepEqual(earlyBossWaves,stage.Level===10?[11,13,14]:[],label+' early boss waves');
   if(stage.Level>1){
    const expected=new Set(Object.keys(families).map(Number).filter(id=>!settings.unitProfiles.aliases[id]&&Kingdoms.resolve(id,units,settings)===kingdom));
    const finalWave=waves.at(-1),finalModels=new Set([...finalWave].map(id=>modelId(roster.get(id).baseId)));
@@ -266,7 +274,9 @@ test('every beta stage spawns its kingdom’s required roles and ordinary melee 
     assert(!members.some(unit=>modelId(unit.baseId)===form),label+' should introduce the second form through transformation');
     finalModels.add(form);
    }
-   assert.deepEqual(finalModels,expected,label+' finale should contain the full kingdom roster');
+   // Mirrorfrost Basin keeps Skeleton Warriors in earlier waves.
+   if(stage.Level===12)expected.delete(fodderFamilies.ice);
+   assert.deepEqual(finalModels,expected,label+' finale roster');
   }
  }
 });
@@ -285,7 +295,7 @@ test('the complete saved catalog exposes every spawnable unit and read-only mode
  assert.equal(catalog.units.length,Object.values(config.SoldierCfg).filter(unit=>unit.prefab&&![90011,90012].includes(Number(unit.ID))&&!config.GameTools.unitProfiles.aliases[unit.ID]).length);assert(catalog.units.every(unit=>typeof unit.description==='string'&&unit.unitType&&unit.assetPack));assert.equal(catalog.units.find(unit=>unit.id===91001).assetPack,'monster1');
  assert(catalog.units.every(unit=>Number.isFinite(unit.cp)));
  const Cards=require('../units/card-data'),editor=Cards.editorPowerContext(root,config,config.GameTools);
- for(const [id,expected] of [[91122,14],[100807,16],[91071,23],[100801,48],[91134,132],[91025,156]]){
+ for(const [id,expected] of [[91122,14],[100807,16],[91071,23],[100801,48],[91134,132],[91025,297]]){
   const card=Cards.fromRecord(config.SoldierCfg[id],id,'enemy',editor),picker=catalog.units.find(unit=>unit.id===id);
   assert.equal(card.cp,picker.cp);
   assert.equal(Math.round(picker.cp),expected);

@@ -23,11 +23,11 @@ test('the fifty-relic catalog has the approved rarity totals and collision-free 
   for(const relic of primary.TreasureCfg)assert.deepEqual(primary.GoodsCfg[relic.goodID],mirror.GoodsCfg[relic.goodID]);
 });
 
-test('every relic requires three then five fragments and has no fourth-level upgrade cost',()=>{
+test('every relic requires one then three fragments and has no fourth-level upgrade cost',()=>{
   for(const data of [primary,mirror])for(const relic of data.TreasureCfg){
     assert.equal(relic.levelInfo.length,3);
     assert.deepEqual(relic.levelInfo.map(level=>level.Level),[1,2,3]);
-    assert.equal(relic.levelInfo[0].PieceCost,3);assert.equal(relic.levelInfo[1].PieceCost,5);
+    assert.equal(relic.levelInfo[0].PieceCost,1);assert.equal(relic.levelInfo[1].PieceCost,3);
     assert(!Object.hasOwn(relic.levelInfo[2],'PieceCost'));
     assert(!Object.hasOwn(relic.levelInfo[2],'GoldCost'));
     for(const level of relic.levelInfo){assert.equal(level.id,relic.ID);assert(level.param.every(Number.isFinite));}

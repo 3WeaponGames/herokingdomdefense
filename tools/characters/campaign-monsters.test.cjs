@@ -36,14 +36,28 @@ test('all twenty-four stage definitions retain approved queues or matching expli
     for(const row of Definition.plans[key].filter(row=>!authored.has(row.stage)))for(const token of row.proposed.split('#')[1].split(';')){const id=Number(token.split(',')[0]);if(id!==-1){const canonical=cfg.GameTools.unitProfiles.aliases[id]||id,source=sourceFor(canonical);if(cfg.SoldierCfg[source]&&cfg.SoldierCfg[source].MonsterSource)assert(used.has(source),key+' missing an unchanged planned source '+source);}}
   }
 });
-test('legacy templates and canonical enemies use their approved fighting balance',()=>{
+test('legacy templates retain their balance and authored fighting profiles publish matching stats',()=>{
   // Project the later global balance out of the original template hashes.
   for(const [id,digest]of Object.entries(Baseline.unitHashes))if(!retired.has(Number(id))&&!Fighting.familyFor(cfg.GameTools,id)){const historical=withoutGuide(cfg.SoldierCfg[id]);historical.Health/=1.2;historical.AttackDamage*=2;assert.equal(hash(historical),digest,'Compatibility combat record '+id);}
-  for(const family of Object.values(cfg.GameTools.unitProfiles.families))for(const [role,id]of Object.entries(family.profiles))for(const [index,field]of Fighting.FIELDS.entries())if(family.baseline[field]!==undefined)assert(Math.abs(cfg.SoldierCfg[id][field]-family.baseline[field]*Fighting.factors(cfg.GameTools,role)[index])<1e-6,id+'/'+field);
+  const {families,entries}=cfg.GameTools.unitProfiles;
+  for(const [baseId,family] of Object.entries(families))for(const [role,id] of Object.entries(family.profiles)){
+    const unit=cfg.SoldierCfg[id],profile=entries[id];
+    assert(unit,'Missing fighting profile '+id);
+    assert.equal(Fighting.roleOf(cfg.GameTools,id),role);
+    if(id!==Number(baseId))assert.equal(profile.baseId,Number(baseId));
+    // Published authored stats take precedence over the migration baseline.
+    for(const field of Fighting.FIELDS){
+      if(family.baseline[field]===undefined)continue;
+      assert(Number.isFinite(unit[field])&&unit[field]>=0,id+'/'+field);
+      if(profile&&Object.hasOwn(profile.stats,field))assert.equal(unit[field],profile.stats[field],id+'/'+field);
+    }
+  }
   // Icons and global incoming-damage authoring were approved after this
   // migration. Fighting-type-damage tests cover the latter independently.
-  const gameplayEntry=(table,entry)=>{const copy=structuredClone(entry);if(table==='unitTypes'){delete copy.icon;delete copy.damageTaken;}return copy;};
+  const counters={fighter:'skirmisher',skirmisher:'vanguard',vanguard:'mystic',mystic:'guardian',guardian:'bruiser',bruiser:'fighter'};
+  const gameplayEntry=(table,entry)=>{const copy=structuredClone(entry);if(table==='unitTypes'){delete copy.icon;delete copy.damageTaken;delete copy.counterType;}return copy;};
   for(const [table,value]of Object.entries(Baseline.settings)){if(!value||typeof value!=='object'){assert.deepEqual(cfg.GameTools[table],value);continue;}for(const [key,entry]of Object.entries(value)){if(retired.has(Number(/^enemy:(\d+):/.exec(key)?.[1]))||table==='unitTypeAssignments'&&/^enemy:9001[12]:/.test(key))continue;assert.deepEqual(gameplayEntry(table,cfg.GameTools[table][key]),gameplayEntry(table,entry),table+'/'+key);}}
+  for(const [role,counter] of Object.entries(counters))assert.equal(cfg.GameTools.unitTypes[role].counterType,counter);
 });
 
 test('rerunning the migration preserves later authored unit-type icons and unknown fields without writes',t=>{
@@ -76,7 +90,14 @@ test('retired Campaign IDs resolve to the regular fighting profiles with the sam
 });
 test('every enemy guide has localized true attack copy, unique source lore and resolvable names without changing stats',()=>{
   assert.equal(Object.keys(Copy.lore).length,100);assert.equal(new Set(Object.values(Copy.lore).map(v=>v.en)).size,100);
-  for(const unit of Object.values(cfg.SoldierCfg))for(const field of ['description','lore']){const token=unit.Guide[field],key=/^\[\[loc:([^\]]+)\]\]$/.exec(token);assert(key,unit.ID+'/'+field);const entry=catalog.entries[key[1]];assert(entry.en.trim()&&entry.zh.trim(),unit.ID+'/'+field);}
+  for(const unit of Object.values(cfg.SoldierCfg)){
+    const base=cfg.GameTools.unitProfiles.entries[unit.ID]?.baseId||unit.ID;
+    const fields=Copy.lore[base]||unit.Guide.lore!==undefined?['description','lore']:['description'];
+    for(const field of fields){
+      const key=/^\[\[loc:([^\]]+)\]\]$/.exec(unit.Guide[field]);assert(key,unit.ID+'/'+field);
+      const entry=catalog.entries[key[1]];assert(entry.en.trim()&&entry.zh.trim(),unit.ID+'/'+field);
+    }
+  }
   for(const [key,value]of Object.entries(Copy.ui))assert.deepEqual({en:catalog.entries[key].en,zh:catalog.entries[key].zh},value);
 });
 test('reopening or rerunning the explicit migration performs no writes and never reapplies waves or balance presets',()=>{

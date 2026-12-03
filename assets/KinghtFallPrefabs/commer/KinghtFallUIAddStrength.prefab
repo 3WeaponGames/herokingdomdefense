@@ -1348,8 +1348,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 133,
-      "height": 50
+      "width": 197,
+      "height": 52
     },
     "_trs": {
       "ctor": "Float64Array",
@@ -1390,7 +1390,7 @@
     "_trs": {
       "ctor": "Float64Array",
       "array": [
-        -41.5,
+        -73.5,
         0,
         0,
         0,
@@ -1454,8 +1454,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 156,
-      "height": 102.72
+      "width": 284,
+      "height": 104
     },
     "_trs": {
       "ctor": "Float64Array",
@@ -1477,8 +1477,10 @@
     {
     "__type__": "cc.Label",
     "_string": "[[loc:ui.layout.kinghtfalluiaddstrength.67]]",
-    "_fontSize": 72,
-    "_lineHeight": 72,
+    "_fontSize": 66,
+    "_lineHeight": 74,
+    "_enableWrapText": false,
+    "_N$overflow": 2,
     "_styleFlags": 1,
     "_N$horizontalAlign": 1,
     "_N$verticalAlign": 1,
@@ -1524,8 +1526,8 @@
     "_N$affectedByScale": true,
     "_layoutSize": {
       "__type__": "cc.Size",
-      "width": 133,
-      "height": 50
+      "width": 197,
+      "height": 52
     },
     "node": {
       "__id__": 62

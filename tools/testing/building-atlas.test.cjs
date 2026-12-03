@@ -107,6 +107,7 @@ test('every authored preview branch has a portrait and level-specific notes, wit
   else if(entry.kind===2&&entry.index===7)assert.match(entry.info.string,/pierc/i);
   else if(entry.kind===2&&entry.index===4)assert.match(entry.info.string,/falls off toward the edge|damage is highest at the center|most damage at the center/i);
   else if(entry.kind===1&&entry.cfg.level>=3)assert.match(entry.info.string,/volleys/i);
+  else if(entry.kind===6)assert.match(entry.info.string,/wall|gate/i);
   else if(entry.cfg.BranchBuild?.length)assert.match(entry.info.string,/upgrade/i);
   else assert.match(entry.info.string,/final upgrade/i);
   entry.badge.handlers.end({stopPropagation(){}});

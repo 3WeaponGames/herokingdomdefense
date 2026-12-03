@@ -49,8 +49,8 @@ test('all forty bodies, native skins, masks and distinct library icons resolve t
  }
  assert.equal(icons.size,40);const docs={A:{data:config}},before=JSON.stringify(docs);assert.deepEqual(Assets.validate(root,docs,[{doc:'A',path:['BuildEnum']}]),[]);assert.equal(JSON.stringify(docs),before);
 });
-function buildInfo(baseLevel,stage,taskId){
- const module={exports:{}},game={levelCfg:{Level:stage},getBaseLevel:()=>baseLevel,getGameBuff:()=>null,talentAdd:{},treasureAdd:{},
+function buildInfo(baseLevel,stage,taskId,perks=[]){
+ const module={exports:{}},game={levelCfg:{Level:stage},getBaseLevel:()=>baseLevel,getGameBuff:id=>perks.find(perk=>perk.ID===id),talentAdd:{},treasureAdd:{},
   taskInfo:{index:0,list:taskId===undefined?[]:[taskId]},hasActiveTask:()=>taskId!==undefined};
  const deps={KinghtFallEnum:require('../../assets/_script/KinghtFallEnum'),KinghtFallUIGame:{default:{instance:{ctrGame:{gameData:game}}}},RelicRuntime:{current:()=>null,value:()=>0},RelicBattle:{applyEconomicGrowth(){}}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/KinghtFallBuildInfo.js'),'utf8'),{module,exports:module.exports,require:name=>{assert(deps[name],name);return deps[name];}});return module.exports.KinghtFallBuildInfo;
@@ -58,6 +58,15 @@ function buildInfo(baseLevel,stage,taskId){
 test('actual upgrade eligibility requires castle4 for tier3 defenses and ends at tier4',()=>{
  const atThree=buildInfo(3),atFour=buildInfo(4);for(const family of contract.families){const third=row(family.category,family.indices[2]),fourth=row(family.category,family.indices[3]);
   assert.equal(new atThree(family.category,third).canUpgrade,family.category===1,family.family+' waits for castle4');assert.equal(new atFour(family.category,third).canUpgrade,true);const info=new atFour(family.category,fourth);assert.equal(info.canUpgrade,false);assert.equal(info.hpMax,fourth.Hp);
+ }
+});
+test('Reinforced Walls adds 100% base HP to all wall and gate tiers', () => {
+ const Info=buildInfo(4,10,undefined,[config.BuffCfg.find(perk=>perk.ID===50067)]);
+ for(const {enumValue,levelList} of Object.values(config.BuildEnum)){
+  for(const cfg of levelList||[]){
+   const info=new Info(enumValue,cfg);
+   assert.equal(info.hpMax,cfg.Hp*(enumValue===6?2:1));
+  }
  }
 });
 test('early campaign halls cap both paid and perk upgrade choices by stage slot',()=>{

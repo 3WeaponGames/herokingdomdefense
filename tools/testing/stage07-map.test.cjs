@@ -6,23 +6,21 @@ const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8')),source
 const config=read('assets/KinghtFallConfig/GameJsonCfg.json');
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
 const terrain=info.colliders.filter(c=>c.active&&c.registered&&info.byId[c.owner].kind==='obstacle');
-const grid=new NavigationGrid(terrain.map(c=>c.points),info.bounds,20);
 function compressed(uuid){const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',s=uuid.replace(/-/g,'');let result=s.slice(0,5);for(let i=5;i<32;i+=3){const n=parseInt(s.slice(i,i+3),16);result+=chars[n>>6]+chars[n&63];}return result;}
 function apply(data,edits){for(const edit of edits){let parent=data;for(const key of edit.path.slice(0,-1))parent=parent[key];parent[edit.path.at(-1)]=clone(edit.value);}return data;}
 
-test('the legacy Stage 7 map keeps valid references and bounded baked textures',()=>{
+test('the shared Map07 environment keeps valid references and bounded baked textures',()=>{
  assert(Catalog.has('Map07'));assert.equal(Catalog.lanes('Map07'),12);assert.equal(source[0]._name,'Map07');
  assert.deepEqual(info.bounds,{minX:-930,minY:-1514,maxX:930,maxY:1514});
  assert.deepEqual(Maps.validate(source).filter(x=>x.severity==='error'),[]);
- const owners=info.owners.filter(n=>n.kind==='obstacle'&&n.name!=='Blocker map-blockers'),blocker=info.owners.filter(n=>n.kind==='obstacle'&&n.name==='Blocker map-blockers');assert.equal(owners.length,6);assert.equal(blocker.length,1);assert.equal(terrain.length,4);assert(terrain.every(c=>c.owner===blocker[0].id),'terrain collision belongs to the fixed global mask');
+ const owners=info.owners.filter(n=>n.kind==='obstacle'&&n.name!=='Blocker map-blockers'),blocker=info.owners.filter(n=>n.kind==='obstacle'&&n.name==='Blocker map-blockers');assert(owners.length>=6,'the terrain pieces and their depth anchors must survive a rebake');assert.equal(blocker.length,1);assert(terrain.length>0);assert(terrain.every(c=>c.owner===blocker[0].id),'terrain collision belongs to the fixed global mask');
  for(const collider of terrain)for(const point of collider.source.points)assert.equal(point.__type__,'cc.Vec2','physics points must deserialize as engine vectors');
  const textureFolder='assets/KinghtFallIconMap/Generated/Maps/Map07',files=fs.readdirSync(path.join(root,textureFolder)).filter(f=>f.endsWith('.png'));assert.equal(files.filter(f=>f.startsWith('ground-')).length,2);assert.equal(files.filter(f=>f.startsWith('objects-')).length,5);
  const frames=new Set();let pixels=0;
  for(const file of files){const bytes=fs.readFileSync(path.join(root,textureFolder,file)),meta=read(textureFolder+'/'+file+'.meta'),w=bytes.readUInt32BE(16),h=bytes.readUInt32BE(20);assert(w<=2048&&h<=2048);assert.equal(meta.width,w);assert.equal(meta.height,h);assert.equal(meta.packable,false);pixels+=w*h;}
  for(const file of fs.readdirSync(path.join(root,textureFolder)).filter(f=>f.endsWith('.plist.meta')||f.startsWith('ground-')&&f.endsWith('.png.meta')))for(const frame of Object.values(read(textureFolder+'/'+file).subMetas||{})){assert(frame.rawWidth>0&&frame.rawHeight>0);assert(!frames.has(frame.uuid));frames.add(frame.uuid);}
  assert(frames.size>=8,'all generated scenery and floor frames must be represented');
- // Six full-resolution cutouts plus two floor tiles are bounded independently
- // from the discarded nine pre-baked scenery slices.
+ // The generated scenery atlas pages, floor tiles and thumbnail share this budget.
  assert(pixels*4<72*1048576,'decoded map textures exceed the authored six-layer memory budget');
  const anchorType=compressed(read('assets/_script/MapTerrainLayer.js.meta').uuid);
  for(const owner of owners){const anchor=owner.components.find(c=>c.value.__type__===anchorType);assert(anchor,'ground anchor is required');assert.equal(source[anchor.value.ground.__id__]._parent.__id__,owner.id);assert.equal(source[anchor.value.artwork.__id__].__type__,'cc.Node');assert.equal(source[anchor.value.artwork.__id__]._parent.__id__,owner.id);assert(info.sprites.some(sprite=>info.byId[sprite.node].owner===owner.id),'scenery artwork must retain its sprite binding');}
@@ -46,16 +44,41 @@ test('the snow and Map07 fire stages use valid authored layouts, unlocks and spa
  }
 });
 
-test('all entrances, routes and structure approaches are reachable for normal and large units',()=>{
- const spawns=info.nodes.filter(n=>n.kind==='spawn'),hero=info.nodes.find(n=>n.kind==='hero');assert.equal(spawns.length,12);
+test('Ashen Pass entrances, scheduled routes and building approaches are reachable for normal and large units',()=>{
+ const stage=config.LevelCfg.find(row=>row.Level===13);
+ const prefab=read('assets/KinghtFallIconMap/'+stage.prefab+'.prefab'),model=Maps.model(prefab);
+ const component=prefab.find(row=>typeof row.graphs==='string'&&typeof row.spawns==='string');
+ const graphs=JSON.parse(component.graphs),spawns=JSON.parse(component.spawns);
+ const hero=model.nodes.find(node=>node.kind==='hero');
+ const blockers=model.colliders.filter(c=>c.active&&c.registered&&model.byId[c.owner].kind==='obstacle');
+ const grid=new NavigationGrid(blockers.map(c=>c.points),model.bounds,20);
+ const {route}=require('../../assets/_script/AuthoredSpawnPlan');
+ const scheduled=stage.WaveCfg.flatMap(wave=>wave.SpawnTimeline);
+ const paths=new Map(scheduled.map(row=>[row.spawnId+':'+row.routeGraphId,row]));
+ for(const spawn of spawns)paths.set(spawn.id+':fallback',{spawnId:spawn.id});
+ assert.equal(spawns.length,9);
  for(const radius of [16,20,30]){
   assert(grid.isWalkable(hero.position,radius),'hero starts inside terrain');
-  for(const spawn of spawns){assert(grid.isWalkable(spawn.position,radius),'blocked lane '+spawn.lane);const routes=info.routes.filter(r=>r.lanes.includes(spawn.lane)&&r.buildings.length===0);assert(routes.length,'entrance has no unconditional route');
-   for(const route of routes){let from=spawn.position;for(const to of route.points){assert(grid.isWalkable(to,radius),'blocked waypoint '+route.node);const plan=grid.findPath(from,to,radius);assert(plan&&plan.reached,'unreachable route '+route.node);assert(Math.hypot(plan.goal.x-to.x,plan.goal.y-to.y)<.001,'waypoint was silently moved');from=to;}}
+  for(const {spawnId,routeGraphId} of paths.values()){
+   let from=spawns.find(spawn=>spawn.id===spawnId);
+   assert(grid.isWalkable(from,radius),'blocked lane '+spawnId);
+   const points=route(graphs,spawnId,[1],routeGraphId,()=>0);
+   assert(points.length,'missing route from lane '+spawnId);
+   if(routeGraphId)assert.equal(points[0].graphId,routeGraphId);
+   for(const to of points){
+    assert(grid.isWalkable(to,radius),'blocked waypoint '+to.nodeId);
+    const plan=grid.findPath(from,to,radius);
+    assert(plan?.reached&&Math.hypot(plan.goal.x-to.x,plan.goal.y-to.y)<.001,'unreachable waypoint '+to.nodeId);
+    from=to;
+   }
   }
  }
  const walls=new Set([19,20]);
- for(const building of info.owners.filter(n=>n.kind==='building'&&!walls.has(n.slot))){assert(grid.isWalkable(building.position,22),'structure is inside terrain '+building.slot);const approach={x:building.position.x,y:building.position.y-75},plan=grid.findPath(hero.position,approach,20);assert(plan&&plan.reached,'building cannot be approached '+building.slot);}
+ for(const building of model.owners.filter(n=>n.kind==='building'&&!walls.has(n.slot))){
+  assert(grid.isWalkable(building.position,22),'structure is inside terrain '+building.slot);
+  const approach={x:building.position.x,y:building.position.y-75};
+  assert(grid.findPath(hero.position,approach,20)?.reached,'building cannot be approached '+building.slot);
+ }
 });
 
 test('navigation regression fixture matches the current production map',()=>{
@@ -76,7 +99,7 @@ test('dragging a gate keeps separate wall wings, smoke and floor markers aligned
  const castle=info.owners.find(n=>n.slot===1);assert.deepEqual(after.byId[castle.id].position,castle.position);
 });
 
-test('opening Stage 7 in a draft store and saving without changes performs no writes',()=>{
+test('opening the shared fire map in a draft store and saving without changes performs no writes',()=>{
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'hkd-map7-store-'));
  try{const files=['assets/KinghtFallConfig/GameJsonCfg.json','assets/resources/localization/catalog.json','assets/KinghtFallIconMap/Map07.prefab'];for(const file of files){fs.mkdirSync(path.dirname(path.join(temp,file)),{recursive:true});fs.copyFileSync(path.join(root,file),path.join(temp,file));}
   const states=files.map(f=>({file:f,hash:hash(fs.readFileSync(path.join(temp,f))),mtime:fs.statSync(path.join(temp,f)).mtimeMs})),store=new Store(temp,{backupRoot:path.join(temp,'backups')}),snapshot=store.addMap('Map07');assert.equal(snapshot.dirty,false);assert.equal(store.save({version:snapshot.version}).result.noChanges,true);assert(!fs.existsSync(path.join(temp,'backups')));

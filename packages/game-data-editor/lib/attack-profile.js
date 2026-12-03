@@ -1,12 +1,19 @@
+(function (root, factory) {
+  if (typeof module === 'object' && typeof require === 'function') {
+    module.exports = factory(require('../../../assets/_script/UnitAttackRules'));
+  } else {
+    root.AttackProfile = factory(root.UnitAttackRules);
+  }
+}(this, function (AttackRules) {
 'use strict';
 
 // Read-only metadata shared by editor fields and the animation preview. This
 // follows runtime override precedence; authored reference markers are not saved
 // gameplay timings and must not silently add a windup to an unconfigured unit.
+const {unitCooldownStart}=AttackRules;
 const finite=value=>typeof value==='number'&&Number.isFinite(value);
 const validSpeed=value=>finite(value)&&value>=.1&&value<=4;
 const validLevel=value=>Number.isInteger(value)&&value>0;
-const {unitCooldownStart}=require('../../../assets/_script/CombatCadence');
 
 function duration(animation){
   let maximum=0;
@@ -51,4 +58,5 @@ function describe(description,settings,request){
   return {type,id,level,duration:attackDuration,hitTime,animationSpeed,modelAnimationSpeed:modelSpeed,...(wholeUnit?{unitAnimationSpeed:relative}:{}),cooldownRate:finite(rate)&&rate>0?rate:0,key,speedKey,cooldownStart:unitCooldownStart(type,id,request.record,description.cooldownStart)};
 }
 
-module.exports={describe,duration};
+return {describe,duration};
+}));

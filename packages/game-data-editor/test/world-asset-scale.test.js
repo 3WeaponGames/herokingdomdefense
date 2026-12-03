@@ -62,9 +62,16 @@ test('stock Environment assets and explicitly supersampled terrain retain their 
  for(const asset of manifest.assets){
   const density=asset.source&&asset.source.kind==='authored-terrain-piece'&&asset.source.pixelsPerWorldUnit;
   const supersampled=Number.isInteger(density)&&density>1;
+  const basaltTerrain=asset.source?.kind==='authored-terrain-piece'&&asset.id.startsWith('terrain-lava-basalt-causeways-melt-');
   let expected;
   if(stockIds.has(asset.id))expected=.45;
   else if(supersampled)expected=1/density;
+  else if(basaltTerrain)expected=.5;
+  else if(asset.nativeScale!==undefined){
+   assert(['authored-terrain-piece','authored-stage-terrain'].includes(asset.source?.kind),asset.name);
+   assert(Number.isFinite(asset.nativeScale)&&asset.nativeScale>0,asset.name);
+   expected=asset.nativeScale;
+  }
   assert.equal(asset.nativeScale,expected,asset.name);
   if(expected===undefined)continue;
   const bytes=fs.readFileSync(path.join(root,asset.file));

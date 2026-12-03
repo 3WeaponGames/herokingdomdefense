@@ -7,8 +7,15 @@ test('paintable shadow is the only shadow source; obsolete fixed overlay and Map
  assert(!fs.existsSync(path.join(root,'authoring/worlds/library/images/shadow-tree-overlay.png')));
  const bytes=fs.readFileSync(path.join(root,brush.file)),image=PNG.decode(bytes);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),brush.sha256);assert.equal(image.width,brush.width);assert.equal(image.height,brush.height);for(let i=0;i<image.rgba.length;i+=4)assert.deepEqual([...image.rgba.subarray(i,i+4)],[0,0,0,26]);
 });
-test('every biome Ground palette has only Road, Road up, Field and the paintable shadow texture',()=>{
- for(const biome of M.BIOMES){const palette=Terrain.sortPalette(assets.filter(a=>Terrain.inPalette(a,'Ground',biome)&&a.biomes.includes(biome)));assert.equal(palette.length,4,biome);assert.equal(palette.at(-1).id,'shadow-brush');assert.deepEqual(palette.map(a=>a.brush==='shadow'?'shadow':Terrain.terrainRole(a)).sort(),['edge','field','road','shadow']);}
+test('every biome Ground palette has its terrain paints and ends with the paintable shadow texture',()=>{
+ for(const biome of M.BIOMES){
+  const palette=Terrain.sortPalette(assets.filter(a=>Terrain.inPalette(a,'Ground',biome)&&a.biomes.includes(biome)));
+  assert.equal(palette.at(-1).id,'shadow-brush');
+  const molten=palette.find(a=>a.id==='stage15-lava-sheet');
+  assert.equal(!!molten,biome==='lava');
+  if(molten)assert.equal(Terrain.terrainRole(molten),'field');
+  assert.deepEqual(palette.filter(a=>a!==molten).map(a=>a.brush==='shadow'?'shadow':Terrain.terrainRole(a)).sort(),['edge','field','road','shadow']);
+ }
  const custom={id:'custom',name:'Uploaded cliff',category:'custom',biomes:['forest']};assert(!Terrain.groundAsset(custom));assert(Terrain.objectAsset(custom));
 });
 test('renaming terrain keeps its paint behavior and biome pairing through a stable role',()=>{

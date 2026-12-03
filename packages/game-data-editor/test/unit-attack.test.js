@@ -351,6 +351,7 @@ test('the Unit Editor saves kingdom changes for every fighting profile in the Wa
   const Catalog = require('../worlds/unit-catalog');
   const bytes = fs.readFileSync(config), before = JSON.parse(bytes);
   const profileIds = Object.values(before.GameTools.unitProfiles.families[baseId].profiles);
+  const expectedKingdoms = { ...before.GameTools.unitKingdoms, [baseId]: 'plant' };
   const read = () => JSON.parse(fs.readFileSync(config));
   const family = () => Catalog.rows(read(), store.documents.catalog.data).filter(unit => profileIds.includes(unit.id));
   const save = () => assert(store.save({ version: store.version }).result.saved);
@@ -372,7 +373,7 @@ test('the Unit Editor saves kingdom changes for every fighting profile in the Wa
   assert.equal(store.changes().length, 0);
 
   await f.edit('Kingdom', 'plant');
-  assert.deepEqual(store.draftState().overrides.unitKingdoms, { [baseId]: 'plant' });
+  assert.deepEqual(store.draftState().overrides.unitKingdoms, expectedKingdoms);
   assert.deepEqual(fs.readFileSync(config), bytes);
   assert(family().every(unit => unit.kingdom === 'slime'));
   f.render('enemy:' + baseId);
@@ -380,8 +381,9 @@ test('the Unit Editor saves kingdom changes for every fighting profile in the Wa
   save();
 
   const saved = read(), { unitKingdoms, ...gameTools } = saved.GameTools;
-  assert.deepEqual(unitKingdoms, { [baseId]: 'plant' });
-  assert.deepEqual({ ...saved, GameTools: gameTools }, before);
+  assert.deepEqual(unitKingdoms, expectedKingdoms);
+  const { unitKingdoms: originalKingdoms, ...originalTools } = before.GameTools;
+  assert.deepEqual({ ...saved, GameTools: gameTools }, { ...before, GameTools: originalTools });
   assert.equal(family().length, 6);
   assert(family().every(unit => unit.kingdom === 'plant' && Catalog.matches(unit, 'nature kingdom deep forest')));
 

@@ -20,6 +20,7 @@ var $z1KinghtFallTextConfig = require("KinghtFallTextConfig");
 var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallPlayerMgr = require("KinghtFallPlayerMgr");
 var $z1KinghtFallUIGame = require("KinghtFallUIGame");
+var AdLimits = require("RewardedAdLimits");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
@@ -82,17 +83,31 @@ var def_KinghtFallUIBuff = function (t) {
   _ctor.prototype.canChoosePerk = function () {
     return !this.isAni && !this.isclose && !this._decisionPending && !this._decisionCompleted && cc.isValid(this);
   };
-  _ctor.prototype.requestPerkAd = function (placement, success) {
+  _ctor.prototype.requestPerkChoice = function (placement, success) {
     if (!this.canChoosePerk()) return;
-    var self = this, generation = this._resourceGeneration, settled = false;
+    var ui = $z1KinghtFallUIGame.default.instance, game = ui.ctrGame, data = game.gameData;
+    var ad = AdLimits.remaining(data.businessAdd, placement, data) > 0;
+    if (!ad) {
+      var cost = game.perkSilverCost(placement);
+      if (!cost || !(data.coin >= cost)) return;
+    }
+    var self = this, generation = this._resourceGeneration, epoch = game._combatEpoch, round = data.round, settled = false;
     this._decisionPending = true;
+    function current() {
+      return !self.isclose && !self._decisionCompleted && generation === self._resourceGeneration && cc.isValid(self, true) &&
+        $z1KinghtFallUIGame.default.instance === ui && !ui.isclose && ui.ctrGame === game &&
+        !game._restartRetired && game._combatEpoch === epoch && game.gameData === data && data.round === round;
+    }
     function finish(accepted) {
       if (settled) return;
       settled = true;
-      if (self.isclose || self._decisionCompleted || generation !== self._resourceGeneration || !cc.isValid(self)) return;
+      if (!current()) return;
       self._decisionPending = false;
-      if (accepted) success();
+      if (accepted) success(function () {
+        return current() && (ad ? game.commitPerkAdUse(placement) : game.spendSilverOnPerk(placement));
+      }, ad);
     }
+    if (!ad) return finish(true);
     try {
       $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () { finish(true); }, function () { finish(false); }, placement);
     } catch (error) { finish(false); throw error; }
@@ -132,9 +147,14 @@ var def_KinghtFallUIBuff = function (t) {
       e(i);
     }
     this.btnRefresh.on(cc.Node.EventType.TOUCH_END, function () {
-      t.requestPerkAd("battle.buff.refresh", function () {
-        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_1);
-        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_1_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
+      t.requestPerkChoice("battle.buff.refresh", function (commit, ad) {
+        if (!commit()) return;
+        if (ad) {
+          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_1);
+          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_1_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
+        } else {
+          $z1KinghtFallUIGame.default.instance.initView();
+        }
         t.onRefreshBuff(true);
         t.initBtnView();
         for (var e = 0; e < 3; e++) {
@@ -145,9 +165,11 @@ var def_KinghtFallUIBuff = function (t) {
     }, this);
     this.btnGetAll.active = true;
     this.btnGetAll.on(cc.Node.EventType.TOUCH_END, function () {
-      t.requestPerkAd("battle.buff.takeAll", function () {
-        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_3);
-        $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_3_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
+      t.requestPerkChoice("battle.buff.takeAll", function (commit, ad) {
+        if (ad) {
+          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_3);
+          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_3_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
+        }
         t.isAni = true;
         t._decisionPending = true;
         var selected = t.selInfo.slice(), generation = t._resourceGeneration;
@@ -157,7 +179,12 @@ var def_KinghtFallUIBuff = function (t) {
             cc.tween(n).to(.1, {
               scale: 1.2
             }).delay(.1).call(function () {
-              t.finishDecision(t.callBack, selected, generation);
+              if (commit()) t.finishDecision(t.callBack, selected, generation);
+              else if (!t.isclose && generation === t._resourceGeneration && cc.isValid(t, true)) {
+                t.isAni = false;
+                t._decisionPending = false;
+                t.initBtnView();
+              }
             }).start();
           } else {
             cc.tween(n).to(.1, {
@@ -250,7 +277,24 @@ var def_KinghtFallUIBuff = function (t) {
     this.addEvent($z1KinghtFallConfig.KinghtFallEventName.NewbieGuide, this.startGuide);
     this.addEvent($z1Appcfg.BaseEventName.CloseUI, this.startGuide);
   };
+  _ctor.prototype.showPerkOption = function (button, placement) {
+    var game = $z1KinghtFallUIGame.default.instance.ctrGame, data = game.gameData;
+    var left = AdLimits.remaining(data.businessAdd, placement, data);
+    var price = left ? 0 : game.perkSilverCost(placement);
+    button.getChildByName("wg_zy_sp").active = !price;
+    var caption = button.getChildByName("labName");
+    if (caption._adCaptionX === undefined) caption._adCaptionX = caption.x;
+    caption.x = price ? 0 : caption._adCaptionX;
+    if (price) {
+      var cost = require("LanguageMgr").LanguageMgr.getInstance().t("format.perk.silverPrice", [price]);
+      AdLimits.showPrice(button, cost, data.coin >= price);
+    } else {
+      AdLimits.show(button, placement, left);
+    }
+  };
   _ctor.prototype.initBtnView = function () {
+    this.showPerkOption(this.btnRefresh, "battle.buff.refresh");
+    this.showPerkOption(this.btnGetAll, "battle.buff.takeAll");
     var t = this.btnRefresh.getChildByName("layout1").getChildByName("labQue").getComponent(cc.Label);
     if (this._customPerkPool) {
       var minimum = this.minQua;

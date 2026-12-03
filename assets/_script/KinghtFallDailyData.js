@@ -8,6 +8,7 @@ var $z1BaseData = require("BaseData");
 var $z1Config = require("Config");
 var $z1KinghtFallModle = require("KinghtFallModle");
 var $z1KinghtFallConfig = require("KinghtFallConfig");
+var AdLimits = require("RewardedAdLimits");
 var c = function () {
   this.time = 0;
   this.signDay = 0;
@@ -74,6 +75,7 @@ var exp_KinghtFallDailyData = function (t) {
     }
     this.data.onlineTime = 0;
     this.data.onlineTimeReward = [];
+    delete this.data.rewardedAdUses;
   };
   _ctor.prototype.ensureCurrentDay = function () {
     var now = this.calendarTime();
@@ -81,6 +83,16 @@ var exp_KinghtFallDailyData = function (t) {
     this.initDailyData(now);
     this.saveData();
     return true;
+  };
+  _ctor.prototype.remainingRewardedAds = function (placement) {
+    var today = $z1KinghtFallModle.default.getInstance().compareIsToday(this.data.time, this.calendarTime());
+    return AdLimits.remaining(today && this.data.rewardedAdUses, placement);
+  };
+  _ctor.prototype.useRewardedAd = function (placement) {
+    this.ensureCurrentDay();
+    var uses = this.data.rewardedAdUses;
+    if (!uses || typeof uses !== "object" || Array.isArray(uses)) uses = this.data.rewardedAdUses = {};
+    return AdLimits.use(uses, placement);
   };
   _ctor.prototype.getSignDay = function () {
     return this.data.signDay;

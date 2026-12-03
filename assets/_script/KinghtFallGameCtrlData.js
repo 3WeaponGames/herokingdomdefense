@@ -259,7 +259,6 @@ var def_KinghtFallGameCtrlData = function () {
     this._roundCompleted = false;
     this._advisorFinalClaimPending = false;
     this.round = round;
-    this.videoCoin = t.CommerceSliver;
     this.resetEnemyWave(this.getEnemyWave());
     this.coin = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getGameData().getCoin(this.levelCfg.Level);
   };
@@ -271,7 +270,6 @@ var def_KinghtFallGameCtrlData = function () {
     var t = this.getWaveAt(this.round);
     if (!restoring) this.coin += t.StartSliver;
     if (!restoring && t.StartSliver > 0 && BattleSounds.effect) BattleSounds.effect("battle-silver-reward", null, { game: this.ctrPar });
-    this.videoCoin = t.CommerceSliver;
     if (!restoring && (!this.endless || this.endlessRun)) $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getMissionData().addAchNum($z1KinghtFallEnum.KinghtFallEnumAchiEnum.GetSliver, t.StartSliver);
     this.resetEnemyWave(this.getEnemyWave());
   };

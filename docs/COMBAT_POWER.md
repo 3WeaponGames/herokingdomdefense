@@ -12,15 +12,24 @@ Stage 8 Frostpine Heights uses flying Gull in place of Larva Leech and the defau
 
 Across Stage 8's 586 scheduled enemies, the replacement profiles raise summed solo CP by 2.4% and lower loose-group and clustered-group CP by 0.5% and 3.7%, respectively. Wider spawn spacing spreads out the larger Gull groups. The combined scaled HP drops about 6% between Waves 11 and 12, down from 21% before the rebalance.
 
-Wreckers pursue the castle. Ground Wreckers use an open route when possible and breach walls when they need to clear a passage. Ranged Wreckers can shoot an exposed wall face from their usual attack range. These targeting and route choices carry zero CP weight in the solo, loose group, and clustered group encounters. Creating a Wrecker from the Profile dropdown copies the source profile’s stats, attack, skills, and timing. The copied profile uses the same CP formulas.
+Wreckers default to pursuing the castle. Ground Wreckers use an open route when possible and breach walls when they need to clear a passage. Ranged Wreckers can shoot an exposed wall face from their usual attack range. The Winter Iron Wrecker profile in Stages 11 and 12 prioritizes buildings. The Snow Fairy and Devil Bee profiles used in the campaign also prioritize buildings. Targeting and route choices carry zero CP weight in the solo, loose-group, and clustered-group encounters. Creating a Wrecker from the Profile dropdown copies the source profile’s stats, attack, skills, and timing. The copied profile uses the same CP formulas.
 
-Stages 13 and 14 use Carapace Iron Guardians as their regular melee troops. Carapace Iron's Guardian scores 17.02 CP in each encounter, up from 14.49 for its Fighter. Hellgate Behemoth's Wrecker has a splash attack and scores 21.74 solo, 24.78 against a loose group, and 28.66 against a clustered group. Its Guardian scored 22.28 in each encounter.
+Stages 13 and 14 use Carapace Iron Guardians as their regular melee troops. Carapace Iron's Guardian has 102 HP and scores 24.68 CP in each encounter. Hellgate Behemoth's Wrecker has 128 HP and a splash attack. It scores 25.51 solo, 29.07 against a loose group, and 33.62 against a clustered group. Its 1.70× model scale carries zero CP weight.
 
-The revised opening health multipliers keep the first five waves of each Demon Kingdom stage within 5% of their previous combined scaled HP. Across the full rosters, summed solo, loose-group, and clustered-group CP falls by 1.1%, 0.9%, and 0.8% in Stage 13 and by 2.2%, 2.0%, and 1.8% in Stage 14.
+Map balance changes unit HP, attack cadence, range and movement speed, and adds or adjusts burn, bleed, slow, life steal and haste. These use the existing damage, control, recovery and support rules. The new Black Goat and Crimson Regent attacks bring the two-phase boss to 293.97 solo CP, 299.05 in a loose group and 305.05 in a clustered group. Winter Iron's Wrecker reaches 78.21, 87.37 and 99.31 CP across the same encounters.
+
+| Stage | Scheduled enemies | Change in summed solo CP | Loose-group CP | Clustered-group CP |
+| --- | ---: | ---: | ---: | ---: |
+| 11 | 564 | +36.6% | +36.4% | +36.6% |
+| 12 | 716 | +45.8% | +45.9% | +45.8% |
+| 13 | 601 | +72.8% | +71.6% | +71.0% |
+| 14 | 642 | +71.9% | +70.7% | +69.9% |
+
+The table compares the authored rosters before and after Map balance, using base profile CP multiplied by the number of scheduled enemies. Wave multipliers, spawn timing and route placement affect the actual battle.
 
 Wave composition changes encounter pressure through the number of enemies, their profiles and when they reach a defense. For example, Stage 7 Wave 8 trades two Grave Gobies for one Reaper Death and swaps two Skeleton Soldiers for two Corsair Wraiths. At 2.9× HP and 2.7× damage, the wave has 39 enemies and about 2% more combined base HP. The selected profiles still have their own solo and group CP.
 
-Stage 10 Wave 10 replaces eight normal enemies with five elite reinforcements and sends part of the wave along the northern and southern routes from the east entrance. At 3.9× HP and 3.7× damage, the 53 enemies have 21% more combined base HP than the previous 56. Summing the unchanged profile scores across the roster gives about 10% more CP in each of the solo, loose group, and clustered group encounters. Arrival times and routes affect the encounter in play.
+Stage 10 Wave 10 fields 59 enemies with 4,827 combined base HP. Its 4.9× health and 4.15× attack multipliers affect spawned enemies in battle. The roster sums to about 1,510 solo CP, 1,568 loose-group CP and 1,636 clustered-group CP.
 
 ## Encounter weights
 
@@ -65,6 +74,10 @@ Each tier uses damage per hit and attacks per second from the Towers and Keep sh
 | Sniper | 20, 34, 57.8, 78 | 0.5, 0.65, 0.8, 0.95 | Farthest ranged enemies, then farthest other enemies |
 
 A tier 1 Arrow Tower deals 9.6 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 16.8 and 14 damage respectively. A tier 1 Cannon deals 18 damage to a melee enemy at the center and 3.75 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. These examples use base stats before talents, relics, perks, or enemy defenses.
+
+The new common tower perks add 20% of base damage to their respective tower types, and the rare perks add 35%. When both apply, a base hit of 20 becomes 31 before target bonuses and falloff. Armed Harvest raises Mill bomb and scarecrow damage by 50%. Reinforced Walls adds 100% of base wall HP. Rapid Reinforcements halves the Barracks replacement interval after any relic modifier. Tower and Mill damage, wall HP, and Barracks replacement time carry zero weight in unit and hero CP.
+
+Quick Cast reduces the active hero skill cooldown by 25% at common rarity or 40% at rare rarity. The two bonuses add together. A 12-second skill has a 9-second cooldown with the common perk, 7.2 seconds with the rare perk, and 4.2 seconds with both. These battle perks affect the active run. Gear CP uses the equipped hero’s base cooldown across solo, loose-group, and clustered-group benchmarks.
 
 ## Extra hits and on-hit effects
 
@@ -115,6 +128,8 @@ The base combat score uses the equipped gear, account upgrade credit, and the se
 | Staff | Beam warmup, sustained attack ticks, movement slow, expected marks, burst radius and damage, Crystal Orb bonus, and the active’s one-second attack recovery. |
 | Axe | Missing-HP attack bonuses, Blood Cleave’s damage and radius, Life Steal, and the health sacrificed during the cast. The benchmark assumes 65% current HP before the sacrifice. |
 | Hammer and shield | Nearby ally protection, shield capacity, duration, and recast rate. Taunt can use leftover shield capacity to protect allies. |
+
+A relic’s first copy unlocks level 1. Level 2 costs one fragment and level 3 costs three. Gear CP uses the effect at the relic’s owned level in each encounter.
 
 The hero’s reference window starts with the active skill ready. Casts consume the modeled basic-attack lock time. Average movement, health, and target retention make this a repeatable comparison across loadouts. Hero defense models conditional reduction, absorption, invulnerability, and recovery as useful durability. Reflection uses remaining incoming ranged damage. Relic cleave, piercing, and Thunder receive group-only credit using their limits and hit geometry. Echo uses its release interval. Permanent slow adds movement control. Revival saves attack time only if the benchmark predicts a downed hero.
 

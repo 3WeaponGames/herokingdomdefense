@@ -370,6 +370,9 @@ test('the title save panel can browse, confirm deletion, rename, and load anothe
   const progress = initial.load('RewardTestProgress');
   for (let i = 0; i < 4; i++) progress.requestNewPlayer(initial.player);
   const h = boot(initial.persist()), initialState = h.persist();
+  const language = new (require('../../assets/_script/LanguageMgr').LanguageMgr)();
+  language.setCatalog(require('../../assets/resources/localization/catalog.json'));
+  h.modules.LanguageMgr = { LanguageMgr: { getInstance: () => language } };
   const scene = {}, noop = () => {};
   const makeNode = (parent, name) => {
     const value = {
@@ -431,6 +434,7 @@ test('the title save panel can browse, confirm deletion, rename, and load anothe
   name.handlers['editing-return']();
   assert.equal(panel.child('Rename overlay'), undefined);
   assert.equal(first.child('Save name').caption.string, 'Vanguard test');
+  assert.equal(panel.child('Message').caption.string, 'Save renamed to Vanguard test.');
   first.child('Load').click();
   const loaded = boot(h.persist(), true).load('RewardTestProgress').listSaves();
   assert.equal(loaded.saves.find(save => save.id === loaded.current).name, 'Vanguard test');

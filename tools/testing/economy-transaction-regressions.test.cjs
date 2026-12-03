@@ -64,7 +64,7 @@ const operations = {
   talent(h) { method('KinghtFallUITalentInfo', 'onGoldBtnClick', context(h)).call(ui({ cfg: config.TalentLevelCfg[0], goldNum: 2500 })); },
   relic(h) { method('KinghtFallUITreasureInfo', 'onGoldBtnClick', context(h)).call(ui({ cfg: config.TreasureCfg[0] })); },
   energy(h) {
-    const ctx = context(h), screen = ui({ T: String, labTitle1: {}, node: node(), ndLeft: node(), ndRight: node() });
+    const ctx = context(h), screen = ui({ T: String, labTitle1: {}, node: node(), ndLeft: node(), ndRight: node(), addEvent() {}, updateAdLimit() {} });
     screen.onBtnBuy = method('KinghtFallUIAddStrength', 'onBtnBuy', ctx);
     screen.initEnergyInfo = method('KinghtFallUIAddStrength', 'initEnergyInfo', ctx);
     // This fixture isolates the legacy Gem journal; the real inventory row is
@@ -105,6 +105,19 @@ for (const kind of Object.keys(operations)) {
     }
   });
 }
+test('Relic upgrades consume one fragment for level 2 and three for level 3', () => {
+  const h = prepare(), data = h.player.udata, id = config.TreasureCfg[0].ID;
+  data.setTreasureLevel({id, level: 1, frame: 1});
+  operations.relic(h);
+  assert.equal(data.getTreasureLevel(id).level, 2);
+  assert.equal(data.getTreasureLevel(id).frame, 0);
+
+  data.setTreasureLevel({id, level: 2, frame: 3});
+  operations.relic(h);
+  assert.equal(data.getTreasureLevel(id).level, 3);
+  assert.equal(data.getTreasureLevel(id).frame, 0);
+  assert.equal(data.getGoldNum(), 13000);
+});
 function draw(h, file, count, free = false) {
   const ctx = context(h), screen = ui({ cfgBox: config.ShopCfg[80001], btnClose: node(), btnOne: node(), btnTen: node(), btnVideo: node(), scheduleOnce() {}, ndCtr: { init() {}, node: { destroyAllChildren() {}, removeAllChildren() {} } } });
   screen.getReward = method(file, 'getReward', ctx);

@@ -96,7 +96,8 @@ async function fixture(custom = {}) {
 
 test('enemy skills open a silent recipient preview and update visual drafts from the shared controls',async()=>{
  const f=await fixture({enemy:true});
- assert.equal(f.host.querySelectorAll('.style-card').length,12);
+ const {styles:enemyStyles}=require('../../packages/hkd-skills/enemy');
+ assert.equal(f.host.querySelectorAll('.style-card').length,Settings.styles.length+enemyStyles.length);
  await f.client.selectStyle('enemy:damage');await f.settle();
  assert.equal(f.calls.preview.at(-1).style,'enemy:damage');
  assert.equal(f.field('Recipient tint').value,'#ffc875');
@@ -248,8 +249,11 @@ test('delayed skill auditions share the runtime pending budget and cleanup retur
  try{const audio=Client.createAudioPlayer({createAudio(){throw Error('No delayed cue should have started');}});for(let i=0;i<2000;i++)audio.cue('impact',{clip:'silent-adapter',delay:30});assert.equal(scheduled,512);assert.equal(timers.size,512);audio.stop();assert.equal(timers.size,0);audio.cue('impact',{clip:'silent-adapter',delay:30});assert.equal(timers.size,1);audio.destroy();assert.equal(timers.size,0);}finally{global.setTimeout=oldSet;global.clearTimeout=oldClear;}
 });
 
-test('Guardian inherited effect color uses the same blue swatch as its in-game shield',async()=>{
- const f=await fixture();await f.client.selectStyle('guardian');f.button('Position & VFX').click();await f.settle();assert.equal(f.field('Effect color')._colorPicker.value,'#70c8ff');assert.equal(f.backend.calls.some(call=>call.name==='change'||call.name==='save'),false);f.close();
+test('Guardian inherited built-in effect color uses the same blue swatch as the game',async()=>{
+ const f=await fixture({data:{guardian:{visual:{castResource:''}}}});
+ await f.client.selectStyle('guardian');f.button('Position & VFX').click();await f.settle();
+ assert.equal(f.field('Effect color')._colorPicker.value,'#70c8ff');
+ assert.equal(f.backend.calls.some(call=>call.name==='change'||call.name==='save'),false);f.close();
 });
 
 function pointer(node,phase,x=0,extra={}){const event={pointerId:1,button:0,isPrimary:true,clientX:x,shiftKey:false,altKey:false,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...extra};const handler=node.listeners[phase];if(handler)handler(event);return event;}
@@ -339,7 +343,9 @@ test('Guardian active exposes taunt and shield feedback without ordinary hammer-
  const ids=()=>f.host.querySelectorAll('input,select').map(node=>node.id).filter(Boolean);
  assert(!ids().some(id=>id.startsWith('skill-visual-impact')));assert(!ids().includes('skill-visual-rotation'));assert(ids().includes('skill-visual-tauntScale'));assert(!ids().includes('skill-visual-defenseDelay'));assert(!ids().includes('skill-visual-buffScale'));assert(ids().includes('skill-visual-physicalShieldDelay'));assert(ids().includes('skill-visual-physicalShieldScale'));
  f.button('SFX').click();await f.settle();assert(f.field('Cast sound'));assert.equal(f.field('Impact sound'),null);assert.equal(f.field('Impact volume'),null);assert.equal(f.field('Impact delay'),null);assert(!f.backend.calls.some(call=>call.name==='change'||call.name==='save'));
- f.button('Position & VFX').click();await f.settle();const asset=f.field('VFX asset');asset.value=custom;asset.onchange();await f.settle();assert(ids().includes('skill-visual-rotation'),'Custom area artwork still consumes its rotation');assert(!ids().some(id=>id.startsWith('skill-visual-impact')));assert.equal(f.client.session.effective('guardian').visual.resource,custom);assert(!f.backend.calls.some(call=>call.name==='save'));f.close();
+ f.button('Position & VFX').click();await f.settle();const asset=f.field('Taunt ring VFX asset');asset.value=custom;asset.onchange();await f.settle();
+ assert(ids().includes('skill-visual-castRotation'),'Custom cast artwork still consumes its rotation');
+ assert(!ids().some(id=>id.startsWith('skill-visual-impact')));assert.equal(f.client.session.effective('guardian').visual.castResource,custom);assert(!f.backend.calls.some(call=>call.name==='save'));f.close();
 });
 
 test('Bruiser circular-area rotation is exposed only when custom artwork consumes it',async()=>{

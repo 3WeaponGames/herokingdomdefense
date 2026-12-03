@@ -182,7 +182,7 @@
     "5:7": {"Hp":675,"BuildCost":6,"VedioCount":0,"Data":[4,0],"MillDefense":{"kind":"bomb","fields":4,"fieldHp":234.375,"damage":168.75,"range":260,"interval":1.5,"splashRadius":140,"artRank":3,"splashFalloff":0.75}},
     "6:1": {"Hp":500,"BuildCost":3,"VedioCount":0},
     "6:2": {"Hp":700,"BuildCost":7,"VedioCount":0},
-    "6:3": {"Hp":1000,"BuildCost":14,"VedioCount":0}
+    "6:3": {"Hp":1000,"BuildCost":14,"VedioCount":0,"level":3}
   },
   "troopStats": {
     "90001": [

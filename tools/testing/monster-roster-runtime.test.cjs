@@ -212,23 +212,28 @@ for (const [id, name, skillId, delivery] of [
     e.game.gameData.enemies = [actor, ally];
     const cast = actor.time.EnemySkills.find(skill => skill.id === skillId);
     assert(cast, name + ' needs its configured ' + skillId + ' cast');
-    const skillEffects = skillId === 'weaken' ? received : allyEffects;
-    const isSkillEffect = event => skillId === 'heal' ? event === cast.setting.percent / 100 : event?.skill === skillId;
+    const effects = skillId === 'weaken' ? received : allyEffects;
+    const casts = () => effects.filter(event => skillId === 'heal' ? event === cast.setting.percent / 100 : event?.skill === skillId);
 
     actor.updateCombatTimers(cast.setting.interval / 2);
-    assert.equal(skillEffects.length, 0, 'The skill waits for its cooldown');
+    assert.equal(casts().length, 0, 'The skill waits for its cooldown');
     actor.updateCombatTimers(cast.setting.interval / 2);
-    assert.equal(skillEffects.length, 1);
-    assert(isSkillEffect(skillEffects.pop()));
+    assert.equal(casts().length, 1);
+    effects.length = 0;
 
     checkConfiguredAttack(f, attack, () => actor.onUpdate(0.1));
-    assert.equal(received.length, 1);
+    assert.equal(received.filter(event => typeof event === 'number').length, 1);
+    assert.equal(casts().length, 0, 'A basic attack cannot bypass the skill cooldown');
+    if (attack.onHit?.slow) {
+      const slow = received.find(event => event?.skill === 'moveSlow');
+      assert.equal(slow?.value.subNum, attack.onHit.slow.percent);
+      assert.equal(slow?.value.time, attack.onHit.slow.duration);
+    }
     assert(cast.elapsed > 0 && cast.elapsed < cast.setting.interval);
 
     received.length = 0;
     actor.updateCombatTimers(cast.setting.interval);
-    assert.equal(skillEffects.length, 1);
-    assert(isSkillEffect(skillEffects[0]));
+    assert.equal(casts().length, 1);
   });
 }
 

@@ -42,7 +42,11 @@ Runtime.prototype.apply = function () {
       getIsWork: function () { return runtime.fighting && cc.isValid(node,true) && node.activeInHierarchy !== false && owner.enabled !== false && (!owner.node || owner.node.activeInHierarchy !== false) && owner.getIsWork() && this.hp > 0; },
       isDead: function () { return !this.getIsWork(); },
       getLevel: function () { return owner.getLevel(); },
-      getAttack: function () { return runtime.cfg.damage * Math.max(0, 1 - (this.debuff ? this.debuff.subNum : 0)); },
+      getAttack: function () {
+        var data = runtime.game.gameData;
+        var perk = data.getGameBuff && data.getGameBuff(50062);
+        return runtime.cfg.damage * (perk ? 1 + perk.Pamer[0] : 1) * Math.max(0, 1 - (this.debuff ? this.debuff.subNum : 0));
+      },
       addBuff: function (type, value) {
         // The enemy's existing DamageCut spell also supports field attackers.
         if (type === 2 && value && isFinite(value.subNum) && isFinite(value.time)) this.debuff = {subNum:Math.max(0,value.subNum),time:Math.max(0,value.time)};

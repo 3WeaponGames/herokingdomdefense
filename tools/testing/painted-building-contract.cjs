@@ -76,7 +76,8 @@ function assertConfig(file,config){
       const actual=levelList.find(v=>v.index===row.index);assert(actual,'original row '+id+'/'+row.index);
       const values=clone(actual);for(const key of ['Skin','Icon','Appearance','BranchBuild'])delete values[key];
       assert.deepEqual(values,currentRow(id,row.values),'original stats, costs, colliders, routes, timing and unknown row fields '+id+'/'+row.index);
-      assert.deepEqual(actual.BranchBuild||null,row.branch,'explicit authorized tier route');
+      const branch=id==='6'?({1:[2],2:[3],3:null})[row.index]:row.branch;
+      assert.deepEqual(actual.BranchBuild||null,branch,'explicit authorized tier route');
       assert.equal(actual.Skin,row.visual.Skin);assert.equal(actual.Icon,row.visual.Icon);
       if(row.visual.Appearance)assert.equal(hash(actual.Appearance),row.visual.Appearance,'approved tower appearance/immutable weapon mapping');else assert.equal(actual.Appearance,undefined,'native animated families cannot acquire a static replacement');
     }

@@ -1,3 +1,7 @@
+(function (root, factory) {
+  if (typeof exports === "object") factory(exports);
+  else root.UnitAttackRules = factory({});
+}(this, function (exports) {
 "use strict";
 
 var patterns = {
@@ -63,6 +67,17 @@ function allowed(delivery, pattern) {
 function active(cfg) {
   var raw = cfg && cfg.UnitAttack;
   return object(raw) && allowed(raw.delivery, raw.pattern) ? raw : null;
+}
+function unitCooldownStart(type, id, record, authored) {
+  var custom = active(record);
+  if (custom) return custom.delivery === "ranged" ? "start" : "hit";
+  if (authored === "start" || authored === "hit" || authored === "hit-unblocked") return authored;
+  var prefab = /^(?:Play)?ItemEnemy(\d+)$/.exec(record && record.prefab || "");
+  var behavior = prefab ? 90000 + Number(prefab[1]) :
+    Number(record && record.BehaviorTemplate !== undefined ? record.BehaviorTemplate : id);
+  if (type === "ally") return behavior === 90003 ? "start" : "hit";
+  if (type === "hero" || behavior === 90006 || behavior === 90009) return "hit-unblocked";
+  return [90003, 90005, 90008].indexOf(behavior) >= 0 ? "start" : "hit";
 }
 function attackType(cfg) {
   var raw = active(cfg);
@@ -149,7 +164,10 @@ exports.hitEffects = hitEffects;
 exports.damageEffects = damageEffects;
 exports.allowed = allowed;
 exports.active = active;
+exports.unitCooldownStart = unitCooldownStart;
 exports.attackType = attackType;
 exports.runtimeCfg = runtimeCfg;
 exports.settings = settings;
 exports.issues = issues;
+return exports;
+}));

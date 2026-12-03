@@ -80,6 +80,24 @@ test('bomb fields never fire and explode once only on their own lethal damage, w
  assert.equal(mid.hp,500-75*.875,'halfway to the blast edge, damage falls halfway from full to 75%');
  assert.equal(far.hp,500);assert.equal(r.fields[1].hp,r.cfg.fieldHp);f.onAttacked(999);assert.equal(near.hp,500-r.cfg.damage);r.tick(.2);assert.equal(f.slot.getAttachment(),null);assert(f.debris.node.active);assert.equal(f.debris.sprite.spriteFrame.name,'buildings/shared/debris');assert.equal(f.addon.color.a,0);r.destroy();
 });
+test('Armed Harvest raises both scarecrow arrows and triggered bomb damage by 50%', native, () => {
+ for(const index of [2,5]){
+  const e=setup(index),r=e.runtime,f=r.fields[0],point=f.getAttPos(),target=enemy(e,point.x,point.y);
+  const {BuffCfg}=require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  e.game.gameData.getGameBuff=id=>id===50062?BuffCfg.find(row=>row.ID===id):null;
+  r.fighting=true;
+  const damage=r.cfg.damage*1.5;
+  if(r.cfg.kind==='bomb'){
+   f.onAttacked(f.hp);
+   assert.equal(target.hp,500-damage);
+  }else{
+   r.update(1);
+   assert(e.shots.some(shot=>shot.damage===damage&&shot.t===target));
+  }
+  r.destroy();
+ }
+});
+
 test('repair, upgrading, selling and round teardown disarm bombs without splash or stale target identities',native,()=>{
  const e=setup(7),r=e.runtime,f=r.fields[0],p=f.getAttPos(),a=enemy(e,p.x,p.y);r.fighting=true;r.apply();assert(f.node.destroyed);assert(f.node._combatGeneration>0);assert.equal(a.hp,500);r.stop();assert.equal(a.hp,500);assert.equal(r.fields.length,0);assert.equal(r.fighting,false);r.apply();assert(r.fields.every(f=>f.hp===f.hpMax));r.destroy();assert.equal(a.hp,500);assert.equal(e.listeners.size,0);
 });

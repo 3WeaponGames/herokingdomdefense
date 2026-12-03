@@ -128,6 +128,11 @@ test('wall tiers retain approved pack 2/4/7 repaints, asset bindings and gamepla
       row.Skin = originals[row.index - 1];
       delete row.BuildCost;
       const original = originalWallDefinition.levelList.find(value => value.index === row.index);
+      assert.equal(row.level, row.index, 'wall tier follows its Silver upgrade path');
+      assert.deepEqual(row.BranchBuild || [], row.index < 3 ? [row.index + 1] : []);
+      row.level = original.level;
+      if (original.BranchBuild) row.BranchBuild = original.BranchBuild;
+      else delete row.BranchBuild;
       if (Object.hasOwn(original, 'VedioCount')) row.VedioCount = original.VedioCount;
       else delete row.VedioCount;
     }
