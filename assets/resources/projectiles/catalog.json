@@ -15782,7 +15782,8 @@
       "launch": "toon:flash-7",
       "impact": "toon:hit-7",
       "scale": 0.35,
-      "launchOffsetX": 42
+      "launchOffsetX": 42,
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd"
     }
   },
   "heroArrowTiers": [
