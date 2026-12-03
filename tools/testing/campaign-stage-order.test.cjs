@@ -35,6 +35,57 @@ test('campaign: all stages resolve to their current maps and distinct runtime la
  assert.equal(prefabs.size,24);
 });
 
+test('Stage 8 uses flying Gull and default Skirmisher Grave Goby in both wave formats', () => {
+ const authored = read('authoring/worlds/stages/A-8.json');
+ const stage = campaign.LevelCfg.find(level => level.Level === 8);
+ const profiles = campaign.GameTools.unitProfiles;
+ const gull = profiles.families[91011];
+ const goby = profiles.families[91028];
+ const leech = profiles.families[91123];
+ const gobyIds = new Set(Object.values(goby.profiles));
+ const leechIds = new Set(Object.values(leech.profiles));
+ const stageProfiles = require('../../assets/_script/EnemyStageProfiles');
+ const flight = require('../../assets/_script/FlightTargeting');
+ const { Timeline, legacyQueue } = require('../../assets/_script/AuthoredSpawnPlan');
+ const { hash } = require('../../packages/game-data-editor/worlds/legacy');
+
+ assert.deepEqual(stage, authored.config);
+ assert.equal(authored.sourceRevision, hash(JSON.stringify(stage)));
+ assert.equal(goby.defaultProfileId, goby.profiles.skirmisher);
+ assert(flight.isFlying({ cfg: campaign.SoldierCfg[gull.defaultProfileId] }));
+
+ const records = stageProfiles.records(stage, campaign.SoldierCfg, campaign.GameTools);
+ function checkUnit(id) {
+  if (id === -1) return;
+  const canonical = Number(profiles.aliases[id] || id);
+  const base = Number(stage.EnemyProfiles?.[canonical]?.baseId || canonical);
+  assert(records[canonical], 'Unknown Stage 8 enemy ' + id);
+  assert(!leechIds.has(base), 'Larva Leech remains in Stage 8');
+  if (gobyIds.has(base)) assert.equal(id, goby.defaultProfileId);
+ }
+
+ const seen = new Set();
+ for (const wave of stage.WaveCfg) {
+  const timeline = new Timeline(wave.SpawnTimeline);
+  let lastSpawn = 0;
+  for (const group of wave.SpawnTimeline) {
+   assert(Number.isInteger(group.intervalSeconds * 2), 'Stage 8 uses half-second intervals');
+   lastSpawn = Math.max(lastSpawn, group.startSeconds + (group.count - 1) * group.intervalSeconds);
+  }
+  while (timeline.pending()) {
+   timeline.advance(lastSpawn + 1, id => {
+    checkUnit(id);
+    seen.add(id);
+   });
+  }
+  for (const groups of Object.values(legacyQueue(wave.RefreshSoldierKind))) {
+   for (const group of groups) checkUnit(group.id);
+  }
+ }
+ assert(seen.has(gull.defaultProfileId));
+ assert(seen.has(goby.defaultProfileId));
+});
+
 test('campaign: every experiment uses the same beta stage limit and preserves the full table',()=>{
  const source=fs.readFileSync(path.join(root,'assets/_script/KinghtFallDataMgr.js'),'utf8');
  for(const assignment of ['A','B','C','D']){

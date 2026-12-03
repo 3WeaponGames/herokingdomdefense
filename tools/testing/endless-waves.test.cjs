@@ -6,6 +6,7 @@ const { method } = require('./global-ad-fixture.cjs');
 const { harness, config, clone } = require('./persistence-harness.cjs');
 const Endless = require('../../assets/_script/EndlessWaves');
 const SpawnPlan = require('../../assets/_script/AuthoredSpawnPlan');
+const Flight = require('../../assets/_script/FlightTargeting');
 const RewardRules = require('../../assets/_script/GAD_RewardRules');
 const rewardConfig = require('../../assets/gad_configs/GameJsonCfg.json').wallDefenseRewards;
 const utils = require('../../assets/_script/Utils').Utils;
@@ -40,6 +41,86 @@ test('Endless plays each authored wave, then increases only the finale’s healt
   const legacy = { WaveCfg: [{ HealthCoefficient: 2, AttackCoefficient: 1.5, RefreshSoldierKind: ['1#-1,3;4,2;5,1'] }] };
   assert.deepEqual(SpawnPlan.legacyQueue(Endless.waveAt(legacy, 2).RefreshSoldierKind)[1], [
     { id: -1, num: 3 }, { id: 4, num: 2 }, { id: 5, num: 1 }
+  ]);
+});
+
+function stageSevenWaves(endless = true, level = 7) {
+  const levelCfg = { ...config.LevelCfg.find(row => row.Level === 7), Level: level };
+  const units = require('../../assets/_script/EnemyStageProfiles').records(levelCfg, config.SoldierCfg, config.GameTools);
+  const unit = id => units[id] || units[config.GameTools.unitProfiles.aliases[id]];
+  const scope = {
+    require: name => ({ EndlessWaves: Endless, AuthoredSpawnPlan: SpawnPlan })[name],
+    $z1KinghtFallDataMgr: { KinghtFallDataMgr: { getInstance: () => ({ getSoldierCfgById: unit }) } }
+  };
+  const data = { levelCfg, endless, packInterval: .5 };
+  for (const name of ['getWaveAt', 'resetEnemyWave']) data[name] = method('KinghtFallGameCtrlData', name, scope);
+  return { data, unit };
+}
+
+test('Stage 7 Endless uses flying profiles at spawns 10–12 in the authored waves and the repeated finale', () => {
+  const { data, unit } = stageSevenWaves();
+  const waveCount = data.levelCfg.WaveCfg.length;
+  const airSpawns = new Set();
+  for (let round = 1; round <= waveCount + 25; round++) {
+    const wave = data.getWaveAt(round);
+    data.resetEnemyWave(wave);
+    for (const [spawn, entries] of Object.entries(data.enemyQueue)) {
+      if (![10, 11, 12].includes(Number(spawn))) continue;
+      airSpawns.add(Number(spawn));
+      assert(entries.every(group => Flight.isFlying({ cfg: unit(group.id) })), 'Ground enemy in wave ' + round);
+    }
+    assert.equal(data.authoredTimeline.entries.reduce((sum, row) => sum + row.count, 0),
+      wave.SpawnTimeline.reduce((sum, row) => sum + row.count, 0));
+  }
+  assert.deepEqual([...airSpawns].sort(), [10, 11, 12]);
+});
+
+test('Stage 7 Endless redirects ground profiles with the same timing and keeps air routes', () => {
+  const { data, unit } = stageSevenWaves();
+  const ground = 1000021000, air = 101859;
+  assert(unit(ground) && !Flight.isFlying({ cfg: unit(ground) }));
+  assert(Flight.isFlying({ cfg: unit(air) }));
+  const wave = { SpawnTimeline: [
+    { spawnId: 10, unitId: ground, startSeconds: 1, intervalSeconds: 2, count: 2, routeGraphId: 's07-g4-hall' },
+    { spawnId: 11, unitId: ground, startSeconds: 2, intervalSeconds: 0, count: 1 },
+    { spawnId: 12, unitId: air, startSeconds: 2, intervalSeconds: 1, count: 2, routeGraphId: 's07-g4-hall' },
+    { spawnId: 12, unitId: ground, startSeconds: 3, intervalSeconds: 0, count: 1 },
+    { spawnId: 4, unitId: air, startSeconds: 4, intervalSeconds: 0, count: 1 }
+  ] };
+  const before = clone(wave);
+  data.resetEnemyWave(wave);
+  assert.deepEqual(data.enemyQueue[1], [{ id: ground, num: 2 }]);
+  assert.deepEqual(data.enemyQueue[12], [{ id: air, num: 2 }]);
+  const emitted = [];
+  for (let second = 1; second <= 4; second++) {
+    data.authoredTimeline.advance(1, (id, spawn, route) => emitted.push([second, id, spawn, route]));
+  }
+  assert.deepEqual(emitted, [
+    [1, ground, 1, null],
+    [2, ground, 2, null], [2, air, 12, 's07-g4-hall'],
+    [3, ground, 1, null], [3, air, 12, 's07-g4-hall'], [3, ground, 3, null],
+    [4, air, 4, null]
+  ]);
+  assert.deepEqual(wave, before);
+  for (const [endless, level] of [[false, 7], [true, 8]]) {
+    const { data } = stageSevenWaves(endless, level);
+    data.resetEnemyWave(wave);
+    assert.deepEqual(data.enemyQueue[10], [{ id: ground, num: 2 }]);
+  }
+});
+
+test('Stage 7 Endless keeps the legacy delay slots when redirecting a ground lane', () => {
+  const { data } = stageSevenWaves();
+  data.resetEnemyWave({ RefreshSoldierKind: ['1#91004,3', '10#-1,1;91004,2;101859,1'] });
+  assert.deepEqual(data.enemyQueue[1], [{ id: 91004, num: 3 }, { id: 91004, num: 2 }]);
+  assert.deepEqual(data.enemyQueue[10].filter(group => group.id !== -1), [{ id: 101859, num: 1 }]);
+  const emitted = [];
+  for (let time = .5; time <= 2; time += .5) {
+    data.authoredTimeline.advance(.5, (id, spawn) => { if (id !== -1) emitted.push([time, id, spawn]); });
+  }
+  assert.deepEqual(emitted, [
+    [.5, 91004, 1], [1, 91004, 1], [1, 91004, 1],
+    [1.5, 91004, 1], [1.5, 91004, 1], [2, 101859, 10]
   ]);
 });
 

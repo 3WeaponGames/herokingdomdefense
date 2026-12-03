@@ -290,10 +290,17 @@ var def_KinghtFallGameCtrlData = function () {
   };
   _ctor.prototype.resetEnemyWave = function (wave) {
     var plan = require("AuthoredSpawnPlan");
-    var timeline = Array.isArray(wave.SpawnTimeline) ? new plan.Timeline(wave.SpawnTimeline) : null;
-    var queue = timeline ? timeline.queue() : plan.legacyQueue(wave.RefreshSoldierKind);
+    var entries = Array.isArray(wave.SpawnTimeline) ? wave.SpawnTimeline : null;
+    var queue = entries ? null : plan.legacyQueue(wave.RefreshSoldierKind);
+    if (this.endless && this.levelCfg.Level === 7) {
+      var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
+      entries = require("EndlessWaves").stageSevenTimeline(entries, queue, this.packInterval, function (id) {
+        return manager.getSoldierCfgById(id);
+      });
+    }
+    var timeline = entries ? new plan.Timeline(entries) : null;
     this.authoredTimeline = timeline;
-    this.enemyQueue = queue;
+    this.enemyQueue = timeline ? timeline.queue() : queue;
   };
   _ctor.prototype.setWaveTest = function (test) {
     if (test && (test.round !== this.round || test.stage !== this.levelCfg.Level)) return false;

@@ -2,6 +2,8 @@
 
 var stars = require("./StageStarsCore");
 var rewards = require("./GAD_RewardRules");
+var FlightTargeting = require("./FlightTargeting");
+var stageSevenGroundSpawns = { 10: 1, 11: 2, 12: 3 };
 
 exports.unlocked = function (stage, user) {
   if (!stage || !stage.WaveCfg || !stage.WaveCfg.length) return false;
@@ -34,6 +36,34 @@ exports.waveAt = function (stage, round) {
     HealthCoefficient: finale.HealthCoefficient * (1 + .15 * extra),
     AttackCoefficient: finale.AttackCoefficient * (1 + .08 * extra)
   });
+};
+
+exports.stageSevenTimeline = function (entries, legacyQueue, interval, unitConfig) {
+  function destination(spawn, unit) {
+    var ground = stageSevenGroundSpawns[Number(spawn)];
+    return ground && Number(unit) !== -1 && !FlightTargeting.isFlying({ cfg: unitConfig(unit) }) ? ground : spawn;
+  }
+  if (entries) {
+    return entries.map(function (entry) {
+      if (!entry) return entry;
+      var spawn = destination(entry.spawnId, entry.unitId);
+      return spawn === entry.spawnId ? entry : Object.assign({}, entry, { spawnId: spawn, routeGraphId: null });
+    });
+  }
+
+  // Legacy lanes run in parallel. Keep their original delay slots and timing
+  // when redirecting a group to a lane that already has a queue of its own.
+  var timeline = [], redirected = false;
+  Object.keys(legacyQueue).forEach(function (key) {
+    var source = Number(key), tick = 1;
+    legacyQueue[key].forEach(function (group) {
+      var spawn = destination(source, group.id);
+      if (spawn !== source) redirected = true;
+      timeline.push({ spawnId: spawn, unitId: group.id, count: group.num, startSeconds: tick * interval, intervalSeconds: interval });
+      tick += group.num;
+    });
+  });
+  return redirected ? timeline : null;
 };
 
 function Run(stage, admissionId, previousSequence, config) {
