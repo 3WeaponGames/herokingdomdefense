@@ -2329,6 +2329,63 @@
       "isPerecentage": [
         1
       ]
+    },
+    {
+      "ID": 50069,
+      "enumValue": 50069,
+      "enumKey": "Buff69",
+      "Name": "[[loc:data.buffcfg.69.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.69.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/tower-health",
+      "Pamer": [
+        0.1,
+        0.1
+      ],
+      "isPerecentage": [
+        1,
+        1
+      ],
+      "Repeatable": true
+    },
+    {
+      "ID": 50070,
+      "enumValue": 50070,
+      "enumKey": "Buff70",
+      "Name": "[[loc:data.buffcfg.70.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.70.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/super-soldiers",
+      "Pamer": [
+        0.1,
+        0.1
+      ],
+      "isPerecentage": [
+        1,
+        1
+      ],
+      "Repeatable": true
+    },
+    {
+      "ID": 50071,
+      "enumValue": 50071,
+      "enumKey": "Buff71",
+      "Name": "[[loc:data.buffcfg.71.name]]",
+      "Quality": 1,
+      "Describe": "[[loc:data.buffcfg.71.describe]]",
+      "Weight": 70,
+      "Image": "@icon/Stats Icons/life-on-the-line",
+      "Pamer": [
+        0.1,
+        0.1
+      ],
+      "isPerecentage": [
+        1,
+        1
+      ],
+      "Repeatable": true
     }
   ],
   "BuildEnum": {
@@ -2361,8 +2418,8 @@
             29
           ],
           "Data": [
-            14,
-            0.4,
+            18,
+            0.6,
             400
           ],
           "Tower": {
@@ -2456,8 +2513,8 @@
             3
           ],
           "Data": [
-            18.2,
-            0.6,
+            28,
+            0.7,
             425
           ],
           "Tower": {
@@ -2634,8 +2691,8 @@
           "Skin": "cb-painted-3",
           "Hp": 770,
           "Data": [
-            23.66,
-            0.8,
+            33,
+            0.7,
             450
           ],
           "Tower": {
@@ -2781,8 +2838,8 @@
           "Skin": "cb-painted-4",
           "Hp": 1300,
           "Data": [
-            30.758,
-            1,
+            52,
+            0.8,
             475
           ],
           "Tower": {
@@ -2943,7 +3000,7 @@
             29
           ],
           "Data": [
-            8,
+            16,
             1,
             300
           ],
@@ -3471,8 +3528,8 @@
             29
           ],
           "Data": [
-            14,
-            1.25,
+            19,
+            1.1,
             325
           ],
           "BranchBuild": [
@@ -3765,8 +3822,8 @@
             37
           ],
           "Data": [
-            19,
-            1.5,
+            22,
+            1.2,
             350
           ],
           "BranchBuild": [
@@ -4000,14 +4057,14 @@
             34
           ],
           "Data": [
-            15,
-            0.5,
-            200
+            20,
+            0.8,
+            275
           ],
           "Tower": {
             "attackType": "cannon",
             "targeting": "nearest",
-            "projectileSpeed": 375,
+            "projectileSpeed": 450,
             "splashRadius": 40,
             "splashFalloff": 0.25,
             "targetPriority": "melee",
@@ -4227,14 +4284,14 @@
             34
           ],
           "Data": [
-            25.5,
-            0.65,
-            225
+            30,
+            0.85,
+            300
           ],
           "Tower": {
             "attackType": "cannon",
             "targeting": "nearest",
-            "projectileSpeed": 375,
+            "projectileSpeed": 450,
             "splashRadius": 50,
             "splashFalloff": 0.35,
             "targetPriority": "melee",
@@ -4454,14 +4511,14 @@
             34
           ],
           "Data": [
-            43.35,
-            0.8,
-            250
+            42,
+            0.9,
+            325
           ],
           "Tower": {
             "attackType": "cannon",
             "targeting": "nearest",
-            "projectileSpeed": 375,
+            "projectileSpeed": 450,
             "splashRadius": 60,
             "splashFalloff": 0.45,
             "targetPriority": "melee",
@@ -4681,13 +4738,13 @@
           ],
           "Data": [
             20,
-            0.5,
+            0.7,
             450
           ],
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
-            "projectileSpeed": 2100,
+            "projectileSpeed": 1800,
             "pierceTargets": 2,
             "splashRadius": 0,
             "splashFalloff": 1,
@@ -4911,13 +4968,13 @@
           ],
           "Data": [
             34,
-            0.65,
+            0.75,
             500
           ],
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
-            "projectileSpeed": 2100,
+            "projectileSpeed": 1800,
             "pierceTargets": 3,
             "splashRadius": 0,
             "splashFalloff": 1,
@@ -5141,7 +5198,7 @@
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
-            "projectileSpeed": 2100,
+            "projectileSpeed": 1800,
             "pierceTargets": 4,
             "splashRadius": 0,
             "splashFalloff": 1,
@@ -5366,8 +5423,8 @@
             37
           ],
           "Data": [
-            26,
-            1.9,
+            25,
+            1.3,
             375
           ],
           "BuildCost": 24,
@@ -5598,14 +5655,14 @@
             34
           ],
           "Data": [
-            56,
+            55,
             0.95,
-            275
+            350
           ],
           "Tower": {
             "attackType": "cannon",
             "targeting": "nearest",
-            "projectileSpeed": 375,
+            "projectileSpeed": 450,
             "splashRadius": 70,
             "splashFalloff": 0.55,
             "targetPriority": "melee",
@@ -5805,13 +5862,13 @@
           ],
           "Data": [
             78,
-            0.95,
+            0.85,
             600
           ],
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
-            "projectileSpeed": 2100,
+            "projectileSpeed": 1800,
             "pierceTargets": 5,
             "splashRadius": 0,
             "splashFalloff": 1,

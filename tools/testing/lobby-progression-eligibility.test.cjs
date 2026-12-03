@@ -41,6 +41,25 @@ test('Gear badge turns on after the stage clear, including for an affordable sub
   h.user.data.maxOrder = 0;
   assert.equal(h.invoke('KinghtFallModle', 'showRedPerson'), true);
 });
+test('Gear badge offers upgrades past the campaign cap after clearing Stage 7', () => {
+  const gear = config.EquipCfg.find(row => row.id === 1);
+  const h = fixture({ ...config, EquipCfg: [gear] });
+  h.user.data.maxStage = 7;
+  h.user.data.personLevel[0] = 20;
+  h.user.data.goldNum = gear.levelInfo[19].GoldCost;
+  assert.equal(h.invoke('KinghtFallModle', 'showRedPerson'), false);
+
+  h.user.passStage(7, 1);
+  assert.equal(h.user.getMaxStage(), 8);
+  assert.equal(h.invoke('KinghtFallModle', 'showRedPerson'), true);
+  h.user.data.goldNum--;
+  assert.equal(h.invoke('KinghtFallModle', 'showRedPerson'), false);
+
+  h.user.data.maxStage = 14;
+  h.user.data.personLevel[0] = 30;
+  h.user.data.goldNum = gear.levelInfo[29].GoldCost;
+  assert.equal(h.invoke('KinghtFallModle', 'showRedPerson'), true);
+});
 test('Talent badge and panel use the same optional-branch and prior-tier rules', () => {
   const h = fixture(); h.user.data.goldNum = 3400; h.user.data.talentInfo = [1, 2, 3].map(id => ({ id, isLock: true }));
   const levels = []; config.TalentLevelCfg.forEach(row => (levels[row.Level - 1] || (levels[row.Level - 1] = { cfgList: [] })).cfgList.push(row));
@@ -56,7 +75,7 @@ test('Talent badge and panel use the same optional-branch and prior-tier rules',
   assert.equal(Talents.unlockStatus(isolated[1].cfgList[0], isolated, () => false), 4);
 });
 test('Gear hints name the stage to clear, following authored cap changes instead of a fixed five-stage formula', () => {
-  for (const [stage, clearStage] of [[1, 5], [2, 5], [3, 5], [5, 5], [6, 10], [10, 10], [11, 15]]) {
+  for (const [stage, clearStage] of [[1, 5], [2, 5], [3, 5], [5, 5], [6, 7], [7, 7], [8, null], [14, null]]) {
     const h = fixture(); h.user.data.maxStage = stage; const owner = { nodeInfo: [] }, before = h.persist();
     h.invoke('KinghtFallHomePersonCtrl', 'refreshEquipmentLimits', owner);
     assert.equal(owner.nextLevel, clearStage); assert.deepEqual(h.persist(), before);

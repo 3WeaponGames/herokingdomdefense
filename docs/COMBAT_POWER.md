@@ -63,21 +63,26 @@ access = clamp(1 + (move speed − reference speed) / (5 × reference speed), 0.
 
 Melee and instantaneous beams have zero travel time. Ranged CP reads the saved projectile speed and applicable profile inheritance, then uses the controller speed if available or 500 world units per second. Flight adds 8%. Units use reference speed 100. The hero uses the starting mount’s speed as the reference and gets reach credit from the equipped weapon without counting its range again as search.
 
-## Campaign tower damage
+## Campaign tower and castle combat
 
-Each tier uses damage per hit and attacks per second from the Towers and Keep sheet. A preferred target takes 1.2× the hit damage. Cannon blast falloff applies at each victim’s distance from the impact. Sniper bolts apply the bonus separately to each ranged enemy they pierce. Tower damage, attack rate, and priority carry zero weight in hero and unit CP. [Building Stats workbook](../Building%20Stats.xlsx)
+The Towers and Keep sheet supplies the base stats for each tier. A preferred target takes 1.2× the hit damage. Cannon splash damage falls off with distance from the impact. Sniper bolts apply the bonus separately to each ranged enemy they pierce. Structure stats carry zero weight in hero and unit CP across solo, loose-group, and clustered-group encounters. [Building Stats workbook](../Building%20Stats.xlsx)
 
-| Tower | Damage per hit, tiers 1–4 | Attacks per second, tiers 1–4 | Target order within range |
-| --- | --- | --- | --- |
-| Arrow | 8, 14, 19, 26 | 1, 1.25, 1.5, 1.9 | Nearest flying enemies, then nearest ground enemies |
-| Cannon | 15, 25.5, 43.35, 56 | 0.5, 0.65, 0.8, 0.95 | Nearest ground melee enemies, then nearest other ground enemies |
-| Sniper | 20, 34, 57.8, 78 | 0.5, 0.65, 0.8, 0.95 | Farthest ranged enemies, then farthest other enemies |
+| Building | Damage per hit, tiers 1–4 | Attacks per second, tiers 1–4 | Range, tiers 1–4 | Projectile speed | Target order within range |
+| --- | --- | --- | --- | --- | --- |
+| Arrow Tower | 16, 19, 22, 25 | 1, 1.1, 1.2, 1.3 | 300, 325, 350, 375 | 700 | Nearest flying enemies, then nearest ground enemies |
+| Cannon Tower | 20, 30, 42, 55 | 0.8, 0.85, 0.9, 0.95 | 275, 300, 325, 350 | 450 | Nearest ground melee enemies, then nearest other ground enemies |
+| Sniper Tower | 20, 34, 57.8, 78 | 0.7, 0.75, 0.8, 0.85 | 450, 500, 550, 600 | 1,800 | Farthest ranged enemies, then farthest other enemies |
+| Castle Keep | 18, 28, 33, 52 | 0.6, 0.7, 0.7, 0.8 | 400, 425, 450, 475 | 700 | Nearest enemies |
 
-A tier 1 Arrow Tower deals 9.6 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 16.8 and 14 damage respectively. A tier 1 Cannon deals 18 damage to a melee enemy at the center and 3.75 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. These examples use base stats before talents, relics, perks, or enemy defenses.
+A tier 1 Arrow Tower deals 19.2 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 22.8 and 19 damage respectively. A tier 1 Cannon deals 24 damage to a melee enemy at the center and 5 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. The tier 4 Keep delivers 41.6 DPS against one enemy and 83.2 total DPS against two before talents, relics, perks, or enemy defenses.
 
 The new common tower perks add 20% of base damage to their respective tower types, and the rare perks add 35%. When both apply, a base hit of 20 becomes 31 before target bonuses and falloff. Armed Harvest raises Mill bomb and scarecrow damage by 50%. Reinforced Walls adds 100% of base wall HP. Rapid Reinforcements halves the Barracks replacement interval after any relic modifier. Tower and Mill damage, wall HP, and Barracks replacement time carry zero weight in unit and hero CP.
 
 Quick Cast reduces the active hero skill cooldown by 25% at common rarity or 40% at rare rarity. The two bonuses add together. A 12-second skill has a 9-second cooldown with the common perk, 7.2 seconds with the rare perk, and 4.2 seconds with both. These battle perks affect the active run. Gear CP uses the equipped hero’s base cooldown across solo, loose-group, and clustered-group benchmarks.
+
+After all eligible regular perks are claimed, the common perks Tower Reinforcements, Army Training, and Hero Training return each wave. Every copy adds 10% of base maximum HP and damage to its group. With two Tower Reinforcements copies, a Cannon Tower with 200 base HP and 20 base damage reaches 240 HP and 24 damage before its melee bonus. These run bonuses carry zero weight in solo, loose-group, and clustered-group CP.
+
+Each extra Endless wave adds 15% of the finale’s HP multiplier and 8% of its damage multiplier. In Stage 7, those additions are 0.8325 and 0.316 per wave before rounding to the nearest 0.05. Both grow faster than the 0.1 that each repeatable perk adds to its group’s base stat multiplier.
 
 ## Extra hits and on-hit effects
 
@@ -128,6 +133,8 @@ The base combat score uses the equipped gear, account upgrade credit, and the se
 | Staff | Beam warmup, sustained attack ticks, movement slow, expected marks, burst radius and damage, Crystal Orb bonus, and the active’s one-second attack recovery. |
 | Axe | Missing-HP attack bonuses, Blood Cleave’s damage and radius, Life Steal, and the health sacrificed during the cast. The benchmark assumes 65% current HP before the sacrifice. |
 | Hammer and shield | Nearby ally protection, shield capacity, duration, and recast rate. Taunt can use leftover shield capacity to protect allies. |
+
+Clearing Stage 7 makes every equipment upgrade available up to the slot’s configured maximum. Solo, loose-group, and clustered-group Gear CP use the actual equipped levels, so an available upgrade contributes once purchased.
 
 A relic’s first copy unlocks level 1. Level 2 costs one fragment and level 3 costs three. Gear CP uses the effect at the relic’s owned level in each encounter.
 

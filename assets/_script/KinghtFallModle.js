@@ -123,7 +123,7 @@ var def_KinghtFallModle = function () {
     var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance(), user = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
     var t = manager.getEquipCfgList(), e = user.getGoldNum(), n = user.getMaxStage();
     var weapons = require("HeroWeapons");
-    var cap = manager.getLevelCfgById2(n).EquipLevelCap, discount = 1;
+    var cap = weapons.campaignUpgradeLimits(n, manager).levelLimit, discount = 1;
     var relic = user.getTreasureLevel($z1KinghtFallEnum.KinghtFallEnumTreasureEnum.ForgeAmulet);
     var effect = relic && manager.getTreasureCfgById($z1KinghtFallEnum.KinghtFallEnumTreasureEnum.ForgeAmulet).levelInfo[relic.level - 1];
     if (effect && effect.param) discount -= effect.param[0];

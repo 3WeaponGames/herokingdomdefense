@@ -512,8 +512,10 @@ var def_KinghtFallGamePlayCtrl = function (t) {
       var r = t.node.getPosition();
       cc.Vec2.distance(o, r) <= 100 && (n += closeDamage);
     }
-    n += $z1KinghtFallUIGame.default.instance.ctrGame.gameData.addTime[$z1KinghtFallGameCtrlData.KinghtFallTimeType.PlayerDamage] || 0;
-    (n += $z1KinghtFallUIGame.default.instance.ctrGame.gameData.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.Attack] || 0) < 0 && (n = 0);
+    var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+    n += data.addTime[$z1KinghtFallGameCtrlData.KinghtFallTimeType.PlayerDamage] || 0;
+    n += data.addTime.PlayerPerkDamage || 0;
+    (n += data.businessAdd[$z1KinghtFallGameCtrlData.KinghtFallCommerceKeyType.Attack] || 0) < 0 && (n = 0);
     return e * n;
   };
   _ctor.prototype.getCriticalDamage = function () {
@@ -566,7 +568,8 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     if (this._baseAttackRange === undefined) this._baseAttackRange = this.attackRange;
     this.attackRange = this._baseAttackRange * (1 + RelicRuntime.value(RelicRuntime.current(), 120044));
     var previousHpMax = this.hpMax;
-    this.hpMax = this.baseHp;
+    var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+    var healthBonus = data.addTime && data.addTime.PlayerMaxHp || 0;
     this._regenerationDisabled = false;
     var t = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff01);
     this.attNum = t ? t.Pamer[0] : 1;
@@ -589,10 +592,11 @@ var def_KinghtFallGamePlayCtrl = function (t) {
     var s = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff40);
     if (s) {
       this._regenerationDisabled = true;
-      this.hpMax = (1 + s.Pamer[0]) * this.baseHp;
+      healthBonus += s.Pamer[0];
     }
+    this.hpMax = (1 + healthBonus) * this.baseHp;
     // Recomputing an owned perk must not repeatedly heal existing damage.
-    this.hp = Math.max(0, Math.min(this.hpMax, this.hp + this.hpMax - previousHpMax));
+    this.hp = Math.max(0, Math.min(this.hpMax, this.hp + (this.hpMax - previousHpMax)));
     this.ctrHp.setHp(this.hp, this.hpMax);
     this.time[C.AttackBuff1] = 0;
     var l = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff41);

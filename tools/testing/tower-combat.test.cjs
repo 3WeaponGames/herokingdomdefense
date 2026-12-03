@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { setup, Node, Vec2 } = require('./backend-gameplay-harness.cjs');
 const TowerCombat = require('../../assets/_script/TowerCombat');
+const { buildingStats } = require('./four-tier-building-progression.fixture.json');
 Vec2.prototype.rotateSelf = function (angle) {
   const x = this.x, y = this.y;
   this.x = x * Math.cos(angle) - y * Math.sin(angle);
@@ -134,14 +135,10 @@ test('sniper prefers highest living HP in range with deterministic nearest ties 
   }
 });
 
-test('campaign tower tiers use the workbook damage and rate, then choose by class and distance', () => {
+test('campaign tower tiers use the workbook stats and choose by class and distance', () => {
   const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   const locale = require('../../assets/resources/localization/catalog.json').entries;
-  const byType = {
-    arrow: { damage: [8, 14, 19, 26], rate: [1, 1.25, 1.5, 1.9], priority: 'air' },
-    cannon: { damage: [15, 25.5, 43.35, 56], rate: [.5, .65, .8, .95], priority: 'melee' },
-    sniper: { damage: [20, 34, 57.8, 78], rate: [.5, .65, .8, .95], priority: 'ranged' }
-  };
+  const priorities = { arrow: 'air', cannon: 'melee', sniper: 'ranged' };
   const h = setup();
   const [nearRanged, farRanged, nearFlying, farFlying, nearMelee, farMelee, support, outside] = [
     [20, 2, true], [145, 2, true], [40, 1, false], [100, 1, false], [80, 1, true], [170, 3, true], [185, 3, true], [600, 2, false]
@@ -162,25 +159,28 @@ test('campaign tower tiers use the workbook damage and rate, then choose by clas
   const tiers = config.BuildEnum[2].levelList;
   assert.equal(tiers.length, 12);
   for (const row of tiers) {
-    const t = tower(h, row), type = row.Tower.attackType, expected = byType[type];
+    const t = tower(h, row), type = row.Tower.attackType, priority = priorities[type];
+    const expected = buildingStats['2:' + row.index];
     t.buildInfo.initBuffData = () => {};
-    t.node.addComponent(h.e.cc.CircleCollider);
+    const collider = t.node.addComponent(h.e.cc.CircleCollider);
     t.startRoundGame();
-    assert.equal(t.time.AttackNum, expected.damage[row.level - 1]);
-    assert.equal(t.time.AttackSpeed, expected.rate[row.level - 1]);
+    assert.deepEqual([t.getAttack(), t.time.AttackSpeed, t.attRange], expected.Data);
+    assert.equal(collider.radius, expected.Data[2]);
     const behavior = t.getTowerSettings(), origin = t.node.getPosition();
-    assert.equal(behavior.targetPriority, expected.priority);
+    assert.equal(behavior.projectileSpeed, expected.Tower.projectileSpeed);
+    assert.equal(behavior.targetPriority, priority);
     assert.equal(behavior.priorityDamageMultiplier, 1.2);
     assert.equal(TowerCombat.choose(roster, origin, t.attRange, behavior), primary[type]);
     assert.equal(TowerCombat.choose(noPriority[type], origin, t.attRange, behavior), fallback[type]);
     if (type === 'cannon') assert.equal(TowerCombat.choose([nearRanged, farMelee], origin, t.attRange, behavior), farMelee);
-    const priorityKey = 'data.building.tower-priority.' + expected.priority;
+    const priorityKey = 'data.building.tower-priority.' + priority;
     assert.ok(row.LevelUpDescribe.includes('[[loc:' + priorityKey + ']]'));
     for (const language of ['en', 'zh']) assert.match(locale[priorityKey][language], /120%/);
   }
   const keep = TowerCombat.settings(config.BuildEnum[1].levelList[0]);
   assert.equal(TowerCombat.choose(roster, new Vec2(0, 0), 400, keep), nearRanged);
-  assert.equal(TowerCombat.damageFor(nearFlying, 14, keep), 14);
+  const keepDamage = buildingStats['1:1'].Data[0];
+  assert.equal(TowerCombat.damageFor(nearFlying, keepDamage, keep), keepDamage);
 });
 
 test('common and rare damage perks boost only their own tower branch, at every tier', () => {
@@ -198,6 +198,29 @@ test('common and rare damage perks boost only their own tower branch, at every t
         assert.ok(Math.abs(t.getAttack() - expected) < 1e-9);
         assert.equal(t.time.AttackSpeed, row.Data[1]);
       }
+    }
+  }
+});
+
+test('repeatable Tower Reinforcements adds base HP and damage to every tower branch', () => {
+  const { BuildEnum } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  const h = setup(), Info = h.load('KinghtFallBuildInfo').KinghtFallBuildInfo;
+  const kinds = h.e.stubs.KinghtFallEnum.KinghtFallEnumBuildEnum;
+  h.d.getBaseLevel = () => 4;
+  const rows = [BuildEnum[1].levelList[0], ...BuildEnum[2].levelList];
+  const towers = rows.map(row => {
+    const unit = tower(h, row);
+    unit.node.addComponent(h.e.cc.CircleCollider);
+    unit.buildInfo = new Info(row.ID === 1 ? kinds.CastleCenter : kinds.ArrowTower, row);
+    return unit;
+  });
+  for (let copies = 0; copies <= 3; copies++) {
+    if (copies) h.d.addGameBuff('Buff69');
+    for (const unit of towers) {
+      unit.startRoundGame();
+      const row = unit.buildInfo.cfg, multiplier = row.ID === 1 ? 1 : 1 + copies * .1;
+      assert.ok(Math.abs(unit.buildInfo.hpMax - row.Hp * multiplier) < 1e-9);
+      assert.ok(Math.abs(unit.getAttack() - row.Data[0] * multiplier) < 1e-9);
     }
   }
 });
@@ -222,9 +245,9 @@ test('tower impacts apply 120% damage per matching target in solo shots, volleys
       if (amounts[i] !== null) assert.ok(Math.abs(actor.hits[0] - amounts[i]) < 1e-8);
     });
   }
-  verify('arrow', 1, [[100, 1, 0]], [9.6]);
-  verify('arrow', 2, [[60, 2, 1], [120, 1, 0], [150, 1, 1]], [14, 16.8, null]);
-  verify('cannon', 1, [[100, 1, 1], [140, 2, 1], [100, 1, 0]], [18, 3.75, null]);
+  verify('arrow', 1, [[100, 1, 0]], [19.2]);
+  verify('arrow', 2, [[60, 2, 1], [120, 1, 0], [150, 1, 1]], [19, 22.8, null]);
+  verify('cannon', 1, [[100, 1, 1], [140, 2, 1], [100, 1, 0]], [24, 5, null]);
   verify('sniper', 1, [[100, 1, 1], [220, 2, 1]], [20, 24]);
   verify('sniper', 4, [[230, 2, 1]], [93.6]);
 });
@@ -234,7 +257,7 @@ test('Archer and Keep tiers use their authored speed, range and damage and fire 
   const rows = config.BuildEnum[1].levelList.concat(config.BuildEnum[2].levelList.filter(row => row.Tower?.attackType === 'arrow'));
   for (const row of rows) {
     const { h } = shotSetup(), t = tower(h, row), selected = [];
-    const [damage, rate, range] = row.Data;
+    const { Data: [damage, rate, range], Tower: { projectileSpeed } } = buildingStats[row.ID + ':' + row.index];
     const count = row.ID === 1 ? (row.level >= 3 ? 2 : 1) : row.level;
     t.buildInfo.initBuffData = () => {};
     const collider = t.node.addComponent(h.e.cc.CircleCollider);
@@ -253,7 +276,7 @@ test('Archer and Keep tiers use their authored speed, range and damage and fire 
     assert.deepEqual(selected, targets.slice(0, count));
     assert.equal(h.g.ndBuildArr2.length, count);
     assert.equal(t.time.AttackTime, 0);
-    h.g.ndBuildArr2.forEach(shot => { assert.equal(shot.speed, 700); complete(shot); });
+    h.g.ndBuildArr2.forEach(shot => { assert.equal(shot.speed, projectileSpeed); complete(shot); });
     assert.deepEqual(targets.map(target => target.hits), targets.map((_, index) => index < count ? [damage] : []));
     assert.deepEqual(boundary.hits, []);
   }
@@ -508,7 +531,7 @@ test('Cannon and Sniper keep and reset their fallback trails and use saved level
   Node.prototype.setScale=function(s){this.scaleX=this.scaleY=s;};
   const trailNode=new Node('authored trail',bullet.node),trail=trailNode.addComponent(Trail),original=bullet.bullet.addComponent(Render),target=enemy('target',330,80,1000);
   h.d.enemyList=[target];h.g.onShotBuild(tower(h,cfg),target);
-  assert.equal(bullet.speed,type==='cannon'?375:2100);assert.equal(trail.enabled,true);assert.equal(trail.resets,1);assert.equal(original.enabled,false);
+  assert.equal(bullet.speed,buildingStats['2:'+cfg.index].Tower.projectileSpeed);assert.equal(trail.enabled,true);assert.equal(trail.resets,1);assert.equal(original.enabled,false);
   complete(bullet);assert.deepEqual(target.hits,[50]);bullet.freeNode();assert.equal(trail.enabled,true);assert.equal(original.enabled,true);
   h.g.onShotBuild(tower(h,cfg),target);assert.equal(trail.resets,2,'pooled shots retain an old trail');assert.equal(trail.enabled,true);complete(bullet);assert.deepEqual(target.hits,[50,50]);
  }

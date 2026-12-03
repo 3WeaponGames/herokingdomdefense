@@ -18,7 +18,7 @@ function perkDialog(immediate=false, businessAdd={}) {
  cc.Enum=x=>x;cc.Node.EventType={TOUCH_END:'touchend'};cc.instantiate=node;const flush=tweens(cc);
  const mods={...h.e.stubs,SdkMgr:{SdkMgr:{getInstance:()=>({playVideo(_type,yes,no){requests.push({yes,no});if(immediate)yes();}})},AdType:{AdFreeTime:1}},PlayerMgr:{PlayerMgr:{getInstance:()=>({getTrackData:()=>({youmengTrack(){}})})}},KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData:()=>({getMaxStage:()=>1}),getGuideData:()=>({getGroupId:()=>0})})}},UIMgr:{UIMgr:{getInstance:()=>({closeUI(){}})}},GameTrackDataEvent:{TrackId:{}}};
  mods.BaseUI=load('BaseUI',cc,mods);const B=load('KinghtFallUIBuff',cc,mods).default,b=new B();let refreshed=0;
- Object.assign(b,{node:node(),ndItem:node(),ndParent:node(),btnRefresh:node(),btnGetAll:node(),selInfo:[50001,50002,50003],initData(){},initBtnView(){},onRefreshBuff(){refreshed++;},showItem(){},showAni(){},startGuide(){},callBack:result=>chosen.push(Array.from(result)),scheduleOnce:fn=>scheduled.push(fn),release(){},offEvents(){}});
+ Object.assign(b,{node:node(),ndItem:node(),ndParent:node(),btnRefresh:node(),btnGetAll:node(),selInfo:[50001,50002,50003],canOutBuff:[{id:50001},{id:50002},{id:50003}],initData(){},initBtnView(){},onRefreshBuff(){refreshed++;},showItem(){},showAni(){},startGuide(){},callBack:result=>chosen.push(Array.from(result)),scheduleOnce:fn=>scheduled.push(fn),release(){},offEvents(){}});
  b.onOpened();b.start();return {b,requests,chosen,flush,scheduled,game:h.g,data:h.d,refreshed:()=>refreshed};
 }
 test('Perk take-all and actual round completion each commit once',()=>{
@@ -153,8 +153,21 @@ test('Collect All charges 30 Silver after its ad allowance when the selection co
 });
 
 test('Empty authored perk pool completes once and honors close ownership',()=>{
- const p=perkDialog();p.b._customPerkPool=true;p.b.canOutBuff=[];p.b.start();const finish=p.scheduled.at(-1);finish();finish();assert.deepEqual(p.chosen,[[]]);
- const q=perkDialog();q.b._customPerkPool=true;q.b.canOutBuff=[];q.b.start();q.b.closeUI();q.scheduled[0]();assert.equal(q.chosen.length,0);
+ const p=perkDialog();p.b.canOutBuff=[];p.b.start();const finish=p.scheduled.at(-1);finish();finish();assert.deepEqual(p.chosen,[[]]);
+ const q=perkDialog();q.b.canOutBuff=[];q.b.start();q.b.closeUI();q.scheduled[0]();assert.equal(q.chosen.length,0);
+});
+test('repeatable offers accept Collect All without spending a reroll on the same three perks', () => {
+ const p=perkDialog(true,{'battle.buff.takeAll':5});
+ p.b._repeatablePerkPool=true;
+ p.b.selInfo=[50069,50070,50071];
+ p.data.coin=30;
+ p.b.btnRefresh.handlers.touchend();
+ assert.equal(p.requests.length,0);
+ assert.equal(p.data.coin,30);
+ p.b.btnGetAll.handlers.touchend();
+ p.flush();
+ assert.deepEqual(p.chosen,[[50069,50070,50071]]);
+ assert.equal(p.data.coin,0);
 });
 test('Barracks first start hides the old offer and restores only the authored roster',()=>{
  const h=setup();function Base(){};Base.prototype.start=function(){};Base.prototype.setSave=function(save){this.index=save.level;};Base.prototype.reset=function(){};

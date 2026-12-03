@@ -51,6 +51,7 @@ var exp_KinghtFallBuildInfo = function () {
         if (reinforced) t += reinforced.Pamer[0];
       }
       if (this.BuildID == $z1KinghtFallEnum.KinghtFallEnumBuildEnum.ArrowTower) {
+        t += data.addTime && data.addTime.TowerMaxHp || 0;
         var e = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff39);
         e && (t += e.Pamer[0]);
         var n = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff55);

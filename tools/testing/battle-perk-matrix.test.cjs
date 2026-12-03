@@ -68,3 +68,30 @@ for (let start = 0; start < authored.BuffCfg.length; start += 3) {
 }
 
 test('all configured battle perks can coexist without repeated acquisition or compounding refresh costs', () => verify(fixture(), authored.BuffCfg));
+
+test('repeatable army and hero perks stack additively and restore both copies from a checkpoint', () => {
+  const h = fixture();
+  h.player.attack = 40;
+  const original = stats(h), copies = ['Buff70', 'Buff71', 'Buff70', 'Buff71'];
+  for (const id of copies) h.d.addGameBuff(id);
+  const check = state => {
+    for (const [index, actor] of stats(state).entries()) {
+      assert.ok(Math.abs(actor.hpMax - original[index].hpMax * 1.2) < 1e-9);
+      assert.ok(Math.abs(actor.attack - original[index].attack * 1.2) < 1e-9);
+      assert.equal(actor.attackRange, original[index].attackRange);
+    }
+  };
+  check(h);
+  const damagedHp = h.player.hp - 15;
+  h.player.hp = damagedHp;
+  h.player.initBuffData();
+  assert.equal(h.player.hp, damagedHp);
+  h.d.getBulidList = () => [];
+  h.d.taskInfo = {index: 0, list: [], stage: 0};
+  const checkpoint = JSON.parse(JSON.stringify(h.g.getCheckpoint()));
+  assert.deepEqual(checkpoint.buffList, copies);
+  const resumed = fixture();
+  resumed.player.attack = 40;
+  for (const id of checkpoint.buffList) resumed.d.addGameBuff(id, true);
+  check(resumed);
+});

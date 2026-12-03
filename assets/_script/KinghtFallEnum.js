@@ -71,6 +71,9 @@ exports.KinghtFallEnumTreasureEnum = exports.KinghtFallEnumAchiEnum = exports.Ki
   t[t.Buff66 = 50066] = "Buff66";
   t[t.Buff67 = 50067] = "Buff67";
   t[t.Buff68 = 50068] = "Buff68";
+  t[t.Buff69 = 50069] = "Buff69";
+  t[t.Buff70 = 50070] = "Buff70";
+  t[t.Buff71 = 50071] = "Buff71";
 })(exports.KinghtFallEnumBuffCfg || (exports.KinghtFallEnumBuffCfg = {}));
 (function (t) {
   t[t.None = 0] = "None";

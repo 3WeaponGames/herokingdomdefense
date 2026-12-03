@@ -29,7 +29,7 @@ function context(h) {
     $z1EventMgr: h.modules.EventMgr,
     console, Date, Math, P: 'gameSIDE_BOARD_REWARD', sp: { Skeleton() {} },
     cc: { Node: { EventType: { TOUCH_END: 'touch' } }, Sprite() {}, Label() {}, v2: () => ({ x: 0, y: 0 }), tween: () => chain },
-    require: name => name === 'RelicRuntime' ? RelicRuntime : ({ LanguageMgr: singleton({ t: (_key, values) => values.join('') }) }),
+    require: name => ({ RelicRuntime, HeroWeapons: require('../../assets/_script/HeroWeapons') }[name] || { LanguageMgr: singleton({ t: (_key, values) => values.join('') }) }),
     $z1KinghtFallPlayerMgr: { KinghtFallPlayerMgr: singleton(h.player) },
     $z1KinghtFallEnum: h.load('KinghtFallEnum'), $z1KinghtFallMissionData: h.load('KinghtFallMissionData'),
     $z1KinghtFallConfig: { KinghtFallEventName: {}, KinghtFallAudioId: {}, KinghtFallUIID: {}, KinghtFallBundelName: {} },
@@ -117,6 +117,39 @@ test('Relic upgrades consume one fragment for level 2 and three for level 3', ()
   assert.equal(data.getTreasureLevel(id).level, 3);
   assert.equal(data.getTreasureLevel(id).frame, 0);
   assert.equal(data.getGoldNum(), 13000);
+});
+test('Clearing Stage 7 lets every equipment slot reach its final level at the normal price', () => {
+  const h = prepare(), user = h.player.udata, ctx = context(h);
+  const equipment = config.EquipCfg;
+  const finalUpgradeCost = equipment.reduce((sum, row) => sum + row.levelInfo.at(-2).GoldCost, 0);
+  const startingLevels = equipment.map(row => row.levelInfo.length - 1);
+  Object.assign(user.data, { maxStage: 7, personLevel: startingLevels.slice(), goldNum: finalUpgradeCost + 50, treasureInfo: [] });
+  Object.assign(ctx.$z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance(), {
+    getLevelCfgById2: stage => config.LevelCfg[stage - 1],
+    getLevelCfgList: () => config.LevelCfg
+  });
+  const owner = ui({
+    T: String, cfgEquip: equipment, spPower: node().getComponent(),
+    nodeInfo: equipment.map(() => ({ ndItem: node(), ndInfo: node() }))
+  });
+  const refresh = method('KinghtFallHomePersonCtrl', 'refreshEquipmentLimits', ctx);
+  const upgrade = method('KinghtFallHomePersonCtrl', 'onUpgeade', ctx);
+
+  refresh.call(owner);
+  for (const row of equipment) upgrade.call(owner, row.id);
+  assert.equal(user.getGoldNum(), finalUpgradeCost + 50);
+  assert.deepEqual(user.data.personLevel, startingLevels);
+
+  user.passStage(7, 1);
+  refresh.call(owner);
+  for (const row of equipment) {
+    upgrade.call(owner, row.id);
+    assert.equal(user.getPersonLevel(row.id), row.levelInfo.length);
+    upgrade.call(owner, row.id);
+  }
+  const saved = harness(h.persist()).player.udata;
+  assert.equal(saved.getGoldNum(), 50);
+  for (const row of equipment) assert.equal(saved.getPersonLevel(row.id), row.levelInfo.length);
 });
 function draw(h, file, count, free = false) {
   const ctx = context(h), screen = ui({ cfgBox: config.ShopCfg[80001], btnClose: node(), btnOne: node(), btnTen: node(), btnVideo: node(), scheduleOnce() {}, ndCtr: { init() {}, node: { destroyAllChildren() {}, removeAllChildren() {} } } });

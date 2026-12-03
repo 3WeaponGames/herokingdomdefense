@@ -55,26 +55,25 @@ var def_KinghtFallHomePersonCtrl = function (t) {
     this._gearFooterLayoutPending = false;
   };
   _ctor.prototype.refreshEquipmentLimits = function () {
-    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
+    var user = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
     var data = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
-    var relic = player.getUserData().getTreasureLevel($z1KinghtFallEnum.KinghtFallEnumTreasureEnum.ForgeAmulet);
+    var relic = user.getTreasureLevel($z1KinghtFallEnum.KinghtFallEnumTreasureEnum.ForgeAmulet);
     this.subNum = 1;
     if (relic) {
       var level = data.getTreasureCfgById($z1KinghtFallEnum.KinghtFallEnumTreasureEnum.ForgeAmulet).levelInfo[relic.level - 1];
       if (level && level.param) this.subNum = 1 - level.param[0];
     }
-    var stage = player.getUserData().getMaxStage();
-    this.levelLimit = data.getLevelCfgById2(stage).EquipLevelCap;
-    var next = data.getLevelCfgList().find(function (row) { return row.Level > stage && row.EquipLevelCap > this.levelLimit; }, this);
-    this.nextLevel = next ? next.Level - 1 : stage;
+    var limits = require("HeroWeapons").campaignUpgradeLimits(user.getMaxStage(), data);
+    this.levelLimit = limits.levelLimit;
+    this.nextLevel = limits.clearStage;
+    var lockHint = this.nextLevel === null || !this.nodeInfo.length ? "" : $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomePerson03), this.nextLevel);
     for (var index = 0; index < this.nodeInfo.length; index++) {
-      this.nodeInfo[index].ndInfo.getChildByName("btnLock").getChildByName("labNum").getComponent(cc.Label).string = $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomePerson03), this.nextLevel);
+      this.nodeInfo[index].ndInfo.getChildByName("btnLock").getChildByName("labNum").getComponent(cc.Label).string = lockHint;
     }
   };
   _ctor.prototype.start = function () {
     var e = this;
     this.cfgEquip = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getEquipCfgList();
-    this.refreshEquipmentLimits();
     this.spPower.node.active = false;
     var r = function (t) {
       var n = s.cfgEquip[t];
@@ -95,12 +94,12 @@ var def_KinghtFallHomePersonCtrl = function (t) {
       s.ndItemDown[t].getChildByName("btnLock").on(cc.Node.EventType.TOUCH_END, function () {
         e.onUpgeade(n.id);
       }, s);
-      s.ndItemDown[t].getChildByName("btnLock").getChildByName("labNum").getComponent(cc.Label).string = $z1Utils.Utils.StringFormat(s.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomePerson03), s.nextLevel);
     };
     var s = this;
     for (var l = 0; l < this.cfgEquip.length; l++) {
       r(l);
     }
+    this.refreshEquipmentLimits();
     require("HeroWeaponPicker").installSwitch(this);
     this.bindScrollFooter();
     this.layoutScrollToFooter();

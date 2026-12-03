@@ -55,6 +55,15 @@ test('extra Endless waves round HP and attack to the nearest 0.05', () => {
   }
 });
 
+test('authored Endless enemies outgrow a +10% base stat perk taken every extra wave over a long run', () => {
+  const extra = 100, bonus = config.BuffCfg.find(row => row.ID === 50069).Pamer[0] * extra;
+  for (const stage of config.LevelCfg) {
+    const finale = stage.WaveCfg.at(-1), late = Endless.waveAt(stage, stage.WaveCfg.length + extra);
+    assert(late.HealthCoefficient - finale.HealthCoefficient > bonus, 'Stage ' + stage.Level + ' HP');
+    assert(late.AttackCoefficient - finale.AttackCoefficient > bonus, 'Stage ' + stage.Level + ' damage');
+  }
+});
+
 function stageSevenWaves(endless = true, level = 7) {
   const levelCfg = { ...config.LevelCfg.find(row => row.Level === 7), Level: level };
   const units = require('../../assets/_script/EnemyStageProfiles').records(levelCfg, config.SoldierCfg, config.GameTools);

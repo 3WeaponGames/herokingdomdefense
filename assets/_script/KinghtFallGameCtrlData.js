@@ -808,6 +808,13 @@ var def_KinghtFallGameCtrlData = function () {
       return t == $z1KinghtFallEnum.KinghtFallEnumBuffCfg["Buff" + (id < 10 ? "0" : "") + id];
     })) return;
     switch (t) {
+      case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff69:
+        this.addTime.TowerMaxHp = (this.addTime.TowerMaxHp || 0) + n.Pamer[0];
+        this.addTime.TowerDamage = (this.addTime.TowerDamage || 0) + n.Pamer[1];
+        break;
+      case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff71:
+        this.addTime.PlayerMaxHp = (this.addTime.PlayerMaxHp || 0) + n.Pamer[0];
+        this.addTime.PlayerPerkDamage = (this.addTime.PlayerPerkDamage || 0) + n.Pamer[1];
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff01:
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff14:
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff21:
@@ -822,6 +829,7 @@ var def_KinghtFallGameCtrlData = function () {
         break;
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff02:
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff57:
+      case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff70:
         this.addTime[i.SoldierMaxHp] = (this.addTime[i.SoldierMaxHp] || 0) + n.Pamer[0];
         this.addTime[i.SoldierDamage] = (this.addTime[i.SoldierDamage] || 0) + n.Pamer[1];
       case $z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff07:

@@ -925,6 +925,36 @@
       "zh": "兵营士兵复活时间<color=#5fe33a>-{0}</c>",
       "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.67.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.67.Describe"
     },
+    "data.buffcfg.69.name": {
+      "en": "Tower Reinforcements",
+      "zh": "塔楼增援",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.68.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.68.Name"
+    },
+    "data.buffcfg.69.describe": {
+      "en": "All towers’ HP <color=#5fe33a>+{0}</c> and damage <color=#5fe33a>+{1}</c>",
+      "zh": "所有塔楼的生命值<color=#5fe33a>+{0}</c>，伤害<color=#5fe33a>+{1}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.68.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.68.Describe"
+    },
+    "data.buffcfg.70.name": {
+      "en": "Army Training",
+      "zh": "部队训练",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.69.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.69.Name"
+    },
+    "data.buffcfg.70.describe": {
+      "en": "Allied unit HP <color=#5fe33a>+{0}</c> and damage <color=#5fe33a>+{1}</c>",
+      "zh": "友方单位的生命值<color=#5fe33a>+{0}</c>，伤害<color=#5fe33a>+{1}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.69.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.69.Describe"
+    },
+    "data.buffcfg.71.name": {
+      "en": "Hero Training",
+      "zh": "英雄训练",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.70.Name; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.70.Name"
+    },
+    "data.buffcfg.71.describe": {
+      "en": "Hero HP <color=#5fe33a>+{0}</c> and damage <color=#5fe33a>+{1}</c>",
+      "zh": "英雄的生命值<color=#5fe33a>+{0}</c>，伤害<color=#5fe33a>+{1}</c>",
+      "context": "assets\\configs\\GameJsonCfg.json:BuffCfg.70.Describe; assets\\KinghtFallConfig\\GameJsonCfg.json:BuffCfg.70.Describe"
+    },
     "data.buildenum.1.name": {
       "en": "Castle Keep",
       "zh": "城堡中心",

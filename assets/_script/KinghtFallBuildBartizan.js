@@ -197,6 +197,7 @@ var def_KinghtFallBuildBartizan = function (t) {
         }
       }
       var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+      c += data.addTime && data.addTime.TowerDamage || 0;
       var g = data.getGameBuff($z1KinghtFallEnum.KinghtFallEnumBuffCfg.Buff46);
       g && (c += g.Pamer[0]);
       var tower = this.getTowerSettings();

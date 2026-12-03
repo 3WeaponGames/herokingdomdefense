@@ -84,7 +84,7 @@ var def_KinghtFallUIBuff = function (t) {
     return !this.isAni && !this.isclose && !this._decisionPending && !this._decisionCompleted && cc.isValid(this);
   };
   _ctor.prototype.requestPerkChoice = function (placement, success) {
-    if (!this.canChoosePerk()) return;
+    if (!this.canChoosePerk() || this._repeatablePerkPool && placement === "battle.buff.refresh") return;
     var ui = $z1KinghtFallUIGame.default.instance, game = ui.ctrGame, data = game.gameData;
     var ad = AdLimits.remaining(data.businessAdd, placement, data) > 0;
     if (!ad) {
@@ -115,7 +115,7 @@ var def_KinghtFallUIBuff = function (t) {
   _ctor.prototype.start = function () {
     var t = this;
     this.initData();
-    if ((this._customPerkPool || this._endless) && this.canOutBuff.length === 0) {
+    if (this.canOutBuff.length === 0) {
       var emptyGeneration = this._resourceGeneration;
       this._decisionPending = true;
       this.scheduleOnce(function () {
@@ -198,48 +198,27 @@ var def_KinghtFallUIBuff = function (t) {
     this.startGuide();
   };
   _ctor.prototype.initData = function () {
-    var t = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getBuffCfgList();
-    var custom = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data.GameTools;
-    this._endless = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.endless;
-    this._customPerkPool = !!(custom && custom.perks && Object.keys(custom.perks).length);
-    var e = function (t) {
-      var e = $z1KinghtFallUIGame.default.instance.ctrGame.gameData.buffList;
-      for (var n = 0; n < e.length; n++) {
-        if (e[n].id == t) {
-          return true;
-        }
-      }
-      return false;
-    };
-    var n = function (t) {
-      var e = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getTalent();
-      for (var n = 0; n < e.length; n++) {
-        var i = e[n];
-        var talent = i && i.isLock && $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getTalentLevelCfgById(i.id);
-        if (talent && talent.kindID == t) {
-          return true;
-        }
-      }
-      return false;
-    };
-    for (var i = 0; i < t.length; i++) {
-      var a = t[i];
-      if (!e(a.ID) && require("GameToolsOverrides").perkEnabled(a.ID) && (!this._customPerkPool || a.Weight > 0)) {
-        if (a.Unlock) {
-          n(a.Unlock) && this.canOutBuff.push({
-            id: a.ID,
-            qua: a.Quality,
-            weight: a.Weight
-          });
-        } else {
-          this.canOutBuff.push({
-            id: a.ID,
-            qua: a.Quality,
-            weight: a.Weight
-          });
-        }
-      }
+    var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
+    var data = $z1KinghtFallUIGame.default.instance.ctrGame.gameData;
+    var claimed = new Set(data.buffList.map(function (perk) { return Number(perk.id); }));
+    var enabled = require("GameToolsOverrides").perkEnabled;
+    var regular = [], repeatable = [];
+    this._endless = data.endless;
+    function unlocked(requirement) {
+      var talents = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getTalent();
+      return talents.some(function (entry) {
+        var talent = entry && entry.isLock && manager.getTalentLevelCfgById(entry.id);
+        return talent && talent.kindID == requirement;
+      });
     }
+    manager.getBuffCfgList().forEach(function (perk) {
+      var repeats = perk.Repeatable === true;
+      if (!(perk.Weight > 0) || !enabled(perk.ID) || (!repeats && claimed.has(perk.ID)) ||
+          (perk.Unlock && !unlocked(perk.Unlock))) return;
+      (repeats ? repeatable : regular).push({ id: perk.ID, qua: perk.Quality, weight: perk.Weight });
+    });
+    this._repeatablePerkPool = regular.length === 0 && repeatable.length > 0;
+    this.canOutBuff = this._repeatablePerkPool ? repeatable : regular;
   };
   _ctor.prototype.showAni = function () {
     var t = this;
@@ -293,13 +272,11 @@ var def_KinghtFallUIBuff = function (t) {
     }
   };
   _ctor.prototype.initBtnView = function () {
-    this.showPerkOption(this.btnRefresh, "battle.buff.refresh");
+    this.btnRefresh.active = !this._repeatablePerkPool;
     this.showPerkOption(this.btnGetAll, "battle.buff.takeAll");
+    if (!this.btnRefresh.active) return;
+    this.showPerkOption(this.btnRefresh, "battle.buff.refresh");
     var t = this.btnRefresh.getChildByName("layout1").getChildByName("labQue").getComponent(cc.Label);
-    if (this._customPerkPool) {
-      var minimum = this.minQua;
-      t.node.active = this.canOutBuff.some(function (item) { return item.qua >= minimum && item.weight > 0; });
-    }
     switch (this.minQua) {
       case 2:
         t.node.color = new cc.Color().fromHEX("#1FDDFF");
@@ -315,10 +292,10 @@ var def_KinghtFallUIBuff = function (t) {
     this._layoutRerollGuarantee();
   };
   _ctor.prototype._layoutRerollGuarantee = function () {
-    if (!this.btnRefresh) return;
+    if (!this.btnRefresh || this._repeatablePerkPool) return;
     var node = this.btnRefresh.getChildByName("layout1"), layout = node.getComponent(cc.Layout);
     var rarity = node.getChildByName("labQue"), caption = node.children[0], suffix = node.children[2];
-    var available = !this._customPerkPool || this.canOutBuff.some(function (item) { return item.qua >= this.minQua && item.weight > 0; }, this);
+    var available = this.canOutBuff.some(function (item) { return item.qua >= this.minQua && item.weight > 0; }, this);
     node.active = available;
     if (!available) return;
     var english = require("LanguageMgr").LanguageMgr.getInstance().getCurrentLanguage() === "en";

@@ -65,7 +65,8 @@ const PERK_LABELS = {
   50058:['Sniper Tower damage bonus'],50059:['Arrow Tower damage bonus'],50060:['Cannon Tower damage bonus'],
   50061:['Hero skill cooldown reduction'],50062:['Mill defense damage bonus'],
   50063:['Sniper Tower damage bonus'],50064:['Arrow Tower damage bonus'],50065:['Cannon Tower damage bonus'],
-  50066:['Hero skill cooldown reduction'],50067:['Wall HP bonus'],50068:['Barracks troop respawn time reduction']
+  50066:['Hero skill cooldown reduction'],50067:['Wall HP bonus'],50068:['Barracks troop respawn time reduction'],
+  50069:['Tower HP bonus','Tower attack bonus'],50070:['Soldier HP bonus','Soldier attack bonus'],50071:['Hero HP bonus','Hero attack bonus']
 };
 const UNIT_DATA = {
   90006:['Attack speed bonus','Effect duration (seconds)','Effect radius','Maximum targets'],
@@ -242,7 +243,7 @@ function validate(documents, changes) {
     (perk.Pamer||[]).forEach((v,j)=>number('A',p.concat('Pamer',j),v,0,false));
   });
   for(let rarity=1;rarity<=4;rarity++){
-    const available=(base.BuffCfg||[]).filter(p=>p.Quality===rarity&&!p.Unlock&&p.Weight>0);
+    const available=(base.BuffCfg||[]).filter(p=>p.Quality===rarity&&!p.Unlock&&p.Weight>0&&p.Repeatable!==true);
     if(!available.length)issue('A',['BuffCfg'],'Rarity '+RARITIES[rarity-1]+' needs a positive-weight perk available without a talent prerequisite.');
   }
   for(const table of ['SoldierCfg','AllyCfg'])Object.keys(base[table]||{}).forEach(id=>{
@@ -638,7 +639,7 @@ function validate(documents, changes) {
     const perks=overrides.perks||{};
     Object.keys(perks).forEach(id=>{if(!(base.BuffCfg||[]).some(p=>String(p.ID)===id))issue('overrides',['perks',id],'Perk does not exist.');if(!perks[id]||typeof perks[id].enabled!=='boolean')issue('overrides',['perks',id],'Perk override requires an enabled switch.');});
     if(Object.keys(perks).length){
-      const available=(base.BuffCfg||[]).filter(p=>p.Weight>0&&!p.Unlock&&(!perks[p.ID]||perks[p.ID].enabled!==false));
+      const available=(base.BuffCfg||[]).filter(p=>p.Weight>0&&!p.Unlock&&p.Repeatable!==true&&(!perks[p.ID]||perks[p.ID].enabled!==false));
       if(available.length<3)issue('overrides',['perks'],'Keep at least three positive-weight perks available without a talent requirement.');
       [2,3].forEach(quality=>{if(!available.some(p=>p.Quality>=quality))issue('overrides',['perks'],'Keep an ungated positive-weight perk for guaranteed '+SchemaRarity(quality)+' or higher rerolls.');});
       issue('overrides',['perks'],'Availability changes alter perk pools. Acquired perks and Claim All can exhaust a rarity later in a battle.','warning');

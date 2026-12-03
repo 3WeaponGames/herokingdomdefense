@@ -1,4 +1,5 @@
 "use strict";
+var FINAL_EQUIPMENT_GATE_STAGE = 7;
 // Weapon and sub-item levels are shared across hero styles.
 var styles = [
   { id: "skirmisher", name: "Skirmisher", weapon: "Bow", ranged: true, reach: 1 },
@@ -13,9 +14,19 @@ function selected(data) { return find(data && data.heroWeapon && data.heroWeapon
 function upgradeUnlocked(equipment, user) {
   var requirement = equipment.Unlock;
   if (!requirement) return true;
-  var stage = user.getMaxStage(), requiredStage = Number(requirement[0]);
+  var stage = user.getMaxStage();
+  if (stage > FINAL_EQUIPMENT_GATE_STAGE) return true;
+  var requiredStage = Number(requirement[0]);
   // A requirement without a wave unlocks only when settlement advances the stage.
   return stage > requiredStage || stage === requiredStage && requirement.length > 1 && user.getMaxOrder() > requirement[1];
+}
+function campaignUpgradeLimits(unlockedStage, manager) {
+  if (unlockedStage > FINAL_EQUIPMENT_GATE_STAGE) return { levelLimit: Infinity, clearStage: null };
+  var levelLimit = manager.getLevelCfgById2(unlockedStage).EquipLevelCap;
+  var next = manager.getLevelCfgList().find(function (row) {
+    return row.Level > unlockedStage && row.Level <= FINAL_EQUIPMENT_GATE_STAGE && row.EquipLevelCap > levelLimit;
+  });
+  return { levelLimit: levelLimit, clearStage: next ? next.Level - 1 : FINAL_EQUIPMENT_GATE_STAGE };
 }
 function number(value) { return typeof value === "number" && isFinite(value) && value >= 1 ? Math.floor(value) : 1; }
 function level(data, slot) {
@@ -74,6 +85,7 @@ function validate(data, equipment) {
 }
 exports.styles = styles; exports.find = find; exports.selected = selected; exports.level = level;
 exports.upgradeUnlocked = upgradeUnlocked;
+exports.campaignUpgradeLimits = campaignUpgradeLimits;
 exports.select = select; exports.upgrade = upgrade; exports.itemKey = itemKey; exports.skin = skin;
 exports.gear = gear;
 exports.gearOrder = [1, 2, 5, 4, 3, 6];
