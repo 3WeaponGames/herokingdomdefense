@@ -4,6 +4,8 @@ CP estimates the combat strength of a unit or the equipped hero. Unit Editor car
 
 Campaign wave tuning changes the HP and damage of spawned enemies through the wave multipliers. A unit with 50 base HP and 10 base damage has 100 HP and 17 damage per hit at 2× health and 1.7× attack, before battle buffs. Ten such units have 1,000 combined HP. The unit profile's solo and group CP still use its base stats.
 
+After the authored finale in Endless, each extra wave scales the finale's HP and attack multipliers and rounds each result to the nearest 0.05. Stage 7 Wave 15 uses 6.2× HP and 4.2× attack.
+
 Stage 8 Frostpine Heights uses flying Gull in place of Larva Leech and the default Skirmisher for every Grave Goby group. Gull has a single-target attack and scores about 27 CP in each of the three encounters. Larva Leech's splash and slow contributed to its scores of 23 solo, 28 in loose groups, and 33 in clustered groups. Grave Goby Skirmisher scores about 22 in each encounter, compared with 23 for Wrecker and 16 for the former Stage 8 Vanguard.
 
 Across Stage 8's 586 scheduled enemies, the replacement profiles raise summed solo CP by 2.4% and lower loose-group and clustered-group CP by 0.5% and 3.7%, respectively. Wider spawn spacing spreads out the larger Gull groups. The combined scaled HP drops about 6% between Waves 11 and 12, down from 21% before the rebalance.

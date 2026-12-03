@@ -30,6 +30,8 @@ test('Endless plays each authored wave, then increases only the finale’s healt
       assert(wave.HealthCoefficient > previous.HealthCoefficient);
       assert(wave.AttackCoefficient > previous.AttackCoefficient);
       const { Wave, HealthCoefficient, AttackCoefficient, ...formation } = wave;
+      assert.equal(HealthCoefficient, Math.round(HealthCoefficient * 20) / 20);
+      assert.equal(AttackCoefficient, Math.round(AttackCoefficient * 20) / 20);
       const { Wave: finalWave, HealthCoefficient: finalHp, AttackCoefficient: finalAttack, ...finalFormation } = finale;
       assert.deepEqual(formation, finalFormation);
       previous = wave;
@@ -42,6 +44,15 @@ test('Endless plays each authored wave, then increases only the finale’s healt
   assert.deepEqual(SpawnPlan.legacyQueue(Endless.waveAt(legacy, 2).RefreshSoldierKind)[1], [
     { id: -1, num: 3 }, { id: 4, num: 2 }, { id: 5, num: 1 }
   ]);
+});
+
+test('extra Endless waves round HP and attack to the nearest 0.05', () => {
+  const stage = { WaveCfg: [{ HealthCoefficient: 5.4, AttackCoefficient: 3.9 }] };
+  for (const [round, health, attack] of [[2, 6.2, 4.2], [4, 7.85, 4.85]]) {
+    const wave = Endless.waveAt(stage, round);
+    assert.equal(wave.HealthCoefficient, health);
+    assert.equal(wave.AttackCoefficient, attack);
+  }
 });
 
 function stageSevenWaves(endless = true, level = 7) {

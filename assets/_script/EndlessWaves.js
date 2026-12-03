@@ -23,6 +23,11 @@ exports.recordBestWave = function (profile, stage, wave) {
   profile.endlessBestWaves["stage" + stage] = wave;
 };
 
+function roundMultiplier(value) {
+  // Round in twentieths and divide back to avoid decimal step multiplication.
+  return Math.round(value * 20) / 20;
+}
+
 exports.waveAt = function (stage, round) {
   var waves = stage.WaveCfg;
   if (!Number.isSafeInteger(round) || round < 1 || !waves.length) return undefined;
@@ -33,8 +38,8 @@ exports.waveAt = function (stage, round) {
   var finale = waves[waves.length - 1];
   return Object.assign({}, finale, {
     Wave: round,
-    HealthCoefficient: finale.HealthCoefficient * (1 + .15 * extra),
-    AttackCoefficient: finale.AttackCoefficient * (1 + .08 * extra)
+    HealthCoefficient: roundMultiplier(finale.HealthCoefficient * (1 + .15 * extra)),
+    AttackCoefficient: roundMultiplier(finale.AttackCoefficient * (1 + .08 * extra))
   });
 };
 
