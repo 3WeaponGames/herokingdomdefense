@@ -22,10 +22,6 @@
     ],
     "HomeLevel1Unlock": [
       [
-        2,
-        5
-      ],
-      [
         4,
         9
       ],
@@ -34,16 +30,8 @@
         10
       ],
       [
-        4,
-        11
-      ],
-      [
         3,
         8
-      ],
-      [
-        2,
-        3
       ]
     ],
     "HomeLevel2Unlock": [
@@ -52,28 +40,16 @@
         4
       ],
       [
-        2,
-        6
-      ],
-      [
-        4,
-        12
-      ],
-      [
-        4,
-        14
-      ],
-      [
-        5,
-        15
-      ],
-      [
         6,
         17
       ],
       [
-        6,
-        18
+        4,
+        11
+      ],
+      [
+        5,
+        16
       ]
     ],
     "HomeLevel3Unlock": [
@@ -90,12 +66,24 @@
         13
       ],
       [
+        6,
+        19
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        12
+      ],
+      [
         5,
-        16
+        15
       ],
       [
         6,
-        19
+        18
       ]
     ],
     "ChallengeReward": [
@@ -1577,7 +1565,21 @@
           "Speed": 347
         }
       }
-    }
+    },
+    "HomeLevel4Unlock": [
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        4,
+        14
+      ]
+    ]
   },
   "basePrefab": "Map01",
   "buildings": [
@@ -2031,7 +2033,7 @@
       "y": -532.9885365206334,
       "scale": 1,
       "angle": 0,
-      "unlock": 1,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -2422,7 +2424,7 @@
       "y": 805.7875742824547,
       "scale": 1,
       "angle": 0,
-      "unlock": 1,
+      "unlock": 4,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -2622,7 +2624,7 @@
       "y": -372.0993173226477,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 4,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -3937,7 +3939,7 @@
       "y": 14.259353062236087,
       "scale": 1,
       "angle": 0,
-      "unlock": 1,
+      "unlock": 2,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -4132,7 +4134,7 @@
       "y": 33.487625328201545,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -4522,7 +4524,7 @@
       "y": -141.80135160059433,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 4,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -4717,7 +4719,7 @@
       "y": -345.0998557153928,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -4914,7 +4916,7 @@
       "y": 504.11378725542363,
       "scale": 1,
       "angle": 0,
-      "unlock": 3,
+      "unlock": 2,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -5311,7 +5313,7 @@
       "y": 846.5742746890904,
       "scale": 1,
       "angle": 0,
-      "unlock": 2,
+      "unlock": 3,
       "enabled": true,
       "template": {
         "prefab": "Map01",
@@ -6399,7 +6401,7 @@
   "nextBuilding": 20,
   "nextSpawn": 10,
   "nextSpecial": 7,
-  "sourceRevision": "249dcfb8c4adab80f96f4a58e9f749276f2a1497e2fe87479dfd7c9522b47cf2",
+  "sourceRevision": "ad089da627a621ea04d42bcdd4d3d092005251d5a430c1f615008dc4487af721",
   "templates": {
     "Map01": [
       {
