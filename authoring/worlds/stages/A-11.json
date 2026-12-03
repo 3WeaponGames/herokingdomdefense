@@ -138,8 +138,8 @@
       {
         "id": 11,
         "Wave": 1,
-        "HealthCoefficient": 3.4,
-        "AttackCoefficient": 3.2,
+        "HealthCoefficient": 4.1,
+        "AttackCoefficient": 3.6,
         "StartSliver": 6,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [
@@ -173,8 +173,8 @@
       {
         "id": 11,
         "Wave": 2,
-        "HealthCoefficient": 3.4,
-        "AttackCoefficient": 3.2,
+        "HealthCoefficient": 4.1,
+        "AttackCoefficient": 3.6,
         "StartSliver": 9,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [
@@ -218,8 +218,8 @@
       {
         "id": 11,
         "Wave": 3,
-        "HealthCoefficient": 3.7,
-        "AttackCoefficient": 3.5,
+        "HealthCoefficient": 4.4,
+        "AttackCoefficient": 3.9,
         "StartSliver": 9,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [
@@ -272,8 +272,8 @@
       {
         "id": 11,
         "Wave": 4,
-        "HealthCoefficient": 3.7,
-        "AttackCoefficient": 3.5,
+        "HealthCoefficient": 4.4,
+        "AttackCoefficient": 3.9,
         "StartSliver": 9,
         "CommerceSliver": 4,
         "RefreshSoldierKind": [
@@ -357,8 +357,8 @@
       {
         "id": 11,
         "Wave": 5,
-        "HealthCoefficient": 3.9,
-        "AttackCoefficient": 3.7,
+        "HealthCoefficient": 4.6,
+        "AttackCoefficient": 4.1,
         "StartSliver": 10,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
@@ -467,8 +467,8 @@
       {
         "id": 11,
         "Wave": 6,
-        "HealthCoefficient": 3.9,
-        "AttackCoefficient": 3.7,
+        "HealthCoefficient": 4.7,
+        "AttackCoefficient": 4.25,
         "StartSliver": 10,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
@@ -536,8 +536,8 @@
       {
         "id": 11,
         "Wave": 7,
-        "HealthCoefficient": 4,
-        "AttackCoefficient": 3.8,
+        "HealthCoefficient": 4.8,
+        "AttackCoefficient": 4.35,
         "StartSliver": 11,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
@@ -633,8 +633,8 @@
       {
         "id": 11,
         "Wave": 8,
-        "HealthCoefficient": 4,
-        "AttackCoefficient": 3.8,
+        "HealthCoefficient": 4.9,
+        "AttackCoefficient": 4.35,
         "StartSliver": 11,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -730,8 +730,8 @@
       {
         "id": 11,
         "Wave": 9,
-        "HealthCoefficient": 4.1,
-        "AttackCoefficient": 3.9,
+        "HealthCoefficient": 5.1,
+        "AttackCoefficient": 4.45,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -837,8 +837,8 @@
       {
         "id": 11,
         "Wave": 10,
-        "HealthCoefficient": 4.1,
-        "AttackCoefficient": 3.9,
+        "HealthCoefficient": 5.3,
+        "AttackCoefficient": 4.45,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -955,8 +955,8 @@
       {
         "id": 11,
         "Wave": 11,
-        "HealthCoefficient": 4.8,
-        "AttackCoefficient": 4.1,
+        "HealthCoefficient": 5.8,
+        "AttackCoefficient": 4.65,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1060,8 +1060,8 @@
       {
         "id": 11,
         "Wave": 12,
-        "HealthCoefficient": 5.2,
-        "AttackCoefficient": 4.3,
+        "HealthCoefficient": 6.2,
+        "AttackCoefficient": 4.9,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1175,8 +1175,8 @@
       {
         "id": 11,
         "Wave": 13,
-        "HealthCoefficient": 5.7,
-        "AttackCoefficient": 4.5,
+        "HealthCoefficient": 6.9,
+        "AttackCoefficient": 5.1,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1301,8 +1301,8 @@
       {
         "id": 11,
         "Wave": 14,
-        "HealthCoefficient": 6.4,
-        "AttackCoefficient": 4.7,
+        "HealthCoefficient": 7.9,
+        "AttackCoefficient": 5.3,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1417,8 +1417,8 @@
       {
         "id": 11,
         "Wave": 15,
-        "HealthCoefficient": 7.2,
-        "AttackCoefficient": 5,
+        "HealthCoefficient": 8.3,
+        "AttackCoefficient": 5.6,
         "StartSliver": 12,
         "CommerceSliver": 16,
         "RefreshSoldierKind": [
@@ -1482,11 +1482,12 @@
           {
             "unitId": 101857,
             "spawnId": 10,
-            "count": 3,
+            "count": 12,
             "startSeconds": 7,
-            "intervalSeconds": 10.5,
+            "intervalSeconds": 3.5,
             "id": "wave-15-10-101857",
-            "routeGraphId": "s11-g4-hall"
+            "routeGraphId": "s11-g4-hall",
+            "editorManualTiming": true
           },
           {
             "unitId": 91034,
@@ -1518,7 +1519,7 @@
           {
             "unitId": 100422,
             "spawnId": 7,
-            "count": 9,
+            "count": 10,
             "startSeconds": 15.5,
             "intervalSeconds": 4.5,
             "id": "wave-15-7-100422",
@@ -1531,7 +1532,28 @@
             "startSeconds": 24.5,
             "intervalSeconds": 1,
             "id": "wave-15-5-91126",
-            "routeGraphId": "s11-g2-hall"
+            "routeGraphId": "s11-g2-hall",
+            "unitGroupId": "unit-group-1"
+          },
+          {
+            "count": 1,
+            "startSeconds": 21,
+            "intervalSeconds": 0.5,
+            "unitId": 91126,
+            "spawnId": 6,
+            "unitGroupId": "unit-group-1",
+            "id": "entry-1",
+            "editorManualTiming": true
+          },
+          {
+            "count": 1,
+            "startSeconds": 35,
+            "intervalSeconds": 0.5,
+            "unitId": 91126,
+            "spawnId": 1,
+            "unitGroupId": "unit-group-1",
+            "id": "entry-2",
+            "editorManualTiming": true
           }
         ],
         "editorTimingBalance": {
@@ -1579,10 +1601,6 @@
     "HomeLevel4Unlock": [
       [
         2,
-        25
-      ],
-      [
-        2,
         27
       ],
       [
@@ -1592,10 +1610,6 @@
       [
         4,
         38
-      ],
-      [
-        4,
-        39
       ]
     ]
   },
@@ -2483,205 +2497,6 @@
         "y": 125.72026204008753
       },
       "purchaseOverride": true
-    },
-    {
-      "id": 25,
-      "name": "Tower 2",
-      "kind": 2,
-      "origin": {
-        "x": 274.834,
-        "y": 973.362
-      },
-      "x": 360.52070517902325,
-      "y": 963.471141086438,
-      "scale": 1,
-      "angle": 0,
-      "unlock": 4,
-      "enabled": true,
-      "template": {
-        "prefab": "Map01",
-        "node": 967,
-        "roots": [
-          967,
-          63
-        ],
-        "revision": "0eb0047c26ff772dab1722c60e55ef2cb4da012b33abeccb227989b8e86029b2"
-      },
-      "sprites": [
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "0b12ddfe-6a93-44fe-b93b-ec41664a6c6d",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            257.7049974197952,
-            955.4010025802048
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            348.0839974197952,
-            900.1120025802048
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        }
-      ],
-      "purchaseSide": "default",
-      "purchaseOffset": {
-        "x": -14.189999999999996,
-        "y": 21.530000000000005
-      }
     },
     {
       "id": 26,
@@ -5387,8 +5202,8 @@
         "x": -79.896,
         "y": 525.515
       },
-      "x": -237.6309343138275,
-      "y": 357.1751040562319,
+      "x": -202.94873980940878,
+      "y": 375.11756072753633,
       "scale": 1,
       "angle": 0,
       "unlock": 3,
@@ -5586,207 +5401,8 @@
         "x": -79.896,
         "y": 525.515
       },
-      "x": -106.20827050730274,
-      "y": 436.639970543898,
-      "scale": 1,
-      "angle": 0,
-      "unlock": 4,
-      "enabled": true,
-      "template": {
-        "prefab": "Map01",
-        "node": 1143,
-        "roots": [
-          1143,
-          328
-        ],
-        "revision": "0eb0047c26ff772dab1722c60e55ef2cb4da012b33abeccb227989b8e86029b2"
-      },
-      "sprites": [
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "de5efb11-6931-4bdf-8bf8-428b171ce96b",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            -87.6763253607076,
-            490.2153253607076
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": true
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "15ff80d1-cb19-4992-9636-7e6d3ba584d3",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 171,
-          "height": 100,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        },
-        {
-          "frame": "cc7b2c38-a240-4451-95ad-7924ed3f8025",
-          "matrix": [
-            1,
-            0,
-            0,
-            1,
-            5.9846746392924075,
-            439.6343253607076
-          ],
-          "width": 165,
-          "height": 94,
-          "anchor": {
-            "x": 0.5,
-            "y": 0.5
-          },
-          "color": {
-            "r": 255,
-            "g": 255,
-            "b": 255,
-            "a": 255
-          },
-          "active": false
-        }
-      ],
-      "purchaseSide": "default",
-      "purchaseOffset": {
-        "x": -5.11,
-        "y": 35.74
-      }
-    },
-    {
-      "id": 39,
-      "name": "House 8",
-      "kind": 4,
-      "origin": {
-        "x": -79.896,
-        "y": 525.515
-      },
-      "x": 9.932688205440028,
-      "y": 520.6893485596987,
+      "x": -38.02693515634596,
+      "y": 483.29035788928957,
       "scale": 1,
       "angle": 0,
       "unlock": 4,
@@ -5978,7 +5594,7 @@
     },
     {
       "id": 40,
-      "name": "Tower 6",
+      "name": "Tower 2",
       "kind": 2,
       "origin": {
         "x": 274.834,
@@ -7395,7 +7011,6 @@
       ],
       "requiresAnyBuilding": [
         40,
-        39,
         37,
         38
       ],
@@ -7642,8 +7257,7 @@
       ],
       "requiresAnyBuilding": [
         37,
-        38,
-        39
+        38
       ],
       "weight": 5,
       "spread": 28,
@@ -7768,7 +7382,7 @@
   "nextBuilding": 43,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "58a42d731846f3c3b0bcba33d0933b1075080fc3ac769f8fcd63011c2a5f981f",
+  "sourceRevision": "a7d06f9fa398093399ee61ea1d31e0208dfb5592827ecf2cb52e7e10718bbef8",
   "templates": {
     "Map03": [
       {
