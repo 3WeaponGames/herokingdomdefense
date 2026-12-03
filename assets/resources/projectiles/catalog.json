@@ -15635,13 +15635,14 @@
       "launchOffsetY": 3
     },
     "enemy:91034": {
-      "set": "toon:projectile-14-ice",
-      "flight": "toon:projectile-14-ice",
-      "launch": "toon:flash-14",
-      "impact": "toon:hit-14",
-      "trail": false,
-      "size": 34,
-      "launchOffsetY": 12
+      "set": "spine-projectile:fly_10",
+      "flight": "spine-projectile:fly_10",
+      "launch": "",
+      "impact": "",
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd",
+      "launchOffsetY": 21,
+      "launchOffsetX": 39,
+      "trailColor": "#9ef4ff"
     },
     "enemy:100539": {
       "set": "spine-projectile:fly_46",
@@ -15718,14 +15719,15 @@
       "impact": ""
     },
     "enemy:100422": {
-      "set": "toon:projectile-14-ice",
-      "flight": "toon:projectile-14-ice",
-      "launch": "toon:flash-14",
-      "impact": "toon:hit-14",
-      "trail": false,
-      "size": 32,
+      "set": "spine-projectile:fly_50",
+      "flight": "spine-projectile:fly_50",
+      "launch": "",
+      "impact": "",
+      "trail": "trail:bb4d9c1e-b926-4023-9f10-a49134339dcd",
       "launchOffsetY": 12,
-      "launchOffsetX": 10
+      "launchOffsetX": 10,
+      "scale": 1.35,
+      "trailColor": "#9ef4ff"
     },
     "enemy:91173": {
       "set": "spine-projectile:fly_13",
@@ -15773,6 +15775,14 @@
       "launchOffsetY": 13,
       "trailColor": "#94e4ff",
       "scale": 0.8
+    },
+    "enemy:100798": {
+      "set": "toon:projectile-7-wind",
+      "flight": "toon:projectile-7-wind",
+      "launch": "toon:flash-7",
+      "impact": "toon:hit-7",
+      "scale": 0.35,
+      "launchOffsetX": 42
     }
   },
   "heroArrowTiers": [

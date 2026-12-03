@@ -49072,18 +49072,18 @@
         "description": "[[loc:data.unitguide.91052.description]]",
         "lore": "[[loc:data.unitguide.91052.lore]]"
       },
-      "EnemySkills": {
-        "haste": {
-          "interval": 4.166666666666667,
-          "percent": 120,
-          "radius": 200,
-          "maxTargets": 15,
-          "duration": 3
-        }
-      },
       "UnitAttack": {
         "delivery": "ranged",
         "pattern": "single"
+      },
+      "EnemySkills": {
+        "weaken": {
+          "interval": 5,
+          "percent": 35,
+          "radius": 300,
+          "maxTargets": 3,
+          "duration": 5
+        }
       }
     },
     "91053": {
@@ -51581,10 +51581,10 @@
       "AttackType": 1,
       "Health": 650,
       "AttackDamage": 38,
-      "AttackInterval": 0.7,
+      "AttackInterval": 2,
       "AttackRange": 77,
       "SearchRange": 195,
-      "Speed": 86,
+      "Speed": 96,
       "BuildingCross": 1,
       "DeathAni": 1.5,
       "AttackPriority": [
@@ -51607,21 +51607,15 @@
         "delivery": "melee",
         "pattern": "splash",
         "splashRadius": 94,
-        "splashFalloff": 0.2,
-        "onHit": {
-          "slow": {
-            "percent": 0.18,
-            "duration": 2
-          }
-        }
+        "splashFalloff": 0.2
       },
       "EnemySkills": {
-        "weaken": {
-          "interval": 7,
-          "percent": 23,
-          "radius": 250,
+        "haste": {
+          "interval": 15,
+          "percent": 125,
+          "radius": 200,
           "maxTargets": 5,
-          "duration": 3.5
+          "duration": 5
         }
       },
       "IsBoss": true
@@ -78317,7 +78311,7 @@
       "prefab": "Monster3_Winter_Snow",
       "loadIcon": "@icon/icons/monster-roster/monster3/winter-snow",
       "AttackType": 2,
-      "Health": 27,
+      "Health": 57,
       "AttackDamage": 8.1,
       "AttackInterval": 0.57,
       "AttackRange": 250,
@@ -81587,7 +81581,7 @@
       "prefab": "Monster3_Winter_Iron",
       "loadIcon": "@icon/icons/monster-roster/monster3/winter-iron",
       "AttackType": 2,
-      "Health": 138,
+      "Health": 238,
       "AttackDamage": 12.8,
       "AttackInterval": 0.68,
       "AttackRange": 57,
@@ -109459,13 +109453,14 @@
           "created": true,
           "role": "skirmisher",
           "stats": {
-            "Health": 27,
+            "Health": 57,
             "AttackDamage": 8.1,
             "AttackInterval": 0.57,
             "Speed": 89
           },
           "visual": {},
-          "fightingProfile": true
+          "fightingProfile": true,
+          "omitted": []
         },
         "100799": {
           "baseId": 91148,
@@ -111055,7 +111050,7 @@
           "baseId": 91147,
           "name": "Wrecker",
           "stats": {
-            "Health": 138,
+            "Health": 238,
             "AttackDamage": 12.8,
             "AttackInterval": 0.68,
             "AttackRange": 57,

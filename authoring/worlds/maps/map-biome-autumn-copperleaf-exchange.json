@@ -7397,7 +7397,7 @@
             "y": 0
           },
           "nativeSize": true,
-          "renderDepth": "ground"
+          "renderDepth": "world"
         },
         {
           "id": "object-602",
