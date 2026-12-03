@@ -95,20 +95,21 @@ test('the Waves roster shows standard profiles and Wreckers with their kingdoms'
  for(const group of groups){const baseId=Number(group.key.split(':')[1]),family=profiles.families[baseId];assert.equal(group.units.length,Object.keys(family.profiles).length);assert.equal(Catalog.firstProfile(group.units).id,family.defaultProfileId??baseId);assert.equal(new Set(group.units.map(Catalog.profileLabel)).size,group.units.length);assert(group.units.every(unit=>unit.profileKind==='Fighting type'));}
  const wreckers=rows.filter(unit=>unit.unitType==='wrecker');
  const wreckerAttacks={
-  slime:['Ram Slime','melee','single','castle'],
-  'sun-tomb':['Green Cactus','melee','single','buildings-first'],
-  plant:['Spiky Plant','ranged','splash','buildings-first'],
-  skeleton:['Grave Goby','ranged','single','castle'],
-  orc:['Rhino Armor','melee','splash','castle'],
-  ice:['Winter Iron','melee','splash','buildings-first'],
-  demon:['Hellgate Behemoth','melee','splash','buildings-first']
+  slime:['Ram Slime','melee','single'],
+  'sun-tomb':['Green Cactus','melee','single'],
+  plant:['Spiky Plant','ranged','splash'],
+  skeleton:['Grave Goby','ranged','single'],
+  orc:['Rhino Armor','melee','splash'],
+  ice:['Winter Iron','melee','splash'],
+  demon:['Hellgate Behemoth','melee','splash']
  };
  assert.deepEqual(wreckers.map(unit=>unit.kingdom).sort(),Kingdoms.CHOICES.map(choice=>choice.value).filter(value=>value!=='unassigned').sort());
  for(const unit of wreckers){
   assert.equal(unit.defaultProfile,true);
   assert.equal(unit.flight,false);
-  const targeting=config.SoldierCfg[unit.id].EnemyTargeting.mode;
-  assert.deepEqual([unit.name,unit.attack.delivery,unit.attack.pattern,targeting],wreckerAttacks[unit.kingdom]);
+  assert.deepEqual([unit.name,unit.attack.delivery,unit.attack.pattern],wreckerAttacks[unit.kingdom]);
+  assert.equal(unit.targeting?.mode,'castle');
+  assert.equal(profiles.entries[unit.id].stats.EnemyTargeting.mode,'castle');
   assert(config.LevelCfg.slice(0,14).some(stage=>stage.WaveCfg.some(wave=>wave.SpawnTimeline?.some(row=>row.unitId===unit.id))),unit.name);
  }
  const namesIn=kingdom=>groups.filter(group=>group.units[0].kingdom===kingdom).map(group=>{

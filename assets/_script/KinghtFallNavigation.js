@@ -285,6 +285,23 @@ Navigation.prototype.gridFor = function (unit) {
 function destructibleWall(owner) {
   return owner && owner.getNavigationGateShapes && !owner.isDestroyed && owner.getIsWork && owner.getIsWork();
 }
+function firstWallHit(grid, start, end, radius) {
+  return grid.firstObstacle(start, end, radius, function (i) { return destructibleWall(grid.terrainOwners[i]); });
+}
+function plannedWall(state, solid, start) {
+  if (state.plannedWall === undefined) {
+    state.plannedWall = null;
+    for (var i = state.index; i < state.points.length; i++) {
+      var end = state.points[i], hit = firstWallHit(solid, start, end, state.radius);
+      if (hit) {
+        state.plannedWall = solid.terrainOwners[hit.index];
+        break;
+      }
+      start = end;
+    }
+  }
+  return state.plannedWall;
+}
 Navigation.prototype.gridThroughWalls = function () {
   if (!this._breachGrid) {
     var owners = this.grid.terrainOwners, polygons = this._polygons.filter(function (_, i) { return !destructibleWall(owners[i]); });
@@ -300,9 +317,8 @@ exports.obstructionBetween = function (unit, game, goal, exempt) {
 };
 exports.wallBetween = function (game, start, goal) {
   var navigation = get(game); navigation.refresh();
-  var grid = navigation.grid, owners = grid.terrainOwners;
-  var hit = grid.firstObstacle(start, goal, 0, function (i) { return destructibleWall(owners[i]); });
-  return hit ? owners[hit.index] : null;
+  var grid = navigation.grid, hit = firstWallHit(grid, start, goal, 0);
+  return hit ? grid.terrainOwners[hit.index] : null;
 };
 function recordTerrainExit(unit,navigation,grid,start,radius) {
   var candidates=grid._query(start.x-radius,start.y-radius,start.x+radius,start.y+radius),overlap;
@@ -457,10 +473,14 @@ Navigation.prototype.move = function (unit, target, dt, escapeOnly, breach) {
   var flight = usesFlightGrid(unit);
   if (flight || unit._unitTestRadius || !unit.rigidBody || unit.rigidBody.active !== false) {
     if (flight) breach = false;
-    var solid = this.gridFor(unit), grid = breach ? this.gridThroughWalls() : solid;
+    var solid = this.gridFor(unit);
     var radius = unit._unitTestRadius || this.radius(unit, flight);
     var startWalkable;
     state = unit._navigationState;
+    var preferPassage = breach && breach.preferPassage;
+    var requiresBreach = preferPassage && state && state.requiresBreach && state.owner === this &&
+      state.revision === this.revision && state.radius === radius && distance(state.target, target) <= 20;
+    var grid = breach && (!preferPassage || requiresBreach) ? this.gridThroughWalls() : solid;
     // Let a bounded in-flight query finish when its moving target advances.
     // Restarting it on every target update can starve pursuit indefinitely.
     var changed = !state || state.owner !== this || state.grid !== grid || state.revision !== this.revision || state.radius !== radius || state.escapeOnly !== !!escapeOnly || (state.job ? distance(state.start, start) > 20 : distance(state.target, target) > 20);
@@ -491,13 +511,14 @@ Navigation.prototype.move = function (unit, target, dt, escapeOnly, breach) {
       // Directly clear routes should continue even if another actor is using
       // this grid's incremental search budget.
       var reuse = !direct && state && state.owner === this && state.revision !== this.revision && state.breach === !!breach && state.exact &&
-        !state.escape && !state.escapeOnly && !escapeOnly && state.points && state.index < state.points.length &&
+        (!preferPassage || !state.requiresBreach) && !state.escape && !state.escapeOnly && !escapeOnly && state.points && state.index < state.points.length &&
         state.radius === radius && !requestPointChanged(state.target, goal) && grid.segmentClear(start, state.points[state.index], radius);
       if (direct || reuse || state && state.job) cancelRequest(unit);
       if (reuse) {
         // Later segments are still checked before moving along them.
         state.grid = grid;
         state.revision = this.revision;
+        state.plannedWall = undefined;
         startWalkable = true;
       } else if (direct) {
         state = unit._navigationState = { owner: this, grid: grid, start: start, revision: this.revision, radius: radius, escapeOnly: false, breach: !!breach,
@@ -525,6 +546,7 @@ Navigation.prototype.move = function (unit, target, dt, escapeOnly, breach) {
         }
       }
     }
+    if (requiresBreach) state.requiresBreach = true;
     if (state.job) {
       var activeSearch = this._activeSearches.get(grid), job = state.job;
       unit._navigationRequestFrame = this._frameId;
@@ -567,6 +589,14 @@ Navigation.prototype.move = function (unit, target, dt, escapeOnly, breach) {
         if (!safe) { exports.reset(unit); return { arrived: false, reached: false, blocked: false, deferred: true, directionX: 0 }; }
       }
     }
+    // Only plan through a wall after the ordinary search fails to reach the castle.
+    // A projected endpoint across a wall is a frontier for this purpose too.
+    if (preferPassage && !requiresBreach &&
+        (!state.points || state.partial || !state.exact && firstWallHit(solid, state.goal, state.target, 0)) &&
+        this.gridThroughWalls() !== solid) {
+      state.requiresBreach = true;
+      return { arrived: false, reached: false, blocked: false, deferred: true, directionX: 0 };
+    }
     if (!state.points) return { arrived: false, reached: false, blocked: true, directionX: 0 };
     while (state.index < state.points.length && distance(start, state.points[state.index]) <= ARRIVAL_EPSILON) state.index++;
     if (state.index >= state.points.length) {
@@ -600,15 +630,20 @@ Navigation.prototype.move = function (unit, target, dt, escapeOnly, breach) {
   var travel = Math.min(step, length);
   var next = length > 0 ? { x: start.x + (destination.x - start.x) * travel / length, y: start.y + (destination.y - start.y) * travel / length } : start;
   if (breach && state && grid !== solid && travel > 0) {
+    // A ranged unit can stop for the first wall on its route as soon as it
+    // has a shot. It still uses the physical stop if its approach is obscured.
+    var wall = breach.canAttackWall && !state.partial && plannedWall(state, solid, start);
+    if (wall && breach.canAttackWall(unit, this.game, wall)) {
+      return { blockingWall: wall, arrived: false, directionX: 0 };
+    }
     // The route can plan through a wall, but walking stops on its near side.
-    var owners = solid.terrainOwners;
-    var hit = solid.firstObstacle(start, next, radius, function (i) { return destructibleWall(owners[i]); });
+    var hit = firstWallHit(solid, start, next, radius);
     if (hit) {
       var advance = Math.max(0, travel * (hit.fraction - 1 / 65536) - .01);
       var nearSide = { x: start.x + (destination.x - start.x) * advance / length,
         y: start.y + (destination.y - start.y) * advance / length };
       if (advance && solid.segmentClear(start, nearSide, radius)) setMainPosition(unit.node, this.game.ndMain, nearSide);
-      return { blockingWall: owners[hit.index], arrived: false, directionX: destination.x - start.x };
+      return { blockingWall: solid.terrainOwners[hit.index], arrived: false, directionX: destination.x - start.x };
     }
   }
   setMainPosition(unit.node, this.game.ndMain, next);

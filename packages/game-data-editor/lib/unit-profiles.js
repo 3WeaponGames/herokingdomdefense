@@ -72,7 +72,7 @@ function addWrecker(state,sourceId){
  // controller type valid in the saved record, including on converted models.
  row.AttackType=units[row.BehaviorTemplate].AttackType;
  row.CounterType='';
- row.EnemyTargeting={mode:'buildings-first'};
+ row.EnemyTargeting={mode:'castle'};
  for(const name of ['visuals','animationSpeeds','timings','timingDefaults','projectileSpeeds'])assign(tools,name,id,(tools[name]||{})[key(sourceId)]);
  assign(tools,'unitTypeAssignments',id,'wrecker');
  assign(tools,'enemyClasses',id,EnemyClasses.resolve(tools,sourceId));
@@ -229,8 +229,13 @@ function describe(root,state,id,drafts){
  return {model:group.units.find(unit=>unit.id===baseId).name,baseId,fightingProfiles:!!fixed,selectedId,profiles,types:clone(tools.unitTypes||{})};
 }
 function operation(root,state,request,drafts){
- const next=clone(state),id=Fighting.canonicalId(next.overrides,request.id),{baseId}=family(next,id,characters(root)),units=next.A.SoldierCfg,action=request.action;
- if(action==='add-wrecker')return {state:next,selectedId:addWrecker(next,id)};
+ const next=clone(state),id=Fighting.canonicalId(next.overrides,request.id),units=next.A.SoldierCfg,action=request.action;
+ if(action==='add-wrecker'){
+  const selectedId=addWrecker(next,id);
+  if(request.makeDefault===true)Fighting.familyFor(next.overrides,selectedId).defaultProfileId=selectedId;
+  return {state:next,selectedId};
+ }
+ const {baseId}=family(next,id,characters(root));
  if(action==='set'&&['TransformSkill','EnemySkills'].includes(request.field)){
   const skill=request.value===null?undefined:request.value;
   const problem=require('../units/skills').issue(units[id],request.field,skill,units,next.overrides);
@@ -348,4 +353,4 @@ function checkRemovals(root,before,state,drafts){
  return ()=>{if(!equal(files,names())||files.some(file=>!fs.readFileSync(path.join(folder,file)).equals(original.get(file))))throw Error('Stage references changed during profile removal. Drafts retained; review the profile usage again.');};
 }
 function edits(before,after){const result=[];for(const id of new Set(Object.keys(before.A.SoldierCfg).concat(Object.keys(after.A.SoldierCfg))))if(!equal(before.A.SoldierCfg[id],after.A.SoldierCfg[id]))result.push({doc:'A',path:['SoldierCfg',id],...(after.A.SoldierCfg[id]?{value:after.A.SoldierCfg[id]}:{remove:true})});for(const table of new Set(Object.keys(before.overrides).concat(Object.keys(after.overrides))))if(!equal(before.overrides[table],after.overrides[table]))result.push({doc:'overrides',path:[table],value:after.overrides[table]});return result;}
-module.exports={STATS,VISUAL,key,groups,family,metadata,characters,describe,operation,addWrecker,affectsResolution,reconcile,materialize,edits,usages,validate,checkRemovals};
+module.exports={STATS,VISUAL,key,groups,family,metadata,characters,describe,operation,canAddWrecker,addWrecker,affectsResolution,reconcile,materialize,edits,usages,validate,checkRemovals};

@@ -16,18 +16,35 @@ function bar(panel,row,create){
  const data=state(panel),{group,baseId}=Profiles.family(data,row.unitID,looks(panel)),entries=Profiles.metadata(data).entries||{},fixed=Fighting.familyFor(data.overrides,baseId),wrap=create('div');wrap.className='gt-unit-profiles';panel.$detail.appendChild(wrap);
  const label=create('label'),caption=create('span'),select=create('select');caption.textContent='Profile';label.appendChild(caption);label.appendChild(select);select.setAttribute('aria-label','Unit profile');wrap.appendChild(label);
  const members=fixed?Fighting.rolesFor(fixed).map(role=>group.units.find(unit=>unit.id===fixed.profiles[role])):group.units;
- for(const unit of members){if(unit.archived&&unit.id!==Number(row.unitID))continue;const option=create('option');option.value=String(unit.id);option.textContent=fixed?Catalog.profileLabel(unit)+(unit.defaultProfile?' · Default':''):unit.id===baseId?'Default':entries[unit.id]&&entries[unit.id].name||Catalog.profileLabel(unit);select.appendChild(option);}select.value=String(row.unitID);
+ for(const unit of members){if(unit.archived&&unit.id!==Number(row.unitID))continue;const option=create('option');option.value=String(unit.id);option.textContent=fixed?Catalog.profileLabel(unit)+(unit.defaultProfile?' · Default':''):unit.id===baseId?'Default':entries[unit.id]&&entries[unit.id].name||Catalog.profileLabel(unit);select.appendChild(option);}
+ const wreckerSource=fixed&&!fixed.profiles.wrecker&&[Number(row.unitID),...members.filter(unit=>!unit.archived).map(unit=>unit.id)]
+  .find(id=>Profiles.canAddWrecker(data,id));
+ if(wreckerSource){
+  const option=create('option');option.value='wrecker';option.textContent=panel._text(data.overrides.unitTypes.wrecker.name);
+  select.appendChild(option);
+ }
+ select.value=String(row.unitID);
  if(fixed)select.title='Choose the unit’s default fighting profile. Save to use it in new wave groups.';
  select.onchange=()=>{
-  const id=Number(select.value),key='enemy:'+id;
-  if(!fixed){panel._selectRow(key);return;}
+  const chooseWrecker=select.value==='wrecker';
+  let id=Number(select.value);
+  if(!fixed){panel._selectRow('enemy:'+id);return;}
   return panel._change(()=>{
    const settings=panel._data('overrides'),family=Fighting.familyFor(settings,baseId);
+   if(chooseWrecker&&family){
+    id=family.profiles.wrecker;
+    if(!id){
+     const current=state(panel);
+     const result=Profiles.operation(panel._snapshot?.root,current,{id:wreckerSource,action:'add-wrecker',makeDefault:true});
+     id=result.selectedId;
+     return Profiles.edits(current,result.state);
+    }
+   }
    if(!family||!Object.values(family.profiles).includes(id))throw Error('Choose a fighting profile for this unit.');
    if(Fighting.defaultProfileId(settings,baseId)===id)return [];
    const edit={doc:'overrides',path:['unitProfiles','families',String(baseId),'defaultProfileId']};
    return [id===baseId?{...edit,remove:true}:{...edit,value:id}];
-  },{skipEmpty:true}).then(()=>{if(panel._selected===row.key)panel._selectRow(key);},()=>{select.value=String(row.unitID);});
+  },{skipEmpty:true}).then(()=>{if(panel._selected===row.key)panel._selectRow('enemy:'+id);},()=>{select.value=String(row.unitID);});
  };
  for(const [title,action]of [['Manage profiles',null],['Add','add'],['Duplicate','duplicate'],['Rename','rename'],['Remove','remove']]){if(fixed&&action)continue;const button=create('button');button.textContent=title;button.disabled=['rename','remove'].includes(action)&&Number(row.unitID)===baseId;button.onclick=()=>open(panel,Number(row.unitID),action);wrap.appendChild(button);}
 }

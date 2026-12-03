@@ -294,7 +294,7 @@ var def_KinghtFallEnemyBase = function (t) {
             var movement = Navigation.moveTo(this, game, destination, t, breachRoute);
             if (movement.blockingWall) {
               this._objectiveBreach = { cfg: this.cfg, goal: targetNode, generation: targetNode._combatGeneration,
-                position: destination, wall: movement.blockingWall };
+                position: destination, wall: movement.blockingWall, revision: Navigation.get(game).revision };
               Navigation.reset(this);
               break;
             }

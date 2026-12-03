@@ -434,6 +434,7 @@ exports.cancel = cancel;
 exports.clear = clear;
 exports.isPending = isPending;
 exports.keyFor = keyFor;
+exports.fightingType = function (owner, side) { return roleFor(owner, side, config()); };
 exports.counters = counters;
 exports.attackDamage = attackDamage;
 exports.typeCounterDamage = typeCounterDamage;

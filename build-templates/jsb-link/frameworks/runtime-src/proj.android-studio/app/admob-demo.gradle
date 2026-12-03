@@ -1,0 +1,19 @@
+// Apply explicitly to the app module of an external Cocos Android export.
+android {
+    compileSdkVersion 36
+    defaultConfig {
+        minSdkVersion 24
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix ".admobtest"
+        }
+    }
+    sourceSets {
+        debug.java.srcDir "admob-demo/src"
+    }
+}
+
+dependencies {
+    debugImplementation "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0"
+}

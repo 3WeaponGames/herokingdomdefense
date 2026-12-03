@@ -1,9 +1,13 @@
 "use strict";
 
 var FlightTargeting = require("./FlightTargeting");
+var UnitAttackRules = require("./UnitAttackRules");
 var footprintBounds = new WeakMap();
 var wallCrowds = new WeakMap();
 var gateCapacity = 4;
+var wreckerRoute = { preferPassage: true };
+var rangedWreckerRoute = { preferPassage: true, canAttackWall: canAttackWall };
+var rangedCastleRoute = { canAttackWall: canAttackWall };
 
 var targets = [
   { value: "hero", label: "Hero" },
@@ -141,6 +145,7 @@ function wallTarget(unit, game, query, wall, parts, range, hitRange, breach, pur
   if (own && own.wall !== wall) own = null;
   var room = !occupants || occupants.gates < gateCapacity || own && own.gate;
   var gateShapes = wall.getNavigationGateShapes(true), gate = null, wing = null, wingScore = Infinity;
+  var firingPart = null, rangedBreach = breach && Number(UnitAttackRules.attackType(unit.cfg)) === 2;
   var contact = navigation.radius(unit) + 1, noticed = Infinity;
   var worldContact = length(query.circle.position, game.ndMain.convertToWorldSpaceAR(cc.v2(start.x + contact, start.y)));
   var sight = Math.max(range, worldContact);
@@ -151,7 +156,7 @@ function wallTarget(unit, game, query, wall, parts, range, hitRange, breach, pur
         query.attackOnly && own && own.part !== key) continue;
     var isGate = gateShapes.some(function (shape) { return shape.collider === part.collider; });
     var inSight = !isFinite(sight) || polygonTouches(part, query.circle, sight, shared && boundsFor(part));
-    if (!inSight && !isGate) continue;
+    if (!inSight && (!isGate || query.attackOnly)) continue;
     var aim = Navigation.wallContact(start, part.points, game, terrain, shared);
     if (!aim) continue;
     var gap = length(start, aim.point), worldPoint = game.ndMain.convertToWorldSpaceAR(cc.v2(aim.point));
@@ -161,6 +166,7 @@ function wallTarget(unit, game, query, wall, parts, range, hitRange, breach, pur
     if (inSight || inRange) noticed = Math.min(noticed, gap);
     var target = { tag: part.tagNode, polygon: part.points, collider: part.collider, building: wall,
       distance: gap, canAtt: inRange, breach: !!breach, sharedFootprint: !!shared, gate: isGate, wallPoint: aim.point };
+    if (rangedBreach && inRange && (!firingPart || gap < firingPart.distance)) firingPart = target;
     if (isGate) {
       if (!gate || gap < gate.distance) gate = target;
     } else {
@@ -171,7 +177,7 @@ function wallTarget(unit, game, query, wall, parts, range, hitRange, breach, pur
     }
   }
   if (!isFinite(noticed)) return null;
-  var selected = room && gate || wing || gate;
+  var selected = firingPart || room && gate || wing || gate;
   // Gate preference chooses the approach without changing which structure
   // is closest for the unit's normal target-priority rules.
   if (selected) selected.distance = noticed;
@@ -204,6 +210,12 @@ function buildingTarget(unit, game, query, building, range, hitRange, breach, pu
     }
   }
   return nearest;
+}
+function canAttackWall(unit, game, wall) {
+  var range = unit.cfg.AttackRange || 0;
+  var query = { navigation: require("KinghtFallNavigation"), circle: { position: null, radius: 0 }, attackOnly: true };
+  var selected = buildingTarget(unit, game, query, wall, range, range, true, true);
+  return !!(selected && selected.canAtt);
 }
 function refreshBuilding(unit, game, target) {
   var range = unit.cfg.AttackRange || 0;
@@ -303,20 +315,30 @@ function find(unit, game, rule, attackOnly) {
   if (!unit.cfg.BuildingCross) { unit._objectiveBreach = null; return target; }
   if (rule.mode === "hero") return heroBreachTarget(unit, game, query, target, awareness, attackRange);
   if (!target) { unit._objectiveBreach = null; return null; }
-  if (target.building && target.distance <= Navigation.get(game).radius(unit) + 1) target.canAtt = true;
+  var navigation = Navigation.get(game);
+  if (target.building && target.distance <= navigation.radius(unit) + 1) target.canAtt = true;
+  var wrecker = require("GameToolsOverrides").fightingType(unit, "enemy") === "wrecker";
+  var ranged = Number(UnitAttackRules.attackType(unit.cfg)) === 2;
   var wall = rememberedWall(unit, target.tag);
+  if (wall && wrecker) {
+    navigation.refresh();
+    if (unit._objectiveBreach.revision !== navigation.revision) {
+      unit._objectiveBreach = null;
+      wall = null;
+    }
+  }
   if (!wall && target.canAtt) {
     var obstacle = Navigation.obstructionBetween(unit, game, Navigation.attackPositionOf(target, unit, game), target.building);
     if (obstacle) {
       target.canAtt = false;
-      if (live(obstacle) && kind(game, obstacle) === "wall") wall = obstacle;
+      if (!wrecker && live(obstacle) && kind(game, obstacle) === "wall") wall = obstacle;
     }
   }
   if (wall) {
     var selectedWall = buildingTarget(unit, game, query, wall, Infinity, attackRange, true, true);
     if (selectedWall) return selectedWall;
   }
-  target.breachRoute = true;
+  target.breachRoute = wrecker ? (ranged ? rangedWreckerRoute : wreckerRoute) : ranged ? rangedCastleRoute : true;
   return target;
 }
 

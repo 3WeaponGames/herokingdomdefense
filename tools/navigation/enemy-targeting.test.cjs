@@ -294,6 +294,81 @@ test('castle focus takes the shorter breach route around terrain and resumes pur
     ' with target ' + (unit.getUpdateTarget()?.tag.name || 'none'));
 });
 
+function playWrecker(fixture, options = {}) {
+  const { e, game, hits, make } = fixture;
+  const { SoldierCfg, GameTools } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
+  e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data = { GameTools };
+  const unit = make('castle', { ...SoldierCfg[101855], AttackRange: 100, Speed: 60, ...options });
+  unit.node.setPosition(-240, 0);
+  unit.node.addComponent(e.cc.PhysicsCircleCollider).radius = 10;
+  delete unit.onFindList;
+  const shots = [];
+  unit.doAttackStart = () => {
+    const target = unit.pickAttackTarget(game);
+    shots.push({ building: target.building, distance: target.distance, x: unit.node.x, y: unit.node.y });
+    unit.doAttack();
+    unit.time.Attack = 1;
+  };
+  let frame = 0;
+  return {
+    unit, shots,
+    advanceUntilCastle() {
+      for (; frame < 500 && !hits.includes('CastleCenter'); frame++) {
+        e.setTime(frame * 50);
+        e.nav.beginFrame(game);
+        unit.onUpdate(.05);
+      }
+      assert(hits.includes('CastleCenter'), 'The Wrecker never reached its castle objective');
+    }
+  };
+}
+
+test('a ranged Wrecker fires from its attack range at required walls before reaching the castle', () => {
+  const f = pursuit();
+  f.game.mapSize = { width: 1000, height: 400 };
+  const first = f.structure('Wall', -55, 0, 16, 400);
+  const second = f.structure('Wall', 130, 0, 16, 400);
+  const castle = f.structure('CastleCenter', 340, 0, 24, 40);
+  f.structure('ArrowTower', -185, 25, 20, 20);
+  f.game.ctrPlay.node.setPosition(-225, 5);
+  const { shots, advanceUntilCastle } = playWrecker(f);
+  advanceUntilCastle();
+  assert.deepEqual(f.hits, ['Wall', 'Wall', 'CastleCenter']);
+  assert.deepEqual(shots.map(shot => shot.building), [first, second, castle]);
+  for (const shot of shots.slice(0, 2)) {
+    assert(shot.distance >= 97 && shot.distance <= 100, 'First shot was fired at distance ' + shot.distance);
+  }
+});
+
+test('a Wrecker follows an open path around walls and ignores other targets on its way to the castle', () => {
+  const f = pursuit();
+  f.game.mapSize = { width: 900, height: 400 };
+  const wall = f.structure('Wall', 0, 0, 16, 175);
+  const castle = f.structure('CastleCenter', 260, 0, 24, 40);
+  f.structure('Barracks', -195, -35, 24, 24);
+  f.structure('ArrowTower', 35, -40, 24, 24);
+  const { shots, advanceUntilCastle } = playWrecker(f);
+  advanceUntilCastle();
+  assert.deepEqual(f.hits, ['CastleCenter']);
+  assert.equal(shots[0].building, castle);
+  assert(wall.getIsWork());
+});
+
+test('a flying castle Wrecker fires across a wall without targeting it', () => {
+  const f = pursuit();
+  f.game.mapSize = { width: 900, height: 400 };
+  const wall = f.structure('Wall', 0, 0, 16, 400);
+  const castle = f.structure('CastleCenter', 95, 0, 24, 40);
+  const { unit, shots, advanceUntilCastle } = playWrecker(f);
+  unit.cfg = { ...unit.cfg, BuildingCross: 0 };
+  unit.rigidBody.active = false;
+  advanceUntilCastle();
+  assert.deepEqual(f.hits, ['CastleCenter']);
+  assert.equal(shots[0].building, castle);
+  assert(shots[0].x < 0, 'The flyer could attack the castle from across the wall');
+  assert(wall.getIsWork());
+});
+
 test('ground hero focus hits a nearer blocking wall and immediately switches to an exposed hero', () => {
   const { e, game, hits, make, structure } = pursuit();
   const unit = make('hero', { AttackRange: 110, SearchRange: 20 });

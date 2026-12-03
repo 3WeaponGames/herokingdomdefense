@@ -181,7 +181,7 @@ var def_KinghtFallUIGameEnd = function (t) {
     }
   };
   _ctor.prototype.initBtnView = function (visible) {
-    this.btnBreak.active = visible;
+    this.btnBreak.active = visible && this.isWin;
     this.btnVideo.active = visible && this.isWin;
     this.btnNewGame.active = false;
     if (visible && this.isWin) this.btnBreak.x = -this.btnVideo.x;
@@ -225,11 +225,10 @@ var def_KinghtFallUIGameEnd = function (t) {
     var width = Math.max(240, Math.min(660, availableWidth));
     var rewards = this.ndReward.node, rewardsBottom = rewards.y - rewards.height * rewards.anchorY * Math.abs(rewards.scaleY);
     var center = (min.x + max.x) / 2, top = Math.min(-parent.height / 2, rewardsBottom) - 18, bottom = min.y + 30;
-    var tipHeight = 88, buttonHeight = 86, gap = 12, continueGap = 24;
-    var controlsHeight = tipHeight + gap + buttonHeight + continueGap;
-    var scale = Math.min(1, availableWidth / Math.max(width, this.btnBreak.width),
-      Math.max(1, top - bottom) / (controlsHeight + this.btnBreak.height));
-    var signature = [width, center, top, scale, this.btnBreak.height].join(":");
+    var tipHeight = 88, buttonHeight = 86, gap = 12;
+    var controlsHeight = tipHeight + gap + buttonHeight;
+    var scale = Math.min(1, availableWidth / width, Math.max(1, top - bottom) / controlsHeight);
+    var signature = [width, center, top, scale].join(":");
     if (signature === view.signature) return;
     view.signature = signature;
     view.panel.setPosition(center, top);
@@ -243,8 +242,6 @@ var def_KinghtFallUIGameEnd = function (t) {
       entry.caption.setContentSize(buttonWidth - 18, buttonHeight - 12);
       entry.caption.y = 1;
     });
-    this.btnBreak.setScale(scale);
-    this.btnBreak.setPosition(center, top - (controlsHeight + this.btnBreak.height / 2) * scale);
   };
   _ctor.prototype.aniNormal = function (t, e) {
     var n = this;

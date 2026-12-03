@@ -81268,7 +81268,7 @@
         "description": "[[loc:data.unitguide.91186.description]]"
       },
       "EnemyTargeting": {
-        "mode": "buildings-first"
+        "mode": "castle"
       },
       "UnitAttack": {
         "delivery": "melee",
@@ -81334,7 +81334,7 @@
         "lore": "[[loc:data.unitguide.91088.lore]]"
       },
       "EnemyTargeting": {
-        "mode": "buildings-first"
+        "mode": "castle"
       },
       "UnitAttack": {
         "delivery": "ranged",
@@ -81492,7 +81492,7 @@
       "MonsterPack": "monster3",
       "BehaviorTemplate": 90003,
       "EnemyTargeting": {
-        "mode": "buildings-first"
+        "mode": "castle"
       },
       "UnitAttack": {
         "delivery": "melee",
@@ -110694,7 +110694,7 @@
             "BuildingCross": 1,
             "DeathAni": 1.5,
             "EnemyTargeting": {
-              "mode": "buildings-first"
+              "mode": "castle"
             }
           },
           "omitted": [],
@@ -110779,7 +110779,7 @@
             "BuildingCross": 1,
             "DeathAni": 1.5,
             "EnemyTargeting": {
-              "mode": "buildings-first"
+              "mode": "castle"
             }
           },
           "omitted": [],
@@ -110905,7 +110905,7 @@
             "BuildingCross": 1,
             "DeathAni": 1.5,
             "EnemyTargeting": {
-              "mode": "buildings-first"
+              "mode": "castle"
             }
           },
           "omitted": [],

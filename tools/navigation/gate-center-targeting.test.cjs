@@ -168,6 +168,34 @@ test('legacy ground ranged enemies aim at the gate before they can hit the tower
   }
 });
 
+test('a ranged Wrecker fires at a blocking wall wing when the gate is beyond its range', () => {
+  const e = fixture('KinghtFallEnemyLong'), { nav, game, gate, tower, unit } = e;
+  game.mapSize.height = 300;
+  game.gameData.baseBuild = tower;
+  game.gameData.buildings.push(tower);
+  tower.node.setPosition(110, 100);
+  e.stubs.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().data = { GameTools: {} };
+  unit.cfg = { ...unit.cfg, FightingType: 'wrecker', AttackType: 2, AttackRange: 40, EnemyTargeting: { mode: 'castle' } };
+  let shot;
+  game.onShotEnemy = () => ({
+    pos: e.cc.v2(),
+    ctr: { setParent() {}, setTag(_, target, hit, offset) { shot = { target, hit, offset }; } }
+  });
+  unit.doAttackStart = () => unit.doAttack();
+  unit.time.Attack = 1;
+  for (let frame = 0; frame < 80 && !shot; frame++) {
+    e.setTime(frame * 50);
+    nav.beginFrame(game);
+    unit.onUpdate(.05);
+  }
+  assert(shot, 'The Wrecker never fired');
+  assert.equal(shot.target, gate.node);
+  assert.deepEqual({ x: shot.offset.x, y: shot.offset.y }, { x: -8, y: 100 });
+  assert.deepEqual({ x: unit.node.x, y: unit.node.y }, { x: -30, y: 100 });
+  shot.hit();
+  assert.deepEqual(e.hits, ['wall']);
+});
+
 test('a flying melee enemy crosses the closed gate and attacks the tower', () => {
   const { nav, game, gate, tower, unit, hits } = fixture();
   unit.node.setPosition(-30, 0);

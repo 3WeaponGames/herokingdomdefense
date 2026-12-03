@@ -41,7 +41,7 @@ test('adding a Wrecker copies the selected attack in a draft and preserves the s
  assert.equal(entry.sourceProfileId,sourceId);
  assert.equal(wrecker.AttackType,state.A.SoldierCfg[source.BehaviorTemplate].AttackType);
  assert.deepEqual(wrecker.UnitAttack,source.UnitAttack);
- assert.deepEqual(wrecker.EnemyTargeting,{mode:'buildings-first'});
+ assert.deepEqual(wrecker.EnemyTargeting,{mode:'castle'});
  for(const field of FP.FIELDS)assert.equal(wrecker[field],source[field]);
  assert.deepEqual(settings.timingDefaults[P.key(id)],{attack:.4});
  assert.deepEqual(settings.timings[P.key(id)],{attack:.6});

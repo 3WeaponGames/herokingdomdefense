@@ -85,6 +85,8 @@ var exp_SdkMgr = function () {
       }
       // Release ownership before reward callbacks, which can open or close other UI.
       completeAdSteps([function () {
+        if (typeof request.releaseProviderCallback === "function") request.releaseProviderCallback();
+      }, function () {
         request.adStarted && $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.AdStart, false);
       }, function () {
         request.blocked && $z1EventMgr.EventMgr.getInstance().emit($z1Appcfg.BaseEventName.blocktouch, true, request);
@@ -132,7 +134,7 @@ var exp_SdkMgr = function () {
       request.timer = setTimeout(function () {
         finish(false, "testing.adTimeout");
       }, $z1AdPlacements.REWARDED_AD_TIMEOUT_MS);
-      $z1PlatformManager.PlatformManager.getInstance().showVideoAd(placement && placement.adUnitId || "", t, function () {
+      request.releaseProviderCallback = $z1PlatformManager.PlatformManager.getInstance().showVideoAd(placement && placement.adUnitId || "", t, function () {
         try {
           finish(true);
         } catch (error) {
@@ -146,7 +148,7 @@ var exp_SdkMgr = function () {
           request.callbackError = error;
           throw error;
         }
-      });
+      }, placementId);
     } catch (error) {
       // Do not misreport an exception in a completed game's reward callback as an ad failure.
       if (request.callbackError === error) {

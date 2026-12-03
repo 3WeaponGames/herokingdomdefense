@@ -7,6 +7,7 @@ var $z1EditorManager = require("EditorManager");
 var $z1Config = require("Config");
 var $z1PlatformSetting = require("PlatformSetting");
 var $z1Platform4399Manager = require("Platform4399Manager");
+var AdMobDemo = require("AdMobDemo");
 var exp_PlatformManager = function () {
   function _ctor() {}
   _ctor.getInstance = function () {
@@ -57,7 +58,9 @@ var exp_PlatformManager = function () {
       t && t(null, null);
     }
   };
-  _ctor.prototype.showVideoAd = function (t, e, n, i) {
+  _ctor.prototype.showVideoAd = function (t, e, n, i, placementId) {
+    var releaseDemoCallback = AdMobDemo.tryShow(placementId, n, i);
+    if (releaseDemoCallback) return releaseDemoCallback;
     this.currentPaltform.showVideoAd(t, n, i, e);
   };
   _ctor.prototype.playMultitonVideo = function (t, e, n, i, a, o) {

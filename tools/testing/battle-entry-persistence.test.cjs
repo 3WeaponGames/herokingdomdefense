@@ -49,6 +49,26 @@ test('discard and resume dialog stays open when settlement or reset cannot save'
   assert.equal(h.state.resumed, 1); assert.equal(h.state.closed, 1);
 });
 
+test('defeat shows its action row and victory shows Continue and the reward ad', () => {
+  const h = harness(), ui = h.screen();
+  const initBtnView = h.method('KinghtFallUIGameEnd', 'initBtnView');
+  ui.isWin = false;
+  ui._showDefeatActions = () => { ui._defeatActions = { panel: {} }; };
+  ui._layoutDefeatActions = () => {};
+  initBtnView.call(ui, true);
+  assert.equal(ui._defeatActions.panel.active, true);
+  assert.equal(ui.btnBreak.active, false);
+  assert.equal(ui.btnVideo.active, false);
+  assert.equal(ui.btnNewGame.active, false);
+  ui.isWin = true;
+  ui.btnVideo.x = 150;
+  initBtnView.call(ui, true);
+  assert.equal(ui._defeatActions.panel.active, false);
+  assert.equal(ui.btnBreak.active, true);
+  assert.equal(ui.btnBreak.x, -150);
+  assert.equal(ui.btnVideo.active, true);
+});
+
 test('defeat restart saves wave one at zero energy after the result is settled', () => {
   const h = harness(), ui = h.screen(), frames = [], entries = [];
   const disk = persistence(), player = disk.player, record = player.getGameData(), user = player.getUserData();
