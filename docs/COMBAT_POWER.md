@@ -2,6 +2,8 @@
 
 CP estimates the combat strength of a unit or the equipped hero. Unit Editor cards and the Waves picker use the full-precision score for the selected profile and show it rounded to a whole number. The picker uses a stage-local profile’s own base stats when selected. Gear shows the equipped hero’s account CP. Wave HP and damage multipliers, enemy class, fighting type, counter rules, Wrecker’s building damage bonus, and target priorities carry zero CP weight. That class exclusion covers the 1.5× elite and 2× boss model scales and boss flinch immunity. A profile’s actual stats and abilities contribute regardless of its labels.
 
+Character Appearance model scale carries zero CP weight in the solo, loose-group, and clustered-group encounters. Ice Beetle uses a 1.30× model scale, and its authored combat profile supplies the inputs to each encounter.
+
 Campaign wave tuning changes the HP and damage of spawned enemies through the wave multipliers. A unit with 50 base HP and 10 base damage has 100 HP and 17 damage per hit at 2× health and 1.7× attack, before battle buffs. Ten such units have 1,000 combined HP. The unit profile's solo and group CP still use its base stats.
 
 After the authored finale in Endless, each extra wave scales the finale's HP and attack multipliers and rounds each result to the nearest 0.05. Stage 7 Wave 15 uses 6.2× HP and 4.2× attack.

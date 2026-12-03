@@ -121,6 +121,11 @@ function mount(host,api){
   const unitFor=p=>p===virtual&&virtualUnit||Catalog.created(data,units).find(u=>u.character===Catalog.owner(data,selected))||units.find(u=>u.type===p.base.type&&(u.id===String(p.base.id)||itemMode&&(u.legacyKeys||[]).includes(String(p.base.id))));
   const assignmentKey=p=>Levels.key(unitFor(p),p.base.level);
   function speedTarget(){const p=profile(),unit=p&&(speedSelection?speedSelection.unit:unitFor(p)),level=speedSelection?speedSelection.level:p&&p.base.level;return{unit,level,key:!itemMode&&UnitAnimationSpeeds.key(unit,level)};}
+  function modelScaleKey(unit){
+    return !itemMode&&unit&&unit.type==='enemy'&&!unit.character
+      ?unit.modelScaleKey||api.core.enemyModelKey({ID:unit.id}):null;
+  }
+  function modelScale(unit){return api.core.enemyModelScale(data.enemyModelScales,modelScaleKey(unit));}
   function updateSpeedControls(){const target=speedTarget(),own=target.key&&data&&data.unitAnimationSpeeds&&Object.prototype.hasOwnProperty.call(data.unitAnimationSpeeds,target.key);speedReset.hidden=itemMode||!target.key;speedReset.disabled=busy||!own;speedNote.textContent=itemMode?'Speed is preview only.':target.unit&&target.unit.character?'Speed is preview only until this character has a gameplay unit.':'Speed applies to this unit in game after Save.';}
   function editPlaybackSpeed(value,commit,explicit){setPlaybackSpeed(value);if(!data||!profile()||busy)return;const target=speedTarget(),factor=Number(speed.value)/100;if(!target.key)return;const own=data.unitAnimationSpeeds&&Object.prototype.hasOwnProperty.call(data.unitAnimationSpeeds,target.key);if(factor!==UnitAnimationSpeeds.resolve(data,target.unit,target.level)||explicit&&!own){(data.unitAnimationSpeeds||(data.unitAnimationSpeeds={}))[target.key]=factor;updateSpeedControls();dirty();}if(commit)stage();}
   function resetPlaybackSpeed(){if(!data||busy)return;const target=speedTarget();if(!target.key||!data.unitAnimationSpeeds||!Object.prototype.hasOwnProperty.call(data.unitAnimationSpeeds,target.key))return;delete data.unitAnimationSpeeds[target.key];if(!Object.keys(data.unitAnimationSpeeds).length&&!Object.prototype.hasOwnProperty.call(saved,'unitAnimationSpeeds'))delete data.unitAnimationSpeeds;setPlaybackSpeed(UnitAnimationSpeeds.resolve(data,target.unit,target.level)*100);updateSpeedControls();dirty();stage();}
@@ -137,7 +142,7 @@ function mount(host,api){
   function changeBoss(apply){const p=profile();ensureDraft();p.boss=p.boss||{};apply(p.boss);dirty();stage();loadRig(true);}
   function changeBossPart(apply){changeBoss(settings=>{settings.slots=settings.slots||{};const part=settings.slots[selectedBossSlot]||(settings.slots[selectedBossSlot]={});apply(part);});selectedBossVariant='';}
   function message(text,error){status.textContent=text;status.classList.toggle('error',!!error);}
-  function appearanceChanged(){const current={...data},original={...saved};delete current.unitAnimationSpeeds;delete original.unitAnimationSpeeds;return JSON.stringify(current)!==JSON.stringify(original);}
+  function appearanceChanged(){const current={...data},original={...saved};for(const key of ['unitAnimationSpeeds','enemyModelScales']){delete current[key];delete original[key];}return JSON.stringify(current)!==JSON.stringify(original);}
   function dirty(){const current=JSON.stringify(data),changed=current!==JSON.stringify(saved),pending=!!data&&current!==lastSent;saveState.textContent=changed?'● Unsaved draft':'All changes saved';saveButton.disabled=busy||!changed;discardButton.disabled=busy||!changed;undoButton.disabled=busy||!canUndo&&!pending;redoButton.disabled=busy||!canRedo||pending;return changed;}
   function historyState(result){canUndo=!!result.canUndo;canRedo=!!result.canRedo;dirty();}
   function refreshLibrary(result){
@@ -195,7 +200,7 @@ function mount(host,api){
     },'primary');name.focus();
   }
   async function save(){
-    if(!data||busy)return;finishGestures();if(!itemMode&&appearanceChanged())Catalog.prune(data);setBusy(true);try{await stage();await stages;if(stageError)throw stageError;const result=await api.ipc('save',{version});version=result.version;data=clone(result.data);saved=clone(result.savedData);lastSent=JSON.stringify(data);historyState(result);renderInspector();renderLooks();if(heroToggle.checked&&result.result.saved)showHeroReference(true);message(result.result.warning||(result.result.saved?(itemMode?'Items saved and applied to the selected equipment tier.':'Characters saved. New and reloaded game sessions use these looks and unit speeds.'):'No changes to save.'));}finally{setBusy(false);}
+    if(!data||busy)return;finishGestures();if(!itemMode&&appearanceChanged())Catalog.prune(data);setBusy(true);try{await stage();await stages;if(stageError)throw stageError;const result=await api.ipc('save',{version});version=result.version;data=clone(result.data);saved=clone(result.savedData);lastSent=JSON.stringify(data);historyState(result);renderInspector();renderLooks();if(heroToggle.checked&&result.result.saved)showHeroReference(true);message(result.result.warning||(result.result.saved?(itemMode?'Items saved and applied to the selected equipment tier.':'Characters saved. New and reloaded game sessions use these looks, model sizes, and unit speeds.'):'No changes to save.'));}finally{setBusy(false);}
   }
   async function acceptDraft(result,history){
     const before=data,previousSaved=JSON.stringify(saved),base=profile()&&clone(profile().base),previousPart=selectedPart;
@@ -374,6 +379,31 @@ function mount(host,api){
   function releaseDrag(previous){if(current.handles.hasPointerCapture(previous.pointer))current.handles.releasePointerCapture(previous.pointer);}
   function finishPreviewDrag(){if(!drag)return;const previous=drag;drag=null;releaseDrag(previous);renderInspector();activateItem();stage();if(previous.bossSlot)loadRig(true);}
   function field(parent,label,value,onChange,options){const wrap=el('label',undefined,parent,'field');el('span',label,wrap);const input=el(options?'select':'input',undefined,wrap);if(options){for(const item of options){const option=el('option',item.label===undefined?item.value:item.label,input);option.value=item.value;}}else input.type='text';input.value=value===undefined?'':value;input.setAttribute('aria-label',label);input.disabled=busy;input.onchange=()=>{if(!busy){if(inspector.contains(input)&&!['Level','Original model layer'].includes(label))ensureDraft();onChange(input.value);}};return input;}
+  function scaleField(label,read,write){
+    const input=field(inspector,label,read().toFixed(2),()=>{});
+    input.type='number';input.min=.1;input.max=4;input.step=.05;
+    function edit(commit){
+      if(busy)return;
+      const value=api.core.roundModelScale(Number(input.value));
+      if(api.core.validModelScale(value)&&value!==read()){
+        write(value);dirty();draw();
+      }
+      if(commit){input.value=read().toFixed(2);stage();}
+    }
+    input.oninput=()=>edit(false);
+    input.onchange=()=>edit(true);
+    return input;
+  }
+  function enemyScaleField(unit){
+    const keys=new Set([unit,...units.filter(other=>unit.appearance&&other.appearance===unit.appearance)]
+      .map(modelScaleKey).filter(Boolean));
+    const input=scaleField('Model scale',()=>modelScale(unit),value=>{
+      const scales=data.enemyModelScales||(data.enemyModelScales={});
+      for(const key of keys){if(value===1)delete scales[key];else scales[key]=value;}
+      if(!Object.keys(scales).length&&!saved.enemyModelScales)delete data.enemyModelScales;
+    });
+    input.title='Size multiplier for this enemy model. Save to use it in battle.';
+  }
   function tintField(parent,label,value,apply){const input=field(parent,label,value||'#ffffff',v=>{apply(v);changed();});input.type='color';input.oninput=()=>{ensureDraft();apply(input.value);fittingKey='';dirty();draw();};return input;}
   function number(parent,label,key,value,step,min,max,after){
     const isScale=['scaleX','scaleY'].includes(key),valid=n=>Number.isFinite(n)&&n>=min&&n<=max&&(key!=='order'||Number.isInteger(n))&&(!isScale||Math.abs(n)>=.01);
@@ -412,6 +442,8 @@ function mount(host,api){
     const previous=scrubs;scrubs=[];for(const cancel of previous)cancel();
     inspector.innerHTML='';const p=profile();if(!p){el('p','Create a character to start fitting parts.',inspector,'empty');return;}
     el('h2',itemMode?'ITEM':'CHARACTER',inspector);const nameInput=field(inspector,itemMode?'Item name':'Character name',p.name,v=>{p.name=v.trim()||p.name;renderLooks();previewName.textContent=p.name;changed();});nameInput.oninput=()=>{if(!nameInput.value.trim()||nameInput.value.length>100)return;ensureDraft();p.name=nameInput.value;renderLooks();previewName.textContent=p.name;dirty();};
+    const unit=speedTarget().unit;
+    if(modelScaleKey(unit))enemyScaleField(unit);
     if(appearanceMode()==='fixed'){el('p','This package supplies a finished monster. Its appearance and animations stay as authored.',inspector,'help');if(Catalog.owner(data,selected))button(inspector,'Delete character',removeProfile,'danger');return;}
     if(appearanceMode()==='modular'){renderBossInspector(p);return;}
     if(itemMode){const picker=field(inspector,'Equipment tier',(unitFor(p)||{}).key,v=>selectUnit(units.find(u=>u.key===v)),units.map(u=>({value:u.key,label:u.group+' · '+u.name})));picker.onchange=()=>{if(!busy)selectUnit(units.find(u=>u.key===picker.value));};}
@@ -426,7 +458,7 @@ function mount(host,api){
       picker=tintField(inspector,'Skin tint',value,v=>{p.skinTint=v;if(!presets.some(preset=>preset.value===v)){let custom=Array.from(tone.options).find(option=>option.textContent==='Custom');if(!custom)custom=el('option','Custom',tone);custom.value=v;}tone.value=v;});
       el('p','Colors the exposed head and body only. Armor, weapons, hair and beards keep their own colors.',inspector,'help');
     }
-    const size=field(inspector,'Character size',p.scale===undefined?1:p.scale,v=>{const n=Number(v);if(!Number.isFinite(n)||n<.1||n>4){size.value=p.scale||1;return;}p.scale=n;changed();});size.type='number';size.min=.1;size.max=4;size.step=.05;if(itemMode)size.parentElement.hidden=true;
+    if(!itemMode&&!modelScaleKey(unit))scaleField('Character size',()=>p.scale||1,value=>{ensureDraft();p.scale=value;});
     el('p',itemMode?'Saving an edited item applies it to this tier. Existing stats, upgrade cost and unlocks are preserved.':'Appearance only. Combat stats and attack timing stay in the Units tool.',inspector,'help');if(itemMode)button(inspector,'Edit stats and upgrades',()=>api.openEquipment?api.openEquipment():message('Open Tools → Items → Equipment in Creator.'));
     modelInspector(p);
     const mounted=equippedMount(),equipped=p.parts.concat(mounted?[{id:mountSelection,sprite:mounted.id}]:[]),rows=el('div',undefined,inspector,'part-list');equipped.forEach(item=>{const b=button(rows,'',()=>{selectEquippedPart(item.id);renderInspector();renderAssets();draw();const selectedButton=inspector.querySelector('.part-list button.selected');if(selectedButton)selectedButton.focus({preventScroll:true});});b.classList.toggle('selected',item.id===selectedPart);const image=el('img',undefined,b);image.src=api.image(assets[item.sprite].thumbnail);el('span',item.id===mountSelection?'mount':item.id==='cape'?'cloak':item.id,b);});
@@ -527,7 +559,7 @@ function mount(host,api){
     }catch(error){if(serial===token)message(error.message,true);}
   }
   function updateDuration(){duration=Math.max(1/30,...layers.map(l=>(l.data.findAnimation(animation.value)||{}).duration||0));scrub.max=duration;time=Math.min(time,duration);}
-  function scaleLayers(list,multiplier,models){for(const layer of list){const source=rig.layers.find(l=>l.uuid===layer.description.uuid),m=models&&models[source.uuid]||{};layer.description={...source,x:source.x*multiplier+(m.x||0),y:source.y*multiplier+(m.y||0),rotation:m.rotation||0,opacity:m.opacity===undefined?1:m.opacity,scaleX:source.scaleX*multiplier*(m.scaleX===undefined?1:m.scaleX),scaleY:source.scaleY*multiplier*(m.scaleY===undefined?1:m.scaleY)};}}
+  function scaleLayers(list,multiplier,models,modelSize=1){for(const layer of list){const source=rig.layers.find(l=>l.uuid===layer.description.uuid),m=models&&models[source.uuid]||{};layer.description={...source,x:source.x*multiplier+(m.x||0),y:source.y*multiplier+(m.y||0),rotation:m.rotation||0,opacity:m.opacity===undefined?1:m.opacity,scaleX:source.scaleX*multiplier*modelSize*(m.scaleX===undefined?1:m.scaleX),scaleY:source.scaleY*multiplier*modelSize*(m.scaleY===undefined?1:m.scaleY)};}}
   function comparing(){return heroToggle.checked&&!!reference;}
   function worldLayers(list,matrix){if(matrix)for(const layer of list)layer.description._mountMotion=Reference.compose(matrix,layer.description._mountMotion);}
   async function showHeroReference(enabled){
@@ -556,12 +588,12 @@ function mount(host,api){
   function draw(){
     if(disposed||!layers.length||!profile())return;
     try{
-      const p=profile();scaleLayers(layers,p.scale||1,p.models);scaleLayers(baseLayers,1);
+      const p=profile(),modelSize=modelScale(speedTarget().unit);scaleLayers(layers,p.scale||1,p.models,modelSize);scaleLayers(baseLayers,1);
       for(const layer of layers){const tint=(p.models&&p.models[layer.description.uuid]||{}).tint||'#ffffff';layer.skeleton.color.set(parseInt(tint.slice(1,3),16)/255,parseInt(tint.slice(3,5),16)/255,parseInt(tint.slice(5,7),16)/255,1);}
       for(const layer of layers){const skin=p.skins&&p.skins[layer.description.uuid]||rig.layers.find(l=>l.uuid===layer.description.uuid).skin;if(layer.data.findSkin(skin)&&(layer.skeleton.skin||{}).name!==skin)layer.skeleton.setSkinByName(skin);}
       const loop=loopToggle.checked&&(playing||time!==duration);states.forEach(api.core.restore);api.renderer.seek(spine,layers,animation.value,time,loop);api.renderer.seek(spine,baseLayers,animation.value,time,loop);prepareFitting();states.forEach(api.core.apply);
       if(comparing())worldLayers(layers,rig.previewWorld);
-      const fitKey=comparing()?JSON.stringify([token,p.scale,Object.entries(p.models||{}).map(([id,model])=>[id,model.scaleX,model.scaleY,model.rotation]),p.parts.map(part=>[part.id,part.sprite,part.layer]),referenceRequest]):'';if(referenceFitKey!==fitKey){referenceFitKey=fitKey;fitBounds(true);}
+      const fitKey=comparing()?JSON.stringify([token,p.scale,modelSize,Object.entries(p.models||{}).map(([id,model])=>[id,model.scaleX,model.scaleY,model.rotation]),p.parts.map(part=>[part.id,part.sprite,part.layer]),referenceRequest]):JSON.stringify([token,p.scale,modelSize]);if(referenceFitKey!==fitKey){referenceFitKey=fitKey;fitBounds(true);}
       resizeCanvases();
       const options={width:current.canvas.width,height:current.canvas.height,bounds:poseBounds,zoom:Number(zoom.value),facing:direction,panX:renderPan.x,panY:renderPan.y};
       current.caption.style.left=comparing()&&direction===-1?'auto':'10px';current.caption.style.right=comparing()&&direction===-1?'10px':'auto';

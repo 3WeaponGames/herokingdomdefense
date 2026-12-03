@@ -9,7 +9,7 @@ function appearance(resolve = () => undefined){
 }
 function fixture(catalog={},settings={}){
  const a=appearance();a.api.preload();a.jobs.shift().done(null,{json:catalog});
- const owned=new WeakSet(),fightingTypes=require('../../assets/_script/FightingTypeDamage'),context={exports:{},cc:{resources:{},isValid:(value,strict)=>!!value&&!value.destroyed&&(!strict||!value.pendingDestroy)},require(name){if(name==='HeroMakerRider')return{ownsAttackClock:(_controller,renderer)=>owned.has(renderer)};if(name==='CharacterAppearance')return a.api;if(name==='./FightingTypeDamage')return fightingTypes;assert.equal(name,'KinghtFallDataMgr');return{KinghtFallDataMgr:{getInstance:()=>({data:{GameTools:settings}})}};}};
+ const owned=new WeakSet(),fightingTypes=require('../../assets/_script/FightingTypeDamage'),context={exports:{},cc:{resources:{},isValid:(value,strict)=>!!value&&!value.destroyed&&(!strict||!value.pendingDestroy)},require(name){if(name==='HeroMakerRider')return{ownsAttackClock:(_controller,renderer)=>owned.has(renderer)};if(name==='CharacterAppearance')return a.api;if(name==='./FightingTypeDamage')return fightingTypes;if(name==='./EnemyStageProfiles')return require('../../assets/_script/EnemyStageProfiles');assert.equal(name,'KinghtFallDataMgr');return{KinghtFallDataMgr:{getInstance:()=>({data:{GameTools:settings}})}};}};
  vm.runInNewContext(source('GameToolsOverrides'),context);return{api:context.exports,appearance:a.api,catalog,settings,owned,cc:context.cc};
 }
 function actor(id=94001,pack='fantasy-bosses'){
@@ -21,6 +21,25 @@ test('saved relative speeds resolve by canonical side/form and ally level withou
  assert.equal(f.appearance.animationSpeed(unit,'enemy'),.5);assert.equal(f.appearance.animationSpeed(unit,'ally'),1.2);unit.outBuild={buildInfo:{cfg:{level:2}}};assert.equal(f.appearance.animationSpeed(unit,'ally'),.4);unit.outBuild.buildInfo.cfg.level=3;assert.equal(f.appearance.animationSpeed(unit,'ally'),1.2);unit.cfg.ID=90010;unit.spIdx=0;assert.equal(f.appearance.animationSpeed(unit,'enemy'),1.3);unit.spIdx=1;assert.equal(f.appearance.animationSpeed(unit,'enemy'),undefined);assert.equal(f.appearance.animationSpeed({},'hero'),.8);assert.equal(JSON.stringify(catalog),before);
  for(const invalid of [null,'1',-1,2.1,Infinity,NaN]){catalog.unitAnimationSpeeds['ally:94001:level:2']=invalid;unit.cfg.ID=94001;unit.outBuild.buildInfo.cfg.level=2;assert.equal(f.appearance.animationSpeed(unit,'ally'),1.2);}
  catalog.unitAnimationSpeeds['ally:94001:level:2']=0;assert.equal(f.appearance.animationSpeed(unit,'ally'),0);
+});
+test('model scale shares a prefab across profiles and composes with class and facing on the live renderer',()=>{
+ const catalog={enemyModelScales:{IceBeetle:1.3,'enemy:90012':1.25}};
+ const settings={enemyClasses:{'enemy:94001:default':'elite'},visuals:{'enemy:94001:default':{mirrorX:true}}};
+ const f=fixture(catalog,settings),unit=actor(),model={x:2,y:3,scaleX:.5,scaleY:.5};
+ const size=.5*1.5*1.3;
+ unit.cfg.prefab='IceBeetle';
+ for(let i=0;i<3;i++){
+  f.api.applyModel(unit,'enemy',model,false);assert.equal(model.scaleX,-size);assert.equal(model.scaleY,size);
+  f.api.applyModel(unit,'enemy',model,true);assert.equal(model.scaleX,model.scaleY);
+ }
+ unit.cfg={ID:100001,ProfileBaseID:94001,prefab:'IceBeetle'};
+ assert.equal(f.appearance.enemyModelScale(unit),1.3);
+ unit.cfg={ID:90012};unit.spIdx=2;
+ assert.equal(f.appearance.enemyModelScale(unit),1.25);
+ unit.cfg={ID:94002,prefab:'Other'};delete unit.spIdx;
+ f.api.applyModel(unit,'enemy',model,false);
+ assert.equal(model.scaleX,.5);assert.equal(model.scaleY,.5);
+ assert.equal(model.x,2);assert.equal(model.y,3);
 });
 test('an explicit whole-unit speed controls every action and hit reaction; reset restores the existing attack-only override',()=>{
  const catalog={unitAnimationSpeeds:{'enemy:94001:default':.5}},settings={animationSpeeds:{'enemy:94001:default':1.2},timingDefaults:{'enemy:94001:default':{attack:.52}}},f=fixture(catalog,settings),unit=actor(),before=JSON.stringify(settings);

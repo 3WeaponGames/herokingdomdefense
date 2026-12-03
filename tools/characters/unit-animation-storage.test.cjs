@@ -47,6 +47,20 @@ test('mixed speed and appearance edits use the existing appearance transaction',
  const saved=f.store.save({version:f.store.version});assert.equal(builds,1);assert.equal(saved.data.profiles.slime.name,'Renamed slime');assert.equal(saved.data.unitAnimationSpeeds['enemy:91001:default'],1.25);
 });
 
+test('fixed monster scales validate .05 steps and publish as catalog-only settings',t=>{
+ const f=fixture(t),Build=require('../../packages/hkd-characters/lib/appearance-build'),plan=Build.plan;
+ Build.plan=()=>{throw Error('Model scale should use the existing rig');};t.after(()=>{Build.plan=plan;});
+ assert.throws(()=>change(f.store,data=>{data.enemyModelScales={'enemy:91001':1.3342};}),/steps of 0.05/);
+ assert.throws(()=>change(f.store,data=>{data.enemyModelScales={'enemy:99999':1.35};}),/existing enemy model/);
+ change(f.store,data=>{data.enemyModelScales={'enemy:91001':1.35};});
+ assert.deepEqual(fs.readFileSync(f.file),f.bytes);
+ const saved=f.store.save({version:f.store.version});
+ assert.deepEqual(saved.result.files,['assets/resources/characters/catalog.json']);
+ assert.equal(JSON.parse(fs.readFileSync(f.file)).enemyModelScales['enemy:91001'],1.35);
+ assert.deepEqual(saved.data.profiles,JSON.parse(f.bytes).profiles);
+ assert.deepEqual(fs.readFileSync(f.config),f.configBytes);
+});
+
 test('speed-only drafts still refuse stale revisions and overlapping external writes without losing edits',t=>{
  const f=fixture(t),version=f.store.version;change(f.store,data=>{data.unitAnimationSpeeds={'hero:hero:default':1.4};});const draft=f.store.snapshot();
  assert.throws(()=>f.store.change({version,data:draft.data}),/another window/);

@@ -1908,7 +1908,14 @@ DepthView.prototype.prepareObjects = function () {
       }
       if (root.parent !== main) return;
       kind(root, true, build);
-      if (renderer === build.ndAniDown) { if(ground){root._depthGroundVisual = true;if(root.setSiblingIndex)root.setSiblingIndex(0);}return; }
+      if (renderer === build.ndAniDown) {
+        if (ground) {
+          root._depthGroundVisual = true;
+          if (!build.buildCfg || build.buildCfg.enumValue !== 5) root._depthBuildingOrder = null;
+          if (root.setSiblingIndex) root.setSiblingIndex(0);
+        }
+        return;
+      }
       if (!byNode.has(root)) byNode.set(root, []);
       byNode.get(root).push(renderer);
     });
@@ -1977,7 +1984,7 @@ function sceneryLocalShape(view,node,sources) {
   sources=sources||(saved?saved.stamps.map(function(stamp){return stamp[0];}):(cc.Sprite?node.getComponentsInChildren(cc.Sprite):[]).concat(sp.Skeleton?node.getComponentsInChildren(sp.Skeleton):[]));
   var box=null;
   sources.forEach(function(source){
-    var child=source.node;if(!child||child._depthGroundVisual||child.activeInHierarchy===false||source.enabled===false)return;
+    var child=source.node;if(!child||child!==node&&child._depthGroundVisual||child.activeInHierarchy===false||source.enabled===false)return;
     var data=source.skeletonData&&source.skeletonData.skeletonJson,rect=data&&data.skeleton;
     if(rect&&(!Number.isFinite(rect.width)||!Number.isFinite(rect.height)))rect=null;
     var w=rect?rect.width:child.width,h=rect?rect.height:child.height,x=rect?(rect.x||0):-w*child.anchorX,y=rect?(rect.y||0):-h*child.anchorY;
@@ -2012,11 +2019,12 @@ function sceneryWorldShape(view,node,main,sources,cache) {
 function sceneryProps(view,ordered,main,cache,painter) {
   var props=[];
   ordered.forEach(function(group){
-    if(group.actor||group.building||group.owner._depthGroundVisual||group.owner.activeInHierarchy===false||!(group.owner._depthScenery||group.owner._depthMapObject))return;
-    var row=painter&&painter(group.owner);
+    if(group.actor||group.owner.activeInHierarchy===false)return;
+    if(!group.buildingFloor&&(group.building||group.owner._depthGroundVisual||!(group.owner._depthScenery||group.owner._depthMapObject)))return;
+    var row=!group.buildingFloor&&painter&&painter(group.owner);
     var box=row&&row.shape!==undefined?row.shape:sceneryWorldShape(view,group.owner,main,undefined,cache);
     if(row&&row.shape===undefined)row.shape=box;
-    if(box)props.push({group:group,box:box,low:!!group.owner._depthMapFlat||box.maxY-box.minY<=SMALL_SCENERY_HEIGHT,
+    if(box)props.push({group:group,box:box,low:group.buildingFloor||!!group.owner._depthMapFlat||box.maxY-box.minY<=SMALL_SCENERY_HEIGHT,
       cliff:!!view._prioritizeCliffs&&group.owner._depthMapObject===true&&group.band===5});
   });
   return props;
@@ -2104,7 +2112,7 @@ function scenerySpatialCandidates(index,box,unordered) {
   return unordered?result:result.sort(function(a,b){return a-b;});
 }
 function compareDepth(a,b) {
-  return a.band-b.band||a.priority-b.priority||b.ground-a.ground||a.actor-b.actor||a.index-b.index;
+  return a.band-b.band||a.priority-b.priority||b.ground-a.ground||a.actor-b.actor||b.buildingFloor-a.buildingFloor||a.index-b.index;
 }
 function depthActor(node, hero) {
   return node._combatActor || node._depthActor || (node === hero.node ? hero : null);
@@ -2133,7 +2141,7 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   if(!sceneryOrdered)scenery.sort(compareDepth);
   scenery.forEach(function(group,index){
     group.scenerySlot=index;
-    if((group.lowScenery&&group.band===-1)||group.owner._depthGroundVisual)minimum=index+1;
+    if(group.band===-1&&(group.lowScenery||group.owner._depthGroundVisual))minimum=index+1;
   });
   props=props.filter(function(prop){return !prop.low||prop.group.band!==-1;});
   var spatial=scenerySpatialIndex(view,props,actors.length);
@@ -2147,7 +2155,7 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
       if(!overlaps(shape,prop.box))return;
       var index=prop.group.scenerySlot;
       if(prop.low){
-        if(prop.group.owner._depthMapFlat)groundedBand=Math.max(groundedBand,prop.group.band);
+        if(prop.group.buildingFloor||prop.group.owner._depthMapFlat)groundedBand=Math.max(groundedBand,prop.group.band);
         underfoot=Math.max(underfoot,index+1);
         return;
       }
@@ -2273,13 +2281,15 @@ function collectDepthGroups(view, state, draw, cache, painter) {
   for(var index=0,length=children.length;index<length;index++){
     var node=children[index];
     if(node===view._purchaseCardLayer || node._battleHealthLayer || node._occlusionMask)continue;
-    var groundVisual = !!node._depthGroundVisual, owner = groundVisual ? node : node._depthBuildingOwner || node, group = groups.get(owner);
+    var groundVisual = !!node._depthGroundVisual, buildingOwner = node._depthBuildingOwner;
+    var owner = groundVisual ? node : buildingOwner || node, group = groups.get(owner);
     if (!group || group.draw !== draw) {
       if(!group){
         group={owner:owner,nodes:[]};
         groups.set(owner,group);
       }
       var building=!groundVisual&&!!node._depthBuilding,actor=depthActor(node,heroActor);
+      var buildingFloor=groundVisual&&!!buildingOwner&&buildingOwner!==node&&Number.isFinite(node._depthBuildingOrder);
       var feet=actor?actorGroundPoint(actor,main,heroActor,cache,owner):null;
       group.draw=draw;
       // Keep the backing storage for groups that draw only one node.
@@ -2287,8 +2297,10 @@ function collectDepthGroups(view, state, draw, cache, painter) {
       if(group.nodes.length>1)group.nodes.length=1;
       if(feet)group.ground=feet.y;
       else {
-        var anchor=owner._depthGround,row=painter&&!building&&!groundVisual&&painter(owner,anchor);
-        group.ground=row&&row.ground!==undefined?row.ground:anchor?depthGroundY(anchor,owner,main,cache,reads):owner.y;
+        // Farm plots share the mill's authored layer and ground pivot.
+        var depthOwner=buildingFloor?buildingOwner:owner;
+        var anchor=depthOwner._depthGround,row=painter&&!building&&!groundVisual&&painter(owner,anchor);
+        group.ground=row&&row.ground!==undefined?row.ground:anchor?depthGroundY(anchor,depthOwner,main,cache,reads):depthOwner.y;
         if(row&&row.ground===undefined&&Number.isFinite(group.ground))row.ground=group.ground;
       }
       group.feet=feet;
@@ -2296,10 +2308,11 @@ function collectDepthGroups(view, state, draw, cache, painter) {
       group.box=undefined;
       group.index=index;
       group.building=building;
+      group.buildingFloor=buildingFloor;
       group.priority=!Number.isFinite(node._depthLayerOrder)&&node._depthMapForeground?1:0;
-      group.lowScenery=false;
+      group.lowScenery=buildingFloor;
       group.scenerySlot=0;
-      group.band = groundVisual ? -1 : building ? node._depthBuildingOrder : node._depthLayerOrder;
+      group.band = building || buildingFloor ? node._depthBuildingOrder : groundVisual ? -1 : node._depthLayerOrder;
       if (!building && !Number.isFinite(group.band) && (node._depthScenery || node._depthMapObject)) group.band = node._depthMapForeground ? 3 : 1;
       if (Number.isFinite(group.band)) maximum = Math.max(maximum, group.band);
       ordered.push(group);
@@ -2456,7 +2469,7 @@ DepthView.prototype.sort = function (footprints, cache) {
       if(!prop.low)return;
       prop.group.lowScenery=true;
       // Older maps without a layer rank keep their original ground pass.
-      if(!Number.isFinite(prop.group.owner._depthLayerOrder))prop.group.band=-1;
+      if(!prop.group.buildingFloor&&!Number.isFinite(prop.group.owner._depthLayerOrder))prop.group.band=-1;
     });
     var frontier=depthLayerFrontier(state,maximum);
     ordered.forEach(function(group){

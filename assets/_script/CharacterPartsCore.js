@@ -97,7 +97,22 @@ function actorKey(actor, type) {
   if(type === "enemy" && actor.cfg.ProfileBaseID && id>=90010&&id<=90012)form=String(id-90009);
   return type + ":" + id + ":" + form;
 }
+function roundModelScale(value) { return Math.round(value * 20) / 20; }
+function validModelScale(value) {
+  return Number.isFinite(value) && value >= .1 && value <= 4 && roundModelScale(value) === value;
+}
+function enemyModelKey(unit) {
+  if (!unit) return null;
+  // Fighting profiles can share one prefab. Legacy boss forms have their own ID.
+  return unit.prefab || "enemy:" + (unit.ProfileBaseID || unit.ID);
+}
+function enemyModelScale(table, key) {
+  var scale = table && key && table[key];
+  return validModelScale(scale) ? scale : 1;
+}
 exports.prepare = prepare; exports.apply = apply; exports.restore = restore;
 exports.createAttachment = createAttachment; exports.actorKey = actorKey;
 exports.isFacialSlot = isFacialSlot;
 exports.isSkinSlot = isSkinSlot; exports.skinTint = skinTint; exports.DEFAULT_SKIN_TINT = DEFAULT_SKIN_TINT;
+exports.roundModelScale = roundModelScale; exports.validModelScale = validModelScale;
+exports.enemyModelKey = enemyModelKey; exports.enemyModelScale = enemyModelScale;

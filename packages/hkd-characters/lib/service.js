@@ -9,6 +9,7 @@ const UnitAnimationSpeeds=require('./unit-animation-speeds');
 const EnemyClasses=require('../../game-data-editor/lib/enemy-classes');
 const Kingdoms=require('../../game-data-editor/lib/unit-kingdoms');
 const AssetValidation=require('../../game-data-editor/lib/asset-validation');
+const ModelScale=require('../../../assets/_script/CharacterPartsCore');
 const Packs=require('./unit-packs'),Boss=require('./boss-model');
 const clone=value=>JSON.parse(JSON.stringify(value)),hash=text=>crypto.createHash('sha256').update(text).digest('hex');
 function parse(text){return JSON.parse(text.replace(/^\uFEFF/,''));}
@@ -43,7 +44,7 @@ class Service{
       const levels=type==='ally'?[...new Set(Object.values(cfg.BuildEnum||{}).flatMap(build=>(build.levelList||[]).filter(level=>level.Data&&Number(level.Data[1])===Number(row.ID)&&Number.isInteger(level.level)&&level.level>0).map(level=>level.level)))].sort((a,b)=>a-b):[];
       const key=type+':'+row.ID+':'+form,p=this.original.profiles[this.original.assignments[key]],source=type==='enemy'&&(row.MonsterSource||row.AppearanceSourceUnit&&cfg.SoldierCfg[row.AppearanceSourceUnit]&&cfg.SoldierCfg[row.AppearanceSourceUnit].MonsterSource||p&&(p.base.appearance||p.base.source||p.baked&&p.baked.source));
       const customUnit=type==='enemy'&&Packs.isCustomEnemy(row.ID,cfg.SoldierCfg,profiles,customSources);
-      result.push({type,id:String(row.ID),key,name:text(row.Name||row.name)||row.prefab||'Boss form '+form,group:type==='ally'?'Allies':'Enemies',sourcePack:type==='ally'?'character-maker':row.MonsterPack||source&&source.split('/')[0]||'original',...(customUnit?{customUnit}:{}),...(type==='enemy'?{enemyClass:EnemyClasses.resolve(cfg.GameTools,row.ID),kingdom:Kingdoms.resolve(row.ID,cfg.SoldierCfg,cfg.GameTools)}:{}),...(type==='ally'?{levels:levels.length?levels:[1]}:{}),...(source?{appearance:source}:{}),...portrait(row.loadIcon)});
+      result.push({type,id:String(row.ID),key,name:text(row.Name||row.name)||row.prefab||'Boss form '+form,group:type==='ally'?'Allies':'Enemies',sourcePack:type==='ally'?'character-maker':row.MonsterPack||source&&source.split('/')[0]||'original',...(customUnit?{customUnit}:{}),...(type==='enemy'?{enemyClass:EnemyClasses.resolve(cfg.GameTools,row.ID),kingdom:Kingdoms.resolve(row.ID,cfg.SoldierCfg,cfg.GameTools),modelScaleKey:ModelScale.enemyModelKey(row)}:{}),...(type==='ally'?{levels:levels.length?levels:[1]}:{}),...(source?{appearance:source}:{}),...portrait(row.loadIcon)});
     }
     return result;
   }
@@ -59,6 +60,15 @@ class Service{
     if(!data||data.version!==1||!data.profiles||typeof data.profiles!=='object'||Array.isArray(data.profiles)||!data.assignments||typeof data.assignments!=='object'||Array.isArray(data.assignments))throw Error('Invalid character document.');
     const assets=new Map(this.assets().parts.map(p=>[p.id,p])),units=this.validationUnits?this.validationUnits():this.units();
     UnitAnimationSpeeds.validate(data,units);
+    if(data.enemyModelScales!==undefined){
+      const scales=data.enemyModelScales;
+      if(!scales||typeof scales!=='object'||Array.isArray(scales))throw Error('Enemy model scales must be a table.');
+      const models=new Set(units.filter(unit=>unit.type==='enemy').map(unit=>unit.modelScaleKey||ModelScale.enemyModelKey({ID:unit.id})));
+      for(const [key,scale] of Object.entries(scales)){
+        if(!models.has(key))throw Error('Choose an existing enemy model for scale: '+key);
+        if(!ModelScale.validModelScale(scale))throw Error('Enemy model scale must be between 0.10 and 4.00 in steps of 0.05: '+key);
+      }
+    }
     for(const [id,profile]of Object.entries(data.profiles)){
       if(!/^[a-z][a-z0-9_-]{0,63}$/.test(id)||!profile||typeof profile.name!=='string'||!profile.name.trim()||profile.name.length>100)throw Error('Choose a valid character name and identifier.');
       if(!profile.base||!Array.isArray(profile.parts)||profile.parts.length>40)throw Error('Invalid character base or part list.');
@@ -158,11 +168,11 @@ class Service{
     if(JSONDocument.equal(original,data))return {...this.reload(before),result:{saved:false,files:[]}};
     const candidate=Object.assign(Object.create(Object.getPrototypeOf(this)),this,{original,data});
     candidate.validate(data);
-    const appearanceBefore={...original},appearanceAfter={...data};delete appearanceBefore.unitAnimationSpeeds;delete appearanceAfter.unitAnimationSpeeds;
-    const speedOnly=this.relativeFile==='assets/resources/characters/catalog.json'&&JSONDocument.equal(appearanceBefore,appearanceAfter);
-    // Playback-only edits publish the catalog directly. They must not rebuild
-    // fitted models, prefabs, item layers or animation contracts.
-    const baked=speedOnly?{data:clone(data),files:new Map(),reads:new Map()}:require('./appearance-build').plan(this.root,candidate.publication(),candidate.assets().parts,original,this.relativeFile==='assets/resources/characters/catalog.json'?'characters':'items');
+    const appearanceBefore={...original},appearanceAfter={...data};
+    for(const key of ['unitAnimationSpeeds','enemyModelScales']){delete appearanceBefore[key];delete appearanceAfter[key];}
+    const settingsOnly=this.relativeFile==='assets/resources/characters/catalog.json'&&JSONDocument.equal(appearanceBefore,appearanceAfter);
+    // Scale and playback settings apply to the existing rigs at runtime.
+    const baked=settingsOnly?{data:clone(data),files:new Map(),reads:new Map()}:require('./appearance-build').plan(this.root,candidate.publication(),candidate.assets().parts,original,this.relativeFile==='assets/resources/characters/catalog.json'?'characters':'items');
     const output=JSONDocument.patch(before,original,baked.data),files=baked.files;
     files.set(this.relativeFile,output);baked.reads.set(this.file,Buffer.from(before));
     const result=require('./asset-transaction').commit(this.root,files,baked.reads,this.relativeFile);

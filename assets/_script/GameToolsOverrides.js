@@ -388,6 +388,10 @@ function applyModel(owner, type, node, left) {
   var item = settings && settings.visuals && settings.visuals[keyFor(owner, type)] || emptyVisual;
   var rank = type === "enemy" ? enemyClass(owner, data) : "normal";
   var multiplier = rank === "boss" ? 2 : rank === "elite" ? 1.5 : 1;
+  if (type === "enemy" && cc.resources) {
+    var appearance = characterAppearanceModule || (characterAppearanceModule = require("CharacterAppearance"));
+    if (appearance.enemyModelScale) multiplier *= appearance.enemyModelScale(owner);
+  }
   var base = visualNodes.get(node);
   var customized = base && base.customized || item !== emptyVisual && Object.keys(item).length > 0;
   var direction = left ? -1 : 1;

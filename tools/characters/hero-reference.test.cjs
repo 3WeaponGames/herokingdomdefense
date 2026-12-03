@@ -17,6 +17,23 @@ test('hero reference is opt-in, uses a shared world scale and floor, and never e
   toggle.checked=false;toggle.onchange();assert.equal(heroCanvas.hidden,true);assert.equal(f.client.getState().heroReference,false);assert.equal(pair(f).unit.layers[0]._mountMotion,undefined,'the normal editing view is restored');
   assert.equal(f.client.getState().selected,selection.selected);assert.equal(f.client.getState().selectedPart,selection.selectedPart);assert.equal(f.client.getState().dirty,false);assert.equal(JSON.stringify(f.snapshot()),before);assert.equal(f.calls.changes.length,0);assert.equal(f.calls.saves,0);
 });
+test('editing a fixed enemy model snaps to .05 and updates the hero comparison before Save',async t=>{
+  const beetle={type:'enemy',id:'91007',key:'enemy:91007:default',name:'Ice Beetle',group:'Enemies',sourcePack:'monster1',appearance:'monster1/Beetle_Ice',modelScaleKey:'Monster1_Beetle_Ice'};
+  const legacy={...beetle,id:'90004',key:'enemy:90004:default',modelScaleKey:'ItemEnemy04'};
+  const initial={version:1,profiles:{},assignments:{},enemyModelScales:{Monster1_Beetle_Ice:1.3,ItemEnemy04:1.3}};
+  const f=fixture({units:[beetle,legacy],initial,describe,bounds,persistSaves:true});t.after(()=>f.close());await f.settle();
+  const scale=f.byLabel('Model scale'),toggle=f.byLabel('Show hero reference');
+  assert.equal(scale.value,'1.30');assert.equal(Number(scale.step),.05);
+  toggle.checked=true;toggle.onchange();await f.settle();
+  const size=()=>{const draw=pair(f).unit;return Renderer.transformPoint(draw.layers[0],0,100).y-Renderer.transformPoint(draw.layers[0],0,0).y;};
+  close(size(),65);scale.value='1.3342';scale.oninput();close(size(),67.5);
+  assert.equal(f.calls.saves,0);assert.deepEqual(f.snapshot().savedData,initial);
+  scale.onchange();await f.settle();assert.equal(scale.value,'1.35');
+  assert.deepEqual(f.snapshot().data,{...initial,enemyModelScales:{Monster1_Beetle_Ice:1.35,ItemEnemy04:1.35}});
+  await f.button('Save characters').click();await f.settle();
+  assert.equal(f.calls.saves,1);assert.equal(f.byLabel('Model scale').value,'1.35');
+  assert.equal(f.client.getState().heroReference,true);
+});
 test('delayed hero loads cannot undo a toggle or replace a newer character selection',async t=>{
   let release;const f=fixture({bounds,describe:(base,description)=>base.type==='hero'?new Promise(resolve=>{release=()=>resolve(describe(base,description));}):describe(base,description)});t.after(()=>f.close());await f.settle();const toggle=f.byLabel('Show hero reference');
   toggle.checked=true;toggle.onchange();await f.settle();toggle.checked=false;toggle.onchange();release();await f.settle();assert.equal(f.client.getState().heroReference,false);assert.equal(f.byLabel('Hero size reference').hidden,true);assert.equal(f.calls.canvasDraws.filter(draw=>draw.canvas.getAttribute('aria-label')==='Hero size reference').length,0);

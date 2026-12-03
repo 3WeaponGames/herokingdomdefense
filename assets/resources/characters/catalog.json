@@ -2308,5 +2308,31 @@
     "character-retired-king": {
       "levels": {}
     }
+  },
+  "enemyModelScales": {
+    "Monster3_Winter_Iron": 1.25,
+    "Monster1_Beetle_Ice": 1.3,
+    "Monster3_OrcSmasher_Warlord": 1.5,
+    "ItemEnemy06": 1.2,
+    "Monster2_Alien_Wizard": 1.2,
+    "Monster1_Slime_Abyssal": 0.8,
+    "Monster1_Slime_King": 0.9,
+    "Monster1_Slime_Honey": 1.1,
+    "Monster3_Evilmass_Knight": 1.2,
+    "Monster3_Worm_Lightning": 1.2,
+    "Monster3_Reaper_Blood": 1.4,
+    "Monster2_Fairy_Dust": 1.2,
+    "Monster1_Beetle_Blood": 1.15,
+    "ItemEnemy07": 1.4,
+    "Monster2_Golem_Iron": 1.4,
+    "Monster3_Reaper_Death": 1.25,
+    "enemy:90012": 1.3,
+    "Monster2_Skeleton_Warlord": 1.3,
+    "Monster3_Rhino_Armor": 1.5,
+    "Monster3_Reaper_OrcShaman": 1.15,
+    "Monster3_OrcSword_Butcher": 1.4,
+    "Monster3_OrcSmasher_Red": 1.45,
+    "Monster3_Toad_Horn": 1.25,
+    "Monster2_Fairy_Snow": 1.15
   }
 }

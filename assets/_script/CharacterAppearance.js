@@ -601,6 +601,9 @@ exports.reset = function (actor) {
 exports.component = Appearance;
 exports.allyLevel = allyLevel; exports.assignedLook = assignedLook;
 exports.animationSpeed = animationSpeed; exports.preload = preload;
+exports.enemyModelScale = function (actor) {
+  return Core.enemyModelScale(looks && looks.enemyModelScales, Core.enemyModelKey(actor && actor.cfg));
+};
 exports.prime = function (catalog,parts,assets) {
   looks=catalog;library=Object.create(null);(parts.parts||[]).forEach(function(part){library[part.id]=part;});
   textureJobs={};Object.keys(assets||{}).forEach(function(key){

@@ -42,7 +42,7 @@ async function fixture(t,{missingLevel=false,itemMode=false,initialFocus,deferLo
     calls.push({name,request:clone(request||{})});if(name==='load')return pendingLoad||clone(snapshot);if(name==='describe')return clone(rig);
     if(name==='change'){snapshot.data=clone(request.data);return{version:2,canUndo:true};}
     throw Error('Unexpected editor command '+name);
-  },image:value=>value,runtime:()=>({FakeTexture:class{}}),core:{restore(){},isFacialSlot:()=>false,skinTint:()=>null},renderer:{createLayers:async()=>[],destroyCanvas(){}}});
+  },image:value=>value,runtime:()=>({FakeTexture:class{}}),core:{...require('../../assets/_script/CharacterPartsCore'),restore(){},isFacialSlot:()=>false,skinTint:()=>null},renderer:{createLayers:async()=>[],destroyCanvas(){}}});
   t.after(()=>client.destroy());
   const flush=async()=>{await new Promise(resolve=>setImmediate(resolve));const status=root.querySelector('.status');assert(!status.className.split(' ').includes('error'),status.textContent);};await flush();
   const field=(label,parent=root)=>descendants(parent).find(n=>n.attributes['aria-label']===label);

@@ -213,6 +213,8 @@ function describe(root, request) {
     if (!chosen[0]) throw new Error('Unit has no display skeleton.');
     const levels=type==='ally'?[...new Set(Object.values(cfg.BuildEnum||{}).flatMap(build=>(build.levelList||[]).filter(level=>level.Data&&Number(level.Data[1])===Number(id)&&Number.isInteger(level.level)&&level.level>0).map(level=>level.level)))].sort((a,b)=>a-b):[];
     const characterFile=path.join(root,'assets/resources/characters/catalog.json'),characters=fs.existsSync(characterFile)?json(characterFile):null;
+    const ModelScale=require('../../../assets/_script/CharacterPartsCore');
+    const modelSize=type==='enemy'?ModelScale.enemyModelScale(characters?.enemyModelScales,ModelScale.enemyModelKey(record)):1;
     const parentKeys=type==='enemy'?enemyKeys(record,id,settings):[];
     let levelProfile=null;
     if(type==='ally'&&request.level){
@@ -264,9 +266,10 @@ function describe(root, request) {
     const form = UnitRecords.form(type,id), behavior=UnitRecords.behavior(record,id);
     if(request.battleSpace&&type!=='hero'){
         const visual=settings&&settings.visuals&&settings.visuals[type+':'+id+':'+form]||{};
+        const sizedVisual={...visual,scaleX:(visual.scaleX??1)*modelSize,scaleY:(visual.scaleY??1)*modelSize};
         // The published rig already includes its Characters size and transforms.
         const liveLook=levelProfile&&!levelProfile.baked?levelProfile:null;
-        layers=layers.map((description,i)=>battleTroopLayer(prefab,chosen[i],description,liveLook,visual));
+        layers=layers.map((description,i)=>battleTroopLayer(prefab,chosen[i],description,liveLook,sizedVisual));
     }
     const custom=AttackRules.active(record);
     const effect = custom
@@ -293,6 +296,7 @@ function describe(root, request) {
     }
     return { type, id, form, key: type + ':' + id + ':' + form, source: relative(root, file), layers, shared, equipment,
         ...(request.battleSpace?{battleSpace:true}:{}),
+        ...(!request.battleSpace&&modelSize!==1?{modelScale:modelSize}:{}),
         ...(unitAnimationSpeed===undefined?{}:{unitAnimationSpeed}),
         defaultTiming: timing.defaultTiming, timingDefaultSource: timing.timingDefaultSource, timingEvents: timing.timingEvents,
         effect, projectile: shotSettings,

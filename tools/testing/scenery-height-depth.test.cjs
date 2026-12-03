@@ -31,7 +31,7 @@ function fixture(){
   node._combatActor=hero;
   function prop(name,width,height,y=0,band=1){const root=new Node(name,main,0,y),art=new Node('Artwork',root);root._depthMapObject=true;root._depthLayerOrder=band;art.width=width;art.height=height;art.anchorY=0;const sprite=art.addComponent(Sprite);sprite.enabled=true;return{root,art,sprite};}
   function sort(){context.exports.DepthView.prototype.sort.call(view);}
-  return{main,hero,horse,prop,sort,view,Sprite,DepthView:context.exports.DepthView};
+  return{main,hero,horse,prop,sort,view,Sprite,Skeleton,DepthView:context.exports.DepthView};
 }
 test('25 map world units is the exact small-scenery cutoff, independent of layer or width',()=>{
   const h=fixture(),plant=h.prop('Wide low plant',500,25,0,99),rock=h.prop('Narrow tall rock',12,25.001,0,1);h.sort();
@@ -300,6 +300,53 @@ test('Stage 11 keeps the grounded snow splash behind the Royal Advisor and hero'
   h.sort();
   assert(splash.zIndex < h.hero.node.zIndex);
   assert(splash.zIndex < advisor.zIndex);
+});
+
+test('Stage 11 mill plots follow the mill layer and stay under passing units', () => {
+  const h = fixture();
+  const stage = require('../../authoring/worlds/stages/A-11.json');
+  const map = require(`../../authoring/worlds/maps/${stage.mapId}.json`);
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-11.prefab');
+  const data = JSON.parse(fs.readFileSync(file));
+  const terrain = exportedTerrain(h, data);
+  terrain.forEach(node => node.setParent(h.main));
+  const objects = map.layers.flatMap(layer => layer.objects);
+  function placedObject(id) {
+    const object = objects.find(value => value.id === id);
+    return terrain.find(node => node.name === object.name && node.x === object.x && node.y === object.y);
+  }
+  const snow = placedObject('object-732');
+  const tree = placedObject('object-634');
+  assert(snow._depthMapFlat);
+
+  const mill = data.find(value => value.ID === 42 && value.ndAniDown);
+  const down = new Node('ndDown');
+  function rig(ref, parent, skeletonJson) {
+    const source = data[data[ref.__id__].node.__id__];
+    const [x, y] = source._trs.array;
+    const node = new Node(source._name, parent, x, y);
+    node.scaleX = source._trs.array[7];
+    node.scaleY = source._trs.array[8];
+    return Object.assign(node.addComponent(h.Skeleton), { enabled: true, skeletonData: { skeletonJson } });
+  }
+  const body = rig(mill.ndAniMain, h.main, require('../../assets/KinghtFallIconMap/com/Ani/mf/mf.json'));
+  const plots = rig(mill.ndAniDown, down, require('../../assets/KinghtFallIconMap/com/Ani/td/td.json'));
+  const buildCfg = { enumValue: stage.buildings.find(value => value.id === mill.ID).kind };
+  const building = { node: body.node, buildCfg, ndAniMain: body, ndAniDown: plots, renderLayerOrder: mill.renderLayerOrder };
+  Object.assign(h.view, { objects: [] });
+  Object.assign(h.view.game, { ndDown: down, gameData: { bulidPointMap: { [mill.ID]: building } } });
+  h.DepthView.prototype.prepareObjects.call(h.view);
+
+  h.hero.node.setPosition(body.node.x + 140, body.node.y + 60);
+  h.sort();
+  assert(snow.zIndex < plots.node.zIndex, 'the mill plots cover the grounded snow patch');
+  assert(plots.node.zIndex < body.node.zIndex, 'the plots stay below the mill tower');
+  assert(body.node.zIndex < tree.zIndex, 'the higher object layer still covers the building');
+  assert(plots.node.zIndex < h.hero.node.zIndex && h.hero.node.zIndex < tree.zIndex);
+
+  h.hero.node.setPosition(body.node.x, body.node.y + 20);
+  h.sort();
+  assert(plots.node.zIndex < h.hero.node.zIndex && h.hero.node.zIndex < body.node.zIndex);
 });
 
 for (const { name, depthId, groundId, xOffset } of [

@@ -6,8 +6,8 @@ const identity=()=>({a:1,b:0,c:0,d:1,x:0,y:0});
 function compose(outer,inner){inner=inner||identity();return{a:outer.a*inner.a+outer.b*inner.c,b:outer.a*inner.b+outer.b*inner.d,c:outer.c*inner.a+outer.d*inner.c,d:outer.c*inner.b+outer.d*inner.d,x:outer.a*inner.x+outer.b*inner.y+outer.x,y:outer.c*inner.x+outer.d*inner.y+outer.y};}
 function point(matrix,point){return{x:matrix.a*point.x+matrix.b*point.y+matrix.x,y:matrix.c*point.x+matrix.d*point.y+matrix.y};}
 function inverse(matrix,point){const x=point.x-matrix.x,y=point.y-matrix.y,det=matrix.a*matrix.d-matrix.b*matrix.c;return{x:(matrix.d*x-matrix.b*y)/det,y:(matrix.a*y-matrix.c*x)/det};}
-function visualFrame(visual,origin){
-  const sx=(visual.scaleX===undefined?1:visual.scaleX)*(visual.mirrorX?-1:1),sy=visual.scaleY===undefined?1:visual.scaleY,angle=(visual.rotation||0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),matrix={a:cos*sx,b:-sin*sy,c:sin*sx,d:cos*sy,x:0,y:0},at=point(matrix,origin);
+function visualFrame(visual,origin,size=1){
+  const sx=(visual.scaleX===undefined?1:visual.scaleX)*(visual.mirrorX?-1:1)*size,sy=(visual.scaleY===undefined?1:visual.scaleY)*size,angle=(visual.rotation||0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle),matrix={a:cos*sx,b:-sin*sy,c:sin*sx,d:cos*sy,x:0,y:0},at=point(matrix,origin);
   // Runtime visual overrides scale/rotate the renderer around its own node;
   // its authored prefab position is only translated by the saved x/y offsets.
   matrix.x=origin.x+(visual.x||0)-at.x;matrix.y=origin.y+(visual.y||0)-at.y;return matrix;
@@ -22,6 +22,8 @@ function world(root,base,description){
     fit={a:layer.scaleX*factor,b:0,c:0,d:layer.scaleY*factor,x:layer.x,y:layer.y};
     origin={x:layer.x,y:layer.y};
   }
-  return compose(visualFrame(visual,origin),fit);
+  const rank=base.type==='enemy'?require('../../../assets/_script/EnemyStageProfiles').enemyClass(Number(base.id),cfg):'normal';
+  const classSize=rank==='boss'?2:rank==='elite'?1.5:1;
+  return compose(visualFrame(visual,origin,classSize),fit);
 }
 module.exports={identity,compose,point,inverse,visualFrame,world};
