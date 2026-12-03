@@ -314,21 +314,86 @@ test('income labels stay in the map overlay and follow the building anchor at ev
 });
 
 
-test('building and shadow depth still applies while purchase and upgrade cards draw in the map UI',()=>{
- const {DepthView,Skeleton}=load(),main=new Node('ndMain'),down=new Node('ndDown'),hero=new Node('Hero',main,0,1000),owner=new Node('Building',main,0,50),wing=new Node('Door wing',main,10,-90),shadow=new Node('Shadow',down,0,50),fieldParent=new Node('Purchase fields',down,0,-50),field=new Node('Level 0',fieldParent),tree=new Node('Trees',main,0,-500),cliff=new Node('Cliffs',main,0,500);
+test('building and shadow depth still applies below purchase and upgrade cards',()=>{
+ class SceneNode extends Node { destroy() { this.destroyed = true; this.setParent(null); } }
+ const {DepthView,Skeleton}=load({Node:SceneNode,director:{off(){}}}),main=new Node('ndMain'),down=new Node('ndDown'),hero=new Node('Hero',main,0,1000),owner=new Node('Building',main,0,50),wing=new Node('Door wing',main,10,-90),shadow=new Node('Shadow',down,0,50),fieldParent=new Node('Purchase fields',down,0,-50),field=new Node('Level 0',fieldParent),tree=new Node('Trees',main,0,-500),cliff=new Node('Cliffs',main,0,500);
  const mapUI = new Node('ndUI'), upgrade = new Node('Level 1', fieldParent, 20, 10);
  const purchaseCollider = field.addComponent(class PolygonCollider {});
  const fieldPosition = field.convertToWorldSpaceAR(new Vec2()), upgradePosition = upgrade.convertToWorldSpaceAR(new Vec2());
  tree._depthLayerOrder=3;cliff._depthLayerOrder=1;const model=owner.addComponent(Skeleton),side=wing.addComponent(Skeleton),ground=shadow.addComponent(Skeleton),build={node:owner,ndAniMain:model,ndAniDown:ground,ndAniOther:[side],ndLockList:[field,upgrade],renderLayerOrder:-1},game={ndDown:down,ndUI:mapUI,ctrPlay:{node:hero},gameData:{bulidPointMap:{one:build}}},view={main,game,objects:[]};
  const originals=[owner,wing,shadow,fieldParent].map(node=>node.convertToWorldSpaceAR(new Vec2(0,0)));DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);
  assert.equal(wing.zIndex,owner.zIndex,'solid building parts retain one authored Z index');assert(shadow.zIndex<hero.zIndex,'ground artwork stays beneath units');assert(owner.zIndex>tree.zIndex&&owner.zIndex>cliff.zIndex,'Default is in front of the last object layer');[owner,wing,shadow,fieldParent].forEach((node,i)=>assert.deepEqual(node.convertToWorldSpaceAR(new Vec2(0,0)),originals[i],'grouping retains world placement'));
- assert.equal(fieldParent.parent, mapUI);
+ const cards = view._purchaseCardLayer;
+ assert.equal(cards.parent, main);
+ assert.equal(fieldParent.parent, cards);
  assert.equal(field.getComponent(purchaseCollider.constructor), purchaseCollider);
  assert.deepEqual(field.convertToWorldSpaceAR(new Vec2()), fieldPosition);
  assert.deepEqual(upgrade.convertToWorldSpaceAR(new Vec2()), upgradePosition);
  build.renderLayerOrder=2;DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);assert(cliff.zIndex<owner.zIndex&&owner.zIndex<tree.zIndex,'assigning after Cliffs puts the solid building before Trees');assert.equal(wing.zIndex,owner.zIndex);assert(shadow.zIndex<hero.zIndex);
  build.renderLayerOrder=0;DepthView.prototype.prepareObjects.call(view);DepthView.prototype.sort.call(view);assert(owner.zIndex<cliff.zIndex&&owner.zIndex<tree.zIndex,'ground-only slot places the whole building behind all objects');
- assert.equal(fieldParent.parent, mapUI);
+ assert.equal(fieldParent.parent, cards);
+ assert(cards.zIndex>Math.max(owner.zIndex,tree.zIndex,cliff.zIndex));
+ DepthView.prototype.destroy.call(view);
+ assert.equal(fieldParent.parent, down);
+ assert.equal(cards.destroyed, true);
+ assert.deepEqual(field.convertToWorldSpaceAR(new Vec2()), fieldPosition);
+ assert.deepEqual(upgrade.convertToWorldSpaceAR(new Vec2()), upgradePosition);
+});
+
+test('hero and troop bodies cover the visible building cards only around a crossing', () => {
+  const { DepthView, Sprite } = load({ Node });
+  const map = new Node('Map', null, 20, 60);
+  const down = new Node('ndDown', map, 15, 0), main = new Node('ndMain', map, 0, -10);
+  const mapUI = new Node('ndUI', map), arrow = new Node('Tutorial arrow', mapUI);
+  const tower = new Node('Tower', main);
+  const fieldParent = new Node('Purchase fields', down, 100, 0);
+  const price = new Node('Purchase cost', fieldParent);
+  const title = new Node('ndLock', price, -195, 20);
+  const upgrade = new Node('Upgrade cost', fieldParent, 10, 0);
+  const scenery = new Node('Foreground cliff', main, 0, -150);
+  scenery._depthLayerOrder = 7;
+  function sprite(node, width, height, anchorY = .5) {
+    Object.assign(node, { width, height, anchorY });
+    const sprite = node.addComponent(Sprite);
+    sprite.enabled = true;
+    return sprite;
+  }
+  sprite(price, 100, 42);
+  sprite(title, 110, 48);
+  sprite(upgrade, 100, 42);
+  sprite(scenery, 800, 300, 0);
+  upgrade.active = false;
+  function actor(name, x, y) {
+    const node = new Node(name, main, x, y);
+    return (node._combatActor = { node, spAni: sprite(node, 28, 70, 0) });
+  }
+  const hero = actor('Hero', -80, 13), ally = actor('Ally', -72, 10), enemy = actor('Enemy', -75, 5);
+  const other = actor('Away from cards', 260, 20);
+  const between = actor('Between the title and price', 15, 18);
+  const game = { ndMain: main, ndDown: down, ndUI: mapUI, ctrPlay: hero,
+    gameData: { bulidPointMap: { tower: { node: tower, ndLockList: [price, upgrade] } } } };
+  const view = Object.assign(Object.create(DepthView.prototype), { main, game, objects: [] });
+  view.prepareObjects();
+  view.sort();
+  const cards = view._purchaseCardLayer;
+  assert(cards.zIndex > scenery.zIndex);
+  assert(hero.node.zIndex > cards.zIndex, 'the offset title is part of the visible card');
+  assert(ally.node.zIndex > hero.node.zIndex && enemy.node.zIndex > ally.node.zIndex);
+  assert(other.node.zIndex < scenery.zIndex, 'normal depth still applies away from the card');
+  assert(between.node.zIndex < scenery.zIndex, 'the gap between cards has ordinary depth');
+  assert.equal(arrow.parent, mapUI);
+  assert(map.children.indexOf(mapUI) > map.children.indexOf(main), 'the guide draws above the card layer');
+
+  price.active = false;
+  upgrade.active = true;
+  view.sort();
+  assert(hero.node.zIndex < scenery.zIndex, 'an inactive title releases the actor back to its ground depth');
+  hero.node.setPosition(125, 0);
+  view.sort();
+  assert(hero.node.zIndex > cards.zIndex, 'the active upgrade pad also draws below crossing actors');
+  upgrade.active = false;
+  view.sort();
+  assert(hero.node.zIndex < scenery.zIndex, 'battle hides the pads and clears their actor priority');
 });
 
 test('unit depth follows the building footprint at the center and corners', () => {

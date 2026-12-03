@@ -45,19 +45,19 @@ test('farm ground renderers stay behind units independently of their mill owner 
  hero.y=-20;DepthView.prototype.sort.call(view);assert(mill.zIndex<hero.zIndex,'Walking below the mill brings the hero in front');assert(rearField.zIndex<hero.zIndex);
 });
 
-test('exported mill wrappers lift only plots, retaining their world pose, purchase hierarchy and original parents on exit',()=>{
+test('exported mill wrappers preserve their plots and purchase card world poses and restore original parents on exit',()=>{
  class Node{
   constructor(name,parent,x=0,y=0,angle=0,sx=1,sy=1){Object.assign(this,{name,children:[],x,y,angle,scaleX:sx,scaleY:sy,zIndex:0,activeInHierarchy:true});if(parent)this.setParent(parent);}
   setParent(parent){if(this.parent)this.parent.children.splice(this.parent.children.indexOf(this),1);this.parent=parent;if(parent)parent.children.push(this);}
   setPosition(x,y){this.x=x;this.y=y;}
   convertToWorldSpaceAR(p){const r=this.angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r),q={x:this.x+c*this.scaleX*p.x-s*this.scaleY*p.y,y:this.y+s*this.scaleX*p.x+c*this.scaleY*p.y};return this.parent?this.parent.convertToWorldSpaceAR(q):q;}
   convertToNodeSpaceAR(p){if(this.parent)p=this.parent.convertToNodeSpaceAR(p);const r=this.angle*Math.PI/180,c=Math.cos(r),s=Math.sin(r),x=p.x-this.x,y=p.y-this.y;return{x:(c*x+s*y)/this.scaleX,y:(-s*x+c*y)/this.scaleY};}
-  getComponent(){return null;}getContentSize(){return{width:100,height:80};}getAnchorPoint(){return{x:.5,y:.5};}getComponentsInChildren(){return[];}setSiblingIndex(){}
+  getComponent(){return null;}getChildByName(name){return this.children.find(node=>node.name===name);}getContentSize(){return{width:100,height:80};}getAnchorPoint(){return{x:.5,y:.5};}getComponentsInChildren(){return[];}setSiblingIndex(){}destroy(){this.setParent(null);}
  }
- class Skeleton{};const cc={v2:(x,y)=>({x,y}),isValid:node=>!!node,director:{off(){}},Director:{EVENT_BEFORE_DRAW:'draw'}},{DepthView}=load(cc,{Skeleton});
+ class Skeleton{};const cc={Node,v2:(x,y)=>({x,y}),isValid:node=>!!node,director:{off(){}},Director:{EVENT_BEFORE_DRAW:'draw'}},{DepthView}=load(cc,{Skeleton});
  const main=new Node('main',null,80,-40,17,1.2,1.2),wrapper=new Node('Mill instance',main,120,210,-30,1.5,1.5),model=new Node('mill',wrapper,3,7),plots=new Node('farm plots',wrapper,-5,2,15,-1,1),pad=new Node('purchase pad',wrapper,30,-80),hero=new Node('hero',main,0,0),build={node:model,ndAniMain:{node:model},ndAniDown:{node:plots},ndLockList:[pad]},game={ndMain:main,ctrPlay:{node:hero},gameData:{bulidPointMap:{15:build}}};
  const sample=node=>[node.convertToWorldSpaceAR({x:0,y:0}),node.convertToWorldSpaceAR({x:1,y:0}),node.convertToWorldSpaceAR({x:0,y:1})],before=[sample(plots),sample(pad)],view=Object.assign(Object.create(DepthView.prototype),{main,game,objects:[],nativeActors:new Map()});
- view.prepareObjects();assert.equal(model.parent,wrapper);assert.equal(wrapper.parent,main);assert(!wrapper._depthGroundVisual);assert.equal(plots.parent,main);assert.equal(pad.parent,wrapper);assert(plots._depthGroundVisual);
+ view.prepareObjects();assert.equal(model.parent,wrapper);assert.equal(wrapper.parent,main);assert(!wrapper._depthGroundVisual);assert.equal(plots.parent,main);assert.equal(pad.parent,view._purchaseCardLayer);assert(plots._depthGroundVisual);
  for(const [i,node]of[plots,pad].entries())sample(node).forEach((p,j)=>{close(p.x,before[i][j].x);close(p.y,before[i][j].y);});
  view.destroy();assert.equal(plots.parent,wrapper);assert.equal(pad.parent,wrapper);for(const [i,node]of[plots,pad].entries())sample(node).forEach((p,j)=>{close(p.x,before[i][j].x);close(p.y,before[i][j].y);});
  build.wallHasGate=true;build.ndLockList=[];const legacy=Object.assign(Object.create(DepthView.prototype),{main,game,objects:[],nativeActors:new Map()});legacy.prepareObjects();assert.equal(plots.parent,wrapper,'A legacy gate companion remains attached to its building');assert(!wrapper._depthGroundVisual,'A real door half cannot turn its gate into ground artwork');legacy.destroy();

@@ -102,6 +102,7 @@ var def_KinghtFallUIHome = function (t) {
     var e = [];
     for (var n = 0; n < this.togCon.toggleItems.length; n++) {
       var i = this.togCon.toggleItems[n];
+      if (i.node.active === false) continue;
       var a = this.isLock(n);
       if (!(a || n === 4 || -1 == this.lockList[n][0] || $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getFunctionUnlockInfo(n))) {
         e.push(n);
@@ -127,9 +128,10 @@ var def_KinghtFallUIHome = function (t) {
     }, e);
   };
   _ctor.prototype.isLock = function (t) {
-    // The storefront is available as soon as its page is installed. The old
-    // placeholder threshold was beyond the authored campaign's final stage.
-    if (t === 4) return !this.preShop;
+    if (t === 4) {
+      var shop = this.togCon && this.togCon.toggleItems[4];
+      return !this.preShop || !shop || shop.node.active === false;
+    }
     if (-1 == this.lockList[t][0]) {
       return false;
     }
@@ -149,6 +151,10 @@ var def_KinghtFallUIHome = function (t) {
     }
   };
   _ctor.prototype.showView = function (t) {
+    if (t.node.active === false) {
+      if (this.tag1) this.tag1.isChecked = true;
+      return;
+    }
     $z1AudioMgr.AudioMgr.getInstance().playAudioButtonClicked();
     if (t.isChecked && this.tag != t.node.name) {
       var e = null;

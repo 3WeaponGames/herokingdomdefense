@@ -1,6 +1,6 @@
 # Shop
 
-The lobby Shop contains Bundles, Chests, Relics and Resources. Its prefab is assigned to `KinghtFallUIHome.preShop`; this replaces the unavailable placeholder without changing the other four tabs' progression requirements.
+The test release hides the Shop tab. Reactivate `Toggle5` in the lobby prefab to restore access to Bundles, Chests, Relics and Resources.
 
 ## Daily deal and stock
 

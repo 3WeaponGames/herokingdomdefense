@@ -1880,7 +1880,7 @@ DepthView.prototype.prepareObjects = function () {
   // Everything authored in the map starts as scenery. Render roots belonging
   // to buildings/offers are promoted below; actors keep their live ground order.
   main.children.forEach(function (root) {
-    if (root !== hero && !root._combatActor && !root._battleHealthLayer && !root._occlusionMask) kind(root, false);
+    if (root !== hero && root !== self._purchaseCardLayer && !root._combatActor && !root._depthActor && !root._battleHealthLayer && !root._occlusionMask) kind(root, false);
   });
   var buildings = this.game.gameData.bulidPointMap;
   var byNode = new Map(), buildingOwners = new Map();
@@ -1913,16 +1913,25 @@ DepthView.prototype.prepareObjects = function () {
       byNode.get(root).push(renderer);
     });
   });
-  var mapUI = this.game.ndUI;
-  if (mapUI) Object.keys(buildings).forEach(function (id) {
+  var purchaseCards = this._purchaseCards = [];
+  Object.keys(buildings).forEach(function (id) {
     var build = buildings[id], fields = build.ndLockList || [];
     fields.filter(Boolean).forEach(function (field) {
+      var layer = self._purchaseCardLayer;
+      if (!layer) {
+        layer = self._purchaseCardLayer = new cc.Node("Battle purchase cards");
+        layer.setParent(main);
+        layer.group = main.group;
+      }
       var group = field.parent;
       // Move all level variants together so their layout and hit areas
       // continue to use the same world-space coordinates.
-      var dedicated = group && group !== build.node && group !== mapUI && group !== main &&
+      var dedicated = group && group !== build.node && group !== layer && group !== self.game.ndUI && group !== main &&
         group !== self.game.ndDown && group.children.every(function (child) { return fields.indexOf(child) !== -1; });
-      moveRenderNode(dedicated ? group : field, mapUI);
+      moveRenderNode(dedicated ? group : field, layer);
+      purchaseCards.push(field.getComponent(cc.Sprite));
+      var title = field.getChildByName("ndLock");
+      if (title) purchaseCards.push(title.getComponent(cc.Sprite));
     });
   });
   (this.game.gameData.obstacles || []).forEach(function (obstacle) {
@@ -2097,9 +2106,16 @@ function scenerySpatialCandidates(index,box,unordered) {
 function compareDepth(a,b) {
   return a.band-b.band||a.priority-b.priority||b.ground-a.ground||a.actor-b.actor||a.index-b.index;
 }
+function depthActor(node, hero) {
+  return node._combatActor || node._depthActor || (node === hero.node ? hero : null);
+}
+function actorDepthShape(view, group, main, cache) {
+  var actor = depthActor(group.owner, view.game.ctrPlay);
+  return actor ? sceneryWorldShape(view, group.owner, main, bodyVisuals(actor), cache) : null;
+}
 function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   if(!props.length)return false;
-  var hero=view.game.ctrPlay,actors=[],scenery=[],minimum=0;
+  var actors=[],scenery=[],minimum=0;
   var prioritizeCliffs=!!view._prioritizeCliffs;
   // Authored scenery is one immutable painter sequence. In particular, pieces
   // of a continuous cliff cannot cross its trees when an actor walks nearby.
@@ -2124,8 +2140,7 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   actors.sort(function(a,b){return b.ground-a.ground||a.index-b.index;});
   var behind=[];
   actors.forEach(function(actor){
-    var owner=actor.owner,component=owner===hero.node?hero:owner._combatActor;
-    var shape=component&&sceneryWorldShape(view,owner,main,bodyVisuals(component),cache),lower=minimum,upper=scenery.length;
+    var shape=actor.box=actorDepthShape(view,actor,main,cache),lower=minimum,upper=scenery.length;
     var behindCliff=upper, solidFront=minimum, underfoot=minimum, groundedBand=-Infinity;
     behind.length=0;
     if(shape){var visit=function(prop){
@@ -2201,7 +2216,7 @@ function sceneryActorOrder(view,ordered,main,props,footprints,cache) {
   return true;
 }
 function depthOrderState() {
-  return {groups:new WeakMap(),ordered:[],frontierRows:[],frontierInputs:[],frontier:[],shapes:{transforms:new Map()},sorting:false};
+  return {groups:new WeakMap(),ordered:[],frontierRows:[],frontierInputs:[],frontier:[],purchaseBounds:[],shapes:{transforms:new Map()},sorting:false};
 }
 function depthGroundReads(main, cache) {
   if (!cache || !cc.sys || !cc.sys.isNative || cc.ENGINE_VERSION !== "2.4.13" || !publicMatrixNode(main)) return null;
@@ -2252,19 +2267,19 @@ function seedGroundReader(main, cache) {
   };
 }
 function collectDepthGroups(view, state, draw, cache, painter) {
-  var heroActor=view.game.ctrPlay,hero=heroActor.node,main=view.main,groups=state.groups,maximum=1;
+  var heroActor=view.game.ctrPlay,main=view.main,groups=state.groups,maximum=1;
   var children=main.children,ordered=state.ordered,reads=depthGroundReads(main,cache);
   ordered.length=0;
   for(var index=0,length=children.length;index<length;index++){
     var node=children[index];
-    if(node._battleHealthLayer || node._occlusionMask)continue;
+    if(node===view._purchaseCardLayer || node._battleHealthLayer || node._occlusionMask)continue;
     var groundVisual = !!node._depthGroundVisual, owner = groundVisual ? node : node._depthBuildingOwner || node, group = groups.get(owner);
     if (!group || group.draw !== draw) {
       if(!group){
         group={owner:owner,nodes:[]};
         groups.set(owner,group);
       }
-      var building=!groundVisual&&!!node._depthBuilding,actor=node._combatActor||(node===hero?heroActor:null);
+      var building=!groundVisual&&!!node._depthBuilding,actor=depthActor(node,heroActor);
       var feet=actor?actorGroundPoint(actor,main,heroActor,cache,owner):null;
       group.draw=draw;
       // Keep the backing storage for groups that draw only one node.
@@ -2278,6 +2293,7 @@ function collectDepthGroups(view, state, draw, cache, painter) {
       }
       group.feet=feet;
       group.actor=actor?1:0;
+      group.box=undefined;
       group.index=index;
       group.building=building;
       group.priority=!Number.isFinite(node._depthLayerOrder)&&node._depthMapForeground?1:0;
@@ -2455,8 +2471,26 @@ DepthView.prototype.sort = function (footprints, cache) {
     });
     if(!sceneryActorOrder(this,ordered,main,scenery.concat(buildingProps(this,state.groups,main,shapeCache,draw)),
         footprints||new Map(),shapeCache))ordered.sort(compareDepth);
+    var cards = this._purchaseCardLayer, aboveCards = ordered.length * 4, cardBounds = state.purchaseBounds;
+    cardBounds.length = 0;
+    if (cards) {
+      if (cards.zIndex !== aboveCards) cards.zIndex = aboveCards;
+      for (var k = 0; k < this._purchaseCards.length; k++) {
+        var sprite = this._purchaseCards[k];
+        var cardBox = cc.isValid(sprite, true) && bounds(sprite, main, cache);
+        if (cardBox) cardBounds.push(cardBox);
+      }
+    }
     for(var i=0;i<ordered.length;i++){
-      var nodes=ordered[i].nodes,zIndex=i*4;
+      var group=ordered[i],nodes=group.nodes,zIndex=i*4;
+      if (cardBounds.length && group.actor && group.owner.activeInHierarchy !== false) {
+        var box = group.box === undefined ? actorDepthShape(this, group, main, shapeCache) : group.box;
+        if (cardBounds.some(function (front) { return overlaps(box, front); })) {
+          zIndex = aboveCards += 4;
+          // Keep nearer units above this one when their bodies overlap.
+          cardBounds.push(box);
+        }
+      }
       for(var j=0;j<nodes.length;j++)if(nodes[j].zIndex!==zIndex)nodes[j].zIndex=zIndex;
     }
     sortBattleChildren(main);
@@ -3190,6 +3224,8 @@ DepthView.prototype.destroy = function () {
     var pose=nodeTransform(record.node,record.parent);record.node.setParent(record.parent);record.node.setPosition(pose.x,pose.y);record.node.angle=pose.angle;record.node.scaleX=pose.scaleX;record.node.scaleY=pose.scaleY;record.node.zIndex=record.zIndex;
   });
   this._groundParents=null;
+  if (cc.isValid(this._purchaseCardLayer, true)) this._purchaseCardLayer.destroy();
+  this._purchaseCardLayer = this._purchaseCards = null;
   this._sceneryShapes=null;
   this._depthOrder=null;
   this._sceneryDepthIndex=this._occlusionDepthIndex=null;

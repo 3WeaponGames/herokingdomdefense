@@ -119,6 +119,8 @@ test('the Royal Advisor offers the task and its claim action at the authored poi
  assert.deepEqual(king.getPosition(),{x:-88,y:70});assert.equal(king.parent,ui.ctrGame.ndMain);assert.equal(king.group,'world');
  assert.equal(king.scaleX,.5);assert.equal(king.scaleY,.5);
  loadKing();assert.deepEqual(king.getComponent(Skeleton).animation,{track:0,name:'idle',loop:true});
+ assert.equal(king._depthActor.node,king);
+ assert.equal(king._depthActor.spAni,king.getComponent(Skeleton));
  openTask(ui);
  assert.equal(task.parent,ui.ctrUI.node);assert.equal(task.active,true);
  assert.equal(nodes[200].getComponent(cc.Label).string,'Build 1 Mill');assert(nodes[208].active);

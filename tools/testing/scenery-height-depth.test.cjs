@@ -276,6 +276,32 @@ test('the grounded Stage 10 switchback stays below the hero where lower scenery 
   }
 });
 
+test('Stage 11 keeps the grounded snow splash behind the Royal Advisor and hero', () => {
+  const h = fixture();
+  const stage = require('../../authoring/worlds/stages/A-11.json');
+  const map = require(`../../authoring/worlds/maps/${stage.mapId}.json`);
+  const file = path.join(__dirname, '../../assets/KinghtFallIconMap/Generated/Stages/A-11.prefab');
+  const snow = map.layers.flatMap(layer => layer.objects).find(object => object.id === 'object-744');
+  const terrain = exportedTerrain(h, JSON.parse(fs.readFileSync(file)));
+  terrain.forEach(node => node.setParent(h.main));
+  const splash = terrain.find(node => node.name === snow.name && node.x === snow.x && node.y === snow.y);
+  assert(splash._depthMapFlat);
+
+  const { x, y } = stage.tasksPosition;
+  const advisor = new Node('Royal Advisor', h.main, x, y);
+  advisor.scaleX = advisor.scaleY = .5;
+  const skeletonJson = require('../../assets/resources/characters/retired-king-portrait.json');
+  advisor._depthActor = { node: advisor, spAni: { node: advisor, skeletonData: { skeletonJson }, enabled: true } };
+  h.hero.node.setPosition(stage.hero.x, stage.hero.y);
+  h.sort();
+  assert(splash.zIndex < advisor.zIndex);
+
+  h.hero.node.setPosition(x, y);
+  h.sort();
+  assert(splash.zIndex < h.hero.node.zIndex);
+  assert(splash.zIndex < advisor.zIndex);
+});
+
 for (const { name, depthId, groundId, xOffset } of [
   { name: 'green pine by the mill', depthId: 'object-567', groundId: 'object-565', xOffset: 0 },
   { name: 'teal pine below the mill', depthId: 'object-520', groundId: 'object-522', xOffset: -13 }

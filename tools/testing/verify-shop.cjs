@@ -44,9 +44,11 @@ async function inGameChecks() {
         home.canGuide = false;
         const guide = manager.getUIById(request('Config').UIID.UIGuide);
         if (guide) manager.closeUI(guide.node);
+        const toggle = home.togCon.toggleItems[4];
+        toggle.node.active = true;
         home.initViewTogg();
         check(home.isLock(4) === false, 'New players can open the installed Shop');
-        const toggle = home.togCon.toggleItems[4]; toggle.isChecked = true; home.showView(toggle);
+        toggle.isChecked = true; home.showView(toggle);
         const shop = await until(() => home.tagNode && home.tagNode.activeInHierarchy && home.tagNode.getComponent(request('KinghtFallHomeShopCtrl').default), 'Shop instantiated');
         await until(() => shop.view && shop.view.ready, 'Persisted stock ready');
         await delay(1000);

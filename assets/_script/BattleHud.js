@@ -135,6 +135,7 @@ function showKing(node, data) {
   rig.premultipliedAlpha = false;
   rig.skeletonData = data;
   rig.setAnimation(0, "idle", true);
+  if (node._depthActor) node._depthActor.spAni = rig;
 }
 function mountTaskSpeaker(ui) {
   var state = ui._battleHud, game = ui.ctrGame;
@@ -144,6 +145,7 @@ function mountTaskSpeaker(ui) {
   var marker = path.getChildByName(TaskPosition.marker), hero = path.getChildByName("ndStar");
   var position = TaskPosition.resolve(marker && marker.getPosition(), hero && hero.getPosition(), game.mapSize);
   var king = state.king = new cc.Node("Royal Advisor");
+  king._depthActor = { node: king };
   king.parent = main; king.group = main.group;
   king.setPosition(main.convertToNodeSpaceAR(path.convertToWorldSpaceAR(cc.v2(position.x, position.y))));
   king.setScale(.5);
