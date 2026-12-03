@@ -12,6 +12,10 @@ Across Stage 8's 586 scheduled enemies, the replacement profiles raise summed so
 
 Wreckers pursue the castle. Ground Wreckers use an open route when possible and breach walls when they need to clear a passage. Ranged Wreckers can shoot an exposed wall face from their usual attack range. These targeting and route choices carry zero CP weight in the solo, loose group, and clustered group encounters. Creating a Wrecker from the Profile dropdown copies the source profile’s stats, attack, skills, and timing. The copied profile uses the same CP formulas.
 
+Stages 13 and 14 use Carapace Iron Guardians as their regular melee troops. Carapace Iron's Guardian scores 17.02 CP in each encounter, up from 14.49 for its Fighter. Hellgate Behemoth's Wrecker has a splash attack and scores 21.74 solo, 24.78 against a loose group, and 28.66 against a clustered group. Its Guardian scored 22.28 in each encounter.
+
+The revised opening health multipliers keep the first five waves of each Demon Kingdom stage within 5% of their previous combined scaled HP. Across the full rosters, summed solo, loose-group, and clustered-group CP falls by 1.1%, 0.9%, and 0.8% in Stage 13 and by 2.2%, 2.0%, and 1.8% in Stage 14.
+
 Wave composition changes encounter pressure through the number of enemies, their profiles and when they reach a defense. For example, Stage 7 Wave 8 trades two Grave Gobies for one Reaper Death and swaps two Skeleton Soldiers for two Corsair Wraiths. At 2.9× HP and 2.7× damage, the wave has 39 enemies and about 2% more combined base HP. The selected profiles still have their own solo and group CP.
 
 Stage 10 Wave 10 replaces eight normal enemies with five elite reinforcements and sends part of the wave along the northern and southern routes from the east entrance. At 3.9× HP and 3.7× damage, the 53 enemies have 21% more combined base HP than the previous 56. Summing the unchanged profile scores across the roster gives about 10% more CP in each of the solo, loose group, and clustered group encounters. Arrival times and routes affect the encounter in play.

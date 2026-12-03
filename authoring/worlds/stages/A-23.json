@@ -364,7 +364,7 @@
         "StartSliver": 9,
         "CommerceSliver": 8,
         "RefreshSoldierKind": [
-          "1#101831,1",
+          "1#101851,1",
           "2#100720,7",
           "3#91031,3",
           "10#100638,1"
@@ -383,7 +383,7 @@
           {
             "id": "legacy-1-0",
             "spawnId": 1,
-            "unitId": 101831,
+            "unitId": 101851,
             "count": 1,
             "startSeconds": 0.5,
             "intervalSeconds": 0.5
@@ -6511,7 +6511,7 @@
   "nextBuilding": 22,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "4ab1debf2a2b5258d2924ceddd7f3bc1c2ab88fec496e8627d0a82f34c6c9a7f",
+  "sourceRevision": "1dbce80cb7d08100d45a357e43abf9109418a9aca91336dccaf613acfac14d56",
   "templates": {
     "Map03": [
       {

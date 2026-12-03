@@ -86,6 +86,47 @@ test('Stage 8 uses flying Gull and default Skirmisher Grave Goby in both wave fo
  assert(seen.has(goby.defaultProfileId));
 });
 
+test('Demon Kingdom waves field Carapace Guardians and Hellgate Wreckers', () => {
+ const { GameTools: settings, SoldierCfg: units } = campaign;
+ const Fighting = require('../../packages/game-data-editor/lib/fighting-profiles');
+ const Kingdoms = require('../../packages/game-data-editor/lib/unit-kingdoms');
+ const Classes = require('../../packages/game-data-editor/lib/enemy-classes');
+ const { legacyQueue } = require('../../assets/_script/AuthoredSpawnPlan');
+ const { hash } = require('../../packages/game-data-editor/worlds/legacy');
+ const carapace = settings.unitProfiles.families[91104];
+ const hellgate = settings.unitProfiles.families[91186];
+
+ assert.equal(Fighting.defaultProfileId(settings, 91104), carapace.profiles.guardian);
+ assert.equal(Fighting.defaultProfileId(settings, 91186), hellgate.profiles.wrecker);
+ for (const stage of campaign.LevelCfg) {
+  const authoredDemon = stage.Level === 13 || stage.Level === 14;
+  if (authoredDemon || stage.Level === 23) {
+   const source = read('authoring/worlds/stages/A-' + stage.Level + '.json');
+   assert.deepEqual(source.config.WaveCfg, stage.WaveCfg);
+   assert.equal(source.sourceRevision, hash(JSON.stringify(stage)));
+  }
+  for (const wave of stage.WaveCfg) {
+   const timed = (wave.SpawnTimeline || []).map(row => row.unitId);
+   const legacy = Object.values(legacyQueue(wave.RefreshSoldierKind || []))
+    .flatMap(groups => groups.map(group => group.id));
+   const baseId = id => Fighting.canonicalId(settings, stage.EnemyProfiles?.[id]?.baseId || id);
+   const label = 'Stage ' + stage.Level + ', Wave ' + wave.Wave;
+   if (authoredDemon) {
+    assert(timed.map(baseId).includes(carapace.profiles.guardian), label + ' needs Carapace Guardian fodder');
+   }
+   for (const id of [...timed, ...legacy].map(baseId)) {
+    if (id === -1) continue;
+    const family = Fighting.familyFor(settings, id);
+    if (family === hellgate) assert.equal(id, hellgate.profiles.wrecker, label);
+    if (family === carapace) assert.equal(id, carapace.profiles.guardian, label);
+    if (authoredDemon && Kingdoms.resolve(id, units, settings) === 'demon' && Classes.resolve(settings, id) === 'normal') {
+     assert.notEqual(Fighting.roleOf(settings, id), 'fighter', label + ' uses Fighter fodder');
+    }
+   }
+  }
+ }
+});
+
 test('campaign: every experiment uses the same beta stage limit and preserves the full table',()=>{
  const source=fs.readFileSync(path.join(root,'assets/_script/KinghtFallDataMgr.js'),'utf8');
  for(const assignment of ['A','B','C','D']){
