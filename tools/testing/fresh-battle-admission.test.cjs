@@ -210,7 +210,12 @@ test('an old unlock cannot start a disabled beta stage or charge stamina', () =>
   const f = fixture(), disabledStage = config.GameTools.campaignStageLimit + 1;
   f.user.setMaxStage(disabledStage);
   f.home.selectStage = disabledStage;
-  f.begin();
+  f.home.onStartGame();
+  f.home.onStartEndless();
+  assert.equal(f.scheduled.length, 0, 'the Coming soon card cannot request a transition');
+  assert.equal(f.requests.length, 0);
+  // Exercise the admission boundary with a direct scene request as well.
+  f.manager.openUIWithOwner('UIGame', 'none', { parent: f.homeView, isCurrent: () => true }, disabledStage, { cost });
   f.prefabReady();
   assert.equal(f.view().isclose, true);
   assert.equal(f.homeView.node.active, true);

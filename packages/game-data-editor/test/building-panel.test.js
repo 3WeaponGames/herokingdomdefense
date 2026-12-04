@@ -186,6 +186,250 @@ test('typing a tower stat updates the draft and summaries without reloading the 
     assert.deepEqual(fs.readFileSync(filename), saved);
 });
 
+test('building attack buttons apply each step to the selected draft, including rapid clicks', async () => {
+    const f = fixture(), { panel, store } = f;
+    const expected = clone(store.documents.A.data.BuildEnum);
+    const stats = [['Attack damage', 1], ['Attacks per second', 0.1], ['Attack range', 25]];
+
+    for (const [key, id, branch] of [['1', 1, 4], ['2:4', 2, 5]]) {
+        const position = branchPosition(f, id, branch);
+        f.render(key, position);
+        const data = expected[id].levelList[position].Data;
+        const editor = panel._blockerClient;
+        stats.forEach(([label, step], index) => {
+            const input = fields(panel.$detail, label)[0];
+            const stepper = input.parentNode.parentNode;
+            assert.equal(stepper.className, 'bld-attack-stepper');
+            const [minus, plus] = stepper.children.filter(child => child.tagName === 'button');
+            assert.equal(minus.getAttribute('aria-label'), 'Decrease '+label.toLowerCase()+' by '+step);
+            assert.equal(plus.getAttribute('aria-label'), 'Increase '+label.toLowerCase()+' by '+step);
+            data[index] = Number((data[index] + step).toPrecision(12));
+            plus.onclick();
+            assert.equal(input.value, String(data[index]));
+            plus.onclick();
+            minus.onclick();
+            assert.equal(input.value, String(data[index]));
+        });
+        await panel._queue;
+        assert.equal(panel._blockerClient, editor);
+        assert.deepEqual(store.documents.A.data.BuildEnum, expected);
+    }
+
+    const rate = fields(panel.$detail, 'Attacks per second')[0];
+    const [decrease, increase] = rate.parentNode.parentNode.children.filter(child => child.tagName === 'button');
+    rate.value = '';
+    rate.oninput();
+    assert(decrease.disabled && increase.disabled);
+    rate.value = '0.1';
+    rate.oninput();
+    rate.onchange();
+    assert(decrease.disabled);
+    assert.equal(increase.disabled, false);
+    decrease.onclick();
+    await panel._queue;
+    assert.equal(store.documents.A.data.BuildEnum[2].levelList[branchPosition(f, 2, 5)].Data[1], 0.1);
+    assert(f.messages.filter(item => item.message === 'game-data-editor:change').every(item => item.request.draftOnly));
+    assert(!f.messages.some(item => item.message === 'game-data-editor:save'));
+});
+
+test('family stats overview edits several tiers in one draft and previews damage per second', async () => {
+    const f = fixture(), {panel, store} = f;
+    const baseline = clone(store.documents.A.data.BuildEnum);
+    const version = store.version;
+    f.render('2:4', branchPosition(f, 2, 4));
+    await panel.$detail.querySelector('.bld-stats-overview-button').onclick();
+    assert.match(panel.$modalTitle.textContent, /Cannon Tower stats overview/);
+    const tiers = all(panel.$modalBody, element => element.scope === 'col').slice(1);
+    assert.equal(tiers.length, 4);
+    assert(tiers[3].textContent.startsWith('Tier 4'));
+    const [firstDamage] = fields(panel.$modalBody, 'Attack damage');
+    const [,secondRate] = fields(panel.$modalBody, 'Attacks per second');
+    const fourthHp = fields(panel.$modalBody, 'HP')[3];
+    const firstPosition = branchPosition(f, 2, 4);
+    const secondPosition = branchPosition(f, 2, 5);
+    const fourthPosition = branchPosition(f, 2, 11);
+    const expected = clone(baseline);
+
+    const damage = expected[2].levelList[firstPosition].Data[0] + 1;
+    const increase = firstDamage.parentNode.parentNode.children.find(child => child.getAttribute('aria-label')?.startsWith('Increase'));
+    increase.onclick();
+    expected[2].levelList[firstPosition].Data[0] = damage;
+    secondRate.value = '1.05';
+    secondRate.oninput();
+    expected[2].levelList[secondPosition].Data[1] = 1.05;
+    fourthHp.value = '850';
+    expected[2].levelList[fourthPosition].Hp = 850;
+    const dps = all(panel.$modalBody, element => element.scope === 'row' && element.textContent === 'Full-hit DPS')[0].parentNode.children;
+    assert.equal(dps[1].textContent, String(Number((damage * baseline[2].levelList[firstPosition].Data[1]).toFixed(2))));
+    assert.equal(dps[2].textContent, String(Number((baseline[2].levelList[secondPosition].Data[0] * 1.05).toFixed(2))));
+    assert.equal(store.version, version);
+    assert.equal(f.messages.filter(item => item.message === 'game-data-editor:change').length, 0);
+
+    await panel.$modalActions.children.find(child => child.textContent === 'Apply to draft').onclick();
+    assert(panel.$modal.hidden);
+    assert.deepEqual(store.documents.A.data.BuildEnum, expected);
+    assert.equal(store.version, version + 1);
+    const changes = f.messages.filter(item => item.message === 'game-data-editor:change');
+    assert.equal(changes.length, 1);
+    assert.equal(changes[0].request.edits.length, 3);
+    assert(changes[0].request.draftOnly);
+    await panel._action('undo');
+    assert.deepEqual(store.documents.A.data.BuildEnum, baseline);
+});
+
+test('tier calculator edits endpoints above the grid and scales from either end before applying', async () => {
+    const f = fixture(), {panel, store} = f;
+    const version = store.version;
+    f.render('2:4', branchPosition(f, 2, 4));
+    await panel.$detail.querySelector('.bld-stats-overview-button').onclick();
+    const [method] = fields(panel.$modalBody, 'Calculation');
+    const [stat] = fields(panel.$modalBody, 'Stat');
+    const [multiplier] = fields(panel.$modalBody, 'Multiplier per tier');
+    const [firstValue] = fields(panel.$modalBody, 'First tier value');
+    const [lastValue] = fields(panel.$modalBody, 'Last tier value');
+    const fill = all(panel.$modalBody, element => element.tagName === 'button' && element.textContent === 'Fill tiers')[0];
+    const damage = fields(panel.$modalBody, 'Attack damage');
+    const numbers = inputs => inputs.map(input => Number(input.value));
+
+    assert.equal(firstValue.value, damage[0].value);
+    assert.equal(lastValue.value, damage[3].value);
+    assert.equal(firstValue.readOnly, false);
+    assert.equal(lastValue.readOnly, false);
+    firstValue.value = '20';
+    firstValue.oninput();
+    lastValue.value = '80';
+    lastValue.oninput();
+    assert.equal(damage[0].value, '20');
+    assert.equal(damage[3].value, '80');
+    assert(multiplier.parentNode.hidden);
+    fill.onclick();
+    assert.deepEqual(numbers(damage), [20, 40, 60, 80]);
+
+    method.value = 'first';
+    method.onchange();
+    assert.equal(multiplier.parentNode.hidden, false);
+    assert(lastValue.readOnly);
+    fill.onclick();
+    assert.deepEqual(numbers(damage), [20, 30, 45, 67.5]);
+    assert.equal(lastValue.value, '67.5');
+
+    method.value = 'last';
+    method.onchange();
+    assert(firstValue.readOnly);
+    assert.equal(lastValue.readOnly, false);
+    lastValue.value = '64';
+    lastValue.onchange();
+    multiplier.value = '2';
+    fill.onclick();
+    assert.deepEqual(numbers(damage), [8, 16, 32, 64]);
+    assert.equal(firstValue.value, '8');
+
+    stat.value = 'Splash edge damage multiplier';
+    stat.onchange();
+    method.value = 'first';
+    method.onchange();
+    const falloff = fields(panel.$modalBody, 'Splash edge damage multiplier');
+    falloff[0].value = '0.3';
+    const before = numbers(falloff);
+    fill.onclick();
+    assert.deepEqual(numbers(falloff), before, 'Validation must reject the whole fill before changing any cells.');
+    assert.match(panel.$modalBody.textContent, /out of range/);
+
+    const costLabel = 'Build / upgrade cost (silver)';
+    const costs = fields(panel.$modalBody, costLabel);
+    stat.value = costLabel;
+    stat.onchange();
+    method.value = 'between';
+    method.onchange();
+    assert(multiplier.parentNode.hidden);
+    assert.equal(firstValue.value, costs[0].value);
+    assert.equal(lastValue.value, costs[3].value);
+    assert.equal(firstValue.step, '1');
+    assert.equal(lastValue.step, '1');
+    costs[0].value = '3';
+    costs[0].oninput();
+    assert.equal(firstValue.value, '3');
+    lastValue.value = '';
+    lastValue.oninput();
+    fill.onclick();
+    assert.match(panel.$modalBody.textContent, /Enter valid tier values/);
+    lastValue.value = '11';
+    lastValue.oninput();
+    fill.onclick();
+    assert.deepEqual(numbers(costs), [3, 6, 8, 11]);
+    assert.equal(store.version, version);
+    assert.equal(f.messages.filter(item => item.message === 'game-data-editor:change').length, 0);
+    await panel.$modalActions.children.find(child => child.textContent === 'Apply to draft').onclick();
+    const cannon = [4, 5, 6, 11].map(branch => store.documents.A.data.BuildEnum[2].levelList[branchPosition(f, 2, branch)]);
+    assert.deepEqual(cannon.map(level => level.Data[0]), [8, 16, 32, 64]);
+    assert.deepEqual(cannon.map(level => level.BuildCost), [3, 6, 8, 11]);
+    assert.equal(store.version, version + 1);
+});
+
+test('mill family overview distinguishes same-tier branches, validates edits, and discards on cancel', async () => {
+    const f = fixture(), {panel, store} = f;
+    const mill = () => store.documents.A.data.BuildEnum[5].levelList;
+    const baseline = clone(mill()), version = store.version;
+    f.render('5', 0);
+    const open = () => panel.$detail.querySelector('.bld-stats-overview-button').onclick();
+    const action = text => panel.$modalActions.children.find(child => child.textContent === text).onclick();
+    await open();
+    const tiers = all(panel.$modalBody, element => element.scope === 'col').slice(1);
+    assert.equal(tiers.length, 7);
+    assert.equal(tiers.filter(heading => heading.textContent.startsWith('Tier 2')).length, 2);
+    const bomb = () => fields(panel.$modalBody, 'Damage per crop hit').find(input => /^Tier 2 Bomb Mill /.test(input.getAttribute('aria-label')));
+
+    const [pathInput] = fields(panel.$modalBody, 'Upgrade path');
+    pathInput.value = pathInput.children.find(option => option.textContent.includes('Bomb Mill')).value;
+    pathInput.onchange();
+    const [stat] = fields(panel.$modalBody, 'Stat');
+    stat.value = 'Damage per crop hit';
+    stat.onchange();
+    const cropDamage = fields(panel.$modalBody, 'Damage per crop hit');
+    const bombTier = level => cropDamage.find(input => input.getAttribute('aria-label').startsWith('Tier '+level+' ') && input.getAttribute('aria-label').includes('Bomb Mill'));
+    const scarecrowDamage = cropDamage.filter(input => input.getAttribute('aria-label').includes('Scarecrow')).map(input => input.value);
+    const [firstValue] = fields(panel.$modalBody, 'First tier value');
+    const [lastValue] = fields(panel.$modalBody, 'Last tier value');
+    assert.equal(firstValue.value, bombTier(2).value);
+    assert.equal(lastValue.value, bombTier(4).value);
+    firstValue.value = '80';
+    firstValue.oninput();
+    lastValue.value = '180';
+    lastValue.oninput();
+    all(panel.$modalBody, element => element.tagName === 'button' && element.textContent === 'Fill tiers')[0].onclick();
+    assert.deepEqual([2, 3, 4].map(level => Number(bombTier(level).value)), [80, 130, 180]);
+    assert.deepEqual(cropDamage.filter(input => input.getAttribute('aria-label').includes('Scarecrow')).map(input => input.value), scarecrowDamage);
+    await action('Cancel');
+    assert.equal(store.version, version);
+    assert.deepEqual(mill(), baseline);
+
+    await open();
+    bomb().value = '-2';
+    await action('Apply to draft');
+    assert.equal(bomb().getAttribute('aria-invalid'), 'true');
+    assert.equal(store.version, version);
+
+    bomb().value = '83';
+    await action('Apply to draft');
+    baseline[branchPosition(f, 5, 5)].MillDefense.damage = 83;
+    assert.deepEqual(mill(), baseline);
+    assert.equal(store.version, version + 1);
+    assert(!f.messages.some(item => item.message === 'game-data-editor:save'));
+});
+
+test('family stats overview rejects stale edits after another panel changes the draft', async () => {
+    const f = fixture(), {panel, store} = f;
+    f.render('1', 0);
+    await panel.$detail.querySelector('.bld-stats-overview-button').onclick();
+    const hp = ['BuildEnum','1','levelList',0,'Hp'];
+    fields(panel.$modalBody, 'HP')[0].value = '602';
+    store.change({version:store.version, edits:[{doc:'A', path:hp, value:601}]});
+    await panel.$modalActions.children.find(child => child.textContent === 'Apply to draft').onclick();
+    assert.equal(store.documents.A.data.BuildEnum[1].levelList[0].Hp, 601);
+    assert.equal(panel.$modal.hidden, false);
+    assert.match(panel.$modalActions.textContent, /Another panel changed/);
+});
+
 test('barracks roster controls edit the selected branch only and retain supported unit choices', async () => {
     const f = fixture(), position=branchPosition(f,'3',15); f.render('3:14', position);
     const original = clone(f.store.documents.A.data.BuildEnum['3'].levelList);

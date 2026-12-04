@@ -3,6 +3,36 @@
 .gt-sidebar>.gt-search{width:calc(100% - 20px)}
 .bld-level-tabs{display:flex;gap:6px;margin:12px 0}.bld-level-tabs button{min-width:76px;padding:9px 18px}.bld-level-tabs .active{background:#355e89;border-color:#84b9ed;color:#fff}.bld-child{margin-left:10px;width:calc(100% - 10px);padding-left:8px}.bld-category{margin-top:9px;background:#252f3d}.bld-child small{font-size:10px}.bld-actions{display:flex;flex-wrap:wrap;gap:8px;grid-column:1/-1}.bld-selected>div{min-width:0}.bld-selected h3{line-height:1.4}.bld-catalog{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.gt-array-row .gt-field{min-width:0;flex:1}.gt-array-row select{max-width:100%;width:100%}@media(max-width:1000px){.bld-catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.bld-catalog{grid-template-columns:1fr}}
 .bld-construction-fields{grid-template-columns:1fr}.bld-construction-fields>.gt-array-row{flex-wrap:wrap}.bld-construction-fields>.gt-array-row>.gt-field{flex-basis:200px}.bld-construction-fields>button{justify-self:start}
+.bld-attack-stepper{display:grid;grid-template-columns:28px 80px 28px minmax(0,1fr);gap:5px;align-content:start}
+.bld-attack-stepper>.gt-field{display:contents}
+.bld-attack-stepper .gt-field>span{grid-column:1/-1;grid-row:1}
+.bld-attack-stepper .gt-field>small{grid-column:1/-1;grid-row:3}
+.bld-attack-stepper input[type=number]{grid-column:2;grid-row:2;box-sizing:border-box;width:100%;text-align:center;appearance:textfield}
+.bld-attack-stepper input::-webkit-inner-spin-button,.bld-attack-stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.bld-attack-stepper>button{grid-row:2;padding:0;font-size:14px}
+.bld-attack-stepper>button:first-of-type{grid-column:1}
+.bld-attack-stepper>button:last-of-type{grid-column:3}
+.bld-stats-overview-button{margin-left:auto;flex:none}
+.bld-stats-calculator{position:sticky;left:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin:0 0 12px;padding:9px;min-width:0;background:#202b39;border:1px solid #425673;border-radius:5px}
+.bld-stats-calculator:empty,.bld-stats-calculator .gt-field[hidden]{display:none}
+.bld-stats-calculator .gt-field{flex:1 1 135px}
+.bld-stats-fill-controls{display:grid;grid-template-columns:repeat(2,minmax(0,110px)) max-content;align-items:end;gap:8px;min-width:0;max-width:100%}
+.bld-stats-fill-controls input[readonly]{background:#293445;color:#bdcbe0}
+.bld-stats-calculator .gt-field input,.bld-stats-calculator .gt-field select{box-sizing:border-box}
+.bld-stats-calculator-hint{flex:1 0 100%;color:#b6c8dd;font-size:11px}
+.bld-family-stats{border-collapse:separate;border-spacing:0}
+.bld-family-stats th,.bld-family-stats td{vertical-align:middle;padding:6px 8px;min-width:143px}
+.bld-family-stats thead th{position:sticky;top:0;background:#2b3c52;z-index:2;vertical-align:top}
+.bld-family-stats thead small{display:block;font-weight:400;color:#d2dfeb;line-height:1.35}
+.bld-family-stats th:first-child{position:sticky;left:0;z-index:1;background:#2b3c52;min-width:126px}
+.bld-family-stats thead th:first-child{z-index:3}
+.bld-family-stats tbody tr:nth-child(even) td{background:#293445}
+.bld-family-stats td.edited{box-shadow:inset 0 0 0 1px #79a4d5;background:#283e57}
+.bld-family-stats .gt-field>span{display:none}
+.bld-family-stats .gt-field input,.bld-family-stats .gt-field select{box-sizing:border-box;padding:5px 7px}
+.bld-family-stats input[aria-invalid='true']{border-color:#ff9f92}
+.bld-family-stats .bld-attack-stepper input,.bld-family-stats .bld-attack-stepper>button{grid-row:1}
+.bld-stats-error{margin-right:auto;color:#ffb4a9;white-space:normal}
 .bld-blocker-tools{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.bld-blocker-tools .active{border-color:#ffe25a;background:#615726}.bld-blocker-canvas{display:block;width:100%;height:430px;background:#899c59;cursor:crosshair;touch-action:none;border:1px solid #526340;border-radius:5px}.bld-blocker-help{font-size:11px;color:#b6c7da;line-height:1.5}.bld-blocker-help.error{color:#ffb4a9}
 .bld-blocker{grid-column:1/-1;min-width:0;width:100%}
 .bld-blocker-tools select{background:#1e2530;color:#dce6ef;border:1px solid #526075;border-radius:4px;padding:5px;max-width:100%}

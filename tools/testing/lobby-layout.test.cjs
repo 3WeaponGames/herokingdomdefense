@@ -18,3 +18,40 @@ test('larger screens grow the title and stage preview while normal phone sizing 
   if(points<=600){assert.equal(g.titleScale,1);assert.equal(g.previewScale,1);}
  }
 });
+
+test('the upcoming stage uses the localized disabled action and gray art, and browsing back restores campaign controls',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),exports={};
+ const catalog=require('../../assets/resources/localization/catalog.json');
+ const cc={Sprite:'sprite',Label:'label',Button:'button',Graphics:'graphics',color:value=>value,
+  Material:{getBuiltinMaterial:value=>value}};
+ const button={},label={};
+ const graphics={clear(){},roundRect(){},fill(){}};
+ const cost={getComponent:type=>type===cc.Graphics?graphics:null};
+ const skin={setMaterial(index,material){assert.equal(index,0);this.material=material;}};
+ const art={...skin};
+ const title={getComponent:()=>label},play={getComponent:type=>type===cc.Sprite?skin:button,getChildByName:name=>name==='Layout'?cost:title};
+ const state={stagePreview:{getChildByName:()=>({getComponent:()=>art})},endless:{active:true},endlessCaption:{active:true},
+  geometry:{center:0,buttonRight:180}};
+ const modules={LanguageMgr:{LanguageMgr:{getInstance:()=>({bindLabel(target,key){target.string=catalog.entries[key].en;}})}}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../assets/_script/HomeLobbyLayout.js'),'utf8'),{exports,require:name=>modules[name]||{},cc});
+ const home={btnBattle:play,_lobby:state};
+
+ exports.campaignState(home,true);
+ assert.equal(label.string,'Coming soon');
+ assert.equal(button.interactable,false);
+ assert.equal(skin.material,'2d-gray-sprite');
+ assert.equal(art.material,'2d-gray-sprite');
+ assert.equal(cost.active,false);
+ assert.equal(state.endless.active,false);
+ assert.equal(state.endlessCaption.active,false);
+ assert.equal(play.x,0);
+
+ exports.campaignState(home,false);
+ assert.equal(label.string,catalog.entries['lobby.campaign'].en);
+ assert.equal(button.interactable,true);
+ assert.equal(skin.material,'2d-sprite');
+ assert.equal(art.material,'2d-sprite');
+ assert.equal(cost.active,true);
+ assert.equal(state.endless.active,true);
+ assert.equal(play.x,180);
+});

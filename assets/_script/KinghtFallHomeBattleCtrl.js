@@ -58,8 +58,10 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
   }
   cc__extends(_ctor, t);
   _ctor.prototype.onLoad = function () {
-    this.cfgList = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getLevelCfgList();
-    this.costEnergy = parseInt($z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost));
+    var manager = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance();
+    this.cfgList = manager.getLevelCfgList();
+    this._comingSoonStage = manager.getComingSoonStage();
+    this.costEnergy = parseInt(manager.getParamsCfgById($z1KinghtFallEnum.KinghtFallEnumParameterCfg.StaminaCost));
     this.btnBattle.getChildByName("Layout").getChildByName("labNum").getComponent(cc.Label).string = "" + this.costEnergy;
     require("HomeLobbyLayout").install(this);
   };
@@ -208,12 +210,14 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
       }
     }, this);
     this.btnLeft.on(cc.Node.EventType.TOUCH_END, function () {
+      if (!t.btnLeft.active) return;
       $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.Scroll_down);
       t.selectStage--;
       t.initMapView();
       t.initBtnView();
     }, this);
     this.btnRight.on(cc.Node.EventType.TOUCH_END, function () {
+      if (!t.btnRight.active) return;
       $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.Scroll_down);
       t.selectStage++;
       t.initMapView();
@@ -268,21 +272,31 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
       this.btnBattle.on(cc.Node.EventType.TOUCH_END, this.onStartGame, this);
     }
   };
+  _ctor.prototype.lastSelectableStage = function (maxStage) {
+    return Math.min(maxStage, this._comingSoonStage ? this._comingSoonStage.Level : this.cfgList.length);
+  };
   _ctor.prototype.newSel = function () {
-    this.selectStage = this._returningEndlessStage || $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStage();
-    this.selectStage > this.cfgList.length && (this.selectStage = this.cfgList.length);
+    var user = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
+    this.selectStage = Math.min(this._returningEndlessStage || user.getStage(), this.lastSelectableStage(user.getMaxStage()));
     this.initMapView();
     this.initBtnView();
   };
   _ctor.prototype.initMapView = function () {
     var t = this;
     var selected = this.selectStage;
-    var e = this.cfgList[this.selectStage - 1];
+    var comingSoon = this._comingSoonStage && this._comingSoonStage.Level === selected;
+    var e = comingSoon ? this._comingSoonStage : this.cfgList[selected - 1];
+    if (!e) return;
     require("LobbyBackground").showForStage(this.node, e.EnvironmentBiome || e.EnvironmentMapId || e.prefab);
-    var n = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage();
+    var user = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
     this.ndLevelInfo.getChildByName("labName").getComponent(cc.Label).string = this.T(e.Name);
-    this.ndLevelInfo.getChildByName("labOrder").getComponent(cc.Label).string = $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomeBattle01), e.Level < n ? e.WaveCfg.length : $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxOrder(), e.WaveCfg.length);
-    if (cc.view) require("StageStarPresentation").showLobby(this, e, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStageInfo(e.Level), n);
+    var order = this.ndLevelInfo.getChildByName("labOrder");
+    order.active = this.ndBoxShow.active = !comingSoon;
+    if (!comingSoon) {
+      var n = user.getMaxStage();
+      order.getComponent(cc.Label).string = $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomeBattle01), e.Level < n ? e.WaveCfg.length : user.getMaxOrder(), e.WaveCfg.length);
+      if (cc.view) require("StageStarPresentation").showLobby(this, e, user.getStageInfo(e.Level), n);
+    }
     var artworkRequest = this._stageArtworkRequest = (this._stageArtworkRequest || 0) + 1;
     this.loadSpriteFrame($z1KinghtFallConfig.KinghtFallBundelName.IconMap, require("LobbyStageArt").resource(e), function (frame) {
       if (!cc.isValid(t, true) || t.selectStage !== selected || t._stageArtworkRequest !== artworkRequest || !frame) return;
@@ -298,13 +312,20 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
         icon.setContentSize(size.width * scale, size.height * scale);
       }
     });
-    this.loadStageMonster(e);
     this.hideBoxReward();
-    var i = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStageInfo(this.selectStage);
+    var preview = this._lobby && this._lobby.stagePreview || this.ndLevelInfo;
+    preview.getChildByName("ndAniClick").active = !comingSoon;
+    if (comingSoon) {
+      this._stageMonsterRequest = (this._stageMonsterRequest || 0) + 1;
+      preview.getChildByName("spAni").active = false;
+      return;
+    }
+    this.loadStageMonster(e);
+    var i = user.getStageInfo(selected);
     for (var a = 0; a < e.Challenge.length; a++) {
       var o = this.ndBoxShow.getChildByName("ndTag" + (a + 1));
       var r = o.getChildByName("spAni").getComponent(sp.Skeleton);
-      if ($z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStageReward(this.selectStage, a + 1)) {
+      if (user.getStageReward(selected, a + 1)) {
         "open" != r.animation && r.setAnimation(0, "open_idle", true);
         o.getChildByName("ndRed").active = false;
       } else {
@@ -383,9 +404,9 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
   _ctor.prototype.initBtnView = function () {
     this.refreshEndless();
     var t = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage();
-    t = Math.min(t, this.cfgList.length);
     this.btnLeft.active = this.selectStage > 1;
-    this.btnRight.active = this.selectStage < this.cfgList.length && this.selectStage < t;
+    this.btnRight.active = this.selectStage < this.lastSelectableStage(t);
+    t = Math.min(t, this.cfgList.length);
     var e = false;
     var n = false;
     for (var i = this.selectStage - 1; i > 0; i--) {
@@ -600,10 +621,12 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
     t.prototype.onDestroy.call(this);
   };
   _ctor.prototype.onBoxClick = function (t) {
+    var level = this.cfgList[this.selectStage - 1];
+    if (!level) return;
     var e = this.ndBoxShow.getChildByName("ndTag" + (t + 1));
     var popup = this.ndBoxShow.getChildByName("ndTips");
     if (popup.active && popup.tagUUID === e.uuid) return this.hideBoxReward();
-    var challenge = this.cfgList[this.selectStage - 1].Challenge[t];
+    var challenge = level.Challenge[t];
     var n = ($z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStageInfo(this.selectStage) & 1 << challenge - 1) > 0;
     var i = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getStageReward(this.selectStage, t + 1);
     if (n) {
@@ -612,7 +635,7 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
         $z1UIMgr.UIMgr.getInstance().openUI($z1Config.UIID.UITips, $z1Config.UIID.UINONE, $z1KinghtFallTextConfig.KinghtFallTextConfig.HomeTips04);
       } else {
         var a = e.getChildByName("spAni").getComponent(sp.Skeleton);
-        var o = this.cfgList[this.selectStage - 1].ChallengeReward[t];
+        var o = level.ChallengeReward[t];
         var r = [];
         for (var s = 0; s < o.length; s++) {
           var l = o[s];
@@ -759,8 +782,9 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
   };
   _ctor.prototype.onStartGame = function () {
     var t = this;
-    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
     var stage = this.selectStage, cost = this.costEnergy;
+    if (!$z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getLevelCfgById(stage)) return;
+    var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance();
     if (!player.getGameData().readyForNewBattle()) return;
     if (player.getGameData().hasSave(stage)) {
       $z1UIMgr.UIMgr.getInstance().openUI($z1KinghtFallConfig.KinghtFallUIID.UINewGame, $z1Config.UIID.UINONE, function () {
@@ -788,15 +812,20 @@ var def_KinghtFallHomeBattleCtrl = function (t) {
   _ctor.prototype.refreshEndless = function () {
     if (!this._lobby || !this.selectStage) return;
     var stage = this.cfgList[this.selectStage - 1];
+    var layout = require("HomeLobbyLayout");
+    layout.campaignState(this, !stage);
+    if (!stage) return;
     var user = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData();
     var endless = require("EndlessWaves");
-    require("HomeLobbyLayout").modeState(this, endless.unlocked(stage, user), endless.bestWave(user.data, this.selectStage));
+    layout.modeState(this, endless.unlocked(stage, user), endless.bestWave(user.data, this.selectStage));
   };
   _ctor.prototype.onStartEndless = function () {
-    if (this._endlessEntry) return;
+    var stage = this.selectStage;
+    var level = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getLevelCfgById(stage);
+    if (this._endlessEntry || !level) return;
     var player = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance(), user = player.getUserData();
-    var stage = this.selectStage, manager = $z1UIMgr.UIMgr.getInstance(), ids = $z1KinghtFallConfig.KinghtFallUIID;
-    if (!require("EndlessWaves").unlocked(this.cfgList[stage - 1], user)) {
+    var manager = $z1UIMgr.UIMgr.getInstance(), ids = $z1KinghtFallConfig.KinghtFallUIID;
+    if (!require("EndlessWaves").unlocked(level, user)) {
       manager.openUI($z1Config.UIID.UITips, $z1Config.UIID.UINONE, this.T("lobby.endlessUnlock"));
       return;
     }

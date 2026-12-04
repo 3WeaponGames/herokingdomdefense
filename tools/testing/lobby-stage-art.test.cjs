@@ -46,9 +46,10 @@ test('explicit custom stage thumbnails retain priority over the automatic biome 
  }
 });
 
-function fixture(stages){
+function fixture(stages,user={getMaxStage:()=>99,getMaxOrder:()=>1,getStageInfo:()=>0,getStageReward:()=>false}){
  const source=fs.readFileSync(path.join(root,'assets/_script/KinghtFallHomeBattleCtrl.js'),'utf8').replace(/\r\n/g,'\n'),start=source.indexOf('_ctor.prototype.initMapView = function ');
- const jobs=[],label={},spine={setAnimation(){}},user={getMaxStage:()=>99,getMaxOrder:()=>1,getStageInfo:()=>0,getStageReward:()=>false};
+ const jobs=[],label={},orderLabel={},spine={setAnimation(){}},monster={active:true},monsterTouch={active:true};
+ const order={active:true,getComponent:()=>orderLabel};
  const Sprite=function(){};Sprite.SizeMode={CUSTOM:0,TRIMMED:1};
  const cc={Label:function(){},Sprite,isValid:value=>!!value&&!value.destroyed};
  const icon={width:394,height:341,setContentSize(w,h){this.width=w;this.height=h;},getComponent:()=>sprite},sprite={sizeMode:Sprite.SizeMode.TRIMMED};let frame=null;
@@ -60,12 +61,13 @@ function fixture(stages){
   $z1KinghtFallEnum:{KinghtFallEnumLevelChalType:{Pass:1,NoDie:2,NoAttack:3}},$z1Utils:{Utils:{StringFormat:()=>''}}
  });
  const home={node:{},cfgList:stages.map((s,i)=>Object.assign({Level:i+1,WaveCfg:[],Challenge:[]},s)),T:x=>x,
-  _lobby:{stagePreview:{getChildByName:()=>icon}},ndLevelInfo:{getChildByName:()=>({getComponent:()=>label})},
+  _lobby:{stagePreview:{getChildByName:name=>({sprIcon:icon,spAni:monster,ndAniClick:monsterTouch})[name]}},
+  ndLevelInfo:{getChildByName:name=>name==='labOrder'?order:{getComponent:()=>label}},
   ndBoxShow:{getChildByName:()=>({getChildByName:name=>({getComponent:()=>name==='spAni'?spine:label})})},
-  loadSpriteFrame(bundle,resource,done){jobs.push({bundle,resource,done});},loadStageMonster(stage){this.monsterStage=stage;},hideBoxReward(){}
+  loadSpriteFrame(bundle,resource,done){jobs.push({bundle,resource,done});},loadStageMonster(stage){this.monsterStage=stage;monster.active=true;},hideBoxReward(){}
  };
  function finish(job,width=1351,height=1164){const value={resource:job.resource,getOriginalSize:()=>({width,height})};job.done(value);return value;}
- return{home,jobs,icon,sprite,finish,select(level){home.selectStage=level;init.call(home);}};
+ return{home,jobs,icon,sprite,finish,label,order,monster,monsterTouch,select(level){home.selectStage=level;init.call(home);}};
 }
 
 test('real lobby refresh selects biome art for every campaign stage and fits high-resolution images inside the original preview',()=>{
@@ -99,4 +101,49 @@ test('late image loads leave destroyed controllers and preview nodes alone',()=>
   const f=fixture([{EnvironmentBiome:'forest'}]);f.select(1);f[target].destroyed=true;
   assert.doesNotThrow(()=>f.finish(f.jobs.shift()));assert.equal(f.sprite.spriteFrame,null);
  }
+});
+
+test('clearing Stage 14 selects the Stage 15 lobby preview and leaves Stage 14 reachable',()=>{
+ const {harness,config}=require('./persistence-harness.cjs'),{method}=require('./global-ad-fixture.cjs');
+ const h=harness(),user=h.player.udata,limit=config.GameTools.campaignStageLimit;
+ user.data.maxStage=user.data.curStage=limit;
+ h.modules.KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getLevelCfgById=id=>{
+  assert(id<=limit,'Stage rewards belong to playable levels');
+  return config.LevelCfg[id-1];
+ };
+ const f=fixture(config.LevelCfg.slice(0,limit),user),home=f.home;
+ const arrow=()=>({getChildByName:()=>({})});
+ const scope={$z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>h.player}}};
+ Object.assign(home,{_comingSoonStage:config.LevelCfg[limit],btnLeft:arrow(),btnRight:arrow(),
+  initMapView(){f.select(this.selectStage);},refreshEndless(){}});
+ for(const name of ['lastSelectableStage','newSel','initBtnView'])home[name]=method('KinghtFallHomeBattleCtrl',name,scope);
+
+ home.newSel();
+ assert.equal(home.selectStage,14);
+ assert.equal(home.btnRight.active,false);
+ const oldArtwork=f.jobs.shift();
+ const settlement=h.player.gameData.beginSettlement([],14,1,true);
+ assert(h.player.gameData.settleBattle(settlement,1));
+ const saved=h.persist();
+ home.newSel();
+ assert.equal(home.selectStage,15);
+ assert.equal(home.btnLeft.active,true);
+ assert.equal(home.btnRight.active,false);
+ assert.equal(f.label.string,config.LevelCfg[14].Name);
+ assert.equal(f.order.active,false);
+ assert.equal(home.ndBoxShow.active,false);
+ assert.equal(f.monster.active,false);
+ assert.equal(f.monsterTouch.active,false);
+ assert.equal(f.jobs[0].resource,'Thumbnails/biome-lava');
+ const newArtwork=f.finish(f.jobs.shift());
+ f.finish(oldArtwork);
+ assert.equal(f.sprite.spriteFrame,newArtwork);
+
+ f.select(14);home.initBtnView();
+ assert.equal(home.btnRight.active,true);
+ assert.equal(f.order.active,true);
+ assert.equal(home.ndBoxShow.active,true);
+ assert.equal(f.monster.active,true);
+ assert.equal(f.monsterTouch.active,true);
+ assert.deepEqual(h.persist(),saved);
 });

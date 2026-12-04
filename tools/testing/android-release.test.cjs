@@ -72,7 +72,7 @@ test('WebP conversion updates atlas page names while retaining frame names', () 
   assert.equal(retargetAtlas(plist, 'test/atlas.plist', conversions), plist.replace('string>page.png', 'string>page.webp'));
 });
 
-test('Android stages only the active campaign and its generated map dependencies', t => {
+test('Android stages the active campaign plus the artwork and title for the next stage preview', t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hkd-android-campaign-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const source = path.join(directory, 'source');
@@ -81,7 +81,8 @@ test('Android stages only the active campaign and its generated map dependencies
   const mapBundle = 'assets/KinghtFallIconMap/';
   const active = { Level: 1, prefab: 'Generated/Stages/A-1', Map: 'Generated/Maps/active/thumbnail',
     WaveCfg: [{ HealthCoefficient: 2.6, AttackCoefficient: 2.4, SpawnTimeline: [{ unitId: 5, count: 2 }] }] };
-  const parked = { Level: 2, prefab: 'Generated/Stages/A-2', Map: 'Generated/Maps/parked/thumbnail', WaveCfg: [] };
+  const parked = { Level: 2, Name: 'Stage 2', EnvironmentBiome: 'lava', prefab: 'Generated/Stages/A-2',
+    StageThumbnail: 'Generated/Maps/parked/thumbnail', Map: 'Generated/Maps/parked/thumbnail', WaveCfg: [] };
   const stages = [active, parked, { ...active, Level: 3 }];
   const config = { LevelCfg: stages, GameTools: { campaignStageLimit: 1 }, futureSetting: { keep: true } };
   const writeJson = (name, data) => {
@@ -108,11 +109,12 @@ test('Android stages only the active campaign and its generated map dependencies
   }
   const result = prepareRelease(fs.realpathSync(source), output);
   assert.deepEqual(result.campaignStages, { included: [1], excluded: [2, 3] });
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(output, configFile), 'utf8')), { ...config, LevelCfg: [active] });
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(output, configFile), 'utf8')), { ...config, LevelCfg: [active],
+    ComingSoonStage: { Level: 2, Name: parked.Name, EnvironmentBiome: parked.EnvironmentBiome, StageThumbnail: parked.StageThumbnail } });
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(source, configFile), 'utf8')), config);
   for (const [stage, included] of [[active, true], [parked, false]]) {
     for (const resource of [stage.prefab + '.prefab', stage.prefab + '.prefab.meta', stage.Map + '.png', path.posix.dirname(stage.Map) + '/atlas.json']) {
-      assert.equal(fs.existsSync(path.join(output, mapBundle, resource)), included, resource);
+      assert.equal(fs.existsSync(path.join(output, mapBundle, resource)), included || resource === parked.StageThumbnail + '.png', resource);
       assert(fs.existsSync(path.join(source, mapBundle, resource)));
     }
     for (const variant of variants(stage)) {

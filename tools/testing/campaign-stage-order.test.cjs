@@ -205,10 +205,16 @@ test('campaign: every experiment uses the same beta stage limit and preserves th
   assert.deepEqual(manager.getLevelCfgList(),campaign.LevelCfg.slice(0,14));
   assert.equal(manager.getLevelCfgById(14),campaign.LevelCfg[13]);
   for(let stage=15;stage<=26;stage++)assert.equal(manager.getLevelCfgById(stage),undefined);
+  assert.equal(manager.getComingSoonStage(),campaign.LevelCfg[14]);
+  const teaser={Level:15,Name:campaign.LevelCfg[14].Name,StageThumbnail:Lobby.resource(campaign.LevelCfg[14])};
+  manager.data={...campaign,LevelCfg:campaign.LevelCfg.slice(0,14),ComingSoonStage:teaser};
+  assert.equal(manager.getComingSoonStage(),teaser);
+  assert.equal(manager.getLevelCfgById(15),undefined);
   manager.data={...campaign,GameTools:{...campaign.GameTools}};
   delete manager.data.GameTools.campaignStageLimit;
   assert.equal(manager.getLevelCfgList(),campaign.LevelCfg);
   assert.equal(manager.getLevelCfgById(24),campaign.LevelCfg[23]);
+  assert.equal(manager.getComingSoonStage(),null);
   assert.deepEqual(loads,[['KinghtFallConfig','GameJsonCfg',cc.JsonAsset]]);
   assert.equal(finished,1);assert.equal(released,1);
  }

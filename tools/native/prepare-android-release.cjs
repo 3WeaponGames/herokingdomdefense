@@ -5,6 +5,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { parseArgs } = require('node:util');
 const { activeStages } = require('../../packages/game-data-editor/lib/campaign-stages');
+const LobbyStageArt = require('../../assets/_script/LobbyStageArt');
 
 const projectRoot = path.resolve(__dirname, '../..');
 const campaignFile = 'KinghtFallConfig/GameJsonCfg.json';
@@ -119,7 +120,10 @@ function planRelease(assetRoot) {
   const prefabPaths = stages => stages.filter(stage => stage.prefab).map(stage => 'KinghtFallIconMap/' + stage.prefab + '.prefab');
   const activePrefabs = new Set(prefabPaths(active));
   const disabledPrefabs = new Set(prefabPaths(disabled).filter(file => !activePrefabs.has(file)));
-  const releaseCampaign = disabled.length ? { ...campaign, LevelCfg: active } : null;
+  const next = disabled[0];
+  const releaseCampaign = next ? { ...campaign, LevelCfg: active, ComingSoonStage: {
+    Level: next.Level, Name: next.Name, EnvironmentBiome: LobbyStageArt.biome(next), StageThumbnail: LobbyStageArt.resource(next)
+  } } : null;
   const projectileCatalog = 'resources/projectiles/catalog.json';
   if (assets.has(projectileCatalog)) {
     const { trails } = readJson(path.join(assetRoot, projectileCatalog));

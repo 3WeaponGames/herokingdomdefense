@@ -59,11 +59,13 @@ function paintCostPlate(node, color) {
   var g = graphics(node.getChildByName("Layout"));
   g.clear(); g.fillColor = cc.color(color); g.roundRect(-74, -24, 148, 48, 24); g.fill();
 }
-function paintMode(node, enabled) {
-  if (node._blueState === enabled) return; node._blueState = enabled;
-  var sprite = node.getComponent(cc.Sprite);
-  sprite.setMaterial(0, cc.Material.getBuiltinMaterial(enabled ? "2d-sprite" : "2d-gray-sprite"));
-  paintCostPlate(node, enabled ? "#004f80" : "#626574");
+function setSpriteGray(sprite, gray) {
+  sprite.setMaterial(0, cc.Material.getBuiltinMaterial(gray ? "2d-gray-sprite" : "2d-sprite"));
+}
+function paintMode(node, enabled, plateColor) {
+  if (node._modeEnabled === enabled) return; node._modeEnabled = enabled;
+  setSpriteGray(node.getComponent(cc.Sprite), !enabled);
+  paintCostPlate(node, enabled ? plateColor : "#626574");
 }
 function install(home) {
   if (home._lobby) return home._lobby;
@@ -102,16 +104,16 @@ function install(home) {
   lockButtonSize(home.btnBattle); lockButtonSize(endless);
   applyModeSkin(home.btnBattle, home.btnBattle.getComponent(cc.Sprite).spriteFrame);
   applyModeSkin(endless, home.wallDefenseButtonFrame);
-  paintCostPlate(home.btnBattle, "#da9300");
   var endlessTitle = endless.getChildByName("labName");
   endlessTitle.getComponent(cc.Label)._localizedFontRole = "display";
-  bind(home.btnBattle.getChildByName("labName"), "lobby.campaign"); bind(endlessTitle, "lobby.endless");
+  bind(endlessTitle, "lobby.endless");
   var caption = state.endlessCaption = new cc.Node("EndlessBestWave"); caption.parent = home.node;
   var label = caption.addComponent(cc.Label); label.fontSize = 26; label.lineHeight = 32; label.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
   label._localizedFontRole = "body"; label.verticalAlign = cc.Label.VerticalAlign.CENTER;
   label.overflow = cc.Label.Overflow.SHRINK; label.enableWrapText = false;
   caption.setContentSize(341, 38);
   var outline = caption.addComponent(cc.LabelOutline); outline.color = cc.Color.BLACK; outline.width = 2;
+  campaignState(home, false);
   modeState(home, false);
   var legacyTray = home.node.getChildByName("ndBtnRight");
   disable(legacyTray, cc.Sprite);
@@ -189,7 +191,7 @@ function layout(home) {
     home.ndLevelInfo.setScale(geometry.stageScale); home.ndLevelInfo.setPosition(geometry.center, geometry.stageY);
     home.ndBoxShow.setScale(geometry.stageScale); home.ndBoxShow.setPosition(geometry.center, geometry.stageY - 166 * geometry.stageScale);
     layoutStage(home, bounds, points, geometry);
-    home.btnBattle.setScale(geometry.buttonScale); home.btnBattle.setPosition(geometry.buttonRight, geometry.buttonY);
+    home.btnBattle.setScale(geometry.buttonScale); home.btnBattle.setPosition(state.comingSoon ? geometry.center : geometry.buttonRight, geometry.buttonY);
     state.endless.setScale(geometry.buttonScale); state.endless.setPosition(geometry.buttonLeft, geometry.buttonY);
     state.endlessCaption.setPosition(geometry.buttonLeft, geometry.buttonY - 73 * geometry.buttonScale - 21);
   }
@@ -237,9 +239,25 @@ function refresh(home) {
   state.left.rewardBadge.active = flags.left; state.right.rewardBadge.active = flags.right;
   arrowState(state.left, offset > 1); arrowState(state.right, offset < state.scroll.getMaxScrollOffset().x - 1);
 }
+function campaignState(home, comingSoon) {
+  var state = home._lobby;
+  if (!state || state.comingSoon === comingSoon) return;
+  state.comingSoon = comingSoon;
+  var button = home.btnBattle, control = button.getComponent(cc.Button);
+  if (control) control.interactable = !comingSoon;
+  paintMode(button, !comingSoon, "#da9300");
+  button.getChildByName("Layout").active = !comingSoon;
+  var label = button.getChildByName("labName");
+  label.y = comingSoon ? 0 : 30;
+  bind(label, comingSoon ? "common.comingSoon" : "lobby.campaign");
+  setSpriteGray(state.stagePreview.getChildByName("sprIcon").getComponent(cc.Sprite), comingSoon);
+  if (state.geometry) button.x = comingSoon ? state.geometry.center : state.geometry.buttonRight;
+  state.endless.active = !comingSoon;
+  if (comingSoon) state.endlessCaption.active = false;
+}
 function modeState(home, unlocked, best) {
   var state = home._lobby; if (!state) return;
-  paintMode(state.endless, unlocked);
+  paintMode(state.endless, unlocked, "#004f80");
   var button = state.endless.getComponent(cc.Button);
   if (button) button.interactable = true;
   state.endlessCaption.active = unlocked;
@@ -254,4 +272,5 @@ function modeState(home, unlocked, best) {
 exports.install = install;
 exports.layout = layout;
 exports.refresh = refresh;
+exports.campaignState = campaignState;
 exports.modeState = modeState;

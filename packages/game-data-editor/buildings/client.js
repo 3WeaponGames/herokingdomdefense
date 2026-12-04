@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const Model = require('./model');
 const Settings = require('./settings');
+const StatsOverview = require('./stats-overview');
 const Schema = require('../lib/schema');
 const UnitLevelStats = require('../../../assets/_script/UnitLevelStats');
 const BuildingCost = require('../../../assets/_script/BuildingCost');
@@ -25,6 +26,36 @@ function statField(panel, parent, value, metadata, draft, write) {
     const live = !!draft && !metadata.options && !metadata.readOnly && (typeof value === 'number' || metadata.numeric);
     return panel._field(parent, metadata.label, value, (next, undoGroup) =>
         write(next, live ? {...draft, undoGroup} : undefined), {...metadata, live});
+}
+function attackStatButtons(row, input, {label, min}, step) {
+    function steppedValue(delta) {
+        if (input.disabled || String(input.value).trim() === '' || input.validity?.badInput) return null;
+        const current = Number(input.value), adjusted = current + delta;
+        if (current < min || !Number.isFinite(adjusted) || adjusted === current) return null;
+        const next = Number(adjusted.toPrecision(15));
+        return next >= min && next !== current ? next : null;
+    }
+    function stepButton(caption, action, delta) {
+        const control = button(caption, () => {
+            const next = steppedValue(delta);
+            if (next === null) return;
+            input.value = String(next);
+            input.onchange();
+        });
+        control.title = action + ' ' + label.toLowerCase() + ' by ' + step;
+        control.setAttribute('aria-label', control.title);
+        row.appendChild(control);
+        return control;
+    }
+    const decrease = stepButton('−', 'Decrease', -step), increase = stepButton('+', 'Increase', step);
+    const refresh = () => {
+        decrease.disabled = steppedValue(-step) === null;
+        increase.disabled = steppedValue(step) === null;
+    };
+    const oninput = input.oninput, onchange = input.onchange;
+    input.oninput = event => { if (oninput) oninput(event); refresh(); };
+    input.onchange = () => { onchange(); refresh(); };
+    refresh();
 }
 function catalog(panel) { return Model.catalog(panel._data('A'), panel._data('catalog'), panel._language); }
 function typeID(row) { return String(row.typeID || row.key); }
@@ -95,8 +126,8 @@ function levelTabs(panel, row, parent) {
     (parent || panel.$detail).appendChild(tabs);
 }
 function mechanics(panel, row, level, at, context, draft) {
-    const type = Number(typeID(row)), values = level.Data;
-    const title = type === 3 ? 'Barracks roster' : type === 1 || type === 2 ? 'Building attack' : type === 4 || type === 5 ? 'Silver production' : 'Wall properties';
+    const type = Number(typeID(row)), values = level.Data, attacks = type === 1 || type === 2;
+    const title = type === 3 ? 'Barracks roster' : attacks ? 'Building attack' : type === 4 || type === 5 ? 'Silver production' : 'Wall properties';
     const section = panel._section(title);
     if (Array.isArray(values) && values.length) {
         values.forEach((value, index) => {
@@ -104,7 +135,10 @@ function mechanics(panel, row, level, at, context, draft) {
             if (type === 3 && index === 1) metadata.options = Model.alliedUnits(panel._data('A'), panel._data('catalog'), panel._language);
             // Capacity changes the spawn markers in the ground pad preview.
             const keepPreview = type !== 3 || index !== 0;
-            statField(panel, section, value, metadata, keepPreview ? draft : undefined, (next, options) => panel._set('A', at.concat('Data', index), next, options));
+            const step = attacks && Settings.ATTACK_STEPS[index];
+            const field = step ? section.appendChild(node('div', undefined, 'bld-attack-stepper')) : section;
+            const input = statField(panel, field, value, metadata, keepPreview ? draft : undefined, (next, options) => panel._set('A', at.concat('Data', index), next, options));
+            if (step) attackStatButtons(field, input, metadata, step);
         });
     } else panel._note(type === 6 ? 'Walls use their health and authored gate geometry. No attack, troop or income properties are configured.' : 'This branch has no special properties.', false, section);
     if (type === 3) {
@@ -209,7 +243,16 @@ function render(panel, row, api) {
     const selected = node('div', undefined, 'bld-selected'); artwork(panel, selected, level.Icon, 'bld-selected-art');
     const text = node('div'); text.appendChild(node('h3', 'Level '+branch.level+' · '+panel._text(level.Name)));
     const summaries = [{position:branch.position, node:text.appendChild(node('span', branch.summary))}];
-    selected.appendChild(text); panel.$detail.appendChild(selected);
+    selected.appendChild(text);
+    const stats = button('Stats overview', async () => {
+        await panel._queue.catch(() => {});
+        if (panel._closed || panel._selected !== row.key) return;
+        const family = rows(panel).find(item => item.key === row.key && item.family);
+        if (family) StatsOverview.open(panel, family, attackStatButtons);
+    }, 'bld-stats-overview-button');
+    stats.setAttribute('aria-haspopup', 'dialog');
+    selected.appendChild(stats);
+    panel.$detail.appendChild(selected);
     const section = panel._section('All levels in this family', undefined, true); section.className = 'bld-table-wrap';
     const table = node('table', undefined, 'gt-grid-table'); const head = node('tr');
     ['Branch / name','Level','Gameplay','Next'].forEach(text => head.appendChild(node('th', text))); table.appendChild(head);

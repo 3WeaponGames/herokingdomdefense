@@ -1,6 +1,7 @@
 'use strict';
 
 // Display defaults are read-only. A field is authored only after an explicit edit.
+const ATTACK_STEPS = [1, 0.1, 25];
 const ATTACK_TYPES = [{value:'arrow',label:'Arrow — targeted volley'},{value:'cannon',label:'Cannon — splash impact'},{value:'sniper',label:'Sniper — piercing bolt'}];
 const TARGETING = [{value:'nearest',label:'Nearest enemy'},{value:'highestHp',label:'Highest current HP'},{value:'lowestHp',label:'Lowest current HP'},{value:'farthest',label:'Farthest enemy'}];
 function towerFields(value) {
@@ -35,4 +36,4 @@ const WEAPON_FIELDS=[
     {key:'muzzleX',label:'Weapon muzzle offset X',value:90},
     {key:'muzzleY',label:'Weapon muzzle offset Y',value:0}
 ];
-module.exports={ATTACK_TYPES,TARGETING,towerFields,APPEARANCE_FIELDS,WEAPON_FIELDS};
+module.exports={ATTACK_STEPS,ATTACK_TYPES,TARGETING,towerFields,APPEARANCE_FIELDS,WEAPON_FIELDS};

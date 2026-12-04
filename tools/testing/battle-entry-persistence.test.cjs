@@ -14,7 +14,7 @@ function harness() {
     EarnedAds: require('../../assets/_script/GlobalAdReward'),
     $z1KinghtFallPlayerMgr: { KinghtFallPlayerMgr: { getInstance: () => ({ getGameData: () => game, getUserData: () => user }) } },
     $z1KinghtFallConfig: { KinghtFallUIID: {}, KinghtFallEventName: {} }, $z1Config: { UIID: {} },
-    $z1KinghtFallDataMgr: { KinghtFallDataMgr: { getInstance: () => ({ getParamsCfgById: () => 5 }) } },
+    $z1KinghtFallDataMgr: { KinghtFallDataMgr: { getInstance: () => ({ getParamsCfgById: () => 5, getLevelCfgById: id => config.LevelCfg[id - 1] }) } },
     $z1KinghtFallEnum: { KinghtFallEnumParameterCfg: {} },
     $z1UIMgr: { UIMgr: { getInstance: () => ({ getUIById: () => null, openUI: () => state.opened++ }) } }
   };

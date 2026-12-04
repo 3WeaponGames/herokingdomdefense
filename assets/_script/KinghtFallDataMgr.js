@@ -95,6 +95,11 @@ var exp_KinghtFallDataMgr = function () {
   _ctor.prototype.getLevelCfgById = function (t) {
     return this.getLevelCfgList()[t - 1];
   };
+  _ctor.prototype.getComingSoonStage = function () {
+    var count = this.getLevelCfgList().length;
+    var stage = this.data.LevelCfg[count] || this.data.ComingSoonStage;
+    return stage && stage.Level === count + 1 ? stage : null;
+  };
   _ctor.prototype.getLevelCfgById2 = function (t) {
     if (t >= this.data.LevelCfg.length) {
       return this.data.LevelCfg[this.data.LevelCfg.length - 1];
