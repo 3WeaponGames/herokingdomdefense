@@ -3,12 +3,38 @@
 // track to finish; hits received during that reaction do not restart or queue it.
 var TRACK = 1;
 var statusDuration = .17;
+var flashDuration = .14;
+var flashRequested = false;
+var flashEffect, flashMaterials = [];
 var statusColors = {
   poison: { r: 65, g: 255, b: 83 },
   burn: { r: 255, g: 152, b: 44 },
   bleed: { r: 255, g: 38, b: 65 }
 };
 var tintedNodes = new WeakMap();
+function prepareFlash() {
+  if (flashRequested || !cc.Material || !cc.EffectAsset || !cc.resources || !cc.resources.load) return;
+  flashRequested = true;
+  try {
+    cc.resources.load("UnitHitFlash", cc.EffectAsset, function (error, effect) {
+      if (error || !cc.isValid(effect, true)) return;
+      flashEffect = effect;
+      // Share one small shader across stages and both Spine alpha modes.
+      if (effect.addRef) effect.addRef();
+    });
+  } catch (error) {
+    // The opacity pulse also works when an optional material is unavailable.
+  }
+}
+function flashMaterial(renderer) {
+  if (!flashEffect || !renderer.getMaterial || !renderer.setMaterial) return null;
+  var mode = renderer.premultipliedAlpha ? 1 : 0;
+  if (!flashMaterials[mode]) {
+    var material = flashMaterials[mode] = cc.Material.create(flashEffect);
+    material.define("FLASH_PREMULTIPLIED", mode === 1);
+  }
+  return flashMaterials[mode];
+}
 function isBoss(actor) {
   return actor.navigationTeam === "enemy" && require("GameToolsOverrides").enemyClass(actor) === "boss";
 }
@@ -90,6 +116,7 @@ var Feedback = cc.Class({
     // Read only the current native wrapper. A retained TrackEntry may already
     // have been disposed or recycled, and wrapper identity is not stable.
     if (this.token) { this.update(); if (this.token) return; }
+    this.clearFlash();
     // Two-color tint supplies the translucent white flash for assembled allies.
     // Monsters retain their own authored Hit / Hit_2 artwork and animation.
     if (renderer.useTint !== true) renderer.useTint = true;
@@ -111,6 +138,47 @@ var Feedback = cc.Class({
       if (renderer.setTrackCompleteListener) renderer.setTrackCompleteListener(entry, finished);
       if (renderer.setTrackDisposeListener) renderer.setTrackDisposeListener(entry, finished);
     } else this.token = null;
+  },
+  flash: function (ui) {
+    this.updateFlash();
+    if (this.damageFlash || this.token) return;
+    var actor = this.actor, renderer = statusRenderer(actor), node = renderer && renderer.node;
+    if (!cc.isValid(renderer, true) || !cc.isValid(node, true) || node.activeInHierarchy === false ||
+        actor._isPooled || actor.isDead && actor.isDead()) return;
+    prepareFlash();
+    var material = flashMaterial(renderer);
+    var flash = this.damageFlash = { renderer: renderer, node: node, asset: renderer.skeletonData,
+      actorNode: actor.node, generation: actor.node._combatGeneration, ui: ui, elapsed: 0 };
+    if (material) {
+      flash.originalMaterial = renderer.getMaterial(0);
+      renderer.setMaterial(0, material);
+      flash.appliedMaterial = renderer.getMaterial(0);
+    } else if (typeof node.opacity === "number") {
+      // Keep a visible pulse while the effect is loading.
+      flash.originalOpacity = node.opacity;
+      flash.appliedOpacity = Math.round(node.opacity * .65);
+      node.opacity = flash.appliedOpacity;
+    }
+  },
+  clearFlash: function () {
+    var flash = this.damageFlash;
+    if (!flash) return;
+    this.damageFlash = null;
+    var renderer = flash.renderer, node = flash.node;
+    if (flash.appliedMaterial && cc.isValid(renderer, true) && renderer.node === node && cc.isValid(node, true) &&
+        renderer.getMaterial(0) === flash.appliedMaterial) renderer.setMaterial(0, flash.originalMaterial);
+    if (flash.appliedOpacity !== undefined && cc.isValid(node, true) && node.opacity === flash.appliedOpacity) node.opacity = flash.originalOpacity;
+  },
+  updateFlash: function (dt) {
+    var flash = this.damageFlash, actor = this.actor;
+    if (!flash) return;
+    if (!actor || actor.node !== flash.actorNode || !cc.isValid(actor.node, true) || actor.node._combatGeneration !== flash.generation ||
+        actor._isPooled || actor.isDead && actor.isDead() || !cc.isValid(flash.renderer, true) || !cc.isValid(flash.node, true) ||
+        flash.renderer !== statusRenderer(actor) || flash.renderer.node !== flash.node || flash.renderer.skeletonData !== flash.asset ||
+        flash.ui && flash.ui.isclose) { this.clearFlash(); return; }
+    if (flash.ui && flash.ui.isPauset) return;
+    if (dt > 0) flash.elapsed += dt * (flash.ui && Number.isFinite(flash.ui.speed) ? flash.ui.speed : 1);
+    if (flash.elapsed >= flashDuration) this.clearFlash();
   },
   playStatus: function (kinds, current, ui) {
     var actor = this.actor, node = actor && actor.node;
@@ -170,6 +238,7 @@ var Feedback = cc.Class({
     if (this.renderer && cc.isValid(this.renderer, true)) restoreDarkTint(this.renderer);
   },
   update: function (dt) {
+    this.updateFlash(dt);
     if (!this.token) return;
     var actor = this.actor, status = this.status;
     if (!actor || actor.node !== this.actorNode || !cc.isValid(actor.node, true) || actor._isPooled || actor.isDead && actor.isDead() ||
@@ -197,6 +266,7 @@ var Feedback = cc.Class({
     var renderer = this.renderer;
     this.token = null;
     if (this.actor) this.actor._hitReactionPlaying = false;
+    this.clearFlash();
     this.clearStatus();
     this.renderer = null;
     this.actorNode = null; this.generation = null; this.asset = null;
@@ -215,6 +285,12 @@ exports.play = function (actor) {
   var feedback = actor.node.getComponent(Feedback) || actor.node.addComponent(Feedback);
   feedback.init(actor); feedback.play();
 };
+exports.flash = function (actor, ui) {
+  if (!actor || !actor.node || !actor.node.addComponent) return;
+  var feedback = actor.node.getComponent(Feedback) || actor.node.addComponent(Feedback);
+  feedback.init(actor); feedback.flash(ui);
+};
+exports.prepareFlash = prepareFlash;
 exports.playStatus = function (actor, kinds, current, ui) {
   if (!actor || !actor.node || !actor.node.addComponent) return;
   var feedback = actor.node.getComponent(Feedback) || actor.node.addComponent(Feedback);

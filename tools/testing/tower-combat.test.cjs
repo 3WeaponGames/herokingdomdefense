@@ -135,7 +135,7 @@ test('sniper prefers highest living HP in range with deterministic nearest ties 
   }
 });
 
-test('campaign tower tiers use the workbook stats and choose by class and distance', () => {
+test('campaign tower tiers use the authored stats and choose by class and distance', () => {
   const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   const locale = require('../../assets/resources/localization/catalog.json').entries;
   const priorities = { arrow: 'air', cannon: 'melee', sniper: 'ranged' };
@@ -246,10 +246,10 @@ test('tower impacts apply 120% damage per matching target in solo shots, volleys
     });
   }
   verify('arrow', 1, [[100, 1, 0]], [19.2]);
-  verify('arrow', 2, [[60, 2, 1], [120, 1, 0], [150, 1, 1]], [19, 22.8, null]);
-  verify('cannon', 1, [[100, 1, 1], [140, 2, 1], [100, 1, 0]], [24, 5, null]);
+  verify('arrow', 2, [[60, 2, 1], [120, 1, 0], [150, 1, 1]], [20, 24, null]);
+  verify('cannon', 1, [[100, 1, 1], [140, 2, 1], [100, 1, 0]], [19.2, 4, null]);
   verify('sniper', 1, [[100, 1, 1], [220, 2, 1]], [20, 24]);
-  verify('sniper', 4, [[230, 2, 1]], [93.6]);
+  verify('sniper', 4, [[230, 2, 1]], [60]);
 });
 
 test('Archer and Keep tiers use their authored speed, range and damage and fire one arrow per target', () => {
@@ -294,7 +294,7 @@ test('a fast Sniper bolt hits in straight travel order, up to the authored limit
   const tiers = config.BuildEnum[2].levelList.filter(row => row.Tower?.attackType === 'sniper');
   const single = { Tower: { attackType: 'sniper', projectileSpeed: 3000, pierceTargets: 1 } };
   for (const row of [single, ...tiers]) {
-    const cap = row.level ? row.level + 1 : 1, damage = row.Data?.[0] ?? 50;
+    const cap = row.level ? buildingStats['2:' + row.index].Tower.pierceTargets : 1, damage = row.Data?.[0] ?? 50;
     const { h, bullet } = shotSetup(), t = tower(h, row);
     t.attRange = row.Data?.[2] ?? 500;
     t.time.AttackNum = damage;
@@ -375,7 +375,7 @@ test('cannon impacts apply each tier’s splash radius and edge damage at the co
   const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   for (const row of config.BuildEnum[2].levelList.filter(row => row.Tower?.attackType === 'cannon')) {
     const { h, bullet } = shotSetup(), t = tower(h, row);
-    const [damage] = row.Data, radius = [40, 50, 60, 70][row.level - 1], edgeRatio = [.25, .35, .45, .55][row.level - 1];
+    const { Data: [damage], Tower: { splashRadius: radius, splashFalloff: edgeRatio } } = buildingStats['2:' + row.index];
     t.time.AttackNum = damage;
     const primary = enemy('moving', 100, 0), edge = enemy('edge', 700, 0), arrival = enemy('arrival', 700, 0);
     const outside = enemy('past the blast', 101 + radius, 0);

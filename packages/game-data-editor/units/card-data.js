@@ -16,7 +16,7 @@ function powerContext(records, settings, describeUnit) {
 }
 
 function fromRecord(record, id, side = 'enemy', context) {
-    const traits = recordTraits(record, id);
+    const traits = recordTraits(record, id, side);
     const enemy = side === 'enemy';
     const skillLabels = enemy ? traits.skills.map(skill => skillNames.get(skill)) : [];
     const legacyTransform = Records.boss(Records.behavior(record, id)) && Number(record.Data?.[0]) === 1;

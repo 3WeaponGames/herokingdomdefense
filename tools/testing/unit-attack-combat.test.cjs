@@ -393,7 +393,7 @@ test('ranged splash slows each damaged defender at impact and refreshes without 
   assert.equal(heroBadge.active, false);
 });
 
-test('melee single and splash can both slow and steal life from damage after mitigation and overkill', () => {
+test('allied melee single and splash heal their attacker without slowing or applying damage over time', () => {
   for (const pattern of ['single', 'splash']) {
     const f = fixture(), primary = f.e.actor('KinghtFallEnemyMelee', 60, 20, f.game.ndMain);
     const lethal = f.target('lethal', 100), blocked = f.target('blocked', 110);
@@ -411,12 +411,15 @@ test('melee single and splash can both slow and steal life from damage after mit
     f.d.enemyList = [primary, lethal, blocked];
     const owner = f.attacker('KinghtFallSoldierBase', {
       delivery: 'melee', pattern, splashRadius: 80, splashFalloff: .5,
-      onHit: { slow: { percent: .25, duration: 3 }, lifeSteal: { percent: .5 } }
+      onHit: {
+        slow: { percent: .25, duration: 3 }, lifeSteal: { percent: .5 },
+        poison: { percent: .1, duration: 3 }, burn: { percent: .2, duration: 3 }, bleed: { percent: .3, duration: 3 }
+      }
     }, primary);
     owner.hp = 25;
     owner.doAttackStart();
     assert.equal(primary.hp, 340);
-    assert.equal(primary.getSpeed(), 60);
+    assert.equal(primary.getSpeed(), 80);
     assert.equal(owner.hp, pattern === 'single' ? 55 : 65);
     assert.equal(lethal.hp <= 0, pattern === 'splash');
     assert.equal(blocked.hp, 1000);
@@ -433,6 +436,9 @@ test('melee single and splash can both slow and steal life from damage after mit
     f.layoutEffects();
     assert.equal(healCue(), undefined);
     assert.equal(cue.active, false);
+    effects.tickEffects(f.game, 1);
+    assert.equal(primary.hp, 340);
+    assert.deepEqual(f.layoutEffects(), []);
     owner.hp = owner.hpMax;
     owner.doAttackStart();
     f.layoutEffects();
@@ -443,12 +449,14 @@ test('melee single and splash can both slow and steal life from damage after mit
 test('Poison, Burn and Bleed display together above the health bar and disappear as they expire', () => {
   const f = fixture(), victim = f.target('victim', 60);
   f.e.cc.resources = {};
-  f.d.enemyList = [victim];
+  victim.navigationTeam = 'friendly';
+  victim.onUpdate = f.noop;
+  f.d.soldierList = [victim];
   f.d.onUpdata = f.game.ctrPlay.onUpdata = f.game.ctrPlay.doMove = f.game.collectFollowers = f.noop;
   const health = new Node('health bar', victim.node, 0, 68);
   health.height = 10;
   victim.hpctrl = { node: health };
-  const owner = f.attacker('KinghtFallSoldierBase', {
+  const owner = f.attacker('KinghtFallEnemyBase', {
     delivery: 'melee', pattern: 'single',
     onHit: {
       poison: { percent: .1, duration: 2 }, burn: { percent: .2, duration: 1.5 },
@@ -491,7 +499,7 @@ test('Poison, Burn and Bleed display together above the health bar and disappear
   assert.deepEqual(f.hits.map(hit => hit.amount), [100, 100, 60, 22.5, 30, 5]);
   assert.deepEqual(f.statusHits.map(hit => hit.effects), [['poison', 'burn', 'bleed'], ['bleed'], ['poison', 'burn'], ['poison']]);
   assert(f.statusHits.every(hit => hit.actor === victim));
-  assert(f.hits.slice(2).every(hit => !hit.source && hit.ranged && hit.context.barracksProjectile));
+  assert(f.hits.slice(2).every(hit => !hit.source && !hit.ranged && !hit.context));
   assert.equal(f.game._unitAttackEffects, null);
   assert.equal(row.active, false);
   assert.deepEqual(f.layoutEffects(), []);
@@ -499,14 +507,15 @@ test('Poison, Burn and Bleed display together above the health bar and disappear
 
 test('blocked and lethal damage ticks do not start a status hit reaction', () => {
   const f = fixture(), victim = f.target('victim', 60), combat = f.load('UnitAttackCombat');
-  f.d.enemyList = [victim];
+  victim.navigationTeam = 'friendly';
+  f.d.soldierList = [victim];
   const hit = victim.onAttacked;
   f.e.cc.resources = {};
   let shielded = true;
   victim.onAttacked = function (amount, source, ranged, context) {
     return !source && shielded ? 0 : hit.call(this, amount, source, ranged, context);
   };
-  const owner = f.attacker('KinghtFallSoldierBase', {
+  const owner = f.attacker('KinghtFallEnemyBase', {
     delivery: 'melee', pattern: 'single', onHit: { poison: { percent: .2, duration: 2 } }
   }, victim);
   owner.doAttackStart();

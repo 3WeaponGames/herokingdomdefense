@@ -55,11 +55,11 @@ function legacyRead(file,value){
 function withoutAuthoring(value){
  const result=clone(value);for(const family of Object.values(result.BuildEnum||{})){delete family.UnbuiltPad;for(const row of family.levelList||[])for(const key of ['WorldScale','ModelOffset','PartScale','Blocker','Shadow','PurchaseField','SpawnPosition','SpawnPositions','AdUnitPosition','DropShadow','Nightlight'])delete row[key];}return result;
 }
-// Apply the workbook stats to the historical artwork baseline.
+// Apply the authored stats to the historical artwork baseline.
 function currentRow(id,value){
  const row=withoutAuthoring({BuildEnum:{current:{levelList:[value]}}}).BuildEnum.current.levelList[0];
  const stats=progression.buildingStats[id+':'+row.index];
- assert(stats,'reviewed workbook row '+id+'/'+row.index);
+ assert(stats,'reviewed balance row '+id+'/'+row.index);
  return Object.assign(row,clone(stats));
 }
 function assertConfig(file,config){

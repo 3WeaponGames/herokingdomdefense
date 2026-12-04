@@ -40,9 +40,78 @@ function feedbackFixture(native,overrides){
  context.require=name=>{assert.equal(name,'GameToolsOverrides');return overrides;};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/UnitHitFeedback.js'),'utf8'),context);
  let feedback;actor.node.getComponent=()=>feedback;actor.node.addComponent=C=>(feedback=new C());
- return{actor,renderer,tracks,plays,baseTrack,baseColor,api:context.exports,tintWrites:()=>tintWrites,hit:()=>context.exports.play(actor),reset:()=>context.exports.reset(actor),feedback:()=>feedback,
+ return{actor,renderer,tracks,plays,baseTrack,baseColor,cc:context.cc,api:context.exports,tintWrites:()=>tintWrites,hit:()=>context.exports.play(actor),reset:()=>context.exports.reset(actor),feedback:()=>feedback,
   complete(){const entry=tracks[1];entry.trackTime=entry.animationEnd;entry.complete();},dispose(){renderer.clearTrack(1);}};
 }
+
+for (const premultiplied of [false, true]) test((premultiplied ? 'premultiplied' : 'straight-alpha')+' white flash leaves the live attack and movement running', () => {
+ const f = feedbackFixture(premultiplied), ui = {isPauset:false, speed:1}, original = {}, velocity = f.actor.rigidBody.linearVelocity;
+ const definitions = {}, effect = {addRef() { this.refs = (this.refs || 0) + 1; }};
+ let material = original, writes = 0;
+ f.cc.EffectAsset = class {};
+ f.cc.resources = {load(name, type, callback) {
+  assert.equal(name, 'UnitHitFlash'); assert.equal(type, f.cc.EffectAsset); callback(null, effect);
+ }};
+ f.cc.Material = {create(asset) {
+  assert.equal(asset, effect); return {define(name, value) { definitions[name] = value; }};
+ }};
+ Object.assign(f.renderer, {premultipliedAlpha:premultiplied, getMaterial:() => material, setMaterial(_slot, next) { material = next; writes++; }});
+ f.api.prepareFlash(); f.api.prepareFlash();
+ assert.equal(effect.refs, 1);
+ f.api.flash(f.actor, ui);
+ assert.notEqual(material, original);
+ assert.equal(definitions.FLASH_PREMULTIPLIED, premultiplied);
+ assert.equal(f.plays.length, 0);
+ assert(!f.actor._hitReactionPlaying);
+ assert.equal(f.actor.rigidBody.linearVelocity, velocity);
+ assert.equal(f.tracks[0], f.baseTrack);
+ f.feedback().update(.1);
+ f.api.flash(f.actor, ui);
+ assert.equal(writes, 1, 'consecutive contacts share the current flash');
+ ui.isPauset = true; f.feedback().update(1);
+ assert.notEqual(material, original);
+ ui.isPauset = false; f.feedback().update(.05);
+ assert.equal(material, original);
+ f.api.flash(f.actor, ui); f.hit();
+ assert.equal(material, original, 'the hero reaction releases the troop flash');
+ assert.equal(f.plays.length, 1);
+ assert(f.actor._hitReactionPlaying);
+ f.complete(); f.api.flash(f.actor, ui);
+ f.actor.node._combatGeneration++;
+ f.feedback().update(.01);
+ assert.equal(material, original);
+ assert(!f.actor._hitReactionPlaying);
+ assert.equal(f.tracks[0], f.baseTrack);
+});
+
+test('enemies flash for troop, tower and detached projectile hits and react only to the hero', () => {
+ const e = environment(), events = [], actor = e.actor('KinghtFallEnemyBase');
+ e.cc.resources = {};
+ e.stubs.UnitHitFeedback = {
+  play(target) { assert.equal(target, actor); events.push('reaction'); },
+  flash(target) { assert.equal(target, actor); events.push('flash'); }
+ };
+ actor.hp = actor.hpMax = 100;
+ const troop = e.actor('KinghtFallSoldierBase');
+ const tower = {buildInfo:{BuildID:2}}, mill = {_millFieldTarget:true};
+ for (const source of [troop, tower, mill, null, e.game.ctrPlay, {_relicHero:true}]) {
+  assert.equal(actor.onAttacked(5, source), 5);
+ }
+ assert.equal(actor.hp, 70);
+ assert.deepEqual(events, ['flash', 'flash', 'flash', 'flash', 'reaction', 'reaction']);
+ assert.equal(actor.onAttacked(0, troop), 0);
+ assert.equal(events.length, 6);
+});
+
+test('the flash falls back to a brief opacity pulse while its shared material loads', () => {
+ const f = feedbackFixture(false), node = f.renderer.node;
+ node.opacity = 200;
+ f.api.flash(f.actor);
+ assert.equal(node.opacity, 130);
+ assert.equal(f.plays.length, 0);
+ f.feedback().onDisable();
+ assert.equal(node.opacity, 200);
+});
 
 for(const native of [false,true])test((native?'native':'browser')+' hit bursts finish once before another hit can start, without changing attack timing',()=>{
  const f=feedbackFixture(native);f.hit();const first=f.tracks[1];

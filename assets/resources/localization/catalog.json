@@ -6585,7 +6585,7 @@
       "zh": "装甲狙击塔",
       "context": "Buildings · Sniper Tower · Lv 3"
     },
-    "data.building.sniper-3.description": {"en":"Fires more often and pierces more enemies along a straight line.","zh":"发射速度更快，沿直线贯穿更多敌人。","context":"Buildings · level capabilities and upgrade notes"},
+    "data.building.sniper-3.description": {"en":"Fires stronger piercing bolts more often.","zh":"更频繁地发射威力更强的贯穿弩箭。","context":"Buildings · level capabilities and upgrade notes"},
     "data.building.barracks.royal-guard.1.name": {
       "en": "Guard Barracks",
       "zh": "卫兵营房",

@@ -140,7 +140,6 @@ function applyDamageEffects(scope, entry, amount) {
   if (!ids.length || !targetCurrent(entry)) return;
   var target = effectTarget(scope, entry);
   if (!target) return;
-  target.side = scope.side;
   ids.forEach(function (id) {
     var effect = onHit[id], rate = amount * effect.percent, previous = target.effects.get(id);
     if (!previous) {
@@ -192,10 +191,8 @@ function tickEffects(game, dt) {
       target.healTime = Math.max(0, target.healTime - dt);
       var hit = advanceDamageEffects(target, dt), due = hit && isFinite(hit.amount);
       if (due) {
-        // Resolve simultaneous ticks together through normal damage defenses.
-        // Secondary ally damage keeps barracks credit without triggering on-hit effects.
-        var ally = target.side === "ally";
-        var dealt = entry.actor.onAttacked(hit.amount, null, ally, ally ? barracksDamage : undefined);
+        // Resolve simultaneous enemy status ticks together through normal damage defenses.
+        var dealt = entry.actor.onAttacked(hit.amount, null, false);
         if (!effectsCurrent(state)) return;
         if (dealt > 0 && isFinite(dealt) && targetCurrent(entry) && cc.resources) {
           require("UnitHitFeedback").playStatus(entry.actor, hit.effects, function () { return effectsBattleCurrent(state); }, state.ui);
@@ -219,7 +216,7 @@ function deal(scope, entry, amount, impact, current) {
   var source = sourceCurrent(scope) ? scope.owner : null;
   var onHit = scope.rules.onHit;
   var hpBefore = onHit && onHit.lifeSteal && (entry.buildInfo || entry.actor).hp;
-  var context = !source && scope.side === "ally" ? { barracksProjectile: true } : undefined;
+  var context = !source && scope.side === "ally" ? barracksDamage : undefined;
   var dealt = entry.actor.onAttacked(amount, source, scope.rules.delivery === "ranged" && scope.side === "enemy", context);
   if (onHit && dealt > 0 && isFinite(dealt) && current()) {
     var slow = onHit.slow, lifeSteal = onHit.lifeSteal;
@@ -305,7 +302,7 @@ function launch(scope, target) {
   if (shot._launchProjectileLook) shot._launchProjectileLook();
 }
 function release(owner, side) {
-  var rules = Rules.settings(owner.cfg);
+  var rules = Rules.settings(owner.cfg, side);
   if (!rules || owner._unitTestActor) return;
   var ui = require("KinghtFallUIGame").default.instance, game = ui && ui.ctrGame;
   if (!game || owner._combatGame && owner._combatGame !== game) return;

@@ -177,6 +177,21 @@ test('all on-hit effects and regeneration contribute without double-counting lee
   close(calculate({ ...source, HealthRegenPercent: .03 }).effectiveHp, 110.8);
 });
 
+test('troop on-hit scoring credits self healing and excludes target effects in each encounter', () => {
+  const lifeSteal = { percent: .1 }, onHit = { lifeSteal, poison: { percent: .1, duration: 4 }, slow: { percent: .25, duration: 3 } };
+  const unit = direct({side: 'ally', Health: 100, UnitAttack: {delivery: 'melee', pattern: 'splash', splashRadius: 90, splashFalloff: .5}});
+  const withEffects = calculate({...unit, UnitAttack: {...unit.UnitAttack, onHit}});
+  const healing = calculate({...unit, UnitAttack: {...unit.UnitAttack, onHit: {lifeSteal}}});
+  const enemy = calculate({...unit, side: 'enemy', UnitAttack: {...unit.UnitAttack, onHit}});
+  assert.deepEqual(withEffects.cases, healing.cases);
+  for (const [index, view] of withEffects.cases.entries()) {
+    assert.equal(view.statusDps, 0);
+    assert.equal(view.controlDps, 0);
+    assert(view.effectiveHp > unit.Health);
+    assert(enemy.cases[index].cp > view.cp);
+  }
+});
+
 test('authored ally and opposing skills observe cooldown, radius and scenario coverage', () => {
   const base = calculate(direct()), definitions = require('../../assets/_script/EnemySkills').definitions;
   for (const { id, defaults } of definitions) {

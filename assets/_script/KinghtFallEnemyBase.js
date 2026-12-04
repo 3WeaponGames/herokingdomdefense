@@ -1,8 +1,9 @@
 function millAttackTargets(data) { return data.getAttackableBuildList ? data.getAttackableBuildList() : data.getBulidList(); }
+function heroSource(source, game) { return !!source && (source._relicHero || game && source === game.ctrPlay); }
 function battleTaskKillSource(game, source, context) {
   if (!source) return context && context.barracksProjectile ? "barracks" : null;
   if (source._unitTestActor) return null;
-  if (source === game.ctrPlay || source._relicHero) return "hero";
+  if (heroSource(source, game)) return "hero";
   if (source._battleTaskKillSource) return source._battleTaskKillSource;
   var type = source.buildInfo && source.buildInfo.BuildID || source.buildCfg && source.buildCfg.enumValue;
   if (type === $z1KinghtFallEnum.KinghtFallEnumBuildEnum.ArrowTower) return "tower";
@@ -566,8 +567,10 @@ var def_KinghtFallEnemyBase = function (t) {
         this.time.TransformHealthReached = true;
       }
       if (BattleSounds.hit) { BattleSounds.hit(this, source, t, { magic: !!secondary, context: context }); if (!incomingCurrent(this, life)) return t; }
-      if (t > 0 && this.hp > 0 && cc.resources && !(source && source._styleRuntime && source._styleRuntime.deferHitReaction && source._styleRuntime.deferHitReaction(this, context))) {
-        require("UnitHitFeedback").play(this);
+      if (t > 0 && this.hp > 0 && cc.resources) {
+        var feedback = require("UnitHitFeedback");
+        if (!heroSource(source, game)) feedback.flash(this, ui);
+        else if (!(source._styleRuntime && source._styleRuntime.deferHitReaction && source._styleRuntime.deferHitReaction(this, context))) feedback.play(this);
         if (!incomingCurrent(this, life)) return t;
       }
       if (this.hp <= 0) {

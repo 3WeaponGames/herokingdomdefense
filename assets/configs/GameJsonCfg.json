@@ -1983,7 +1983,7 @@
       "Image": "lg_22",
       "Pamer": [
         1,
-        1
+        2
       ],
       "isPerecentage": [
         0,
@@ -3528,7 +3528,7 @@
             29
           ],
           "Data": [
-            19,
+            20,
             1.1,
             325
           ],
@@ -3822,7 +3822,7 @@
             37
           ],
           "Data": [
-            22,
+            24,
             1.2,
             350
           ],
@@ -4057,8 +4057,8 @@
             34
           ],
           "Data": [
-            20,
-            0.8,
+            16,
+            0.6,
             275
           ],
           "Tower": {
@@ -4284,8 +4284,8 @@
             34
           ],
           "Data": [
-            30,
-            0.85,
+            24,
+            0.65,
             300
           ],
           "Tower": {
@@ -4293,7 +4293,7 @@
             "targeting": "nearest",
             "projectileSpeed": 450,
             "splashRadius": 50,
-            "splashFalloff": 0.35,
+            "splashFalloff": 0.25,
             "targetPriority": "melee",
             "priorityDamageMultiplier": 1.2
           },
@@ -4511,8 +4511,8 @@
             34
           ],
           "Data": [
-            42,
-            0.9,
+            32,
+            0.7,
             325
           ],
           "Tower": {
@@ -4520,7 +4520,7 @@
             "targeting": "nearest",
             "projectileSpeed": 450,
             "splashRadius": 60,
-            "splashFalloff": 0.45,
+            "splashFalloff": 0.25,
             "targetPriority": "melee",
             "priorityDamageMultiplier": 1.2
           },
@@ -4738,7 +4738,7 @@
           ],
           "Data": [
             20,
-            0.7,
+            0.6,
             450
           ],
           "Tower": {
@@ -4967,8 +4967,8 @@
             34
           ],
           "Data": [
-            34,
-            0.75,
+            30,
+            0.65,
             500
           ],
           "Tower": {
@@ -5191,15 +5191,15 @@
             34
           ],
           "Data": [
-            57.8,
-            0.8,
+            40,
+            0.7,
             550
           ],
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
             "projectileSpeed": 1800,
-            "pierceTargets": 4,
+            "pierceTargets": 3,
             "splashRadius": 0,
             "splashFalloff": 1,
             "targetPriority": "ranged",
@@ -5423,7 +5423,7 @@
             37
           ],
           "Data": [
-            25,
+            28,
             1.3,
             375
           ],
@@ -5655,8 +5655,8 @@
             34
           ],
           "Data": [
-            55,
-            0.95,
+            40,
+            0.75,
             350
           ],
           "Tower": {
@@ -5664,7 +5664,7 @@
             "targeting": "nearest",
             "projectileSpeed": 450,
             "splashRadius": 70,
-            "splashFalloff": 0.55,
+            "splashFalloff": 0.25,
             "targetPriority": "melee",
             "priorityDamageMultiplier": 1.2
           },
@@ -5861,15 +5861,15 @@
             34
           ],
           "Data": [
-            78,
-            0.85,
+            50,
+            0.75,
             600
           ],
           "Tower": {
             "attackType": "sniper",
             "targeting": "farthest",
             "projectileSpeed": 1800,
-            "pierceTargets": 5,
+            "pierceTargets": 4,
             "splashRadius": 0,
             "splashFalloff": 1,
             "targetPriority": "ranged",

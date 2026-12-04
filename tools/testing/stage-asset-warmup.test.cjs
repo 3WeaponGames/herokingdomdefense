@@ -30,7 +30,7 @@ test('legacy IDs resolve their runtime enemy, portrait and saved appearance duri
  assert.equal(appearance.filter(item=>item.path==='custom/wolf'&&item.type==='spine').length,1);
  assert.equal(JSON.stringify({data,level}),before);
 });
-test('on-hit slows on stage enemies or barracks allies preload the saved slow effect',()=>{
+test('on-hit slows on stage enemies preload the saved slow effect',()=>{
  const UnitAttack={delivery:'melee',pattern:'single',onHit:{slow:{percent:.3,duration:2}}};
  const level={prefab:'map',HomeLevel1Unlock:[[3]],WaveCfg:[{SpawnTimeline:[{unitId:91155}]}]};
  const data={
@@ -46,7 +46,7 @@ test('on-hit slows on stage enemies or barracks allies preload the saved slow ef
  data.AllyCfg[90001].UnitAttack=UnitAttack;
  assert.equal(loads(),1);
  delete data.SoldierCfg[91155].UnitAttack;
- assert.equal(loads(),1);
+  assert.equal(loads(),0);
 });
 test('stage admission preloads the actual dim sprite and deduplicates mixed light types without changing layouts',()=>{
  const data=JSON.parse(JSON.stringify(config));for(const category of Object.values(data.BuildEnum))for(const row of category.levelList||[])delete row.Nightlight;const row=data.BuildEnum[1].levelList[0];row.Nightlight={version:1,lights:{},emitters:[{id:'light:1',type:'dim'},{id:'light:2',type:'dim'}]};
@@ -118,6 +118,7 @@ test('a stage cache release failure still releases idle audio and closes the loa
   ResourceMgr:{ResourceMgr:{getInstance:()=>({})}},
   HeroLoadout:{selected:()=>({id:'fighter'})},
   KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData(){}})}},
+  UnitHitFeedback:{prepareFlash(){calls.push('hit-flash');}},
   UIMgr:{UIMgr:{getInstance:()=>({})}},
   StageLoading:{create:()=>({progress(){},destroy(){calls.push('loading');}})},
   HeroSkillSettings:{effective:()=>({})},
@@ -131,7 +132,7 @@ test('a stage cache release failure still releases idle audio and closes the loa
  const session=output.create({node:{}},{},{Level:3});
  session.dispose();
  session.dispose();
- assert.deepEqual(calls,['cache','audio','loading']);
+ assert.deepEqual(calls,['hit-flash','cache','audio','loading']);
  assert.equal(logged.length,1);
  assert.equal(logged[0][1],3);
  assert.equal(logged[0][2],issue);

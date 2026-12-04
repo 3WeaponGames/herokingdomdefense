@@ -103,7 +103,11 @@ function resolveNumber(raw, key) {
   if (validNumber(raw[key], rule)) return raw[key];
   return raw.delivery === "ranged" && rule.ranged !== undefined ? rule.ranged : rule.value;
 }
-function settings(cfg) {
+function onHitAllowed(side, effect) {
+  // Life steal benefits the attacker. Troop hits do not apply effects to enemies.
+  return side !== "ally" || effect === "lifeSteal";
+}
+function settings(cfg, side) {
   var raw = active(cfg);
   if (!raw) return null;
   var result = { delivery: raw.delivery, pattern: raw.pattern };
@@ -113,6 +117,7 @@ function settings(cfg) {
   if (object(raw.onHit)) {
     result.onHit = {};
     Object.keys(hitEffects).forEach(function (id) {
+      if (!onHitAllowed(side, id)) return;
       var effect = raw.onHit[id], rules = hitEffects[id].fields;
       if (object(effect) && Object.keys(rules).every(function (key) { return validNumber(effect[key], rules[key]); })) {
         result.onHit[id] = Object.assign({}, effect);
@@ -167,6 +172,7 @@ exports.active = active;
 exports.unitCooldownStart = unitCooldownStart;
 exports.attackType = attackType;
 exports.runtimeCfg = runtimeCfg;
+exports.onHitAllowed = onHitAllowed;
 exports.settings = settings;
 exports.issues = issues;
 return exports;

@@ -80,7 +80,6 @@ function plan(config, level, names, endless) {
     var unit = config.AllyCfg && config.AllyCfg[id] || config.SoldierCfg[id];
     if (!unit) throw Error("Missing stage ally " + id);
     add(names.Enemy, "Play" + unit.prefab, "prefab");
-    addAttackVisuals(unit);
   });
   usedSkills.forEach(function (id) {
     var visual = visuals.effective(id, skillVisuals && skillVisuals[id]);
@@ -260,6 +259,7 @@ Session.prototype.dispose = function () {
 };
 function create(view, config, level) {
   var Config = require("KinghtFallConfig"), manager = require("ResourceMgr").ResourceMgr.getInstance(), style = require("HeroLoadout").selected(require("KinghtFallPlayerMgr").KinghtFallPlayerMgr.getInstance().getUserData()).id;
+  require("UnitHitFeedback").prepareFlash();
   var loading = require("StageLoading").create(view, level, require("UIMgr").UIMgr.getInstance().uiRoot, cc);
   var types = {prefab:cc.Prefab,frame:cc.SpriteFrame,texture:cc.Texture2D,json:cc.JsonAsset,audio:cc.AudioClip,spine:sp.SkeletonData};
   function decode(asset,type){

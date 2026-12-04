@@ -252,7 +252,7 @@ function evaluate(record, a, context, seen, supplied) {
   if (!finite(unit.Health) || unit.Health <= 0) return fail("Base HP must be a finite number greater than zero.");
   if (!finite(unit.AttackInterval) || unit.AttackInterval <= 0) return fail("Base attack rate must be a finite number greater than zero.");
   unit = AttackRules.runtimeCfg(unit);
-  var attack = AttackRules.settings(unit), kind = metadata.kind;
+  var attack = AttackRules.settings(unit, unit.side), kind = metadata.kind;
   var supportOnly = !attack && (kind === "buffer" || kind === "healer");
   var legacySupport = supportOnly && EnemySkills.originalEnabled(unit);
   var problem = !supportOnly || legacySupport ? parameterProblem(attack && kind === "splash" ? "direct" : kind, metadata.parameters) : null;

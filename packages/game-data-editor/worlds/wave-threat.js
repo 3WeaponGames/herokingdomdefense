@@ -21,8 +21,8 @@ const BASE_WAVE={HealthCoefficient:1,AttackCoefficient:1};
 const DAMAGE_EFFECTS=Object.keys(Attack.damageEffects);
 const number=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null;
 
-function recordTraits(record,id){
- const custom=Attack.settings(record),effective=Attack.runtimeCfg(record);
+function recordTraits(record,id,side){
+ const custom=Attack.settings(record,side),effective=Attack.runtimeCfg(record);
  const type=Number(effective.AttackType);
  const delivery=type===1?'melee':type===2?'ranged':type===3?'support':null;
  const basic=delivery==='melee'||delivery==='ranged';

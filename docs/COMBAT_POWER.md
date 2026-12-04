@@ -65,16 +65,16 @@ Melee and instantaneous beams have zero travel time. Ranged CP reads the saved p
 
 ## Campaign tower and castle combat
 
-The Towers and Keep sheet supplies the base stats for each tier. A preferred target takes 1.2× the hit damage. Cannon splash damage falls off with distance from the impact. Sniper bolts apply the bonus separately to each ranged enemy they pierce. Structure stats carry zero weight in hero and unit CP across solo, loose-group, and clustered-group encounters. [Building Stats workbook](../Building%20Stats.xlsx)
+The table lists the current authored campaign stats. A preferred target takes 1.2× the hit damage. At the edge of a Cannon blast, damage falls to 25% of the center value. Sniper bolts can hit up to 2, 3, 3, or 4 targets by tier and apply the bonus separately to each ranged enemy they pierce. Structure stats carry zero weight in hero and unit CP across solo, loose-group, and clustered-group encounters.
 
 | Building | Damage per hit, tiers 1–4 | Attacks per second, tiers 1–4 | Range, tiers 1–4 | Projectile speed | Target order within range |
 | --- | --- | --- | --- | --- | --- |
-| Arrow Tower | 16, 19, 22, 25 | 1, 1.1, 1.2, 1.3 | 300, 325, 350, 375 | 700 | Nearest flying enemies, then nearest ground enemies |
-| Cannon Tower | 20, 30, 42, 55 | 0.8, 0.85, 0.9, 0.95 | 275, 300, 325, 350 | 450 | Nearest ground melee enemies, then nearest other ground enemies |
-| Sniper Tower | 20, 34, 57.8, 78 | 0.7, 0.75, 0.8, 0.85 | 450, 500, 550, 600 | 1,800 | Farthest ranged enemies, then farthest other enemies |
+| Arrow Tower | 16, 20, 24, 28 | 1, 1.1, 1.2, 1.3 | 300, 325, 350, 375 | 700 | Nearest flying enemies, then nearest ground enemies |
+| Cannon Tower | 16, 24, 32, 40 | 0.6, 0.65, 0.7, 0.75 | 275, 300, 325, 350 | 450 | Nearest ground melee enemies, then nearest other ground enemies |
+| Sniper Tower | 20, 30, 40, 50 | 0.6, 0.65, 0.7, 0.75 | 450, 500, 550, 600 | 1,800 | Farthest ranged enemies, then farthest other enemies |
 | Castle Keep | 18, 28, 33, 52 | 0.6, 0.7, 0.7, 0.8 | 400, 425, 450, 475 | 700 | Nearest enemies |
 
-A tier 1 Arrow Tower deals 19.2 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 22.8 and 19 damage respectively. A tier 1 Cannon deals 24 damage to a melee enemy at the center and 5 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. The tier 4 Keep delivers 41.6 DPS against one enemy and 83.2 total DPS against two before talents, relics, perks, or enemy defenses.
+A tier 1 Arrow Tower deals 19.2 damage to a lone flying enemy. A tier 2 volley with one flying target and one ground target deals 24 and 20 damage respectively. A tier 1 Cannon deals 19.2 damage to a melee enemy at the center and 4 to a ranged ground enemy at the edge. A tier 1 Sniper bolt piercing a melee enemy and a ranged enemy deals 20 and 24 damage respectively. The tier 4 Keep delivers 41.6 DPS against one enemy and 83.2 total DPS against two before talents, relics, perks, or enemy defenses.
 
 The new common tower perks add 20% of base damage to their respective tower types, and the rare perks add 35%. When both apply, a base hit of 20 becomes 31 before target bonuses and falloff. Armed Harvest raises Mill bomb and scarecrow damage by 50%. Reinforced Walls adds 100% of base wall HP. Rapid Reinforcements halves the Barracks replacement interval after any relic modifier. Tower and Mill damage, wall HP, and Barracks replacement time carry zero weight in unit and hero CP.
 
@@ -85,6 +85,10 @@ After all eligible regular perks are claimed, the common perks Tower Reinforceme
 Each extra Endless wave adds 15% of the finale’s HP multiplier and 8% of its damage multiplier. In Stage 7, those additions are 0.8325 and 0.316 per wave before rounding to the nearest 0.05. Both grow faster than the 0.1 that each repeatable perk adds to its group’s base stat multiplier.
 
 ## Extra hits and on-hit effects
+
+Hero hits can trigger enemy hit reactions and authored control effects. Allied troops, towers, the Keep, and mill defenses deal damage and show a brief white flash on surviving enemies. The flash carries zero CP weight. Troop attacks score their direct damage, extra hits, and self-healing from Life Steal. Target effects on saved troop attacks contribute zero status DPS and control in every encounter. Enemy attacks retain their authored effects against defenders.
+
+For a troop with 100 HP, 10 damage, one attack per second, a 90-unit splash radius, 50% edge damage, and 10% Life Steal, CP is 32.42 solo, 40.61 in a loose group, and 50.66 in a clustered group. Adding a saved 10% Poison for 4 seconds and a 25% Slow for 3 seconds gives the same troop scores. An enemy with those same stats and effects reaches 35.20, 44.43, and 55.69 CP respectively.
 
 - **Splash** uses the encounter density multiplied by `(radius / reference radius)²` and capped by available opponents. The primary takes full damage. Additional hits use the mean of the linear falloff over the blast area, `(1 + 2 × edge damage fraction) / 3`. The original bonus-splash controller uses its own damage, radius, and extra-target cap.
 - **Pierce** credits successive extra hits at `alignment^hitIndex`, starting at index 1 after the first hit. The same two-hit attack gains about 10% blended CP when all other stats are equal.

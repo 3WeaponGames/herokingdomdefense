@@ -780,13 +780,13 @@ function create(kind){
         if(row.record.AttackRange===undefined)numeric('attackRange','Attack range','Distance at which this unit can start an attack.');
       }
       if(ranged)this._unitProjectileSpeedField(row,fields);
-      if(attack)this._unitAttackEffects(fields,row.record.UnitAttack.onHit,edit);
+      if(attack)this._unitAttackEffects(fields,row.record.UnitAttack.onHit,edit,row.unitType);
     },
-    _unitAttackEffects(parent,onHit,edit){
+    _unitAttackEffects(parent,onHit,edit,side){
       const fields=this._section('On-hit effects',parent);
       fields.parentNode.style.gridColumn='1 / -1';
       const effects=Object.entries(UnitAttack.hitEffects);
-      const available=effects.filter(([id])=>!own(onHit,id));
+      const available=effects.filter(([id])=>UnitAttack.onHitAllowed(side,id)&&!own(onHit,id));
       const change=(id,update)=>edit('onHit',current=>{
         const settings=current&&typeof current==='object'&&!Array.isArray(current)?current:{};
         const next=update(settings[id]);
@@ -834,8 +834,10 @@ function create(kind){
         if(!own(onHit,id))continue;
         const controls=this._section(effect.label,fields);
         controls.parentNode.style.gridColumn='1 / -1';
-        effectFields(controls,effect,onHit[id],(key,next)=>change(id,current=>
-          current&&current[key]===next?current:{...current,[key]:next}));
+        if(UnitAttack.onHitAllowed(side,id)){
+          effectFields(controls,effect,onHit[id],(key,next)=>change(id,current=>
+            current&&current[key]===next?current:{...current,[key]:next}));
+        }else this._note('Enemy attacks use this effect.',false,controls);
         const remove=button('Remove '+effect.label.toLowerCase(),()=>change(id,()=>undefined),'gt-mini');
         remove.style.justifySelf='start';
         controls.appendChild(remove);

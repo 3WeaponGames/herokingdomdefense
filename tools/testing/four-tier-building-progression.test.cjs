@@ -16,7 +16,7 @@ test('ten building families retain stable IDs and follow one straight four-tier 
  assert.deepEqual(contractValues(config).BuildEnum,contractValues(mirror).BuildEnum,'runtime resource mirror retains the same gameplay rows while layout remains authorable');
  for(const [category,choices]of Object.entries(contract.originalInitialChoices))assert.deepEqual(config.BuildEnum[category].InitialChoices,choices);
 });
-test('every construction and upgrade follows the workbook stats and destination silver price',()=>{
+test('every construction and upgrade follows the authored stats and destination silver price',()=>{
  const checked=new Set();
  for(const [id,category] of Object.entries(config.BuildEnum)){
   for(const current of category.levelList||[]){
