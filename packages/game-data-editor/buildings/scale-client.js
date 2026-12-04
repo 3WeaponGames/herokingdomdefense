@@ -23,9 +23,10 @@ function mount(host,api){
  function stats(){const s=renderer.stats();return Object.assign({},s,{poses:s.poses+1,ready:s.ready+(heroImage?1:0),worldScale:value,viewScale:unit*zoom,view:{scale:unit*zoom,cx,cy,width:canvas.width,height:canvas.height},heroHeight:heroBounds?heroBounds.height:0,allTiers,selected:Array.from(selected),tiers:entries.map(t=>({index:t.index,position:t.position,worldScale:allTiers?t.worldScale*factor(t):value}))});}
  function enabled(){return !loading&&data&&heroImage&&stats().ready===stats().poses;}
  function range(){return allTiers&&data?Group.limits(data.tiers,selected):{min:.05,max:10};}
- function sync(){
+ function sync(keepNumber=false){
   const limits=range();title.textContent=allTiers?'Resize selected':'World size';number.setAttribute('aria-label',allTiers?'Resize selected tiers percent':'Building world size percent');slider.setAttribute('aria-label',allTiers?'Resize selected tiers':'Building world size');
-  number.value=String(Math.round(value*10000)/100);slider.min=number.min=String((limits?limits.min:.05)*100);slider.max=number.max=String((limits?limits.max:10)*100);slider.value=String(value*100);number.disabled=slider.disabled=!enabled()||busy||!limits;allInput.disabled=loading||busy;
+  if(!keepNumber)number.value=String(Math.round(value*10000)/100);
+  slider.min=number.min=String((limits?limits.min:.05)*100);slider.max=number.max=String((limits?limits.max:10)*100);slider.value=String(value*100);number.disabled=slider.disabled=!enabled()||busy||!limits;allInput.disabled=loading||busy;
   for(const [index,control]of tierInputs){control.input.checked=selected.has(index);control.input.disabled=loading||busy;const tier=data.tiers.find(t=>t.index===index);control.text.textContent=control.label+' · '+Math.round(tier.worldScale*(selected.has(index)?value:1)*1000)/10+'%';}
   tierControls.hidden=!allTiers;help.textContent=allTiers?'All selected tiers resize by the same percentage, keeping their relative sizes. Uncheck any tier to leave its size unchanged. Drag the corner handle or use Resize selected.':'Drag the corner handle or adjust World size. The hero stays at gameplay size. Hold middle mouse to pan; wheel zooms the view; Fit preview fits both models.';
   for(const input of partControls.querySelectorAll('input,button'))input.disabled=busy||loading;
@@ -38,13 +39,13 @@ function mount(host,api){
  function fit(){const b=union(layout());if(!b||!heroBounds)return;const p=heroPosition(b),minX=Math.min(b.minX,p.x+heroBounds.minX),maxX=Math.max(b.maxX,p.x+heroBounds.maxX),minY=Math.min(b.minY,heroBounds.minY)-25,maxY=Math.max(b.maxY,heroBounds.maxY);cx=(minX+maxX)/2;cy=(minY+maxY)/2;unit=Math.min((canvas.width-100)/Math.max(1,maxX-minX),(canvas.height-80)/Math.max(1,maxY-minY));fitted=true;draw();}
  function resize(){if(closed)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(w>0&&h>0&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h;state.previewHeight=canvas.offsetHeight||h;if(enabled()&&!fitted)fit();else draw();}}
  function loaded(){if(closed)return;sync();if(enabled()&&!fitted)fit();draw();}
- function update(amount){const limits=range();if(!limits||!Number.isFinite(amount)||amount<limits.min-.000001||amount>limits.max+.000001)return;value=Math.max(limits.min,Math.min(limits.max,amount));sync();draw();}
+ function update(amount,keepNumber){const limits=range();if(!limits||!Number.isFinite(amount)||amount<limits.min-.000001||amount>limits.max+.000001)return;value=Math.max(limits.min,Math.min(limits.max,amount));sync(keepNumber);draw();}
  function commit(){
   if(busy||!enabled()||Math.abs(value-original)<.000001||!range())return;let payload=value;
   try{if(allTiers)payload={tiers:Group.changes(data.tiers,selected,value)};}catch(error){message(error.message,true);return;}
   busy=true;sync();const next=value;Promise.resolve(api.onChange(payload)).then(async()=>{if(!closed){original=next;pending=load();await pending;message('World size draft updated. Save changes to apply it to gameplay.');}}).catch(error=>{if(!closed){value=original;sync();draw();message(error.message,true);}}).finally(()=>{busy=false;if(!closed)sync();});
  }
- number.oninput=()=>{if(!busy&&enabled()&&number.value.trim())update(Number(number.value)/100);};number.onchange=()=>{const amount=Number(number.value)/100,limits=range();if(!limits||!Number.isFinite(amount)||amount<limits.min||amount>limits.max){update(original);message('Choose a size that keeps each selected tier between 5% and 1,000%.',true);return;}update(amount);commit();};
+ number.oninput=()=>{if(!busy&&enabled()&&number.value.trim())update(Number(number.value)/100,true);};number.onchange=()=>{const amount=Number(number.value)/100,limits=range();if(!limits||!Number.isFinite(amount)||amount<limits.min||amount>limits.max){update(original);message('Choose a size that keeps each selected tier between 5% and 1,000%.',true);return;}update(amount);commit();};
  slider.oninput=()=>{if(!busy&&enabled())update(Number(slider.value)/100);};slider.onchange=commit;fitButton.onclick=()=>{zoom=1;fit();};
  allInput.onchange=()=>{if(busy||loading)return;allTiers=allInput.checked;state.allTiers=allTiers;drag=null;fitted=false;value=original=1;pending=load();};
  function selectionControls(){
@@ -68,7 +69,9 @@ function mount(host,api){
     const changes=targets.map(t=>({position:t.position,index:t.index,key,from:t.part.value,value:resetting?1:allTiers?t.part.value*amount:amount})).filter(t=>Math.abs(t.value-t.from)>.000001);
     if(!changes.length)return;busy=true;sync();try{await api.onChange({parts:changes});if(!closed){busy=false;pending=load();await pending;}}catch(error){if(!closed){input.value=slider.value=String(current*100);message(error.message,true);}}finally{busy=false;if(!closed)sync();}
    }
-   slider.oninput=()=>{input.value=slider.value;};slider.onchange=()=>change(Number(slider.value)/100,false);input.onchange=()=>change(input.value.trim()?Number(input.value)/100:NaN,false);reset.onclick=()=>change(current,true);
+   slider.oninput=()=>{input.value=slider.value;};
+   input.oninput=()=>{const amount=Number(input.value)/100;if(input.value.trim()&&amount>=min&&amount<=max)slider.value=input.value;};
+   slider.onchange=()=>change(Number(slider.value)/100,false);input.onchange=()=>change(input.value.trim()?Number(input.value)/100:NaN,false);reset.onclick=()=>change(current,true);
   }
  }
  function local(e){const b=canvas.getBoundingClientRect();return{x:((e.clientX-b.left-canvas.clientLeft)*canvas.width/canvas.clientWidth-canvas.width/2)/(unit*zoom)+cx,y:-((e.clientY-b.top-canvas.clientTop)*canvas.height/canvas.clientHeight-canvas.height/2)/(unit*zoom)+cy};}

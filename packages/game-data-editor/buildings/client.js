@@ -18,6 +18,14 @@ function button(text, action, className) {
     const element = node('button', text, className);
     element.type = 'button'; element.onclick = action; return element;
 }
+function selectNumber({target}) {
+    if (target && target.type === 'number' && !target.disabled && typeof target.select === 'function') target.select();
+}
+function statField(panel, parent, value, metadata, draft, write) {
+    const live = !!draft && !metadata.options && !metadata.readOnly && (typeof value === 'number' || metadata.numeric);
+    return panel._field(parent, metadata.label, value, (next, undoGroup) =>
+        write(next, live ? {...draft, undoGroup} : undefined), {...metadata, live});
+}
 function catalog(panel) { return Model.catalog(panel._data('A'), panel._data('catalog'), panel._language); }
 function typeID(row) { return String(row.typeID || row.key); }
 function families(panel) { return Model.families(panel._data('A'), panel._data('catalog'), panel._language); }
@@ -86,7 +94,7 @@ function levelTabs(panel, row, parent) {
     });
     (parent || panel.$detail).appendChild(tabs);
 }
-function mechanics(panel, row, level, at, context) {
+function mechanics(panel, row, level, at, context, draft) {
     const type = Number(typeID(row)), values = level.Data;
     const title = type === 3 ? 'Barracks roster' : type === 1 || type === 2 ? 'Building attack' : type === 4 || type === 5 ? 'Silver production' : 'Wall properties';
     const section = panel._section(title);
@@ -94,7 +102,9 @@ function mechanics(panel, row, level, at, context) {
         values.forEach((value, index) => {
             const metadata = Schema.dataDescriptor(context, index);
             if (type === 3 && index === 1) metadata.options = Model.alliedUnits(panel._data('A'), panel._data('catalog'), panel._language);
-            panel._field(section, metadata.label, value, next => panel._set('A', at.concat('Data', index), next), metadata);
+            // Capacity changes the spawn markers in the ground pad preview.
+            const keepPreview = type !== 3 || index !== 0;
+            statField(panel, section, value, metadata, keepPreview ? draft : undefined, (next, options) => panel._set('A', at.concat('Data', index), next, options));
         });
     } else panel._note(type === 6 ? 'Walls use their health and authored gate geometry. No attack, troop or income properties are configured.' : 'This branch has no special properties.', false, section);
     if (type === 3) {
@@ -141,14 +151,20 @@ function initialChoices(panel, row, branches) {
         if(next)return panel._set('A',at,choices.concat(next.index));
     },'gt-mini'));
 }
-function towerSettings(panel, row, level, at) {
+function towerSettings(panel, row, level, at, draft) {
     const id=typeID(row), keep=id==='1';
     if(!keep&&id!=='2')return;
     const section=panel._section(keep?'Keep attack & targeting':'Tower attack & targeting');
     panel._note('Attack settings apply to this level. Editing a field changes only this level’s draft.',false,section);
     const fields=Settings.towerFields(level.Tower);
     const editable=keep?fields.filter(field=>['targeting','shotsPerVolley','projectileSpeed','projectileLook'].includes(field.key)):fields;
-    editable.forEach(field=>panel._field(section,field.label,field.value,next=>level.Tower&&typeof level.Tower==='object'&&!Array.isArray(level.Tower)?panel._set('A',at.concat('Tower',field.key),next):panel._set('A',at.concat('Tower'),{[field.key]:next}),field));
+    editable.forEach(field=>statField(panel,section,field.value,field,draft,(next,options)=>panel._change(()=>{
+        const saved = at.reduce((value, key) => value[key], panel._data('A')).Tower;
+        const path = at.concat('Tower');
+        return saved && typeof saved === 'object' && !Array.isArray(saved)
+            ? [{doc:'A',path:path.concat(field.key),value:next}]
+            : [{doc:'A',path,value:{[field.key]:next}}];
+    },options).catch(()=>{})));
 }
 function carryPreviewState(previous){
     previous=previous||{};const result={};
@@ -191,7 +207,9 @@ function render(panel, row, api) {
         }
     }
     const selected = node('div', undefined, 'bld-selected'); artwork(panel, selected, level.Icon, 'bld-selected-art');
-    const text = node('div'); text.appendChild(node('h3', 'Level '+branch.level+' · '+panel._text(level.Name))); text.appendChild(node('span', branch.summary)); selected.appendChild(text); panel.$detail.appendChild(selected);
+    const text = node('div'); text.appendChild(node('h3', 'Level '+branch.level+' · '+panel._text(level.Name)));
+    const summaries = [{position:branch.position, node:text.appendChild(node('span', branch.summary))}];
+    selected.appendChild(text); panel.$detail.appendChild(selected);
     const section = panel._section('All levels in this family', undefined, true); section.className = 'bld-table-wrap';
     const table = node('table', undefined, 'gt-grid-table'); const head = node('tr');
     ['Branch / name','Level','Gameplay','Next'].forEach(text => head.appendChild(node('th', text))); table.appendChild(head);
@@ -199,6 +217,7 @@ function render(panel, row, api) {
         const tr = node('tr', undefined, item.position === panel._level ? 'selected' : ''); tr.setAttribute('data-click', 'true');
         tr.onclick = () => { panel._level = item.position; panel._render(); };
         ['#'+item.index+' · '+item.label, item.level, item.summary, item.next.length ? item.next.map(value => '#'+value).join(', ') : 'Final'].forEach(text => tr.appendChild(node('td', text)));
+        summaries.push({position:item.position, node:tr.children[2]});
         table.appendChild(tr);
     }); section.appendChild(table);
     if (Number(id) === 3) {
@@ -206,8 +225,12 @@ function render(panel, row, api) {
         [['building','Building artwork'],['unit','Assigned unit & attack timing']].forEach(([value, label]) => tabs.appendChild(button(label, () => { panel._buildingPreview = value; panel._render(); }, (panel._buildingPreview || 'building') === value ? 'active' : '')));
         panel.$detail.appendChild(tabs);
     }
-    mechanics(panel, row, level, keys, context);
-    towerSettings(panel,row,level,keys);
+    const liveStats={keepDetail:panel._selected+':'+panel._level,detail:selected,skipPreview:true,updateDetail(){
+        const data=panel._data('A'),catalog=panel._data('catalog'),levels=data.BuildEnum[id].levelList;
+        for(const summary of summaries)summary.node.textContent=Model.branchSummary(id,levels[summary.position],data,catalog,panel._language);
+    }};
+    mechanics(panel, row, level, keys, context, liveStats);
+    towerSettings(panel,row,level,keys,liveStats);
     const blocker=panel._section('Blocker, shadow, scale & nightlight');
     const blockerKey=id+':'+row.rootIndex;
     if(panel._blockerStateKey!==blockerKey){panel._blockerStateKey=blockerKey;panel._blockerState=carryPreviewState(panel._blockerState);}
@@ -217,11 +240,12 @@ function render(panel, row, api) {
     panel._blockerClient=require('./blocker-client').mount(blocker,{ipc:api.ipc,request:scaleRequest,state:panel._blockerState,onNightlight:(value,expected)=>panel._change(()=>require('./nightlight-data').edits(panel._data('A'),scaleRequest,value,expected),livePreview),onShadowStyle:action=>panel._change(()=>require('./drop-shadow-data').edits(panel._data('A'),panel._data('overrides'),scaleRequest,action),livePreview).then(()=>require('./drop-shadow-data').describe(panel._data('A'),panel._data('overrides'),scaleRequest)),onDuplicate:layer=>panel._change(()=>require('./scale-group').duplicateShape(panel._data('A'),scaleRequest,layer==='shadow'?'Shadow':'Blocker'),livePreview),onChange:(value,layer)=>layer==='scale'&&value&&Array.isArray(value.parts)?panel._change(()=>require('./scale-group').partEdits(panel._data('A'),scaleRequest,value.parts),livePreview):layer==='scale'&&value&&Array.isArray(value.tiers)?panel._change(()=>require('./scale-group').edits(panel._data('A'),scaleRequest,value.tiers),livePreview):panel._change([{doc:'A',path:keys.concat(layer==='scale'?'WorldScale':layer==='shadow'?'Shadow':'Blocker'),value}],livePreview)});
     const costs = panel._section('Health, level & costs');
     ['Hp','level'].filter(key => own(level, key)).forEach(key => {
-        if(id==='6'&&key==='level')panel._field(costs,'Unlock level',level.level,next=>panel._set('A',keys.concat('level'),next),{integer:true,min:1,help:'Wall tabs show artwork tiers. This level controls castle unlocks; existing upgrade paths are preserved.'});
+        if(key==='Hp')statField(panel,costs,level.Hp,Schema.descriptor(key,context),liveStats,(next,options)=>panel._set('A',keys.concat(key),next,options));
+        else if(id==='6')panel._field(costs,'Unlock level',level.level,next=>panel._set('A',keys.concat('level'),next),{integer:true,min:1,help:'Wall tabs show artwork tiers. This level controls castle unlocks; existing upgrade paths are preserved.'});
         else panel._value(costs, 'A', keys.concat(key), level[key], key, context, level);
     });
     const price=BuildingCost.preview(building,level);
-    panel._field(costs,'Build / upgrade cost (silver)',price.value===undefined?'':price.value,next=>panel._set('A',keys.concat('BuildCost'),next),{integer:true,min:0,help:price.varied?'Existing paths have different prices. Set one price for this building level.':'Price to build this level or upgrade into it.'});
+    statField(panel,costs,price.value,{label:'Build / upgrade cost (silver)',numeric:true,integer:true,min:0,help:price.varied?'Existing paths have different prices. Set one price for this building level.':'Price to build this level or upgrade into it.'},price.varied?undefined:liveStats,(next,options)=>panel._set('A',keys.concat('BuildCost'),next,options));
     if(own(level,'VedioCount'))panel._value(costs,'A',keys.concat('VedioCount'),level.VedioCount,'VedioCount',context,level);
     const appearance = panel._section('Name, description & appearance');
     const visualKeys = ['Name','Describe','LevelUpDescribe','Icon','Skin'];
@@ -264,4 +288,4 @@ function preview(panel, row, api) {
     if (typeID(row) === '3' && panel._buildingPreview === 'unit' && unit) panel._previewClient.setUnit(Object.assign(input, {type:'ally', id:String(id), level:Number(level.level), record:UnitLevelStats.resolve(unit,panel._data('overrides'),Number(level.level))}));
     else panel._previewClient.setBuilding(Object.assign(input, {id:typeID(row), record:row.record, levelIndex:panel._level}));
 }
-module.exports = {rows, levelTabs, render, preview, style:fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8')};
+module.exports = {rows, levelTabs, render, preview, selectNumber, style:fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8')};

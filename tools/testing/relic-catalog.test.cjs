@@ -5,13 +5,15 @@ const files=['assets/KinghtFallConfig/GameJsonCfg.json','assets/configs/GameJson
 const primary=read(files[0]),mirror=read(files[1]);
 const enums=require('../../assets/_script/KinghtFallEnum');
 
-test('the fifty-relic catalog has the approved rarity totals and collision-free goods bindings in both copies',()=>{
+test('both copies of the fifty-relic catalog have the correct rarity totals, duplicate gold payouts and goods bindings',()=>{
+  const duplicateGold={1:10_000_000,2:1_000_000,3:100_000,4:10_000};
   for(const data of [primary,mirror]){
     assert.equal(data.TreasureCfg.length,50);
     assert.deepEqual(data.TreasureCfg.map(row=>row.ID),Array.from({length:50},(_,index)=>120001+index));
     assert.deepEqual(data.TreasureCfg.reduce((counts,row)=>(counts[row.Quality]=(counts[row.Quality]||0)+1,counts),{}),{1:8,2:10,3:14,4:18});
     const goods=new Set();
     for(const relic of data.TreasureCfg){
+      assert.deepEqual(relic.Conversion,[2001,duplicateGold[relic.Quality]],'relic '+relic.ID);
       assert(!goods.has(relic.goodID),'duplicate relic goods '+relic.goodID);goods.add(relic.goodID);
       const item=data.GoodsCfg[relic.goodID];assert(item);assert.equal(item.itemID,relic.ID);assert.equal(item.type,2);assert.equal(item.enumValue,relic.goodID);
     }

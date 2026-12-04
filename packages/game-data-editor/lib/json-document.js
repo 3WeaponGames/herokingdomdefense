@@ -3,11 +3,38 @@
 // A small JSON syntax tree lets value edits preserve untouched bytes, whitespace,
 // number spellings and property order. It is not a second game-data format.
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const reserved = ['__proto__', 'prototype', 'constructor'];
 function equal(a, b) {
     if (a === b) return true;
     if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
     const ak = Object.keys(a), bk = Object.keys(b);
     return ak.length === bk.length && ak.every(k => own(b, k) && equal(a[k], b[k]));
+}
+// Copy the edited path so snapshots and undo states can share untouched data.
+function withEdit(data, path, value, remove) {
+    if (!Array.isArray(path) || !path.length || path.some(key => !['number', 'string'].includes(typeof key) || reserved.includes(String(key)))) {
+        throw Error('Invalid field path');
+    }
+    if (!remove && value === undefined) throw Error('A value is required');
+    function visit(parent, index) {
+        if (!parent || typeof parent !== 'object') throw Error('Invalid field parent');
+        const key = path[index], last = index === path.length - 1;
+        let next = value;
+        if (!last) {
+            if (!own(parent, key)) throw Error('The field no longer exists. Reload before editing.');
+            next = visit(parent[key], index + 1);
+        } else if (Array.isArray(parent)) {
+            if (!/^(0|[1-9]\d*)$/.test(String(key)) || Number(key) > parent.length) throw Error('Invalid array index');
+            if (remove) throw Error('Change the complete row list to remove array items');
+        }
+        const deleting = last && remove;
+        if (deleting ? !own(parent, key) : own(parent, key) && equal(parent[key], next)) return parent;
+        const result = Array.isArray(parent) ? parent.slice() : { ...parent };
+        if (deleting) delete result[key];
+        else result[key] = next;
+        return result;
+    }
+    return visit(data, 0);
 }
 function merge(base, draft, disk, onConflict, atomic = () => false, sameRows = () => false) {
     const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -106,4 +133,4 @@ function diff(before,after,path,result) {
     } else result.push({path,before,after});
     return result;
 }
-module.exports={equal,merge,parse,patch,diff};
+module.exports={equal,withEdit,merge,parse,patch,diff};

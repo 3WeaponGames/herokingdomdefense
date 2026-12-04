@@ -157,16 +157,11 @@ test('malformed chest odds, totals, rarity pools and random values fail without 
   assert.deepEqual(Catalog.aggregate([{ id: 2033, num: 1 }, { id: 2033, num: 3 }]), [{ id: 2033, num: 4 }]);
 });
 
-test('premium currency has no repeatable exchange source, and worst Rune overflow stays below equivalent Gold purchases', () => {
+test('premium currency has no repeatable exchange source, and direct Gold offers keep their quoted rate', () => {
   const inGame = [...catalog.chests, ...catalog.resources, ...catalog.relics].filter(o => o.cost);
   assert(inGame.every(o => o.rewards.every(r => r.id !== 2002 && !r.chestId)), 'only paid store grants can contain Gems');
   const goldPerGem = 100;
   assert(catalog.resources.filter(o => o.rewards[0].id === 2001).every(o => o.rewards[0].num / o.cost.num === goldPerGem));
-  for (const chest of catalog.chests) {
-    const largestRefund = Math.max(...chest.relicPool.map(row => config.TreasureCfg.find(t => t.ID === row.relicId).Conversion[1]));
-    const worstGold = chest.rewards.find(r => r.id === 2001).num + chest.draws * 2 * largestRefund;
-    assert(worstGold < chest.cost.num * goldPerGem, chest.id);
-  }
   // A sticker comparison, not a claim that progression or paid packs are balanced.
   const nominal = { 4: 10, 3: 50, 2: 100, 1: 200 }, comparison = catalog.chests.map(chest => {
     const fixed = chest.rewards.find(r => r.id === 2001).num / 100 + chest.rewards.find(r => r.id === 2033).num * 37.5;

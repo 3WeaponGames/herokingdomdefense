@@ -90,10 +90,14 @@ TestMode.prototype.toggleBattleTesting = function (tool, pause) {
   if (tool === "wave" && (!inBattle || this._rewardTestPanel && this._rewardTestPanel.stageSaves)) return this.toggleStageSaves();
   if (this._rewardTestPanel || !inBattle) return false;
   var target = this._gameplayTarget;
-  var opened = tool === "wave"
-    ? require("WaveTestPanel").toggle(target, this.ownsBattlePause(pause))
-    : require("UnitTestPanel").toggle(target);
-  if (!opened) return false;
+  var handled;
+  if (tool === "wave") {
+    handled = target._endless ? target.completeEndlessWaveForTest()
+      : require("WaveTestPanel").toggle(target, this.ownsBattlePause(pause));
+  } else {
+    handled = require("UnitTestPanel").toggle(target);
+  }
+  if (!handled) return false;
   this.clearGameplayInput(true);
   return true;
 };

@@ -338,6 +338,37 @@ test('F6 opens Stage Saves in the lobby and Wave Adjuster in battle without chan
   assert.equal(saves, 1);
   assert.equal(waves, 1);
 });
+test('F6 clears one Endless wave per press through the development shortcut', () => {
+  let clears = 0;
+  const target = {
+    node: { active: true }, _endless: true,
+    completeEndlessWaveForTest() { clears++; return true; }
+  };
+  const preview = environment({ preview: true });
+  preview.service.init();
+  preview.service.setGameplayTarget(target);
+  down(preview, 'F6', { target: { tagName: 'INPUT' } }); up(preview, 'F6');
+  assert.equal(clears, 0);
+  let consumed = 0;
+  down(preview, 'F6', { preventDefault() { consumed++; } });
+  down(preview, 'F6', { repeat: true }); up(preview, 'F6');
+  assert.equal(clears, 1);
+  assert.equal(consumed, 1);
+  assert.equal(preview.service.isEnabled(), false);
+
+  const native = environment({ debug: true, web: false });
+  native.service.init(); native.service.setGameplayTarget(target);
+  native.system.emit('down', { keyCode: 117 });
+  native.system.emit('down', { keyCode: 117 });
+  native.nativeListeners[0].onKeyReleased(117);
+  native.system.emit('down', { keyCode: 117 });
+  assert.equal(clears, 3);
+
+  const release = environment();
+  release.service.setGameplayTarget(target);
+  release.service._keyDown({ code: 'F6' });
+  assert.equal(clears, 3);
+});
 test('native F4 uses key code 115 and leaves the Simulator reload key alone', () => {
   let toggles = 0;
   const native = environment({ debug: true, web: false, rewards: { toggle() { toggles++; return true; } } });

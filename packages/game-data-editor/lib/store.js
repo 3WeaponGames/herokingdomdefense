@@ -8,7 +8,6 @@ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const hash=text=>crypto.createHash('sha256').update(text).digest('hex');
 const defaults=()=>({version:1,timings:{},parameters:{},perks:{}});
 const files={A:'assets/KinghtFallConfig/GameJsonCfg.json',catalog:'assets/resources/localization/catalog.json'};
-const reserved=['__proto__','prototype','constructor'];
 function readJournal(file) {
     const journal=JSON.parse(fs.readFileSync(file,'utf8'));
     const revision=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
@@ -28,15 +27,6 @@ function writeJournal(file,journal) {
     } finally {
         if(fs.existsSync(temporary))fs.unlinkSync(temporary);
     }
-}
-function safePath(parts) {if(!Array.isArray(parts)||!parts.length||parts.some(k=>(typeof k!=='number'&&typeof k!=='string')||reserved.indexOf(String(k))>=0))throw Error('Invalid field path');}
-function setAt(data,parts,value,remove) {
-    safePath(parts);let target=data;
-    for(let i=0;i<parts.length-1;i++){const key=parts[i];if(!target||typeof target!=='object'||!own(target,key))throw Error('The field no longer exists. Reload before editing.');target=target[key];}
-    const key=parts[parts.length-1];if(!target||typeof target!=='object')throw Error('Invalid field parent');
-    if(Array.isArray(target)&&(!/^(0|[1-9]\d*)$/.test(String(key))||Number(key)>target.length))throw Error('Invalid array index');
-    if(remove){if(Array.isArray(target))throw Error('Change the complete row list to remove array items');delete target[key];}
-    else {if(value===undefined)throw Error('A value is required');target[key]=clone(value);}
 }
 function issueKey(i){return [i.doc,JSON.stringify(i.path||[]),i.message].join(':');}
 function issueValue(documents,issue){let value=documents[issue.doc]&&documents[issue.doc].data;for(const key of issue.path||[]){if(value==null)return undefined;value=value[key];}return value;}
@@ -104,39 +94,50 @@ class Store {
     changes(){const result=[];Object.keys(this.documents).forEach(id=>JSONDocument.diff(this.documents[id].original,this.documents[id].data).forEach(change=>result.push(Object.assign({doc:id},change))));return result;}
     currentState(){return Object.fromEntries(Object.entries(this.documents).map(([id,doc])=>[id,doc.data]));}
     draftState(){return clone(this.currentState());}
-    // Only the store owns these states. A change clones a document before
-    // editing it, so both undo history and unchanged documents can share it.
+    editSnapshot(request,before){return this.snapshot(request.draftOnly?{draftOnly:true,before}:undefined);}
+    // Only the store owns these states. Edits copy the affected paths, so undo
+    // history can share the untouched data.
     restore(state){Object.keys(state).forEach(id=>{if(this.documents[id])this.documents[id].data=state[id];});this.version++;}
     change(request){
-        this.checkVersion(request);if(!Array.isArray(request.edits)||!request.edits.length) return this.snapshot();
+        this.checkVersion(request);
         const before=this.currentState(),next={...before};
-        const writable=id=>{
-            if(next[id]===before[id])next[id]=clone(before[id]);
-            return next[id];
-        };
+        const snapshot=()=>this.editSnapshot(request,before);
+        if(!Array.isArray(request.edits)||!request.edits.length)return snapshot();
         request.edits.forEach(edit=>{
             if(!own(next,edit.doc))throw Error('Unknown document');
             if(edit.doc==='A'&&edit.path&&edit.path[0]==='GameTools')throw Error('Edit runtime overrides through the overrides document');
             if(Array.isArray(edit.path)&&!edit.path.length&&edit.doc.indexOf('map:')===0){if(!Array.isArray(edit.value)||edit.remove)throw Error('A complete serialized map is required');next[edit.doc]=clone(edit.value);return;}
-            const doc=writable(edit.doc);
+            const doc=next[edit.doc];
             const attackTime=edit.doc==='overrides'&&Array.isArray(edit.path)&&edit.path.length===2&&edit.path[0]==='timings'&&
                 (edit.remove||edit.value&&own(edit.value,'attack')&&Object.keys(edit.value).length===1&&edit.value.attack!==undefined);
             if(attackTime){
                 const timing=withAttackTime(doc.timings&&doc.timings[edit.path[1]],edit.remove?undefined:edit.value.attack);
-                setAt(doc,edit.path,timing,timing===undefined);
-            }else setAt(doc,edit.path,edit.value,edit.remove);
+                next[edit.doc]=JSONDocument.withEdit(doc,edit.path,timing,timing===undefined);
+            }else next[edit.doc]=JSONDocument.withEdit(doc,edit.path,clone(edit.value),edit.remove);
         });
         const profiles=require('./unit-profiles');
         if(request.edits.some(profiles.affectsResolution)){
-            writable('A');writable('overrides');
+            // Profile resolution can update fields outside the edited path.
+            next.A=clone(next.A);next.overrides=clone(next.overrides);
             profiles.reconcile(before,next);
         }
-        if(JSONDocument.equal(next,before))return this.snapshot();
-        this.undoStack.push(before);if(this.undoStack.length>100)this.undoStack.shift();this.redoStack=[];this.restore(next);return this.snapshot();
+        if(JSONDocument.equal(next,before))return snapshot();
+        const group=request.draftOnly&&request.undoGroup;
+        const continued=group&&this.undoGroup&&this.undoGroup.id===group&&this.undoGroup.version===this.version;
+        if(!continued){
+            this.undoStack.push(before);
+            if(this.undoStack.length>100)this.undoStack.shift();
+        }
+        const returned=continued&&JSONDocument.equal(next,this.undoStack[this.undoStack.length-1]);
+        if(returned)this.undoStack.pop();
+        this.redoStack=[];
+        this.restore(next);
+        this.undoGroup=group&&!returned?{id:group,version:this.version}:null;
+        return snapshot();
     }
-    undo(request){this.checkVersion(request);if(this.undoStack.length){this.redoStack.push(this.currentState());this.restore(this.undoStack.pop());}return this.snapshot();}
-    redo(request){this.checkVersion(request);if(this.redoStack.length){this.undoStack.push(this.currentState());this.restore(this.redoStack.pop());}return this.snapshot();}
-    discard(request){this.checkVersion(request);Object.keys(this.documents).forEach(id=>{this.documents[id].data=clone(this.documents[id].original);});this.undoStack=[];this.redoStack=[];this.version++;return this.snapshot();}
+    undo(request){this.checkVersion(request);const before=this.currentState();if(this.undoStack.length){this.redoStack.push(before);this.restore(this.undoStack.pop());}return this.editSnapshot(request,before);}
+    redo(request){this.checkVersion(request);const before=this.currentState();if(this.redoStack.length){this.undoStack.push(before);this.restore(this.redoStack.pop());}return this.editSnapshot(request,before);}
+    discard(request){this.checkVersion(request);const before=this.currentState();Object.keys(this.documents).forEach(id=>{this.documents[id].data=clone(this.documents[id].original);});this.undoStack=[];this.redoStack=[];this.version++;return this.editSnapshot(request,before);}
     refresh(){if(this.changes().length)throw Error('Save or discard drafts before reloading files');return this.load();}
     sync(){
         if(!this.redoStack.length&&!this.changes().length&&Object.values(this.documents).some(d=>!d.virtual&&hash(fs.readFileSync(this.absolute(d.path),'utf8'))!==d.revision))return this.load();
@@ -202,7 +203,19 @@ class Store {
         });
         return Object.assign(Object.create(Object.getPrototypeOf(this)),this,{documents});
     }
-    snapshot(){const documents={};Object.keys(this.documents).forEach(id=>{const d=this.documents[id];documents[id]={path:d.path,data:clone(d.data),revision:d.revision,virtual:!!d.virtual};});const changes=this.changes();return{version:this.version,documents,dirty:changes.length>0,changes,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,issues:this.validate(undefined,changes),recoveries:this.recoveries(),root:this.root};}
+    snapshot({draftOnly=false,before}={}){
+        const changes=this.changes();
+        const result={version:this.version,dirty:changes.length>0,changes,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,root:this.root};
+        if(draftOnly&&before){
+            const documentChanges=Object.entries(this.documents).flatMap(([doc,d])=>
+                JSONDocument.diff(before[doc],d.data).map(change=>({doc,path:change.path,after:clone(change.after)})));
+            return {...result,draftOnly,documentChanges};
+        }
+        const documents=Object.fromEntries(Object.entries(this.documents).map(([id,d])=>
+            [id,{path:d.path,data:clone(d.data),revision:d.revision,virtual:!!d.virtual}]));
+        if(draftOnly)return {...result,draftOnly,documents};
+        return {...result,documents,issues:this.validate(undefined,changes),recoveries:this.recoveries()};
+    }
     save(request){
         this.checkVersion(request);if(!this.changes().length)return Object.assign(this.snapshot(),{result:{saved:false,noChanges:true}});
         if(this.recoveries().length)throw Error('Recover the interrupted save before saving further edits');
@@ -260,4 +273,4 @@ class Store {
         return Object.assign(this.load(),{result:{saved:true,files:prepared.map(p=>p.path),backup:backupDir,reloadRequired:true}});
     }
 }
-module.exports={Store,files,defaults,hash,setAt};
+module.exports={Store,files,defaults,hash};

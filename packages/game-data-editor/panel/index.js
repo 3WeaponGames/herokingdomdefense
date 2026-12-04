@@ -10,6 +10,7 @@ const MapCatalog=require('../lib/map-catalog');
 const {activeStages}=require('../lib/campaign-stages');
 const fs=require('fs'),path=require('path');
 const Schema=require('../lib/schema');
+const JSONDocument=require('../lib/json-document');
 const HeroEquipmentStats=require('../../../assets/_script/HeroEquipmentStats');
 const HeroDamage=require('./hero-damage');
 const EquipmentCurve=require('./equipment-curve');
@@ -90,6 +91,7 @@ function create(kind){
       this.$reload.onclick=()=>this._load(true);this.$review.onclick=()=>this._review(false);this.$save.onclick=()=>this._review(true);
       this.$discard.onclick=()=>this._confirm('Discard all panel drafts?','This discards unsaved edits shared by every game-tools panel. Saved game files remain unchanged.',()=>this._action('discard'),'Discard drafts');
       if(kind==='units')this._installUnitKeys();
+      if(kind==='buildings')this.$root.addEventListener('click',Buildings.selectNumber);
       this._profileIpc=ipc;
       this._load();
       ipc('asset-index',{refresh:true}).then(assets=>{if(this._closed)return;this._assets=assets||this._assets;if(this._iconPicker)this._iconPicker.setImages(this._assets.images||[]);this._render();}).catch(()=>{});
@@ -106,21 +108,68 @@ function create(kind){
       this._selectRow(argv.unitKey);
       this._unitSidebar.reveal(argv.unitKey);
     },
-    close(){this._closed=true;if(this._profilePopup)this._profilePopup.close();if(this._unitSidebar)this._unitSidebar.destroy();if(this._blockerClient)this._blockerClient.destroy();if(this._purchaseClient)this._purchaseClient.destroy();if(this._unitKeyHandler)this.$root.removeEventListener('keydown',this._unitKeyHandler,true);if(this._unitPointerHandler)this.$root.removeEventListener('pointerdown',this._unitPointerHandler);if(this._iconPicker)this._iconPicker.destroy();if(this._worldClient)this._worldClient.destroy();if(this._previewClient)this._previewClient.destroy();if(this._mapsClient)this._mapsClient.destroy();if(this._testingClient)this._testingClient.destroy();if(this._refreshTimer)clearTimeout(this._refreshTimer);},
-    messages:{'hkd-characters:published'(){if(this._closed)return;if(kind==='units'||kind==='buildings')AttackRate.reload(this,ipc);if(kind==='equipment'){this._itemAssets=null;this._renderList();}if(this._unitSidebar&&this._snapshot){CardData.invalidateAssets();this._unitPowerSnapshot=null;this._unitSidebar.invalidate();this._renderList();}if(this._previewClient)this._previewClient.refreshAppearance();},'game-data-editor:world-changed'(event,change){if(this._worldClient)this._worldClient.changed(change);},'game-data-editor:world-focus-map'(event,id){if(this._worldClient&&kind==='maps')this._worldClient.focusMap(id);},'game-data-editor:changed'(){if(this._closed||kind==='testing'||this._worldClient)return;if(this._refreshTimer)clearTimeout(this._refreshTimer);this._refreshTimer=setTimeout(()=>this._load(false),80);}},
+    close(){this._closed=true;if(this._profilePopup)this._profilePopup.close();if(this._unitSidebar)this._unitSidebar.destroy();if(this._blockerClient)this._blockerClient.destroy();if(this._purchaseClient)this._purchaseClient.destroy();if(this._unitKeyHandler)this.$root.removeEventListener('keydown',this._unitKeyHandler,true);if(this._unitPointerHandler)this.$root.removeEventListener('pointerdown',this._unitPointerHandler);if(kind==='buildings')this.$root.removeEventListener('click',Buildings.selectNumber);if(this._iconPicker)this._iconPicker.destroy();if(this._worldClient)this._worldClient.destroy();if(this._previewClient)this._previewClient.destroy();if(this._mapsClient)this._mapsClient.destroy();if(this._testingClient)this._testingClient.destroy();if(this._refreshTimer)clearTimeout(this._refreshTimer);},
+    messages:{
+      'hkd-characters:published'(){if(this._closed)return;if(kind==='units'||kind==='buildings')AttackRate.reload(this,ipc);if(kind==='equipment'){this._itemAssets=null;this._renderList();}if(this._unitSidebar&&this._snapshot){CardData.invalidateAssets();this._unitPowerSnapshot=null;this._unitSidebar.invalidate();this._renderList();}if(this._previewClient)this._previewClient.refreshAppearance();},
+      'game-data-editor:world-changed'(event,change){if(this._worldClient)this._worldClient.changed(change);},
+      'game-data-editor:world-focus-map'(event,id){if(this._worldClient&&kind==='maps')this._worldClient.focusMap(id);},
+      'game-data-editor:changed'(event,change){
+        if(this._closed||kind==='testing'||this._worldClient)return;
+        if(this._refreshTimer)clearTimeout(this._refreshTimer);
+        this._refreshTimer=setTimeout(async()=>{
+          await this._queue.catch(()=>{});
+          // The edit reply already updated the panel that made this change.
+          if(this._closed||change&&this._snapshot&&change.version<=this._snapshot.version)return;
+          await this._load(false,change&&change.draftOnly);
+        },80);
+      }
+    },
     _status(message,error){this.$status.textContent=message;this.$status.className='gt-status'+(error?' error':'');},
-    async _load(explicit){try{const snapshot=await ipc(explicit?'refresh':'load');if(this._closed)return;if(explicit){if(kind==='units'){CardData.invalidateAssets();this._unitPowerSnapshot=null;}if(kind==='units'||kind==='buildings'){AttackRate.invalidate(this);if(this._previewClient){this._previewClient.destroy();this._previewClient=null;}}const assets=await ipc('asset-index',{refresh:true});if(this._closed)return;this._assets=assets||this._assets;if(this._iconPicker)this._iconPicker.setImages(this._assets.images||[]);if(this._unitSidebar)this._unitSidebar.invalidate();}if(!this._snapshot||snapshot.version!==this._snapshot.version||explicit)this._apply(snapshot);else this._toolbar();}catch(error){this._status(error.message,true);}},
-    _apply(snapshot){if(!snapshot||this._closed)return;if(snapshot.result)this._lastResult=snapshot.result;else if(this._snapshot&&snapshot.version!==this._snapshot.version)this._lastResult=null;this._snapshot=snapshot;this._render();},
+    async _load(explicit,draftOnly){try{const snapshot=await ipc(explicit?'refresh':'load',draftOnly?{draftOnly:true}:undefined);if(this._closed)return;if(explicit){if(kind==='units'){CardData.invalidateAssets();this._unitPowerSnapshot=null;}if(kind==='units'||kind==='buildings'){AttackRate.invalidate(this);if(this._previewClient){this._previewClient.destroy();this._previewClient=null;}}const assets=await ipc('asset-index',{refresh:true});if(this._closed)return;this._assets=assets||this._assets;if(this._iconPicker)this._iconPicker.setImages(this._assets.images||[]);if(this._unitSidebar)this._unitSidebar.invalidate();}if(!this._snapshot||snapshot.version>this._snapshot.version||explicit)this._apply(snapshot);else if(snapshot.version===this._snapshot.version&&!snapshot.draftOnly){this._snapshot=snapshot;this._toolbar();}}catch(error){this._status(error.message,true);}},
+    _draftSnapshot(snapshot,previous){
+      if(!snapshot.draftOnly)return snapshot;
+      if(!snapshot.documentChanges)return {...snapshot,recoveries:previous&&previous.recoveries};
+      const {documentChanges,...status}=snapshot;
+      const documents={...previous.documents};
+      for(const {doc,path,after} of documentChanges){
+        const old=documents[doc];
+        const data=path.length?JSONDocument.withEdit(old.data,path,after,after===undefined):after;
+        documents[doc]={...old,data};
+      }
+      return {...status,documents,recoveries:previous.recoveries};
+    },
+    _apply(snapshot){if(!snapshot||this._closed)return;if(snapshot.result)this._lastResult=snapshot.result;else if(this._snapshot&&snapshot.version!==this._snapshot.version)this._lastResult=null;this._snapshot=this._draftSnapshot(snapshot,this._snapshot);this._render();},
     _action(action){
       // A focused field can enqueue an edit immediately before Ctrl+S.
       // If that edit failed, saving the older draft would silently omit it.
       const pending=action==='save'?this._queue:this._queue.catch(()=>{});
-      this._queue=pending.then(async()=>{try{const snap=await ipc(action,{version:this._snapshot.version});this._apply(snap);return snap;}catch(error){this._status(error.message,true);if(action==='save')return null;throw error;}});
+      this._queue=pending.then(async()=>{
+        try{
+          const previous=this._snapshot;
+          const response=await ipc(action,{version:previous.version,draftOnly:kind==='buildings'&&action!=='save'});
+          if(this._snapshot.version<=response.version)this._apply(this._draftSnapshot(response,previous));
+          return this._snapshot;
+        }catch(error){this._status(error.message,true);if(action==='save')return null;throw error;}
+      });
       return this._queue.catch(()=>null);
     },
     _change(edits,options){
       this._queue=this._queue.catch(()=>{}).then(async()=>{
-        try{const changes=typeof edits==='function'?await edits():edits;if(options&&options.skipEmpty&&!changes.length)return this._snapshot;const snapshot=await ipc('change',{version:this._snapshot.version,edits:changes});if(options&&options.keepDetail===this._selected+':'+this._level){this._snapshot=snapshot;this._lastResult=null;this._toolbar();if(!options.skipPreview){const row=this._rows().find(r=>r.key===this._selected);if(row)this._renderPreview(row);}}else this._apply(snapshot);return snapshot;}
+        try{
+          const changes=typeof edits==='function'?await edits():edits;
+          if(options&&options.skipEmpty&&!changes.length)return this._snapshot;
+          const previous=this._snapshot;
+          const response=await ipc('change',{version:previous.version,edits:changes,draftOnly:kind==='buildings',undoGroup:options&&options.undoGroup});
+          if(this._closed||this._snapshot.version>response.version)return this._snapshot;
+          if(response.draftOnly&&response.version===previous.version)return this._snapshot;
+          const snapshot=this._draftSnapshot(response,previous);
+          if(options&&options.keepDetail===this._selected+':'+this._level&&(!options.detail||options.detail.parentNode===this.$detail)){
+            this._snapshot=snapshot;this._lastResult=null;this._toolbar();
+            if(options.updateDetail)options.updateDetail();
+            if(!options.skipPreview){const row=this._rows().find(r=>r.key===this._selected);if(row)this._renderPreview(row);}
+          }else this._apply(snapshot);
+          return snapshot;
+        }
         catch(error){this._status(error.message,true);throw error;}
       });return this._queue;
     },
@@ -143,7 +192,7 @@ function create(kind){
         return result;
       }).catch(()=>{});
     },
-    _set(doc,keys,value){return this._change([{doc,path:keys,value}]).catch(()=>{});},
+    _set(doc,keys,value,options){return this._change([{doc,path:keys,value}],options).catch(()=>{});},
     _data(doc){const d=this._snapshot&&this._snapshot.documents[doc||'A'];return d?d.data:{};},
     _text(value){return Schema.resolve(value,this._data('catalog'),this._language);},
     _toolbar(){
@@ -302,14 +351,39 @@ function create(kind){
       else if(options.multiline){input=node('textarea');input.value=value==null?'':String(value);}
       else {input=node('input');input.type=typeof value==='number'||options.numeric?'number':'text';input.value=value==null?'':String(options.percent?Math.round(value*1e10)/1e8:value);if(input.type==='number'){input.step=options.integer?'1':'any';if(options.min!==undefined)input.min=options.percent?options.min*100:options.min;if(options.max!==undefined)input.max=options.max;}}
       input.disabled=!!options.readOnly;input.title=options.help||'';
-      const commit=()=>{
+      const live=options.live&&input.type==='number';
+      let previous=value,undoGroup;
+      const commit=(typing=false)=>{
         let next=options.boolean?input.checked:input.value;
         if(options.optional&&options.numeric&&!String(next).trim()&&!input.validity?.badInput)next=undefined;
-        else if(typeof value==='number'||options.numeric){if(String(next).trim()===''||!Number.isFinite(Number(next))){input.value=value==null?'':options.percent?value*100:value;this._status('Enter a valid number for '+label+'.',true);return;}next=Number(next);if(options.percent)next/=100;if(options.integer&&!Number.isInteger(next)){this._status(label+' must be a whole number.',true);return;}if(options.min!==undefined&&next<options.min){this._status(label+' must be at least '+options.min+'.',true);return;}if(typeof value==='string')next=String(next);}
+        else if(typeof value==='number'||options.numeric){
+          const invalid=(message,reset=false)=>{
+            if(typing)return;
+            if(live||reset)input.value=previous==null?'':options.percent?previous*100:previous;
+            this._status(message,true);
+          };
+          if(String(next).trim()===''||!Number.isFinite(Number(next)))return invalid('Enter a valid number for '+label+'.',true);
+          next=Number(next);if(options.percent)next/=100;
+          if(options.integer&&!Number.isInteger(next))return invalid(label+' must be a whole number.');
+          if(options.min!==undefined&&next<options.min)return invalid(label+' must be at least '+options.min+'.');
+          if(live&&options.max!==undefined&&input.validity?.rangeOverflow)return invalid(label+' must be at most '+options.max+'.');
+          if(typeof value==='string')next=String(next);
+        }
         if(options.options&&typeof value==='number')next=Number(next);
-        if(next!==value||options.commitUnchanged)onchange(next);
+        if(next!==previous||!typing&&options.commitUnchanged){
+          if(live)previous=next;
+          onchange(next,undoGroup);
+        }
       };
-      input.onchange=commit;
+      if(live){
+        input.oninput=event=>{
+          if(event&&event.isComposing)return;
+          if(!undoGroup)undoGroup=Math.random().toString(36).slice(2);
+          commit(true);
+        };
+        input.onblur=()=>{undoGroup=undefined;};
+      }
+      input.onchange=()=>{commit();undoGroup=undefined;};
       if(options.asset){const line=node('div',undefined,'gt-asset-row'),list=node('datalist');list.id='asset-'+Math.random().toString(36).slice(2);(this._assets[options.asset]||[]).filter(a=>options.asset!=='images'||a.reference).slice(0,300).forEach(a=>{const o=node('option');o.value=a.reference||a.name;o.label=a.name;list.appendChild(o);});input.setAttribute('list',list.id);line.appendChild(input);const icon=this._image(value);if(icon){const image=node('img');image.src=icon.url;image.alt='';image.className='gt-thumb';line.appendChild(image);}if(options.asset==='images'&&!options.readOnly)line.appendChild(button('Choose icon…',event=>{if(event&&event.preventDefault)event.preventDefault();this._pickIcon(value,onchange,options);},'gt-mini'));wrap.appendChild(line);wrap.appendChild(list);}else wrap.appendChild(input);
       if(options.help)wrap.appendChild(node('small',options.help));container.appendChild(wrap);return input;
     },
@@ -1027,7 +1101,15 @@ function create(kind){
       const recover=button('Restore pre-save files',async()=>{recover.disabled=true;try{const next=await ipc('recover',{version:snapshot.version,id:recovery.id});this.$modal.hidden=true;this._apply(next);}catch(error){recover.disabled=false;body.appendChild(node('p',error.message,'gt-diff-before'));}},'gt-danger');this.$modalActions.appendChild(recover);
     },
     async _review(wantSave){
-      try{await this._queue;}catch(error){this._status(error.message,true);return;}
+      try{
+        await this._queue;
+        if(this._snapshot.draftOnly){
+          const checked=await ipc('validate',{version:this._snapshot.version});
+          if(this._closed)return;
+          if(checked.version!==this._snapshot.version)throw Error('The draft changed during review. Open Review again to see the latest edits.');
+          this._snapshot=checked;this._toolbar();
+        }
+      }catch(error){this._status(error.message,true);return;}
       const snapshot=this._snapshot,changes=snapshot.changes||[],body=this._modal(wantSave?'Save these changes to the game?':'Draft changes');
       body.appendChild(node('p',changes.length+' change(s) across the shared panel draft. Existing previews may require reloading after a save.'));
       const table=node('table',undefined,'gt-grid-table'),head=node('tr');['Location','Before','After'].forEach(label=>head.appendChild(node('th',label)));table.appendChild(head);

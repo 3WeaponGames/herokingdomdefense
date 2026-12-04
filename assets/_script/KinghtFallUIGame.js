@@ -583,6 +583,23 @@ var def_KinghtFallUIGame = function (t) {
     return !!this.ctrGame && (this.ctrGame.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Fight ||
       this.ctrGame.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Transition);
   };
+  _ctor.prototype.completeEndlessWaveForTest = function () {
+    if (!this._endless || !TestMode.getInstance().isAvailable() ||
+        def_KinghtFallUIGame.instance !== this || this.isclose || this.isPauset || !this.canBreak ||
+        this._battleDialog || this._enemyGuide || this._unitTestPanel || this._restartPending) return false;
+    var game = this.ctrGame, data = game && game.gameData, run = this._endlessRun;
+    if (!cc.isValid(game, true) || game._restartRetired || game._battleSettlement ||
+        !data || !data.endless || !run || data.endlessRun !== run || run.result || data._roundCompleted) return false;
+    if (game.gameStatus === $z1KinghtFallModle.KinghtFallGameStage.Prepare) {
+      if (!this.canStart || !this.btnStartFight || !this.btnStartFight.activeInHierarchy) return false;
+      var epoch = game._combatEpoch, round = data.round;
+      this.startRoundGame();
+      if (this.isclose || this.ctrGame !== game || game.gameData !== data || game._combatEpoch !== epoch || data.round !== round) return false;
+    }
+    if (!this.isWaveInProgress()) return false;
+    data.completeWaveForTest();
+    return true;
+  };
   _ctor.prototype.ownsPausedWaveTest = function (dialog) {
     return !this._endless && TestMode.getInstance().isAvailable() && dialog && dialog === this._battleDialog &&
       dialog.kind === "wave-test" && dialog.isCurrent() && dialog.paused &&

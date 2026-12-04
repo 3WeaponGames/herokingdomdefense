@@ -419,3 +419,84 @@ test('Complete Wave on the final wave saves earned stars and the normal victory 
   assert.equal(reopened.getUserData().getGoldNum(), gold + waveGold);
   assert.equal(reopened.getUserData().getMaxStage(), level.Level + 1);
 });
+
+test('Endless F6 retires spawns for the active wave and opens the usual perk choice once', () => {
+  const Endless = require('../../assets/_script/EndlessWaves');
+  for (const phase of [phases.Prepare, phases.Fight, phases.Transition]) {
+    const f = stageClear(phases.Prepare), { battle, level } = f;
+    const game = battle.ctrGame, data = game.gameData, round = level.WaveCfg.length + 1;
+    const run = new Endless.Run(level.Level, 'paid', 0);
+    for (let wave = 1; wave < round; wave++) run.clear(wave);
+    Object.assign(battle, { _endless: true, _endlessRun: run });
+    Object.assign(data, { endless: true, endlessRun: run, round, coin: 0, _enemySpawnEpoch: 4, pendingEnemySpawns: 2 });
+    data.resetEnemyWave(data.getEnemyWave());
+    const enemy = { uuid: 'live-enemy', freeNode(skipKill) {
+      assert.equal(skipKill, true);
+      assert(data.delEnemy(this, skipKill));
+    } };
+    data.addEnemy(enemy);
+
+    assert.equal(battle.completeEndlessWaveForTest(), false);
+    let finishDusk;
+    if (phase === phases.Prepare) {
+      Object.assign(battle, { btnStartFight: { activeInHierarchy: true }, btnAddCoin: {}, enemyIconInfo: {}, playBattleMusic: noop });
+      battle.ctrUI.ndLight = {};
+      game.ctrPlay = { ndRange: {} };
+      f.cc.tween = () => ({
+        set() { return this; }, to() { return this; },
+        call(callback) { finishDusk = callback; return this; }, start() {}
+      });
+    }
+    game.gameStatus = phase;
+    battle.isPauset = true;
+    assert.equal(battle.completeEndlessWaveForTest(), false);
+    battle.isPauset = false;
+    assert.equal(data.pendingEnemySpawns, 2);
+    assert.equal(data.enemyList.length, 1);
+    assert.equal(run.clearedWaves, round - 1);
+
+    assert.equal(battle.completeEndlessWaveForTest(), true);
+    assert.equal(battle.completeEndlessWaveForTest(), false);
+    assert.equal(data._enemySpawnEpoch, 5);
+    assert.equal(data.authoredTimeline, null);
+    assert.deepEqual(Object.keys(data.enemyQueue), []);
+    assert.equal(data.pendingEnemySpawns, 0);
+    assert.equal(data.enemyList.length, 0);
+    assert.equal(run.clearedWaves, round);
+    if (phase === phases.Prepare) {
+      assert.equal(battle.btnStartFight.active, false);
+      finishDusk();
+      assert.equal(game.gameStatus, phases.Transition);
+    }
+    f.flush();
+    assert.equal(data.round, round);
+    assert.deepEqual(f.requests.map(request => request.name), ['perk']);
+    assert.equal(f.events.filter(([name]) => name === 'round-end').length, 1);
+    assert.deepEqual(f.progress.persist(), f.saved);
+  }
+});
+
+test('Endless F6 during dusk can finish after a relic save retry', () => {
+  const f = stageClear(phases.Transition), { battle } = f;
+  const data = battle.ctrGame.gameData;
+  const run = new (require('../../assets/_script/EndlessWaves').Run)(1, 'paid', 0);
+  Object.assign(battle, { _endless: true, _endlessRun: run });
+  Object.assign(data, { endless: true, endlessRun: run, coin: 0 });
+  let awarded = false;
+  f.modules.RelicBattle = { waveCleared() {
+    if (awarded) return false;
+    awarded = true;
+    return true;
+  } };
+  f.modules.RelicRuntime = { active: () => true, commit() { data._relicSavePending = true; return false; } };
+  assert(battle.completeEndlessWaveForTest());
+  assert(data._relicRoundCommitPending);
+  assert.equal(run.clearedWaves, 0);
+  data._relicSavePending = false;
+  data.tryEndGame();
+  data.tryEndGame();
+  f.flush();
+  assert.equal(run.clearedWaves, 1);
+  assert.deepEqual(f.requests.map(request => request.name), ['perk']);
+  assert.equal(f.events.filter(([name]) => name === 'round-end').length, 1);
+});

@@ -7,7 +7,21 @@ function mount(parent,api,view){
  const referenceTiers=new Set(state.referenceTiers||[]),selection=new Set(state.selection||[]),modelInputs={};
  make('small','Click any building, pad, card or marker to drag it. Ctrl-click adds or removes items; Shift-drag selects items inside a rectangle. Ctrl+Shift-drag adds a rectangle. Drag any selected item to move the selection.');
  const selectionLabel=make('small','No items selected');selectionLabel.setAttribute('aria-live','polite');
- for(const axis of ['x','y']){const label=make('label','Building '+axis.toUpperCase()+' offset'),input=make('input',undefined,label);input.type='number';input.step='any';input.min='-10000';input.max='10000';input.setAttribute('aria-label','Building '+axis.toUpperCase()+' offset');input.value=model[axis];modelInputs[axis]=input;input.onchange=()=>{if(busy||!data){sync();return;}const next=Object.assign({},model,{[axis]:input.value.trim()?Number(input.value):NaN});if(!Offset.valid(next)){sync();view.message('Enter a building offset between -10,000 and 10,000.',true);return;}model=next;view.draw();commitModel();};}
+ for(const axis of ['x','y']){
+  const label=make('label','Building '+axis.toUpperCase()+' offset'),input=make('input',undefined,label);input.type='number';input.step='any';input.min='-10000';input.max='10000';input.setAttribute('aria-label','Building '+axis.toUpperCase()+' offset');input.value=model[axis];modelInputs[axis]=input;
+  const preview=()=>{
+   if(busy||!data)return false;
+   const next=Object.assign({},model,{[axis]:input.value.trim()?Number(input.value):NaN});
+   if(!Offset.valid(next))return false;
+   model=next;view.draw();return true;
+  };
+  input.oninput=preview;
+  input.onchange=()=>{
+   if(busy||!data){sync();return;}
+   if(preview())return commitModel();
+   model=clone(original);sync();view.draw();view.message('Enter a building offset between -10,000 and 10,000.',true);
+  };
+ }
  const allLabel=make('label');allLabel.className='bld-pad-check';const allToggle=make('input',undefined,allLabel);allToggle.type='checkbox';allToggle.checked=!!state.applyAllTiers;allToggle.setAttribute('aria-label','Apply drag to all tiers');make('span','Apply to all tiers',allLabel);allToggle.onchange=()=>{state.applyAllTiers=allToggle.checked;};
  const cardLabel=make('label');cardLabel.className='bld-pad-check';const cardToggle=make('input',undefined,cardLabel);cardToggle.type='checkbox';cardToggle.checked=showCard;cardToggle.setAttribute('aria-label','Show unbuilt name card');make('span','Show unbuilt name card',cardLabel);cardToggle.onchange=()=>{cancel();showCard=state.showUnbuiltPad=cardToggle.checked;if(showCard){selection.clear();selection.add('card');view.fit();}else selection.delete('card');syncSelection();view.draw();};
  make('small','The name card stays visible when changing buildings. Selecting it fades the building to 50%; the card stays fully visible. Its position is shared by this building type.');

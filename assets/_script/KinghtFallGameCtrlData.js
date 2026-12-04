@@ -690,11 +690,16 @@ var def_KinghtFallGameCtrlData = function () {
     this.enemyQueue = {};
     this.pendingEnemySpawns = 0;
     this.enemyList.slice().forEach(function (enemy) { enemy.freeNode(true); });
-    this.tryEndGame();
+    this.tryEndGame(true);
   };
-  _ctor.prototype.tryEndGame = function () {
-    if (this.endless && (!this.endlessRun || this.endlessRun.result ||
-        this.ctrPar.gameStatus !== $z1KinghtFallModle.KinghtFallGameStage.Fight)) return;
+  _ctor.prototype.tryEndGame = function (testClear) {
+    if (this.endless) {
+      if (!this.endlessRun || this.endlessRun.result) return;
+      var phase = this.ctrPar.gameStatus, phases = $z1KinghtFallModle.KinghtFallGameStage;
+      // A test clear during dusk may need the usual relic save retry.
+      if (phase !== phases.Fight &&
+          !(phase === phases.Transition && (testClear === true || this._relicRoundCommitPending))) return;
+    }
     var data=this,owner=this.ctrPar,ownerNode=owner&&owner.node,ownedData=owner&&owner.gameData,epoch=owner&&owner._combatEpoch;
     var ui=typeof $z1KinghtFallUIGame!=="undefined"?$z1KinghtFallUIGame.default.instance:null,uiNode=ui&&ui.node,uiGeneration=ui&&ui._resourceGeneration;
     var hero=owner&&owner.ctrPlay,heroNode=hero&&hero.node,heroGeneration=heroNode&&heroNode._combatGeneration;

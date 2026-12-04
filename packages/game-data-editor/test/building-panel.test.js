@@ -58,6 +58,7 @@ function branchPosition(f, typeID, index) {
 function fixture() {
     const options = arguments[0] && typeof arguments[0] === 'object' ? arguments[0] : {};
     const store = new Store(project), messages = [], previews = [], modules = new Map();
+    if (options.validators) store.options.validators = options.validators;
     let previewActions;
     const context = vm.createContext({ document: { createElement: tag => new Element(tag) }, setTimeout, clearTimeout, console });
     const preview = {
@@ -78,7 +79,10 @@ function fixture() {
                 try {
                     if (message === 'game-data-editor:change') callback(null, store.change(request));
                     else if (message === 'game-data-editor:save' && options.onSave) { options.onSave(store,request); callback(null,store.snapshot()); }
-                    else if (message === 'game-data-editor:load') callback(null, store.snapshot());
+                    else if (message === 'game-data-editor:undo') callback(null, store.undo(request));
+                    else if (message === 'game-data-editor:redo') callback(null, store.redo(request));
+                    else if (message === 'game-data-editor:load') callback(null, store.snapshot(request));
+                    else if (message === 'game-data-editor:validate') { store.checkVersion(request); callback(null, store.snapshot()); }
                     else if (message === 'game-data-editor:asset-index') callback(null, { images: [], animations: [], prefabs: [] });
                     else throw Error('Unexpected panel action: ' + message);
                 } catch (error) { callback(error.message); }
@@ -135,6 +139,51 @@ test('building catalog includes every configured building and browsing every bra
     assert.equal(f.store.changes().length, 0);
     assert.equal(f.messages.filter(item => /:(?:change|save)$/.test(item.message)).length, 0);
     assert(f.previews.some(item => item.kind === 'building'));
+});
+
+test('typing a tower stat updates the draft and summaries without reloading the editor', async () => {
+    let validations = 0;
+    const validator = docs => {
+        validations++;
+        const value = docs.A.data.BuildEnum[2].levelList[0].Data[0];
+        return value === 47.5 ? [{doc:'A',path:['BuildEnum','2','levelList',0,'Data',0],severity:'error',message:'Test invalid damage'}] : [];
+    };
+    const f = fixture({ validators: [validator] });
+    f.render('2:1', 0);
+    const { panel, store } = f, validationCount = validations;
+    const filename = path.join(project, store.documents.A.path);
+    const saved = fs.readFileSync(filename);
+    const damage = fields(panel.$detail, 'Attack damage')[0], original = Number(damage.value);
+    const preview = panel._blockerClient, groundPad = panel._purchaseClient, previewCalls = f.previews.length;
+    damage.value = '';
+    damage.oninput();
+    assert.equal(store.version, panel._snapshot.version);
+    assert.equal(f.messages.filter(message => message.message === 'game-data-editor:change').length, 0);
+    damage.value = '47';
+    damage.oninput();
+    await panel._queue;
+    assert.equal(store.documents.A.data.BuildEnum[2].levelList[0].Data[0], 47);
+    assert.match(panel.$detail.textContent, /47 damage/);
+    damage.value = '47.5';
+    damage.oninput();
+    damage.onchange();
+    await panel._queue;
+    assert.equal(store.documents.A.data.BuildEnum[2].levelList[0].Data[0], 47.5);
+    assert.equal(fields(panel.$detail, 'Attack damage')[0], damage);
+    assert.equal(panel._blockerClient, preview);
+    assert.equal(panel._purchaseClient, groundPad);
+    assert.equal(f.previews.length, previewCalls);
+    assert.equal(f.messages.filter(message => message.message === 'game-data-editor:change').length, 2);
+    assert.equal(validations, validationCount);
+    await panel._review(true);
+    assert(validations > validationCount);
+    assert.match(panel.$modalBody.textContent, /Test invalid damage/);
+    assert(panel.$modalActions.children.find(button => button.textContent === 'Save 1 change(s)').disabled);
+    await panel._action('undo');
+    assert.equal(store.documents.A.data.BuildEnum[2].levelList[0].Data[0], original);
+    await panel._action('redo');
+    assert.equal(store.documents.A.data.BuildEnum[2].levelList[0].Data[0], 47.5);
+    assert.deepEqual(fs.readFileSync(filename), saved);
 });
 
 test('barracks roster controls edit the selected branch only and retain supported unit choices', async () => {

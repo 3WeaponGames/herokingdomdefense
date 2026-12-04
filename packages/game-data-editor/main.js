@@ -28,7 +28,7 @@ function getStore(){
         store=new Store(root,{validators,backupRoot,profileDrafts:()=>worlds&&worlds.docs});assets=null;
     }return store;
 }
-function broadcast(snapshot){Editor.Ipc.sendToAll('game-data-editor:changed',{version:snapshot.version});Editor.Ipc.sendToAll('game-data-editor:world-changed',{version:worlds&&worlds.version});return snapshot;}
+function broadcast(snapshot){Editor.Ipc.sendToAll('game-data-editor:changed',{version:snapshot.version,draftOnly:!!snapshot.draftOnly});Editor.Ipc.sendToAll('game-data-editor:world-changed',{version:worlds&&worlds.version});return snapshot;}
 function reply(event,fn){try{const result=fn();if(result&&typeof result.then==='function')result.then(r=>event.reply(null,r),e=>event.reply(e.message||String(e)));else event.reply(null,result);}catch(e){event.reply(e.message||String(e));}}
 function open(kind){if(!panels[kind])throw Error('Unknown tool panel');if(kind==='maps'||kind==='stages')return require('./worlds/panel-routing').open(Editor,kind);Editor.Panel.open('hkd-'+kind);}
 function refreshImports(files){
@@ -121,14 +121,14 @@ const messages={
         if(result&&warnings.length)result.warning=[result.warning,...warnings].filter(Boolean).join('; ');
         return worldBroadcast(snapshot);
     });},
-    load(event){reply(event,()=>getStore().sync());},
+    load(event,request){reply(event,()=>request&&request.draftOnly?getStore().snapshot({draftOnly:true}):getStore().sync());},
     refresh(event){reply(event,()=>{const snapshot=getStore().refresh();assets=null;require('./lib/unit-assets').invalidate();return broadcast(snapshot);});},
-    change(event,request){reply(event,()=>broadcast(getStore().change(request)));},
+    change(event,request){reply(event,()=>{const snapshot=getStore().change(request);return snapshot.draftOnly&&snapshot.version===request.version?snapshot:broadcast(snapshot);});},
     undo(event,request){reply(event,()=>broadcast(getStore().undo(request)));},
     redo(event,request){reply(event,()=>broadcast(getStore().redo(request)));},
     discard(event,request){reply(event,()=>broadcast(getStore().discard(request)));},
     recover(event,request){reply(event,async()=>{const snapshot=getStore().recover(request),warnings=await refreshImports(snapshot.result.files);if(warnings.length)snapshot.result.warning='Recovered on disk; Creator import needs attention: '+warnings.join('; ');return broadcast(Object.assign(getStore().snapshot(),{result:snapshot.result}));});},
-    validate(event){reply(event,()=>getStore().snapshot());},
+    validate(event,request){reply(event,()=>{const active=getStore();if(request)active.checkVersion(request);return active.snapshot();});},
     save(event,request){reply(event,async()=>{
         const snapshot=getStore().save(request);
         if(snapshot.result&&snapshot.result.saved&&worlds){

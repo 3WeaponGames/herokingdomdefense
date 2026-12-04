@@ -138,6 +138,8 @@ Clearing Stage 7 makes every equipment upgrade available up to the slot’s conf
 
 A relic’s first copy unlocks level 1. Level 2 costs one fragment and level 3 costs three. Gear CP uses the effect at the relic’s owned level in each encounter.
 
+Extra copies convert to Gold once the player has enough fragments for every remaining upgrade. Each duplicate pays 10,000 Gold for Common (green), 100,000 for Rare (blue), 1,000,000 for Epic (purple), and 10,000,000 for Legendary (orange). The payout carries zero Gear CP weight in solo, loose-group, and clustered-group encounters.
+
 The hero’s reference window starts with the active skill ready. Casts consume the modeled basic-attack lock time. Average movement, health, and target retention make this a repeatable comparison across loadouts. Hero defense models conditional reduction, absorption, invulnerability, and recovery as useful durability. Reflection uses remaining incoming ranged damage. Relic cleave, piercing, and Thunder receive group-only credit using their limits and hit geometry. Echo uses its release interval. Permanent slow adds movement control. Revival saves attack time only if the benchmark predicts a downed hero.
 
 The Bruiser’s Skull Charm starts at 6% life steal at level 1 and rises evenly to 10% at level 25. A landed hit that removes 100 enemy HP heals the Bruiser by 6 HP at level 1, up to missing health. Gear CP counts the expected healing from eligible basic hits and Blood Cleave as recovery. With starting gear and no owned upgrades, the benchmark estimates 1.47 HP/s in solo combat, 1.57 HP/s in a loose group and 1.72 HP/s in a clustered group. The default displayed Gear CP for that loadout is 600.
