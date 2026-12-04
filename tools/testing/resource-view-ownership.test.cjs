@@ -51,7 +51,9 @@ function fixture(){
  cc.Color={WHITE:'white'};
  h.monsterPrefab=()=>{const asset=new Prefab();asset.data={getComponentInChildren:()=>({defaultSkin:'default',skeletonData:{skeletonJson:{skeleton:{height:120},skins:[{name:'default'}]}}})};return asset;};
  h.home=()=>{const owner=new (h.load('KinghtFallHomeBattleCtrl').default)(),view={get skeletonData(){return this._data;},set skeletonData(value){this._data=value;this.defaultSkin='';this.defaultAnimation='';},setSkin(name){assert(name&&name.length,'native name.length() > 0');assert(this._data.skeletonJson.skins.some(skin=>skin.name===name),'native foundSkin != NULL');},setAnimation(){}},model={x:0,y:0,getComponent:()=>view};
-  Object.assign(owner,{selectStage:1,cfgList:[{Name:'stage',Map:'map',Level:1,WaveCfg:[],EnemyAni:'unit',Challenge:[]}],ndLevelInfo:{getChildByName(){assert(!owner.isDestroy,'destroyed preview was accessed');return model;}},T:x=>x,hideBoxReward(){},loadSpriteFrame(){}});return owner;
+  const labelNode=()=>{const node=new Node();node.component={string:''};return node;};
+  const children={labName:labelNode(),labOrder:labelNode(),ndAniClick:new Node(),spAni:model};
+  Object.assign(owner,{selectStage:1,cfgList:[{Name:'stage',Map:'map',Level:1,WaveCfg:[],EnemyAni:'unit',Challenge:[]}],ndBoxShow:new Node(),ndLevelInfo:{getChildByName(name){assert(!owner.isDestroy,'destroyed preview was accessed');return children[name];}},T:x=>x,hideBoxReward(){},loadSpriteFrame(){}});return owner;
  };
  h.treasure=()=>{h.load('KinghtFallItemGood');h.load('KinghtFallItemTreasure');const owner=new (h.load('KinghtFallUITreasureReward').default)();
   Object.assign(owner,{cfgBox:{},getSkillList:[{item:{id:1,num:1},isNew:false}],ndCtr:{node:new Node(),init(){},getPos:()=>({x:0,y:0})},upView(){},sendEvent(){}});return owner;
