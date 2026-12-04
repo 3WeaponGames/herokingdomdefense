@@ -1560,7 +1560,8 @@
             "startSeconds": 8,
             "intervalSeconds": 1,
             "id": "wave-15-reinforcement-1",
-            "routeGraphId": "s14-g2-hall"
+            "routeGraphId": "s14-g2-hall",
+            "unitGroupId": "unit-group-1"
           },
           {
             "unitId": 91185,
@@ -1579,6 +1580,16 @@
             "intervalSeconds": 4.5,
             "id": "wave-15-reinforcement-3",
             "routeGraphId": "s14-g2-hall"
+          },
+          {
+            "count": 2,
+            "startSeconds": 15,
+            "intervalSeconds": 7,
+            "unitId": 100638,
+            "spawnId": 8,
+            "unitGroupId": "unit-group-1",
+            "id": "entry-1",
+            "editorManualTiming": true
           }
         ],
         "editorTimingBalance": {
@@ -6619,7 +6630,7 @@
   "nextBuilding": 21,
   "nextSpawn": 13,
   "nextSpecial": 7,
-  "sourceRevision": "2c07e694656397c3637e92d17f8a8cb4af2747758179d99cd7e764e14271ed3f",
+  "sourceRevision": "82a46c1f653e70df2985b1c1a3e52034ec09d0085b23f0408186ed35165fda04",
   "templates": {
     "Map02": [
       {
