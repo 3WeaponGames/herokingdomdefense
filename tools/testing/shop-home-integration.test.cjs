@@ -29,7 +29,11 @@ function fixture() {
     };
     const context = {
         exports: {}, require: name => modules[name] || {},
-        cc: { _decorator: { ccclass: value => value, property: () => () => {} } },
+        cc: {
+            _decorator: { ccclass: value => value, property: () => () => {} },
+            instantiate: prefab => ({ prefab }),
+            isValid: node => !!node
+        },
         __extends(Type, Base) { Object.setPrototypeOf(Type.prototype, Base.prototype); },
         __decorate(_items, target, key) { if (key === undefined) return target; },
         __spreadArrays: (...items) => [].concat(...items)
@@ -37,7 +41,10 @@ function fixture() {
     vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/_script/KinghtFallUIHome.js'), 'utf8'), context);
     const home = new context.exports.default();
     home.preShop = {};
+    home.ndMain = {};
     home.openUI = () => { notices++; };
+    home.setTabEvents = () => {};
+    home.showTag = (tab, active) => { tab.isChecked = active; };
     const locks = tabs.map(() => ({ active: null }));
     home.togCon = { toggleItems: tabs.map((tab, index) => ({
         node: { name: tab._name, active: tab._active !== false, getChildByName: () => locks[index] },
@@ -47,32 +54,46 @@ function fixture() {
     return { home, locks, progress(s, w) { stage = s; wave = w; }, notices: () => notices, writes: () => writes, clicks: () => clicks };
 }
 
-test('the test release hides Shop at every progression level and reactivating its tab restores access', () => {
+test('the fifth lobby tab opens the Shop at every progression level', () => {
     const f = fixture();
     for (const [stage, wave] of [[1, 0], [1, 5], [1, 10], [2, 5], [20, 10]]) {
         f.progress(stage, wave);
-        assert.equal(f.home.isLock(4), true);
+        assert.equal(f.home.isLock(4), false);
         f.home.lockList.slice(0, 4).forEach(([requiredStage, requiredWave], index) => {
             const expected = requiredStage !== -1 && (stage < requiredStage || stage === requiredStage && wave < requiredWave);
             assert.equal(f.home.isLock(index), expected, 'Preserve progression lock ' + index);
         });
     }
-    f.home.togCon.toggleItems[4].node.active = true;
     f.progress(1, 0);
-    assert.equal(f.home.isLock(4), false);
+    f.home.initViewTogg();
+    assert.equal(f.locks[4].active, false);
+    const battle = f.home.tagNode = { active: true };
+    f.home.tag1 = f.home.togCon.toggleItems[2];
+    f.home.tag = f.home.tag1.node.name;
+    const shop = f.home.togCon.toggleItems[4];
+    shop.isChecked = true;
+    f.home.showView(shop);
+    assert.equal(f.home.tagNode.prefab, f.home.preShop);
+    assert.equal(f.home.tagNode.parent, f.home.ndMain);
+    assert.equal(f.home.tagNode.active, true);
+    assert.equal(f.home.tag1, shop);
+    assert.equal(battle.active, false);
+    assert.equal(f.writes(), 0);
     f.home.preShop = null;
     assert.equal(f.home.isLock(4), true, 'Missing Shop prefab remains safely unavailable');
 });
 
 test('the hidden Shop tab leaves the current page selected without sound, notices or progress writes', () => {
-    const f = fixture(); f.home.initViewTogg();
+    const f = fixture();
+    const shop = f.home.togCon.toggleItems[4];
+    shop.node.active = false;
+    f.home.initViewTogg();
     assert.equal(f.locks[4].active, null);
     assert.equal(f.locks[0].active, true); assert.equal(f.locks[1].active, true);
     assert.equal(f.locks[2].active, false); assert.equal(f.locks[3].active, true);
     const battle = f.home.tagNode = { active: true };
     f.home.tag1 = f.home.togCon.toggleItems[2];
     f.home.tag = f.home.tag1.node.name;
-    const shop = f.home.togCon.toggleItems[4];
     shop.isChecked = true;
     f.home.showView(shop);
     assert.equal(f.home.tagNode, battle);
@@ -80,9 +101,9 @@ test('the hidden Shop tab leaves the current page selected without sound, notice
     assert.equal(f.notices(), 0); assert.equal(f.writes(), 0); assert.equal(f.clicks(), 0);
 });
 
-test('the four active lobby tabs span the full footer with equal-width touch targets', () => {
+test('the five active lobby tabs span the full footer with equal-width touch targets', () => {
     const activeTabs = tabs.filter(tab => tab._active !== false);
-    assert.deepEqual(activeTabs.map(tab => tab._name), ['Toggle1', 'Toggle2', 'Toggle3', 'Toggle4']);
+    assert.deepEqual(activeTabs.map(tab => tab._name), ['Toggle1', 'Toggle2', 'Toggle3', 'Toggle4', 'Toggle5']);
     const layout = footer._components.map(({ __id__ }) => prefab[__id__]).find(row => row.__type__ === 'cc.Layout');
     assert.equal(layout._N$layoutType, 1);
     assert.equal(layout._resize, 2);

@@ -311,13 +311,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 187.5,
+      "width": 150,
       "height": 128
     },
     "_trs": {
       "ctor": "Float64Array",
       "array": [
-        -281.25,
+        -300,
         3.866,
         0,
         0,
@@ -985,13 +985,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 187.5,
+      "width": 150,
       "height": 128
     },
     "_trs": {
       "ctor": "Float64Array",
       "array": [
-        -93.75,
+        -150,
         3.866,
         0,
         0,
@@ -1659,13 +1659,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 187.5,
+      "width": 150,
       "height": 128
     },
     "_trs": {
       "ctor": "Float64Array",
       "array": [
-        93.75,
+        0,
         3.866,
         0,
         0,
@@ -2331,13 +2331,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 187.5,
+      "width": 150,
       "height": 128
     },
     "_trs": {
       "ctor": "Float64Array",
       "array": [
-        281.25,
+        150,
         3.866,
         0,
         0,
@@ -2981,7 +2981,7 @@
   {
     "__type__": "cc.Node",
     "_name": "Toggle5",
-    "_active": false,
+    "_active": true,
     "_parent": {
       "__id__": 14
     },
@@ -3006,7 +3006,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 174,
+      "width": 150,
       "height": 128
     },
     "_trs": {

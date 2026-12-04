@@ -1,6 +1,6 @@
 # Shop
 
-The test release hides the Shop tab. Reactivate `Toggle5` in the lobby prefab to restore access to Bundles, Chests, Relics and Resources.
+The fifth lobby tab opens the Shop with Bundles, Chests, Relics and Resources.
 
 ## Daily deal and stock
 
