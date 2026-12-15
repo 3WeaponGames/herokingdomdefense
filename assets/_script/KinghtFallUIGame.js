@@ -464,6 +464,7 @@ var def_KinghtFallUIGame = function (t) {
       t.sendEvent($z1KinghtFallConfig.KinghtFallEventName.PlayVideoSucc, false);
       t.getTask();
     });
+    require("RewardedAdCaption").show(this.btnRevive, "ui.ad.reward.revive", undefined, { hide: ["wg_zy_sp", "labName"] });
     this.btnRevive.on(cc.Node.EventType.TOUCH_END, function () {
       var game = t.ctrGame, hero = game.ctrPlay, offer = GameplayAdOwner.begin(game, t);
       if (!offer) return;
@@ -861,10 +862,11 @@ var def_KinghtFallUIGame = function (t) {
     }
   };
   _ctor.prototype.refreshSilverAd = function () {
-    var data = this.ctrGame.gameData, placement = "battle.silver.supply";
-    var amount = this.btnAddCoin.getChildByName("lay1").getChildByName("labNum").getComponent(cc.Label);
-    amount.string = String(AdPlacements[placement].rewardAmount);
-    AdLimits.show(this.btnAddCoin, placement, AdLimits.remaining(data.businessAdd, placement, data), false, data);
+    var data = this.ctrGame.gameData, placement = "battle.silver.supply", button = this.btnAddCoin;
+    require("RewardedAdCaption").show(button, "ui.ad.reward.silver", [AdPlacements[placement].rewardAmount], {
+      height: 44, y: button.height * (.5 - button.anchorY) + 5, hide: ["lay1"]
+    });
+    AdLimits.show(button, placement, AdLimits.remaining(data.businessAdd, placement, data), false, data);
   };
   _ctor.prototype._refreshStartBattleHand = function () {
     var hand = this.btnStartFight.getChildByName("ndHead");

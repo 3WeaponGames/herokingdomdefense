@@ -8,6 +8,31 @@ function timers(){let next=1;const jobs=new Map();return{jobs,setTimeout(fn,ms){
 function load(name,globals={},deps={}){let context={exports:{},console:quiet,require(id){if(id==='LanguageMgr')return language;if(id in deps)return deps[id];throw Error('Unexpected dependency '+id);},...globals};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/'+name+'.js'),'utf8'),context,{filename:name});return context.exports;}
 function xhrs(){const instances=[];class XHR{constructor(){this.readyState=0;this.status=0;this.timeout=0;this.headers={};instances.push(this);}open(method,url){this.method=method;this.url=url;}setRequestHeader(k,v){this.headers[k]=v;}send(data){this.data=data;}done(status,text=''){this.status=status;this.responseText=text;this.readyState=4;this.onreadystatechange?.();}}return{XHR,instances};}
 function test(id,fn){nodeTest(id,fn);}
+test('a live room can retry the same connection after a local websocket start failure', () => {
+  const clock = timers(), opened = [];
+  let attempts = 0;
+  class WebSocket {
+    static CONNECTING = 0;
+    static OPEN = 1;
+    constructor(url) {
+      if (++attempts === 1) throw Error('Temporary socket initialization failure');
+      this.readyState = WebSocket.CONNECTING;
+      opened.push(url);
+    }
+  }
+  const modules = {
+    NetInterface: load('NetInterface'),
+    NetManager: load('NetManager'),
+    NetNode: load('NetNode', clock),
+    WebSock: load('WebSock', { WebSocket })
+  };
+  const socket = load('SocketMgr', clock, modules).default.getInstance();
+  socket.startSocket('wss://game.invalid/live', 'room', 'example');
+  socket.startSocket('wss://game.invalid/live', 'room', 'example');
+  socket.startSocket('wss://game.invalid/live', 'room', 'example');
+  assert.equal(attempts, 2);
+  assert.deepEqual(opened, ['wss://game.invalid/live?roomId=room&appId=example&test=0']);
+});
 test('NET-HTTP-COMPLETION',()=>{const x=xhrs(),Http=load('HttpMgr',{XMLHttpRequest:x.XHR},{BasePlatform:{Platform:{KuaiShou:1}},PlatformSetting:{PlatformSetting:{currentPlatform:0}}}).HttpMgr;const http=new Http(),get=[],post=[];http.httpGet('/read',null,(...args)=>get.push(args));x.instances[0].done(0);x.instances[0].onerror();http.httpPost({},value=>post.push(value),'/write',true);x.instances[1].done(0);x.instances[1].ontimeout();assert.equal(get.length,1);assert.equal(post.length,1);assert.equal(x.instances[0].timeout,7000);});
 function queueFixture(){const time=timers(),x=xhrs(),api=load('SfSendQueue',{...time,XMLHttpRequest:x.XHR}),requests=[];api.SfTrackHttp.httpPost=(url,data,callback)=>requests.push({url,data,callback});return{api,time,requests,x};}
 test('NET-SF-COALESCE',()=>{const f=queueFixture(),q=new f.api.SfTrackSendQueue(),calls=[];q.enqueue({key:'user',value:'old'},'/saveData',{maxRetries:3,callback:x=>calls.push('old')});q.enqueue({key:'user',value:'new'},'/saveData',{maxRetries:3,callback:x=>calls.push('new')});q.items[0].createtime=1;q.items[1].createtime=2;q._runNext();assert.equal(f.requests.length,1);assert.equal(f.requests[0].data.value,'new');f.requests[0].callback({code:0});assert.deepEqual(calls,['old','new']);});
@@ -59,6 +84,132 @@ test('close callbacks and obsolete reconnect timers cannot reopen an intentional
   const oldTimer = f.time.jobs.get(f.node._reconnectTimer).fn;
   f.node.connect({ autoReconnect: 0 }); oldTimer();
   assert.equal(closes, 0); assert.equal(f.node._state, f.api.NetNodeState.Connecting);
+});
+
+function fireReconnect(fixture) {
+  const id = fixture.node._reconnectTimer;
+  const job = fixture.time.jobs.get(id);
+  assert.ok(job, 'A reconnect attempt is scheduled');
+  fixture.time.jobs.delete(id);
+  job.fn();
+}
+
+test('automatic reconnect uses the remaining attempts after a transport startup fails', () => {
+  const f = netFixture(), outcomes = [true, false, true];
+  f.socket.connect = () => outcomes.shift();
+  assert.equal(f.node.connect({ autoReconnect: 2 }), true);
+  f.node.onConnected();
+  f.node.onClosed();
+  fireReconnect(f);
+  assert.equal(f.node._state, f.api.NetNodeState.Closed);
+  fireReconnect(f);
+  assert.equal(outcomes.length, 0);
+  assert.equal(f.node._state, f.api.NetNodeState.Connecting);
+  f.node.onConnected();
+  assert.equal(f.node._state, f.api.NetNodeState.Working);
+  assert.equal(f.node._reconnectTimer, null);
+});
+
+test('startup failures exhaust finite retries and manual close cancels unlimited retries', () => {
+  for (const budget of [2, -1]) {
+    const f = netFixture(), indications = [];
+    let attempts = 0;
+    f.socket.connect = () => ++attempts === 1;
+    f.node._networkTips.reconnectTips = enabled => indications.push(enabled);
+    assert.equal(f.node.connect({ autoReconnect: budget }), true);
+    f.node.onConnected();
+    f.node.onClosed();
+    fireReconnect(f);
+    fireReconnect(f);
+    assert.equal(attempts, 3);
+    if (budget === -1) {
+      const obsolete = f.time.jobs.get(f.node._reconnectTimer).fn;
+      f.node.close();
+      obsolete();
+      assert.equal(attempts, 3);
+    }
+    assert.equal(f.node._reconnectTimer, null);
+    assert.equal(f.time.jobs.size, 0);
+    assert.equal(indications.at(-1), false);
+  }
+});
+
+test('a startup error listener can replace a connection without the failed attempt changing it', () => {
+  const f = netFixture(), attempts = [];
+  const first = { autoReconnect: -1 }, replacement = { autoReconnect: 0 };
+  f.socket.connect = options => {
+    attempts.push(options);
+    if (attempts.length !== 2) return true;
+    f.socket.onError(Error('Temporary startup failure'));
+    return false;
+  };
+  f.node.setOnServerStatus(status => {
+    if (status !== -1 || attempts.length !== 2) return;
+    f.node.close();
+    assert.equal(f.node.connect(replacement), true);
+  });
+  assert.equal(f.node.connect(first), true);
+  f.node.onConnected();
+  f.node.onClosed();
+  fireReconnect(f);
+  assert.deepEqual(attempts, [first, first, replacement]);
+  assert.equal(f.node._state, f.api.NetNodeState.Connecting);
+  assert.equal(f.node._connectOptions, replacement);
+  assert.equal(f.node._reconnectTimer, null);
+});
+
+test('an explicit connection uses the retry policy in its own options', () => {
+  for (const [previous, requested] of [[-1, 0], [0, 2]]) {
+    const f = netFixture();
+    assert.equal(f.node.connect({ autoReconnect: previous }), true);
+    f.node.onConnected();
+    f.node.onClosed();
+    assert.equal(f.node.connect({ autoReconnect: requested }), true);
+    f.node.onConnected();
+    f.node.onClosed();
+    assert.equal(f.node._autoReconnect, requested);
+    assert.equal(f.node._reconnectTimer !== null, requested > 0);
+  }
+});
+
+test('a failed explicit connection clears the indicated retry it replaced', () => {
+  const f = netFixture(), indications = [];
+  f.node._networkTips.reconnectTips = enabled => indications.push(enabled);
+  assert.equal(f.node.connect({ autoReconnect: -1 }), true);
+  f.node.onConnected();
+  f.node.onClosed();
+  assert.equal(indications.at(-1), true);
+  f.socket.connect = () => false;
+  assert.equal(f.node.connect({ autoReconnect: 0 }), false);
+  assert.equal(f.node._state, f.api.NetNodeState.Closed);
+  assert.equal(indications.at(-1), false);
+  assert.equal(f.time.jobs.size, 0);
+});
+
+test('rejecting reconnect preserves active connection timers and cancels scheduled retries', () => {
+  const open = netFixture();
+  open.node.connect({ autoReconnect: -1 });
+  open.node.onConnected();
+  open.node.onMessage(0);
+  const activeTimers = [...open.time.jobs.keys()];
+  assert.equal(activeTimers.length, 3);
+  open.node.rejectReconnect();
+  assert.deepEqual([...open.time.jobs.keys()], activeTimers);
+  open.node.onClosed();
+  assert.equal(open.time.jobs.size, 0);
+
+  const closed = netFixture(), indications = [];
+  closed.node._networkTips.reconnectTips = enabled => indications.push(enabled);
+  closed.node.connect({ autoReconnect: -1 });
+  closed.node.onConnected();
+  closed.node.onClosed();
+  const retry = closed.time.jobs.get(closed.node._reconnectTimer);
+  assert.ok(retry);
+  closed.node.rejectReconnect();
+  retry.fn();
+  assert.equal(indications.at(-1), false);
+  assert.equal(closed.time.jobs.size, 0);
+  assert.equal(closed.node._state, closed.api.NetNodeState.Closed);
 });
 
 function resetFixture(adapter) {

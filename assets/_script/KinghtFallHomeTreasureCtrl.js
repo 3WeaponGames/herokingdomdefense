@@ -8,7 +8,6 @@ var $z1BaseCtrl = require("BaseCtrl");
 var $z1Appcfg = require("Appcfg");
 var $z1AudioMgr = require("AudioMgr");
 var $z1LogMgr = require("LogMgr");
-var $z1SdkMgr = require("SdkMgr");
 var $z1UIMgr = require("UIMgr");
 var $z1Utils = require("Utils");
 var $z1Config = require("Config");
@@ -55,6 +54,11 @@ var def_KinghtFallHomeTreasureCtrl = function (t) {
   };
   _ctor.prototype.start = function () {
     var t = this;
+    var adCaption = this.btnVideo.getChildByName("labDay").getComponent(cc.Label);
+    adCaption._manualLocalizedLayout = true;
+    adCaption.overflow = cc.Label.Overflow.SHRINK;
+    adCaption.enableWrapText = false;
+    require("LanguageMgr").LanguageMgr.getInstance().bindLabel(adCaption, "ui.ad.watch");
     this.prepareDrawFooter();
     this.ndItem.active = false;
     this.initEventListener();
@@ -137,6 +141,7 @@ var def_KinghtFallHomeTreasureCtrl = function (t) {
       row.getChildByName("labNum").scaleX = row.getChildByName("labNum").scaleY = .5 * scale;
       row.getChildByName("sprIcon").scaleX = row.getChildByName("sprIcon").scaleY = (index === 1 ? .9 : .65) * scale;
     });
+    this.btnVideo.getChildByName("labDay").width = Math.max(1, width - 16) / (.5 * scale);
     this.fitDrawGuarantee();
     this.layoutRelicViewport();
   };
@@ -402,9 +407,7 @@ var def_KinghtFallHomeTreasureCtrl = function (t) {
         if (!shown) emit($z1KinghtFallConfig.KinghtFallEventName.TreasureUpdate);
       });
       var placement = "home.treasure.draw";
-      if (request && !TreasureAdOffer.confirm(t, player, box, request, placement)) {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, placement);
-      }
+      if (request) TreasureAdOffer.confirm(t, player, box, request, placement);
     }, this);
   };
   _ctor.prototype.getReward = function (count, type, costs, video, tutorial) {

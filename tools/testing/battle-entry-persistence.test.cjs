@@ -11,6 +11,7 @@ function harness() {
   const user = { getPowerNum: () => 0, subPowerNum: () => { state.spent++; return false; } };
   const context = {
     cc: { Node: { EventType: { TOUCH_END: 'touch' } } },
+    require: name => name === 'RewardedAdCaption' ? { show(button, key) { button.adOffer = key; } } : require(name),
     EarnedAds: require('../../assets/_script/GlobalAdReward'),
     $z1KinghtFallPlayerMgr: { KinghtFallPlayerMgr: { getInstance: () => ({ getGameData: () => game, getUserData: () => user }) } },
     $z1KinghtFallConfig: { KinghtFallUIID: {}, KinghtFallEventName: {} }, $z1Config: { UIID: {} },
@@ -67,6 +68,7 @@ test('defeat shows its action row and victory shows Continue and the reward ad',
   assert.equal(ui.btnBreak.active, true);
   assert.equal(ui.btnBreak.x, -150);
   assert.equal(ui.btnVideo.active, true);
+  assert.equal(ui.btnVideo.adOffer, 'ui.ad.reward.victory');
 });
 
 test('a rewarded defeat consumes its paid entry and Restart stage requests a new admission', () => {

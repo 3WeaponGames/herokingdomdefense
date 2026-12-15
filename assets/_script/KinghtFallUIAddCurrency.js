@@ -60,6 +60,7 @@ var def_KinghtFallUIAddCurrency = function (t) {
         this.sprIcon.spriteFrame = this.sprFrames[1];
     }
     this.labNum.string = $z1KinghtFallModle.default.getInstance().numberFomat(this.goldNum);
+    require("RewardedAdCaption").show(this.btnReward, "ui.ad.reward.amount", [this.goldNum, e.name], { hide: ["Layout"] });
     this.updateAdLimit();
     this.addEvent($z1KinghtFallConfig.KinghtFallEventName.DailyUpdate, this.updateAdLimit);
     this.btnClose.on(cc.Node.EventType.TOUCH_END, function () {

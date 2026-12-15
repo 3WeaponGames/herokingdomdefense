@@ -81,6 +81,7 @@ var def_KinghtFallUIBuildSel = function (t) {
     var n = function (n) {
       var a = e[n];
       var o = i.build.buildCfg.levelList.find(function (row) { return row.index === a; });
+      var adChoice = require("BuildingCost").video(o, i.initialChoice);
       var r = cc.instantiate(i.ndItem);
       r.parent = i.ndParent;
       r.active = false;
@@ -103,13 +104,14 @@ var def_KinghtFallUIBuildSel = function (t) {
         }
         if (grid) {
           var size = t.getOriginalSize ? t.getOriginalSize() : e.getContentSize();
-          e.scale = Math.min((i.initialChoice ? 224 : 186) / Math.max(1, size.width), (i.initialChoice ? 156 : 126) / Math.max(1, size.height));
-          e.setPosition(0, 65);
+          var iconHeight = adChoice ? 94 : i.initialChoice ? 156 : 126;
+          e.scale = Math.min((i.initialChoice ? 224 : 186) / Math.max(1, size.width), iconHeight / Math.max(1, size.height));
+          e.setPosition(0, adChoice ? 46 : 65);
         }
         if (upgradeCards) {
           var portraitSize = t.getOriginalSize ? t.getOriginalSize() : e.getContentSize();
           e.scale = Math.min(142 / Math.max(1, portraitSize.width), 174 / Math.max(1, portraitSize.height));
-          e.setPosition(-218, 0);
+          e.setPosition(-218, adChoice ? 16 : 0);
         }
       });
       r.getChildByName("labName").getComponent(cc.Label).string = i.T(o.Name);
@@ -118,8 +120,8 @@ var def_KinghtFallUIBuildSel = function (t) {
         backgrounds: r.children.filter(function (node) { return (node.name === "ndNormal" || node.name === "ndVideo") && node.y < -20; }) });
       for (var d = 0; d < r.children.length; d++) {
         var p = r.children[d];
-        "ndNormal" == p.name && (p.active = !require("BuildingCost").video(o, i.initialChoice));
-        "ndVideo" == p.name && (p.active = require("BuildingCost").video(o, i.initialChoice));
+        "ndNormal" == p.name && (p.active = !adChoice);
+        "ndVideo" == p.name && (p.active = adChoice);
       }
       var info = r.getChildByName("labInfo"), rich = info.getComponent(cc.RichText), description = i.choiceDescription(o);
       // These cards contain plain body copy. RichText measures/rasterizes every
@@ -139,11 +141,17 @@ var def_KinghtFallUIBuildSel = function (t) {
       if (upgradeCards) i.layoutUpgradeCard(r, n, e.length);
       if (grid || upgradeCards) i.initChoiceDescription(r, description);
       r.active = true;
-      if (!require("BuildingCost").video(o, i.initialChoice)) {
+      if (!adChoice) {
         r.on(cc.Node.EventType.TOUCH_END, function () {
           if (!t._decisionPending) t.finishDecision(t.callBack, a);
         }, i);
       } else {
+        var decoration = r.getChildByName("ndVideo").getChildByName("wg_jzfz_ptd");
+        if (decoration) decoration.active = false;
+        var cost = i.build.getSell(a);
+        require("RewardedAdCaption").show(r, cost > 0 ? "ui.ad.cost.silver" : null, [cost], grid
+          ? { x: 0, y: 117, width: 226, height: 38, fontSize: 29 }
+          : { x: -218, y: -101, width: 166, height: 38, fontSize: 28 });
         r.on(cc.Node.EventType.TOUCH_END, function () {
           if (t.isclose || t._decisionCompleted || t._decisionPending) return;
           if (!t.canAffordSelection(a)) return;

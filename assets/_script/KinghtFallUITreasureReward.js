@@ -9,7 +9,6 @@ var $z1AudioMgr = require("AudioMgr");
 var $z1LogMgr = require("LogMgr");
 var $z1PoolMgr = require("PoolMgr");
 var $z1UIMgr = require("UIMgr");
-var $z1SdkMgr = require("SdkMgr");
 var $z1Utils = require("Utils");
 var $z1GameTrackDataEvent = require("GameTrackDataEvent");
 var $z1PlayerMgr = require("PlayerMgr");
@@ -67,6 +66,14 @@ var def_KinghtFallUITreasureReward = function (t) {
     this.ndLight.x = this.ndLight.width + cc.winSize.width;
     this.stareAni();
     this.cfgBox = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getBoxCfgById($z1KinghtFallEnum.KinghtFallEnumShopEnum.Treasure);
+    var caption = this.btnVideo.getChildByName("labDay");
+    caption.setPosition(0, 22);
+    caption.setContentSize(408, 78);
+    var label = caption.getComponent(cc.Label);
+    label._manualLocalizedLayout = true;
+    label.overflow = cc.Label.Overflow.SHRINK;
+    label.enableWrapText = false;
+    require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, "ui.ad.watch");
     this.initBtnListener();
     var e = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getGoodsCfgById(this.cfgBox.Cost[0]);
     this.loadSpriteFrame($z1KinghtFallConfig.KinghtFallBundelName.IconGood, e.icon, function (e) {
@@ -125,9 +132,7 @@ var def_KinghtFallUITreasureReward = function (t) {
         emit($z1KinghtFallConfig.KinghtFallEventName.TreasureUpdate2);
       });
       var placement = "home.treasure.repeatDraw";
-      if (request && !TreasureAdOffer.confirm(t, player, box, request, placement)) {
-        $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, placement);
-      }
+      if (request) TreasureAdOffer.confirm(t, player, box, request, placement);
     }, this);
   };
   _ctor.prototype.upView = function (presentation) {

@@ -205,7 +205,8 @@ class Store {
     }
     snapshot({draftOnly=false,before}={}){
         const changes=this.changes();
-        const result={version:this.version,dirty:changes.length>0,changes,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,root:this.root};
+        const detachedChanges=changes.map(change=>({...change,before:clone(change.before),after:clone(change.after)}));
+        const result={version:this.version,dirty:changes.length>0,changes:detachedChanges,canUndo:this.undoStack.length>0,canRedo:this.redoStack.length>0,root:this.root};
         if(draftOnly&&before){
             const documentChanges=Object.entries(this.documents).flatMap(([doc,d])=>
                 JSONDocument.diff(before[doc],d.data).map(change=>({doc,path:change.path,after:clone(change.after)})));

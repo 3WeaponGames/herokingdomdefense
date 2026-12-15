@@ -94,14 +94,28 @@ function create(view, level, parent, cc, options) {
     catch (error) { loaded(error); }
   }
   fit(); cc.view.on("canvas-resize", fit); cc.view.on("design-resolution-changed", fit);
+  // Missing presentation callbacks must not block the required stage assets.
+  var finishOptionalWait, optionalTimer;
+  var optionalDeadline = new Promise(function (resolve) { finishOptionalWait = resolve; });
+  function endOptionalWait() {
+    if (!finishOptionalWait) return;
+    clearTimeout(optionalTimer);
+    var finish = finishOptionalWait;
+    finishOptionalWait = null;
+    finish();
+  }
+  optionalTimer = setTimeout(endOptionalWait, 3000);
+  var artworkAndBar = Promise.all([artworkReady, bar.ready]);
+  artworkAndBar.then(endOptionalWait, endOptionalWait);
+  var preparation = Promise.race([artworkAndBar, optionalDeadline]);
   var beforeDraw = cc.Director.EVENT_BEFORE_DRAW, afterDraw = cc.Director.EVENT_AFTER_DRAW;
   function recordDraw() { if (live()) lastDraw = Date.now(); }
   cc.director.on(beforeDraw, recordDraw);
   function waitForDraw() {
     if (!live()) return Promise.reject(Error("Stage preparation cancelled"));
     if (drawWait) return drawWait;
-    if (!bar.isReady()) {
-      drawWait = bar.ready.then(function () { drawWait = null; return waitForDraw(); });
+    if (!bar.isReady() && finishOptionalWait) {
+      drawWait = Promise.race([bar.ready, optionalDeadline]).then(function () { drawWait = null; return waitForDraw(); });
       return drawWait;
     }
     drawWait = new Promise(function (resolve, reject) {
@@ -128,7 +142,7 @@ function create(view, level, parent, cc, options) {
       paintProgress();
     },
     detail: function (value) { if (live() && detail && detail.string !== value) detail.string = value; },
-    waitForArtwork: function () { return Promise.all([artworkReady, bar.ready]); },
+    waitForArtwork: function () { return preparation; },
     waitForDraw: waitForDraw,
     yieldProgress: function () { return drawWait || (Date.now() - lastDraw >= 32 ? waitForDraw() : null); },
     reveal: function () { revealed = true; if (live()) backdrop.active = false; },
@@ -136,6 +150,7 @@ function create(view, level, parent, cc, options) {
       if (disposed) return; disposed = true;
       cc.view.off("canvas-resize", fit);
       cc.view.off("design-resolution-changed", fit);
+      endOptionalWait();
       settleArtwork();
       cc.director.off(beforeDraw, recordDraw); if (cancelDraw) cancelDraw();
       if (artwork) artwork.spriteFrame = null;

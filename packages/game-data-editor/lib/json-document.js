@@ -3,6 +3,7 @@
 // A small JSON syntax tree lets value edits preserve untouched bytes, whitespace,
 // number spellings and property order. It is not a second game-data format.
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const field = (value, key) => value && own(value, key) ? value[key] : undefined;
 const reserved = ['__proto__', 'prototype', 'constructor'];
 function equal(a, b) {
     if (a === b) return true;
@@ -38,7 +39,6 @@ function withEdit(data, path, value, remove) {
 }
 function merge(base, draft, disk, onConflict, atomic = () => false, sameRows = () => false) {
     const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-    const field = (value, key) => value && own(value, key) ? value[key] : undefined;
     function visit(before, local, saved, path) {
         if (equal(before, local)) return saved;
         if (equal(before, saved) || equal(local, saved)) return local;
@@ -129,7 +129,7 @@ function diff(before,after,path,result) {
     if(equal(before,after))return result;
     if(before&&after&&typeof before==='object'&&typeof after==='object'&&Array.isArray(before)===Array.isArray(after)&&(!Array.isArray(before)||before.length===after.length)) {
         const keys=Array.from(new Set(Object.keys(before).concat(Object.keys(after))));
-        keys.forEach(k=>diff(before[k],after[k],path.concat(Array.isArray(after)?Number(k):k),result));
+        keys.forEach(k=>diff(field(before,k),field(after,k),path.concat(Array.isArray(after)?Number(k):k),result));
     } else result.push({path,before,after});
     return result;
 }

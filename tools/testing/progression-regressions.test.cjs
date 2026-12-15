@@ -26,6 +26,7 @@ function harness() {
     KinghtFallModle: { default: singleton({ compareIsToday: time => new Date(time).toDateString() === new Date().toDateString(), numberFomat: String }) },
     CacheUtils: { CacheUtils: { getData: () => null, saveData: () => true } },
     SdkMgr: { AdType: {}, SdkMgr: singleton({ playVideo: (kind, done) => state.ads.push(done) }) },
+    RewardedAdCaption: { show(button, key, [quantity, item]) { button.adOffer = { key, quantity, item }; } },
     PlayerMgr: { PlayerMgr: singleton({ getTrackData: () => ({ youmengTrack() {} }) }) },
     GameTrackDataEvent: { TrackId: {} },
     KinghtFallDataMgr: { KinghtFallDataMgr: singleton({
@@ -132,8 +133,12 @@ test('double-claim callback cannot add another double reward after a normal clai
 
 test('ordinary daily currency and its extra ad reward retain their authored amounts', () => {
   const h = harness(); const ui = h.signIn();
+  const [id, quantity] = config.SignCfg[0].Item;
+  assert.deepEqual(ui.btnDouble.adOffer, { key: 'ui.ad.reward.amount', quantity: quantity * 2, item: config.GoodsCfg[id].name });
   ui.btnSign.click();
   assert.equal(h.user.getGoldNum(), config.SignCfg[0].Item[1]);
+  assert.deepEqual(ui.btnVide.adOffer, { key: 'ui.ad.reward.amount', quantity, item: config.GoodsCfg[id].name });
+  assert.equal(h.state.ads.length, 0);
   ui.btnVide.click(); h.state.ads[0]();
   assert.equal(h.user.getGoldNum(), 2 * config.SignCfg[0].Item[1]);
   assert.equal(h.daily.getSignReward(), 3);

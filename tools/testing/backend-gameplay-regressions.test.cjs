@@ -85,11 +85,13 @@ for (const [schedule, wave] of [
     d.addEnemy(live);
     d.getGameBuff = () => assert.fail('Skipping an enemy must not count as a kill');
     assert.equal(d.pendingEnemySpawns, 1);
-    assert.equal(d.enemyQueue[1][0].num, 2);
+    const remaining = schedule === 'timed' ? d.authoredTimeline.entries[0].count : d.enemyQueue[1][0].num;
+    assert.equal(remaining, 2);
 
     d.completeWaveForTest();
     assert.equal(live._isPooled, true);
     assert.equal(d.enemyList.length, 0);
+    assert.equal(d.authoredTimeline, null);
     assert.equal(Object.keys(d.enemyQueue).length, 0);
     assert.equal(d.pendingEnemySpawns, 0);
     assert.deepEqual(events, [['RoundEnd']]);

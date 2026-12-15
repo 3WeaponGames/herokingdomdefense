@@ -58,16 +58,35 @@ async function initialized(saved, ledger) {
 function account(f) { const result = clone(f.player.udata.data); delete result.sft; delete result.rewardTransaction; return result; }
 function purchase(f, kind, id) { return f.service.purchase(kind, id, view(f).token); }
 
-test('terminal stock revision cannot consume banked chests or acknowledge a verified paid entitlement',async()=>{
+test('terminal stock revision protects banked opens while a paid entitlement still settles once',async()=>{
   const f=await initialized();f.player.udata.data.shopCommerce=Commerce.addChests(Commerce.empty(),[{chestId:'wooden-chest',num:1}]);
   f.player.udata.data.shopState.revision=Number.MAX_SAFE_INTEGER;f.player.udata.saveData();
   const quote=view(f),before=clone(f.player.rewardRecords().map(record=>record.data)),persisted=f.persist();f.state.writes=0;
   assert.throws(()=>f.service.openChest('wooden-chest',quote.token),/revision exhausted/);
   assert.deepEqual(clone(f.player.rewardRecords().map(record=>record.data)),before);assert.deepEqual(f.persist(),persisted);assert.equal(f.state.writes,0);
   const offer=quote.bundles[0],transaction=f.ledger.transaction(offer.payment.productId,1,'exhausted-stock');
-  const result=await f.service.restorePurchases();assert.equal(result.ok,false);assert.equal(transaction.finished,false);assert.equal(f.ledger.finishes,0);
-  assert.deepEqual(clone(f.player.rewardRecords().map(record=>record.data)),before);assert.deepEqual(f.persist(),persisted);assert.equal(f.state.writes,0);assert(!f.player.pendingRewardJournal);
+  const result=await f.service.restorePurchases();assert.equal(result.ok,true);assert.equal(transaction.finished,true);assert.equal(f.ledger.finishes,1);
+  assert.deepEqual(clone(f.player.udata.data.shopState),before[0].shopState);
+  assert.equal(f.player.udata.data.shopCommerce.receipts['exhausted-stock'].productId, offer.payment.productId);
+  const settled=f.persist();
+  assert.equal((await f.service.restorePurchases()).ok,true);
+  assert.deepEqual(f.persist(),settled);assert(!f.player.pendingRewardJournal);
   assert.equal(view(f).ready,true);
+});
+
+test('verified shop recovery does not initialize missing stock or rewrite invalid stock', async () => {
+  for (const prior of [undefined, { version: 1, revision: 0, future: { untouched: true } }]) {
+    const f = fixture(), product = 'hkd.gems.100';
+    if (prior !== undefined) f.player.udata.data.shopState = prior;
+    await f.service.loadProducts();
+    const payment = f.ledger.transaction(product, 1);
+    const result = await f.service.restorePurchases();
+    assert.equal(result.ok, true);
+    assert.equal(payment.finished, true);
+    assert.equal(f.randomCalls(), 0);
+    assert.deepEqual(f.player.udata.data.shopState && clone(f.player.udata.data.shopState), prior);
+    assert.equal(f.player.udata.data.shopCommerce.receipts[payment.receiptId].productId, product);
+  }
 });
 
 test('commerce remains optional, pure mutations preserve extensions and authoritative ordinals deduplicate receipts', () => {

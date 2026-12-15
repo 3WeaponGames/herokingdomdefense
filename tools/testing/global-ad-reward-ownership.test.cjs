@@ -68,6 +68,12 @@ for (const [name, kind, goodId, placement, limit] of [
  const button=kind==='energy' ? f.ui.ndRight.getChildByName('ndBtn') : f.ui.btnReward;
  const date=new Date();
  assert.equal(button.remainingAds, limit+'/'+limit);
+ const offer=kind==='energy'
+  ? f.ui.ndRight.getChildByName('LabNum').getComponent(f.scope.cc.Label).localized
+  : {key:button.adCaption.key,params:button.adCaption.args};
+ assert.equal(offer.key,'ui.ad.reward.amount');
+ assert.equal(offer.params[0],f.expected);
+ assert.equal(offer.params[1],f.scope.$z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getGoodsCfgById(goodId).name);
  f.trigger(); f.pending[0].cancel();
  assert.equal(daily.remainingRewardedAds(placement),limit);
  assert.equal(f.amount(),start);

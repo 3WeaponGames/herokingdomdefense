@@ -299,11 +299,11 @@ test('an SDK that throws after sending completion cannot undo or duplicate the s
   assertClean(h);
 });
 
-test('synchronous test rewards do not chain standing weapon offers in one commerce update', () => {
+test('synchronous test rewards still wait for confirmation and never chain map offers', () => {
   const h = harness({ enabled: true });
   const source = script('KinghtFallGameCtrl');
   const body = source.match(/_ctor\.prototype\.onCommerce = function \(t\) \{([\s\S]*?)\n  \};\n  _ctor\.prototype\.changeAge/)[1];
-  const point = active => ({ node: { active }, getInClick() { return this.node.active; }, init() {} });
+  const point = active => ({ node: { active }, getInClick() { return this.node.active; }, init() {}, requireExitBeforeNextOffer() {} });
   const keys = { FlagWeapon: 'weapon', FlagHorse: 'horse', Attack: 'attack', AttackSpeed: 'attackSpeed', Speed: 'speed' };
   const track = { youmengTrack() {} };
   const game = {
@@ -314,15 +314,24 @@ test('synchronous test rewards do not chain standing weapon offers in one commer
   const cc = { isValid: value => !!value && !value.invalid };
   const ui = { node: { activeInHierarchy: true }, ctrGame: game, _pauseOwners: new Set(),
     onPauseGame(paused, owner) { if (paused) this._pauseOwners.add(owner); else this._pauseOwners.delete(owner); } };
-  const adContext = { exports: {}, cc, require(name) { assert.equal(name, 'KinghtFallUIGame'); return { default: { instance: ui } }; } };
+  const decisions = [];
+  const manager = {
+    openUIWithOwner(_id, _from, _owner, _type, complete, placement) {
+      decisions.push(() => h.manager.playVideo(3, () => complete(true), () => complete(false), placement));
+      return { cancel() {} };
+    }
+  };
+  const adContext = { exports: {}, cc, require(name) {
+    if (name === 'UIMgr') return { UIMgr: { getInstance: () => manager } };
+    assert.equal(name, 'KinghtFallUIGame');
+    return { default: { instance: ui } };
+  } };
   vm.runInNewContext(script('GameplayAdOwner'), adContext, { filename: 'GameplayAdOwner.js' });
   const commerceContext = vm.createContext({
     cc, GameplayAdOwner: adContext.exports,
-    AdMob: { usesLiveAdUnit: () => false },
-    $z1SdkMgr: { SdkMgr: { getInstance: () => h.manager }, AdType: { AdFreeTime: 3 } },
     $z1KinghtFallGameCtrlData: { KinghtFallCommerceKeyType: keys },
-    $z1KinghtFallConfig: { KinghtFallEventName: { GamePause: 'pause' } },
-    $z1KinghtFallModle: { KinghtFallSwitch: { isMapShopOpen: () => false, isMapShopSecondOpen: () => true } },
+    $z1KinghtFallConfig: { KinghtFallEventName: { GamePause: 'pause' }, KinghtFallUIID: { UIVideoTips: 'offer' } },
+    $z1KinghtFallModle: { KinghtFallSwitch: { isMapShopSecondOpen: () => true } },
     $z1PlayerMgr: { PlayerMgr: { getInstance: () => ({ getTrackData: () => track }) } },
     $z1GameTrackDataEvent: { TrackId: {} },
     $z1KinghtFallPlayerMgr: { KinghtFallPlayerMgr: { getInstance: () => ({ getUserData: () => ({ getMaxStage: () => 1 }) }) } },
@@ -334,6 +343,9 @@ test('synchronous test rewards do not chain standing weapon offers in one commer
   game.offerMapReward = vm.runInContext('(' + offer + ')', commerceContext);
   const onCommerce = vm.runInContext('(function(t){' + body + '})', commerceContext);
   onCommerce.call(game, 1 / 60);
+  assert.equal(decisions.length, 1);
+  assert.equal(h.watched, 0);
+  decisions[0]();
   assert.equal(game.gameData.businessAdd.weapon, 1);
   assert.equal(game.saves, 1);
   assert.equal(h.watched, 1);
@@ -341,6 +353,9 @@ test('synchronous test rewards do not chain standing weapon offers in one commer
   assert.equal(h.watched, 1);
   game.gameData.weaponBusinessPoints.node.active = true;
   onCommerce.call(game, 1 / 60);
+  assert.equal(decisions.length, 2);
+  assert.equal(h.watched, 1);
+  decisions[1]();
   assert.equal(game.gameData.businessAdd.weapon, 2);
   assert.equal(h.watched, 2);
   assert.equal(h.calls.length, 0);
@@ -373,24 +388,13 @@ test('every rewarded call site supplies a registered explicit placement', () => 
   const used = new Set();
   for (const name of fs.readdirSync(path.join(root, 'assets/_script')).filter(n => n.endsWith('.js'))) {
     const source = fs.readFileSync(path.join(root, 'assets/_script', name), 'utf8');
-    for (const match of source.matchAll(/\.(playVideo|requestPerkChoice|offerMapReward)\(/g)) {
+    for (const match of source.matchAll(/\.(playVideo|offerMapReward)\(|\bTreasureAdOffer\.(confirm)\(/g)) {
       const args = argumentsAt(source, match.index + match[0].length);
-      if (match[1] === 'playVideo' && name === 'KinghtFallUIBuff.js' && args[3] === 'placement') {
-        const from = source.indexOf('_ctor.prototype.requestPerkChoice ='), to = source.indexOf('_ctor.prototype.start =', from);
-        assert(match.index > from && match.index < to, 'dynamic perk placement must only forward from the checked helper');
-        assert.equal(args.length, 4);
-        continue;
-      }
-      if (match[1] === 'playVideo' && name === 'KinghtFallGameCtrl.js' && args[3] === 'placement') {
-        const from = source.indexOf('_ctor.prototype.offerMapReward ='), to = source.indexOf('_ctor.prototype.onCommerce =', from);
-        assert(match.index > from && match.index < to);
-        continue;
-      }
       callCount++;
-      const perk = match[1] === 'requestPerkChoice';
       const hasPresentation = name === 'KinghtFallUIAddStrength.js' || name === 'KinghtFallUIVideoTips.js';
-      assert.equal(args.length, perk ? 2 : hasPresentation || match[1] === 'offerMapReward' ? 5 : 4, name + ': explicit placement argument');
-      let placementExpression = args[perk ? 0 : 3];
+      const treasure = match[2] === 'confirm';
+      assert.equal(args.length, hasPresentation || match[1] === 'offerMapReward' || treasure ? 5 : 4, name + ': explicit placement argument');
+      let placementExpression = args[treasure ? 4 : 3];
       if (placementExpression === 'placement' && ['KinghtFallHomeTreasureCtrl.js', 'KinghtFallUITreasureReward.js'].includes(name)) {
         const declaration = /^ *var placement = ("home\.treasure\.[\w]+");$/m.exec(source);
         assert.ok(declaration, name + ': treasure placement must be declared');
@@ -405,7 +409,7 @@ test('every rewarded call site supplies a registered explicit placement', () => 
       }
     }
   }
-  assert.equal(callCount, 21);
+  assert.equal(callCount, 19);
   assert.deepEqual([...used].sort(), Object.keys(placements.RewardedAdPlacements).sort());
 });
 

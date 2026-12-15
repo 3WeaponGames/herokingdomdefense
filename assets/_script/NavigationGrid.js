@@ -167,25 +167,26 @@ function NavigationGrid(polygons,bounds,cellSize,passages) {
 }
 
 NavigationGrid.prototype._query=function(minX,minY,maxX,maxY) {
-  var result;
+  var result, minBoxX=minX-EPS,minBoxY=minY-EPS,maxBoxX=maxX+EPS,maxBoxY=maxY+EPS;
+  var b=this.bounds;
   // Off-map escape checks are rare. Avoid indexing unbounded authored polygons
   // while still testing their original, unclipped geometry for those queries.
-  if(minX<this.bounds.minX||minY<this.bounds.minY||maxX>this.bounds.maxX||maxY>this.bounds.maxY) {
+  if(minBoxX<b.minX||minBoxY<b.minY||maxBoxX>b.maxX||maxBoxY>b.maxY) {
     for(var p=0;p<this.polygons.length;p++){
       var box=this.polygons[p].box;
-      if(box.maxX>=minX&&box.minX<=maxX&&box.maxY>=minY&&box.minY<=maxY){
+      if(box.maxX>=minBoxX&&box.minX<=maxBoxX&&box.maxY>=minBoxY&&box.minY<=maxBoxY){
         if(!result)result=[];
         result.push(p);
       }
     }
     return result||NO_CANDIDATES;
   }
-  var minBoxX=minX-EPS,minBoxY=minY-EPS,maxBoxX=maxX+EPS,maxBoxY=maxY+EPS;
-  var serial=++this._querySerial,marks=this._queryMarks,b=this.bounds;
+  var serial=++this._querySerial,marks=this._queryMarks;
   if(serial>=4294967295){marks.fill(0);this._querySerial=serial=1;}
   var cellSize=this._indexSize,columns=this._indexColumns;
-  var firstX=Math.floor((minX-b.minX)/cellSize),lastX=Math.floor((maxX-b.minX)/cellSize);
-  var firstY=Math.floor((minY-b.minY)/cellSize),lastY=Math.floor((maxY-b.minY)/cellSize);
+  // The spatial index must include the same tolerance as the hit test.
+  var firstX=Math.floor((minBoxX-b.minX)/cellSize),lastX=Math.floor((maxBoxX-b.minX)/cellSize);
+  var firstY=Math.floor((minBoxY-b.minY)/cellSize),lastY=Math.floor((maxBoxY-b.minY)/cellSize);
   for(var y=firstY;y<=lastY;y++){
     var row=y*columns;
     for(var x=firstX;x<=lastX;x++){

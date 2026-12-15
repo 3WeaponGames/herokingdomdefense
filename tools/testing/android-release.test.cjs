@@ -72,6 +72,45 @@ test('WebP conversion updates atlas page names while retaining frame names', () 
   assert.equal(retargetAtlas(plist, 'test/atlas.plist', conversions), plist.replace('string>page.png', 'string>page.webp'));
 });
 
+test('Android staging excludes developer panels, shortcuts and test profiles', t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hkd-android-dev-tools-'));
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const source = path.join(directory, 'source');
+  const scripts = path.join(source, 'assets', '_script');
+  const output = path.join(directory, 'android');
+  fs.mkdirSync(scripts, { recursive: true });
+  fs.writeFileSync(path.join(source, 'project.json'), JSON.stringify({ version: '2.4.13' }));
+  const panels = ['PreviewSaveSlots', 'RewardTestPanel', 'UnitTestEncounter', 'UnitTestPanel', 'WaveTestPanel', 'WaveTestSettings'];
+  const developerRuntime = ['ProgressReset', 'RewardTestProgress', 'TestMode'];
+  for (const name of [...panels, ...developerRuntime]) {
+    fs.copyFileSync(path.join(__dirname, '../../assets/_script', name + '.js'), path.join(scripts, name + '.js'));
+    fs.writeFileSync(path.join(scripts, name + '.js.meta'), '{}');
+  }
+
+  prepareRelease(fs.realpathSync(source), output);
+  const releaseScripts = path.join(output, 'assets', '_script');
+  for (const name of panels) {
+    for (const suffix of ['.js', '.js.meta']) {
+      assert.ok(fs.existsSync(path.join(scripts, name + suffix)));
+      assert.ok(!fs.existsSync(path.join(releaseScripts, name + suffix)), name);
+    }
+  }
+  for (const name of developerRuntime) assert.ok(fs.existsSync(path.join(releaseScripts, name + '.js.meta')));
+  const mode = require(path.join(releaseScripts, 'TestMode.js')).TestMode.getInstance();
+  for (const name of ['isAvailable', 'isEnabled', 'toggleRewardTesting', 'toggleStageSaves', 'toggleBattleTesting', 'toggle',
+    'showLobbyRewardTesting', 'shouldBypassAdLimits']) assert.equal(mode[name](), false, name);
+  assert.equal(mode.readGameplayInput(), null);
+  assert.equal(require(path.join(releaseScripts, 'ProgressReset.js')).openIfRequested(), false);
+  const profile = require(path.join(releaseScripts, 'RewardTestProgress.js'));
+  assert.equal(profile.active(), false);
+  assert.equal(profile.prepareStartup(), false);
+  assert.throws(() => profile.start(), /unavailable/);
+
+  fs.writeFileSync(path.join(scripts, 'InvalidRelease.js'), 'require("UnitTestPanel");');
+  assert.throws(() => prepareRelease(fs.realpathSync(source), path.join(directory, 'bad-release')),
+    /InvalidRelease\.js references a developer tool: UnitTestPanel/);
+});
+
 test('Android stages the active campaign plus the artwork and title for the next stage preview', t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'hkd-android-campaign-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));

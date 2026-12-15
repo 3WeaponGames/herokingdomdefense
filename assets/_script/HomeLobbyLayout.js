@@ -200,12 +200,7 @@ function layout(home) {
 function layoutRewardTestButton(home, state) {
   var mode = TestMode.getInstance(), visible = mode.showLobbyRewardTesting();
   if (visible && !state.rewardTestButton) {
-    var button = require("UnitTestPanel").controls.button(home.node, "RewardTestingButton", "", 0, 0,
-      REWARD_TEST_WIDTH, REWARD_TEST_HEIGHT, function () {
-        if (home.node.activeInHierarchy && mode.showLobbyRewardTesting()) mode.toggleRewardTesting();
-      }, true);
-    Language.LanguageMgr.getInstance().bindLabel(button.caption, "lobby.rewardTesting");
-    state.rewardTestButton = button.caption.node.parent;
+    state.rewardTestButton = mode.createLobbyRewardTestingButton(home.node, REWARD_TEST_WIDTH, REWARD_TEST_HEIGHT);
   }
   if (state.rewardTestButton) state.rewardTestButton.active = visible;
   return visible;

@@ -54,6 +54,16 @@
     "data.goodscfg.2033.name": {"en":"Energy Drink","zh":"体力药水","context":"Banked consumable · use one to gain20Energy"},
     "ui.ad.loading": {"en":"Loading ad…","zh":"正在加载广告…","context":"Rewarded ads · while the ad is getting ready"},
     "ui.ad.watch": {"en":"Watch ad","zh":"观看广告","context":"Rewarded ads · confirmation button"},
+    "ui.ad.watchWithReward": {"en":"Watch ad\n{0}","zh":"观看广告\n{0}","context":"Rewarded ad button · action and reward on separate lines"},
+    "ui.ad.reward.amount": {"en":"+{0} {1}","zh":"+{0}{1}","context":"Rewarded ads · quantity and item name"},
+    "ui.ad.reward.silver": {"en":"+{0} Silver","zh":"+{0}银币","context":"Rewarded ads · exact battle silver amount"},
+    "ui.ad.reward.revive": {"en":"Revive hero now","zh":"立即复活英雄","context":"Rewarded ads · instant hero revival"},
+    "ui.ad.reward.retry": {"en":"Retry wave +{0} Silver","zh":"重试本波，+{0}银币","context":"Rewarded ads · wave retry and bonus silver"},
+    "ui.ad.reward.victory": {"en":"2× battle rewards","zh":"双倍战斗奖励","context":"Rewarded ads · doubles the battle rewards shown above"},
+    "ui.ad.reward.talentUnlock": {"en":"Unlock this talent","zh":"解锁当前天赋","context":"Rewarded ads · the next ad completes this talent"},
+    "ui.ad.reward.talentProgress": {"en":"{0} ads left to unlock","zh":"再看{0}次广告可解锁","context":"Rewarded ads · talent ads remaining, including this one"},
+    "ui.ad.cost.silver": {"en":"Costs {0} Silver","zh":"需{0}银币","context":"Ad-funded building choice that also requires silver"},
+    "ui.ad.map.silver": {"en":"Gain {0} Silver for this battle.","zh":"本场战斗获得{0}银币。","context":"Map rewarded ad · exact silver offered"},
     "ui.ad.dailyExhausted": {"en":"You've used all your ads for this reward today. Come back tomorrow.","zh":"今天此奖励的广告次数已用完，请明天再来。","context":"Shown when tapping a spent daily rewarded ad offer"},
     "ui.ad.stage.retryExhausted": {"en":"No retries left this stage","zh":"本关卡的复活次数已用完","context":"Defeat panel after using all rewarded wave retries"},
     "ui.ad.treasure.title": {"en":"Random relic draw","zh":"随机遗物抽取","context":"Rewarded relic draw confirmation"},
@@ -279,6 +289,11 @@
       "en": "Ad privacy options",
       "zh": "广告隐私选项",
       "context": "Settings · reopen Google’s ad consent form when privacy options are required"
+    },
+    "settings.privacyPolicy": {
+      "en": "Privacy Policy",
+      "zh": "隐私政策",
+      "context": "Settings · opens the game's privacy policy on Android"
     },
     "lobby.rewardTesting": {
       "en": "Reward Testing",
@@ -3204,7 +3219,7 @@
       "context": "assets\\KinghtFallPrefabs\\gamePop\\KinghtFallUIBuff.prefab:labInfo"
     },
     "ui.kinghtfalluibuff.labname.51": {
-      "en": "Reroll",
+      "en": "Refresh",
       "zh": "刷新",
       "context": "assets\\KinghtFallPrefabs\\gamePop\\KinghtFallUIBuff.prefab:labName"
     },
@@ -4449,7 +4464,7 @@
       "context": "assets\\KinghtFallPrefabs\\gamePop\\KinghtFallUIBuff.prefab:KinghtFallUIBuff/root/ndTitle/labTitle (localized control layout)"
     },
     "ui.layout.kinghtfalluibuff.51": {
-      "en": "Reroll",
+      "en": "Refresh",
       "zh": "刷新",
       "context": "assets\\KinghtFallPrefabs\\gamePop\\KinghtFallUIBuff.prefab:KinghtFallUIBuff/root/ndBtn/btnRefresh/labName (localized control layout)"
     },
@@ -6246,12 +6261,37 @@
     "format.perk.silverPrice": {
       "en": "{0} Silver",
       "zh": "{0}银币",
-      "context": "Battle Perks · price when ad uses are exhausted"
+      "context": "Battle Perks · Silver price inside an action button"
+    },
+    "format.perk.refreshesLeft": {
+      "en": "{0} attempts left",
+      "zh": "剩余{0}次刷新",
+      "context": "Battle Perks · Refreshes remaining this wave"
+    },
+    "format.perk.refreshesLeft.one": {
+      "en": "{0} attempt left",
+      "zh": "剩余{0}次刷新",
+      "context": "Battle Perks · One refresh remaining this wave"
     },
     "format.perk.minimumQuality": {
       "en": "{0}+",
       "zh": "{0}",
       "context": "One unbroken colored rarity label; plus means this rarity or better."
+    },
+    "format.perk.guaranteeAfterAttempts": {
+      "en": "after {0} attempts",
+      "zh": "再刷新{0}次后",
+      "context": "Battle Perks · Refreshes until the guarantee applies"
+    },
+    "format.perk.guaranteeAfterAttempts.one": {
+      "en": "after {0} attempt",
+      "zh": "再刷新{0}次后",
+      "context": "Battle Perks · One refresh until the guarantee applies"
+    },
+    "ui.perk.guaranteedThisRoll": {
+      "en": "guaranteed this roll",
+      "zh": "本次刷新已保底",
+      "context": "Battle Perks · The current offer includes the guaranteed rarity"
     },
     "ui.layout.loading.progress": {
       "en": "{0}%",

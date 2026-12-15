@@ -51,29 +51,42 @@ var def_KinghtFallUIVideoTips = function (t) {
     return e;
   }
   cc__extends(_ctor, t);
-  _ctor.prototype.init = function (t, e, placement, treasure) {
+  _ctor.prototype.init = function (t, e, placement, details) {
     this.type = t;
     this.callBack = e;
     this.placement = placement;
-    this.treasure = treasure;
+    this.treasure = details && details.rewards ? details : null;
+    this.amount = details && details.amount;
   };
   _ctor.prototype.start = function () {
     var t = this;
+    var language = require("LanguageMgr").LanguageMgr.getInstance();
+    this.labTitle._manualLocalizedLayout = true;
     this.labTitle.overflow = cc.Label.Overflow.SHRINK;
+    this.labTitle.enableWrapText = false;
     this.labTitle.node.setContentSize(518, 90);
     this.labTitle.fontSize = 54;
     this.labTitle.lineHeight = 64;
+    this.labInfo._manualLocalizedLayout = true;
+    this.labInfo.node.scale = 1;
+    this.labInfo.node.color = cc.color("#483a31");
+    this.labInfo.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
+    this.labInfo.maxWidth = 480;
+    this.labInfo.fontSize = 28;
+    this.labInfo.lineHeight = 34;
     if (this.treasure) {
       this.showTreasureDetails();
     } else {
       this.labTitle.string = this.T(this.typeInfo[this.type - 1].name);
       this.sprIcon.spriteFrame = this.sprfIconList[this.type - 1];
-      this.labInfo.maxWidth = 480;
-      this.labInfo.string = this.T(this.typeInfo[this.type - 1].info);
+      if (this.placement === "battle.map.silver" && Number.isFinite(this.amount)) {
+        language.bindLabel(this.labInfo, "ui.ad.map.silver", [this.amount]);
+      } else {
+        language.bindLabel(this.labInfo, this.typeInfo[this.type - 1].info);
+      }
     }
     this.setActionLabel(this.btnClose, "loading.cancel");
     this.setActionLabel(this.btnVideo, "ui.ad.watch");
-    this.btnVideo.getChildByName("wg_zy_sp").active = false;
     this.btnClose.on(cc.Node.EventType.TOUCH_END, function () {
       t.finishDecision(t.callBack, false);
     }, this);
@@ -103,10 +116,15 @@ var def_KinghtFallUIVideoTips = function (t) {
   };
   _ctor.prototype.setActionLabel = function (button, key) {
     var label = button.getChildByName("labName").getComponent(cc.Label);
-    label.node.setPosition(0, 0);
-    label.node.setContentSize(196, 74);
+    var icon = button.getChildByName("wg_zy_sp");
+    if (icon) icon.x = -76;
+    label._manualLocalizedLayout = true;
+    label.node.scale = 1;
+    label.node.setPosition(icon ? 25 : 0, 0);
+    label.node.setContentSize(icon ? 144 : 196, 74);
     label.fontSize = 40;
     label.lineHeight = 48;
+    label.enableWrapText = false;
     label.overflow = cc.Label.Overflow.SHRINK;
     require("LanguageMgr").LanguageMgr.getInstance().bindLabel(label, key);
   };
@@ -114,17 +132,16 @@ var def_KinghtFallUIVideoTips = function (t) {
     var language = require("LanguageMgr").LanguageMgr.getInstance();
     language.bindLabel(this.labTitle, "ui.ad.treasure.title");
     this.sprIcon.node.active = false;
-    this.labInfo.node.setPosition(0, 125);
-    this.labInfo.maxWidth = 480;
+    this.labInfo.node.setPosition(0, 126);
     this.labInfo.fontSize = 26;
     this.labInfo.lineHeight = 31;
     var remaining = this.treasure.adsRemaining;
-    this.labInfo.string = language.t(remaining === 1 ? "ui.ad.treasure.details" : "ui.ad.treasure.progress", [remaining]);
+    language.bindLabel(this.labInfo, remaining === 1 ? "ui.ad.treasure.details" : "ui.ad.treasure.progress", [remaining]);
 
     var frame = new cc.Node("PossibleRelics");
     frame.parent = this.sprIcon.node.parent;
-    frame.setContentSize(476, 181);
-    frame.setPosition(0, -7);
+    frame.setContentSize(464, 168);
+    frame.setPosition(0, -5);
     var view = new cc.Node("View");
     view.parent = frame;
     view.setContentSize(frame.width, frame.height);
@@ -139,12 +156,14 @@ var def_KinghtFallUIVideoTips = function (t) {
       var row = new cc.Node("Reward");
       row.parent = content;
       row.y = -19 - index * 38;
-      row.setContentSize(content.width - 8, 36);
+      row.color = cc.color("#483a31");
       var label = row.addComponent(cc.Label);
-      label.fontSize = 24;
-      label.lineHeight = 30;
+      label.fontSize = 23;
+      label.lineHeight = 28;
+      label.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
       label.overflow = cc.Label.Overflow.SHRINK;
       label.enableWrapText = false;
+      row.setContentSize(content.width - 8, 36);
       if (!reward) language.bindLabel(label, "ui.ad.treasure.rune");
       else if (reward.conversion) {
         language.bindLabel(label, "ui.ad.treasure.conversion", [reward.name, reward.conversion.amount, reward.conversion.name]);
@@ -153,6 +172,7 @@ var def_KinghtFallUIVideoTips = function (t) {
     var scroll = frame.addComponent(cc.ScrollView);
     scroll.content = content;
     scroll.horizontal = false;
+    scroll.scrollToTop(0);
   };
   cc__decorate([ccp_property(cc.Label)], _ctor.prototype, "labTitle", undefined);
   cc__decorate([ccp_property(cc.Sprite)], _ctor.prototype, "sprIcon", undefined);

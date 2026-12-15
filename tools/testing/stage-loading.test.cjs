@@ -3,7 +3,14 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {Session}=require('../../assets/_script/StageAssetWarmup'),{LanguageMgr}=require('../../assets/_script/LanguageMgr');
 const language=new LanguageMgr();language.setCatalog(require('../../assets/resources/localization/catalog.json'));
 const stageArt=require('../../assets/_script/StageLoadingArt'),Bar=require('../../assets/_script/LoadingBar'),Kit=require('./loading-bar-fixture.cjs');
-const Loading={};vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../../assets/_script/StageLoading.js'),'utf8'),{exports:Loading,Date,Promise,setTimeout,clearTimeout,require(name){if(name==='StageLoadingArt')return stageArt;if(name==='LoadingBar')return Bar;assert.equal(name,'LanguageMgr');return{LanguageMgr:{getInstance:()=>language}};}});
+function loadStageLoading(timers = { setTimeout, clearTimeout }) {
+  const exports = {};
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../../assets/_script/StageLoading.js'),'utf8'), { exports, Date, Promise, ...timers,
+    require(name) { if (name === 'StageLoadingArt') return stageArt; if (name === 'LoadingBar') return Bar; assert.equal(name,'LanguageMgr'); return {LanguageMgr:{getInstance:()=>language}}; }
+  });
+  return exports;
+}
+const Loading = loadStageLoading();
 
 function fixture(width=750,options={}){
   class Node{
@@ -29,7 +36,7 @@ function fixture(width=750,options={}){
   // displayed localized template, which is still "{0}%" until formatted.
   const game=new Node('UIGame');game.parent=uiRoot;game.zIndex=0;const view={node:game,isclose:false,T(key){return language.t(key);}};
   const level=Object.prototype.hasOwnProperty.call(options,'level')?options.level:{Name:'stage.desert',prefab:'Map03'};
-  const screen=Loading.create(view,level,uiRoot,cc,options.loadingOptions);
+  const screen=(options.timers ? loadStageLoading(options.timers) : Loading).create(view,level,uiRoot,cc,options.loadingOptions);
   function draw(){for(const event of ['before','after']){for(const fn of [...events.get(event)||[]])fn(1/60);const listeners=[...once.get(event)||[]];once.get(event)?.clear();listeners.forEach(fn=>fn(1/60));}}
   const count=()=>[...events.values(),...once.values()].reduce((total,listeners)=>total+listeners.size,0);
   return{cc,uiRoot,transition,view,screen,draw,count,requests,barRequests,prefab,resizes,frame,resize(width,height){cc.winSize.width=width;cc.winSize.height=height;resizes.get('design-resolution-changed')();}};
@@ -115,6 +122,39 @@ test('cold artwork settles before its draw barrier, while image failures retain 
   const failed=fixture(750,{artError:Error('offline')});await failed.screen.waitForArtwork();
   failed.screen.progress(.5);assert.equal(Kit.progress(failed.screen.node.getChildByName('Loading panel')).getComponent(failed.cc.Label).string,'Loading...50%');
   assert.equal(failed.frame.refs,0);failed.screen.destroy();
+});
+
+test('missing optional artwork and bar callbacks release startup and stage preparation after a deadline', async () => {
+  for (const startedFromLobby of [false, true]) {
+    const jobs = new Map();
+    const timers = {
+      setTimeout(fn, ms) { jobs.set(fn, ms); return fn; },
+      clearTimeout(fn) { jobs.delete(fn); }
+    };
+    const tick = maximum => {
+      for (const [fn, delay] of jobs) if (delay <= maximum) { jobs.delete(fn); fn(); }
+    };
+    const scene = startedFromLobby ? {} : { level: null, loadingOptions: { transparent: true } };
+    const f = fixture(750, { ...scene, timers, pendingBar: true, pendingArtwork: true });
+    let ready = false;
+    const preparation = startedFromLobby ? f.screen.waitForArtwork().then(() => f.screen.waitForDraw()) : f.screen.waitForDraw();
+    preparation.then(() => { ready = true; });
+    f.draw();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(ready, false, 'Give the optional loads time to supply their normal artwork');
+    tick(5000);
+    await new Promise(resolve => setImmediate(resolve));
+    f.draw(); tick(0);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(ready, true);
+    f.screen.destroy();
+    f.barRequests[0].done(null, f.prefab);
+    if (f.requests.length) f.requests[0].done(null, f.frame);
+    assert.equal(f.prefab.refs, 0);
+    assert.equal(f.frame.refs, 0);
+    assert.equal(f.count(), 0);
+    assert.equal(jobs.size, 0);
+  }
 });
 
 test('closing or revealing during an image request cannot revive the backdrop or retain its frame',async()=>{

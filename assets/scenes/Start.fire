@@ -729,9 +729,9 @@
     "_opacity": 255,
     "_color": {
       "__type__": "cc.Color",
-      "r": 255,
-      "g": 255,
-      "b": 255,
+      "r": 250,
+      "g": 242,
+      "b": 227,
       "a": 255
     },
     "_contentSize": {
@@ -816,9 +816,9 @@
     "_enabled": true,
     "_color": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 57,
+      "g": 53,
+      "b": 64,
       "a": 255
     },
     "_width": 2,
@@ -834,17 +834,17 @@
     "_enabled": true,
     "_color": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
+      "r": 39,
+      "g": 45,
+      "b": 62,
+      "a": 180
     },
     "_offset": {
       "__type__": "cc.Vec2",
       "x": 0,
-      "y": -1
+      "y": -2
     },
-    "_blur": 0,
+    "_blur": 4,
     "_id": "71f7b1f4-9d73-4dc7-b53c-4fd6a155ad1f"
   },
   {
@@ -957,7 +957,7 @@
     "_srcBlendFactor": 770,
     "_dstBlendFactor": 771,
     "_spriteFrame": {
-      "__uuid__": "f4b7af3e-cbd9-4610-b363-399c0a690d98"
+      "__uuid__": "18d72e5d-2d15-4f09-b5f1-8bd58eaf4a1b"
     },
     "_type": 0,
     "_sizeMode": 0,

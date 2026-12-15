@@ -9,9 +9,7 @@ var $z1BasePlatform = require("BasePlatform");
 var $z1BaseUI = require("BaseUI");
 var $z1Appcfg = require("Appcfg");
 var $z1PlatformSetting = require("PlatformSetting");
-var $z1SdkMgr = require("SdkMgr");
 var $z1Utils = require("Utils");
-var $z1Config = require("Config");
 var $z1GameTrackDataEvent = require("GameTrackDataEvent");
 var $z1PlayerMgr = require("PlayerMgr");
 var $z1UIGuide = require("UIGuide");
@@ -20,10 +18,31 @@ var $z1KinghtFallTextConfig = require("KinghtFallTextConfig");
 var $z1KinghtFallDataMgr = require("KinghtFallDataMgr");
 var $z1KinghtFallPlayerMgr = require("KinghtFallPlayerMgr");
 var $z1KinghtFallUIGame = require("KinghtFallUIGame");
-var AdLimits = require("RewardedAdLimits");
 var cc__decorator = cc._decorator;
 var ccp_ccclass = cc__decorator.ccclass;
 var ccp_property = cc__decorator.property;
+
+function perkDetailLabel(button, name, y, fontSize) {
+  var node = button.getChildByName(name);
+  if (node) return node.getComponent(cc.Label);
+  node = new cc.Node(name);
+  node.setParent(button);
+  node.setPosition(0, y);
+  var label = node.addComponent(cc.Label);
+  label.fontSize = fontSize;
+  label.lineHeight = fontSize + 3;
+  label.isBold = true;
+  label.overflow = cc.Label.Overflow.SHRINK;
+  label.enableWrapText = false;
+  label.horizontalAlign = cc.Label.HorizontalAlign.CENTER;
+  label.verticalAlign = cc.Label.VerticalAlign.CENTER;
+  node.setContentSize(button.width - 20, fontSize + 9);
+  var outline = node.addComponent(cc.LabelOutline);
+  outline.width = 2;
+  outline.color = cc.Color.BLACK;
+  return label;
+}
+
 var def_KinghtFallUIBuff = function (t) {
   function _ctor() {
     var e = null !== t && t.apply(this, arguments) || this;
@@ -83,34 +102,33 @@ var def_KinghtFallUIBuff = function (t) {
   _ctor.prototype.canChoosePerk = function () {
     return !this.isAni && !this.isclose && !this._decisionPending && !this._decisionCompleted && cc.isValid(this);
   };
-  _ctor.prototype.requestPerkChoice = function (placement, success) {
-    if (!this.canChoosePerk() || this._repeatablePerkPool && placement === "battle.buff.refresh") return;
-    var ui = $z1KinghtFallUIGame.default.instance, game = ui.ctrGame, data = game.gameData;
-    var ad = AdLimits.remaining(data.businessAdd, placement, data) > 0;
-    if (!ad) {
-      var cost = game.perkSilverCost(placement);
-      if (!cost || !(data.coin >= cost)) return;
-    }
-    var self = this, generation = this._resourceGeneration, epoch = game._combatEpoch, round = data.round, settled = false;
-    this._decisionPending = true;
+  _ctor.prototype.canRerollPerks = function () {
+    // A three-card offer already contains every perk in a smaller pool.
+    return !this._repeatablePerkPool && this.canOutBuff.length > 3;
+  };
+  _ctor.prototype.requestPerkChoice = function (choice, success) {
+    if (!this.canChoosePerk()) return;
+    if (choice === "refresh" && !this.canRerollPerks()) return;
+    if (choice === "takeAll" && this.selInfo.length < 2) return;
+    var ui = $z1KinghtFallUIGame.default.instance, game = ui && ui.ctrGame;
+    if (!game || ui.isclose || game._restartRetired) return;
+    var data = game.gameData, cost = game.perkSilverCost(choice);
+    if (!cost || !(data.coin >= cost)) return;
+    if (choice === "refresh" && !game.perkRefreshesRemaining()) return;
+    var self = this, generation = this._resourceGeneration, epoch = game._combatEpoch, round = data.round, attempted = false;
     function current() {
       return !self.isclose && !self._decisionCompleted && generation === self._resourceGeneration && cc.isValid(self, true) &&
         $z1KinghtFallUIGame.default.instance === ui && !ui.isclose && ui.ctrGame === game &&
         !game._restartRetired && game._combatEpoch === epoch && game.gameData === data && data.round === round;
     }
-    function finish(accepted) {
-      if (settled) return;
-      settled = true;
-      if (!current()) return;
-      self._decisionPending = false;
-      if (accepted) success(function () {
-        return current() && (ad ? game.commitPerkAdUse(placement) : game.spendSilverOnPerk(placement));
-      }, ad);
-    }
-    if (!ad) return finish(true);
-    try {
-      $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, function () { finish(true); }, function () { finish(false); }, placement);
-    } catch (error) { finish(false); throw error; }
+    success(function () {
+      if (attempted || !current()) return false;
+      attempted = true;
+      var pending = self._decisionPending;
+      self._decisionPending = true;
+      try { return game.spendSilverOnPerk(choice) && current(); }
+      finally { if (self._resourceGeneration === generation) self._decisionPending = pending; }
+    });
   };
   _ctor.prototype.start = function () {
     var t = this;
@@ -128,8 +146,8 @@ var def_KinghtFallUIBuff = function (t) {
       }, 0);
       return;
     }
-    this.initBtnView();
     this.onRefreshBuff();
+    this.initBtnView();
     this.ndItem.active = false;
     var e = function (e) {
       var i = cc.instantiate(n.ndItem);
@@ -147,15 +165,11 @@ var def_KinghtFallUIBuff = function (t) {
       e(i);
     }
     this.btnRefresh.on(cc.Node.EventType.TOUCH_END, function () {
-      t.requestPerkChoice("battle.buff.refresh", function (commit, ad) {
+      if (!t.btnRefresh.getComponent(cc.Button).interactable) return;
+      t.requestPerkChoice("refresh", function (commit) {
         if (!commit()) return;
-        if (ad) {
-          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_1);
-          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_1_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
-        } else {
-          $z1KinghtFallUIGame.default.instance.initView();
-        }
-        t.onRefreshBuff(true);
+        $z1KinghtFallUIGame.default.instance.initView();
+        t.onRefreshBuff();
         t.initBtnView();
         for (var e = 0; e < 3; e++) {
           t.showItem(e);
@@ -163,13 +177,9 @@ var def_KinghtFallUIBuff = function (t) {
         t.showAni();
       });
     }, this);
-    this.btnGetAll.active = true;
     this.btnGetAll.on(cc.Node.EventType.TOUCH_END, function () {
-      t.requestPerkChoice("battle.buff.takeAll", function (commit, ad) {
-        if (ad) {
-          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.buff_3);
-          $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_buff_3_Y, $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getMaxStage());
-        }
+      if (!t.btnGetAll.getComponent(cc.Button).interactable) return;
+      t.requestPerkChoice("takeAll", function (commit) {
         t.isAni = true;
         t._decisionPending = true;
         var selected = t.selInfo.slice(), generation = t._resourceGeneration;
@@ -256,26 +266,53 @@ var def_KinghtFallUIBuff = function (t) {
     this.addEvent($z1KinghtFallConfig.KinghtFallEventName.NewbieGuide, this.startGuide);
     this.addEvent($z1Appcfg.BaseEventName.CloseUI, this.startGuide);
   };
-  _ctor.prototype.showPerkOption = function (button, placement) {
+  _ctor.prototype.showPerkOption = function (button, choice) {
     var game = $z1KinghtFallUIGame.default.instance.ctrGame, data = game.gameData;
-    var left = AdLimits.remaining(data.businessAdd, placement, data);
-    var price = left ? 0 : game.perkSilverCost(placement);
-    button.getChildByName("wg_zy_sp").active = !price;
+    var refresh = choice === "refresh", price = game.perkSilverCost(choice);
+    var left = refresh ? game.perkRefreshesRemaining() : 0;
+    var fitter = button.getComponent("PaddedTextBackground");
+    if (fitter) fitter.enabled = false;
+    // Keep the prefab's button dimensions when the localized captions change.
+    button.setContentSize(224, 92);
     var caption = button.getChildByName("labName");
-    if (caption._adCaptionX === undefined) caption._adCaptionX = caption.x;
-    caption.x = price ? 0 : caption._adCaptionX;
-    if (price) {
-      var cost = require("LanguageMgr").LanguageMgr.getInstance().t("format.perk.silverPrice", [price]);
-      AdLimits.showPrice(button, cost, data.coin >= price);
-    } else {
-      AdLimits.show(button, placement, left);
+    caption.active = true;
+    caption.setPosition(0, 18);
+    var action = caption.getComponent(cc.Label);
+    action._manualLocalizedLayout = true;
+    action.fontSize = 72;
+    action.lineHeight = 78;
+    action.overflow = cc.Label.Overflow.SHRINK;
+    action.enableWrapText = false;
+    caption.setContentSize((button.width - 20) / caption.scaleX, 46 / caption.scaleY);
+    button.getChildByName("wg_zy_sp").active = false;
+    var language = require("LanguageMgr").LanguageMgr.getInstance();
+    language.bindLabel(perkDetailLabel(button, "SilverPrice", -19, 27), "format.perk.silverPrice", [price]);
+    if (refresh) {
+      var remaining = perkDetailLabel(button, "RefreshesLeft", -button.height / 2 - 16, 23);
+      var attemptsKey = left === 1 ? "format.perk.refreshesLeft.one" : "format.perk.refreshesLeft";
+      language.bindLabel(remaining, attemptsKey, [left]);
+      var timing = perkDetailLabel(button, "GuaranteeTiming", button.height / 2 + 20, 21);
+      var untilGuarantee = game.perkRefreshesUntilGuarantee();
+      timing.node.active = untilGuarantee <= left && this.canOutBuff.some(function (perk) {
+        return perk.qua >= this.minQua && perk.weight > 0;
+      }, this);
+      if (untilGuarantee === 0) {
+        language.bindLabel(timing, "ui.perk.guaranteedThisRoll");
+      } else {
+        var timingKey = untilGuarantee === 1 ? "format.perk.guaranteeAfterAttempts.one" : "format.perk.guaranteeAfterAttempts";
+        language.bindLabel(timing, timingKey, [untilGuarantee]);
+      }
     }
+    var control = button.getComponent(cc.Button);
+    control.enableAutoGrayEffect = true;
+    control.interactable = data.coin >= price && (!refresh || left > 0);
   };
   _ctor.prototype.initBtnView = function () {
-    this.btnRefresh.active = !this._repeatablePerkPool;
-    this.showPerkOption(this.btnGetAll, "battle.buff.takeAll");
+    this.btnRefresh.active = this.canRerollPerks();
+    this.btnGetAll.active = this.selInfo.length > 1;
+    if (this.btnGetAll.active) this.showPerkOption(this.btnGetAll, "takeAll");
     if (!this.btnRefresh.active) return;
-    this.showPerkOption(this.btnRefresh, "battle.buff.refresh");
+    this.showPerkOption(this.btnRefresh, "refresh");
     var t = this.btnRefresh.getChildByName("layout1").getChildByName("labQue").getComponent(cc.Label);
     switch (this.minQua) {
       case 2:
@@ -292,52 +329,40 @@ var def_KinghtFallUIBuff = function (t) {
     this._layoutRerollGuarantee();
   };
   _ctor.prototype._layoutRerollGuarantee = function () {
-    if (!this.btnRefresh || this._repeatablePerkPool) return;
-    var node = this.btnRefresh.getChildByName("layout1"), layout = node.getComponent(cc.Layout);
+    if (!this.btnRefresh || !this.btnRefresh.active) return;
+    var node = this.btnRefresh.getChildByName("layout1"), timing = this.btnRefresh.getChildByName("GuaranteeTiming");
+    node.active = !!(timing && timing.active);
+    if (!node.active) return;
+    var layout = node.getComponent(cc.Layout);
     var rarity = node.getChildByName("labQue"), caption = node.children[0], suffix = node.children[2];
-    var available = this.canOutBuff.some(function (item) { return item.qua >= this.minQua && item.weight > 0; }, this);
-    node.active = available;
-    if (!available) return;
     var english = require("LanguageMgr").LanguageMgr.getInstance().getCurrentLanguage() === "en";
     suffix.active = !english;
-    var narrow = cc.view.getFrameSize().width < 360;
-    var signature = [english, narrow, this.btnRefresh.width, caption.width, caption.height, rarity.width, rarity.height,
-      caption.getComponent(cc.Label).string, rarity.getComponent(cc.Label).string].join(":");
+    var children = english ? [caption, rarity] : [caption, rarity, suffix];
+    var labels = children.map(function (child) { return child.getComponent(cc.Label); });
+    var signature = [english, this.btnRefresh.width].concat(labels.map(function (label) {
+      return [label.string, label.node.width, label.node.height, label.overflow, label.enableWrapText].join(":");
+    })).join(":");
     if (signature === this._guaranteeLayoutSignature) return;
-    if (english) {
-      [caption, rarity].forEach(function (child) {
-        var label = child.getComponent(cc.Label);
-        label.fontSize = narrow ? 56 : 52;
-        label.lineHeight = narrow ? 56 : 58;
-        label.overflow = cc.Label.Overflow.NONE;
-        label.enableWrapText = false;
-        label._forceUpdateRenderData();
-      });
-      var width = (caption.width + rarity.width + 10) * Math.abs(node.scaleX);
-      // The centered caption may extend a little beyond the button's edges;
-      // longer rarity names or narrow viewports use two complete lines.
-      var stacked = narrow || width > this.btnRefresh.width + 48;
-      layout.type = stacked ? cc.Layout.Type.VERTICAL : cc.Layout.Type.HORIZONTAL;
-      [caption, rarity].forEach(function (child) { if (stacked) child.x = 0; else child.y = 0; });
-      if (stacked) node.width = Math.max(caption.width, rarity.width);
-      else node.height = Math.max(caption.height, rarity.height);
-      layout.spacingX = 10;
-      layout.spacingY = 0;
-    } else {
-      layout.type = cc.Layout.Type.HORIZONTAL;
-      node.children.forEach(function (child) { child.y = 0; });
-      node.height = Math.max(caption.height, rarity.height, suffix.height);
-      layout.spacingX = 0;
-      layout.spacingY = 0;
-    }
+    labels.forEach(function (label) {
+      label.fontSize = english ? 52 : 67;
+      label.lineHeight = english ? 58 : 78;
+      label.overflow = cc.Label.Overflow.NONE;
+      label.enableWrapText = false;
+      label._forceUpdateRenderData();
+      label.node.y = 0;
+    });
+    layout.type = cc.Layout.Type.HORIZONTAL;
+    layout.spacingX = english ? 10 : 0;
+    node.height = Math.max.apply(null, children.map(function (child) { return child.height; }));
     layout.updateLayout();
+    node.scale = Math.min(.5, this.btnRefresh.width / Math.max(1, node.width));
     node.x = 0;
-    node.y = this.btnRefresh.height / 2 + 10 + node.height * Math.abs(node.scaleY) / 2;
+    node.y = timing.y + timing.height / 2 + 2 + node.height * Math.abs(node.scaleY) / 2;
     this._guaranteeLayoutSignature = signature;
   };
-  _ctor.prototype.onRefreshBuff = function (t) {
+  _ctor.prototype.onRefreshBuff = function () {
     var e = this;
-    undefined === t && (t = false);
+    var game = $z1KinghtFallUIGame.default.instance.ctrGame;
     var n = cc__spreadArrays(this.canOutBuff);
     this.selInfo = [];
     var i = function (t) {
@@ -349,13 +374,9 @@ var def_KinghtFallUIBuff = function (t) {
         }
       }
     };
-    if (t) {
-      var a = [];
-      for (var o = 0; o < this.canOutBuff.length; o++) {
-        var s = this.canOutBuff[o];
-        s.qua >= this.minQua && a.push(s);
-      }
-      var guaranteed = $z1Utils.Utils.weight_rand(a);
+    if (game.perkRefreshesUntilGuarantee() === 0) {
+      var epicOrBetter = n.filter(function (perk) { return perk.qua >= e.minQua; });
+      var guaranteed = $z1Utils.Utils.weight_rand(epicOrBetter);
       if (guaranteed) i(guaranteed.id);
     }
     for (; this.selInfo.length < 3 && n.length > 0;) {

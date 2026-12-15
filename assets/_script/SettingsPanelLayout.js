@@ -3,6 +3,7 @@ var Language = require("LanguageMgr").LanguageMgr, Style = require("SettingsPane
 var TestMode = require("TestMode").TestMode;
 var TextureQuality = require("UnitTextureQuality");
 var AdMob = require("AdMob");
+var privacyPolicyUrl = "https://hero-kingdom-defense-privacy.quaintcocoa6.chatgpt.site/";
 function panel(root, width, height) {
   var sprite = root.getComponent(cc.Sprite); if (sprite) sprite.enabled = false;
   var node = root.getChildByName("SettingsFrame");
@@ -133,8 +134,10 @@ exports.settings = function (owner) {
   var quality = TextureQuality.available() ? TextureQuality.current() : null, qualitySpace = quality ? 148 : 0;
   var qualityStatus = quality && TextureQuality.status();
   var privacy = AdMob.privacyOptionsRequired();
-  var height = (owner.btnExchangeCode.active ? 788 : 698) + (developer ? 156 : 0) + qualitySpace + (privacy ? 70 : 0), language = Language.getInstance();
-  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, !!owner._pauseParent, quality, qualityStatus, privacy].join(":");
+  var showPolicy = cc.sys && cc.sys.isNative && cc.sys.os === cc.sys.OS_ANDROID && typeof cc.sys.openURL === "function";
+  var privacySpace = (privacy ? 70 : 0) + (showPolicy ? 70 : 0);
+  var height = (owner.btnExchangeCode.active ? 788 : 698) + (developer ? 156 : 0) + qualitySpace + privacySpace, language = Language.getInstance();
+  var signature = [width, height, owner.node.height, language.getCurrentLanguage(), enabled, rewardReady, waveReady, !!owner._pauseParent, quality, qualityStatus, privacy, showPolicy].join(":");
   if (owner._settingsLayout === signature) return;
   owner._settingsLayout = signature;
   panel(root, width, height); fit(root, owner, height, 64);
@@ -147,10 +150,15 @@ exports.settings = function (owner) {
   require("ControlIndicatorOptions").attach(owner.node, { width: inner, rowY: first - 376, helpY: first - 414 });
   if (quality) textureControls(owner, root, inner, first - 484, quality, qualityStatus);
   if (developer) developerControls(owner, root, inner, first - 496 - qualitySpace, mode, enabled, rewardReady, waveReady);
-  if (privacy) optionButton(root, "AdPrivacyOptions", "settings.adPrivacyOptions", 0, -height / 2 + (owner.btnExchangeCode.active ? 176 : 106),
+  var privacyY = -height / 2 + (owner.btnExchangeCode.active ? 176 : 106);
+  if (privacy) optionButton(root, "AdPrivacyOptions", "settings.adPrivacyOptions", 0, privacyY,
     Math.min(340, inner), true, false, function () { if (!owner.isclose) AdMob.showPrivacyOptions(); });
   var privacyButton = root.getChildByName("AdPrivacyOptions");
   if (privacyButton) privacyButton.active = privacy;
+  if (showPolicy) optionButton(root, "PrivacyPolicy", "settings.privacyPolicy", 0, privacyY + (privacy ? 70 : 0),
+    Math.min(340, inner), true, false, function () { if (!owner.isclose) cc.sys.openURL(privacyPolicyUrl); });
+  var policyButton = root.getChildByName("PrivacyPolicy");
+  if (policyButton) policyButton.active = !!showPolicy;
   owner.version.node.setScale(1); owner.version.node.setPosition(0, -height / 2 + 39);
   Style.body(owner.version, 20, false, "#796e5b"); owner.version.enableWrapText = false; owner.version.overflow = cc.Label.Overflow.SHRINK;
   owner.version.node.setContentSize(inner, 30);

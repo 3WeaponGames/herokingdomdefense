@@ -39,6 +39,7 @@ var def_KinghtFallUIGameBack = function (t) {
     this.itemGood.node.active = left > 0;
     this.labInfo.string = left ? $z1Utils.Utils.StringFormat(this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.GameEnd01), retry.rewardAmount)
       : this.T("ui.ad.stage.retryExhausted");
+    require("RewardedAdCaption").show(this.btnNewGame, "ui.ad.reward.retry", [retry.rewardAmount], { hide: ["wg_zy_sp", "effectLabel"] });
     AdLimits.show(this.btnNewGame, "battle.retry", left);
     this.initBtnEvent();
   };

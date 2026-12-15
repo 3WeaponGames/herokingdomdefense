@@ -112,6 +112,40 @@ test('malformed reward journal snapshots never replace valid account data', () =
   assert.ok([...h.storage].some(([key, value]) => key.includes('.corrupt.journal.') && value === raw));
 });
 
+test('reward recovery waits for every journal target before installing any balance or claim', () => {
+  const h = harness();
+  h.state.crashAt = 1;
+  assert.throws(() => h.claim('online'), /process interruption/);
+  const reloaded = harness(h.persist());
+  const daily = reloaded.player.dailyData;
+  const key = reloaded.player.rewardJournalKey();
+  const original = reloaded.storage.get(key);
+  daily.saveBlockedByRecovery = true;
+  assert.equal(reloaded.player.restorePendingRewards(), false);
+  assert.equal(reloaded.player.udata.getGoldNum(), 0);
+  assert.equal(daily.getOnlineTimeReward(1), undefined);
+  assert.equal(reloaded.state.writes, 0);
+  assert.equal(reloaded.storage.get(key), original);
+  daily.saveBlockedByRecovery = false;
+  assert.equal(reloaded.player.restorePendingRewards(), true);
+  assert.equal(reloaded.player.udata.getGoldNum(), 123);
+  assert.equal(daily.getOnlineTimeReward(1), 1);
+});
+
+test('duplicate reward journal targets are rejected rather than replayed ambiguously', () => {
+  const h = harness();
+  h.state.crashAt = 1;
+  assert.throws(() => h.claim('online'), /process interruption/);
+  const reloaded = harness(h.persist()), key = reloaded.player.rewardJournalKey();
+  const journal = JSON.parse(reloaded.storage.get(key));
+  journal.records.push(clone(journal.records[0]));
+  const raw = JSON.stringify(journal);
+  reloaded.storage.set(key, raw);
+  assert.equal(reloaded.player.restorePendingRewards(), false);
+  assert.equal(reloaded.player.udata.getGoldNum(), 0);
+  assert.equal(reloaded.storage.get(key), raw);
+});
+
 test('gameplay progress after a failed target write survives the journal retry', () => {
   const h = harness();
   h.state.failKeys.add(h.player.udata.gameKey);

@@ -16,15 +16,20 @@ function destructor(){
 }
 function fixture(kind,options={}){
  const h=harness(),pending=[],tracking=[],timers=new Map(),closed=[],paint=[],events=[],tips=[];let timerId=0;
- const cc={Node:{EventType:{TOUCH_END:'touch'}},Label:'label',Button:'button',Vec2:{ZERO:{x:0,y:0}},isValid:value=>!!value&&!value.destroyed};
+ const cc={Node:{EventType:{TOUCH_END:'touch'}},Label:{Overflow:{SHRINK:'shrink'}},Button:'button',Vec2:{ZERO:{x:0,y:0}},isValid:value=>!!value&&!value.destroyed};
  const earned={};vm.runInNewContext(read('GlobalAdReward'),{exports:earned,cc,console,setInterval(fn){const id=++timerId;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)});
  const originalEmit=h.modules.EventMgr.EventMgr.getInstance().emit;h.modules.EventMgr.EventMgr.getInstance().emit=(...args)=>{events.push(args);originalEmit(...args);};
  const manager={getGoodsCfgById:id=>config.GoodsCfg[id],getParamsCfgById:id=>config.ParameterCfg[id].Value,getLevelCfgById2:id=>config.LevelCfg[Math.max(0,id-1)],getTreasureCfgById:id=>config.TreasureCfg.find(x=>x.ID===id)};
  const scope={cc,EarnedAds:earned,$z1EventMgr:h.modules.EventMgr,$z1KinghtFallConfig:configExports,$z1KinghtFallEnum:h.load('KinghtFallEnum'),$z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:singleton(h.player)},$z1KinghtFallDataMgr:{KinghtFallDataMgr:singleton(manager)},$z1SdkMgr:{SdkMgr:singleton({playVideo(type,success,cancel,placement){pending.push({success,cancel,placement});}}),AdType:{AdFreeTime:1}},$z1PlayerMgr:{PlayerMgr:singleton({getTrackData:()=>({youmengTrack:(...args)=>tracking.push(args)})})},$z1GameTrackDataEvent:{TrackId:{}},$z1Utils:{Utils:{StringFormat:(text,...args)=>String(text)+args.join(',')}},$z1AudioMgr:{AudioMgr:singleton({playEffect:noop,playEffectFree:noop})},$z1KinghtFallModle:{default:singleton({numberFomat:String,twBreatheRedPoint:noop})},$z1KinghtFallTextConfig:{KinghtFallTextConfig:{}},$z1KinghtFallMissionData:h.load('KinghtFallMissionData'),TestMode:singleton({shouldBypassAdLimits:()=>false})};
  scope.AdPlacements=h.load('AdPlacements').RewardedAdPlacements;
  h.modules.Config.UIID={UITips:'tips'};
+ h.modules.LanguageMgr={LanguageMgr:singleton({bindLabel(label,key,params){label.localized={key,params};}})};
  scope.AdLimits={...h.load('RewardedAdLimits'),show(button,placement,left){button.remainingAds=left+'/'+scope.AdPlacements[placement].limit;}};
- scope.TreasureAdOffer={confirm:()=>false};
+ scope.require=name=>name==='RewardedAdCaption'?{show(button,key,args){button.adCaption={key,args};}}:h.modules[name];
+ // Persistence cases begin after the player has accepted the relic offer.
+ scope.TreasureAdOffer={confirm(_owner,_player,_box,request,placement){
+  scope.$z1SdkMgr.SdkMgr.getInstance().playVideo(scope.$z1SdkMgr.AdType.AdFreeTime,request.earn,request.cancel,placement);
+ }};
  const proto={T:x=>x,closeUI(){closed.push(true);this.isclose=true;this._resourceGeneration++;},openUI:(id,message)=>tips.push({id,message}),addEvent:noop,sendEvent:(...args)=>events.push(args),initView:()=>paint.push('view'),upView:()=>paint.push('progress'),initEnergyInfo:noop,initEnergyItems:noop};
  const ui=Object.assign(Object.create(proto),{isclose:false,_resourceGeneration:1,node:node('panel'),labTitle1:{},labNum:{},btnClose:node('close'),btnReward:node('reward'),ndLeft:node('left'),ndRight:node('right'),btnVideo:node('video'),btnOne:node('one'),btnTen:node('ten'),btnSign:node('sign'),btnVide:node('extra'),btnDouble:node('double'),sprIcon:{node:node('icon')},sprFrames:[{},{}]});
  let trigger,expected,amount;const extraNodes=[];

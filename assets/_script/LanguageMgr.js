@@ -432,7 +432,7 @@ LanguageMgr.prototype._applyLabelStyle = function (label, recipe) {
   if (!styles) return;
   label._localizedStyleKey = key;
   // These panels measure their localized text and apply their own layout and colors.
-  if (label._lobbyCaption || label._settingsLayout || label._lobbyHeaderLayout || label._battleTaskLayout) return;
+  if (label._manualLocalizedLayout || label._lobbyCaption || label._settingsLayout || label._lobbyHeaderLayout || label._battleTaskLayout) return;
   if (!label._localizedBaseStyle) label._localizedBaseStyle = {
     width: node.width, height: node.height, x: node.x, y: node.y,
     fontSize: label.fontSize, lineHeight: label.lineHeight,

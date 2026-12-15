@@ -184,7 +184,10 @@ var def_KinghtFallUIGameEnd = function (t) {
     this.btnBreak.active = visible && this.isWin;
     this.btnVideo.active = visible && this.isWin;
     this.btnNewGame.active = false;
-    if (visible && this.isWin) this.btnBreak.x = -this.btnVideo.x;
+    if (visible && this.isWin) {
+      this.btnBreak.x = -this.btnVideo.x;
+      require("RewardedAdCaption").show(this.btnVideo, "ui.ad.reward.victory", undefined, { hide: ["wg_zy_sp", "effectLabel"] });
+    }
     if (visible && !this.isWin) {
       this._showDefeatActions();
       this._layoutDefeatActions();

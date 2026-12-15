@@ -32,7 +32,7 @@ var StartScreen = cc.Class({
     cc.view.on("design-resolution-changed", this.fitContent, this);
     this.fitContent();
     this._pulse = cc.tween(this.prompt.node)
-      .to(.9, { opacity: 175 }, { easing: "sineInOut" })
+      .to(.9, { opacity: 215 }, { easing: "sineInOut" })
       .to(.9, { opacity: 255 }, { easing: "sineInOut" })
       .union().repeatForever().start();
   },

@@ -31,29 +31,29 @@ var exp_ResCacheMgr = function (t) {
     }
   };
   _ctor.prototype.autoRelease = function () {
-    var t = $z1TimeUtils.TimeUtils.GetTimeBySecond();
-    for (var e = this.temporaryCache.length - 1; e >= 0; e--) {
-      var n = this.temporaryCache[e];
-      if (!n || !cc.isValid(n.asset) || n.asset.refCount <= 0) {
-        if (n && n.releaseDependency) n.releaseDependency();
-        this.temporaryCache.splice(e, 1);
-        continue;
-      }
-      if (t - n.releaseTime >= n.cacheTime && n.defCount > 0) {
-        var i = n.defCount;
-        // Each closed owner contributes release credits exactly once. A live
-        // owner may still hold the same asset after those credits are consumed.
-        n.defCount = 0;
-        for (var a = 0; a < i; a++) {
-          n.asset.decRef();
-          if (n.asset.refCount <= 0) {
-            if (n.releaseDependency) n.releaseDependency();
-            this.temporaryCache.splice(e, 1);
-            break;
+    var now = $z1TimeUtils.TimeUtils.GetTimeBySecond(), failure;
+    // Both caches can index the same asset. Expire temporary credits first so
+    // the permanent index drops entries when their last reference goes away.
+    var caches = [this.temporaryCache, this.permanentCache];
+    for (var group = 0; group < caches.length; group++) {
+      var cache = caches[group];
+      for (var index = cache.length - 1; index >= 0; index--) {
+        var entry = cache[index], asset = entry && entry.asset;
+        if (group === 0 && cc.isValid(asset) && asset.refCount > 0 && now - entry.releaseTime >= entry.cacheTime && entry.defCount > 0) {
+          var credits = entry.defCount;
+          entry.defCount = 0;
+          for (var credit = 0; credit < credits && asset.refCount > 0; credit++) {
+            try { asset.decRef(); } catch (error) { if (!failure) failure = error; }
           }
+        }
+        if (cc.isValid(asset) && !(asset.refCount <= 0)) continue;
+        cache.splice(index, 1);
+        if (entry && entry.releaseDependency) {
+          try { entry.releaseDependency(); } catch (error) { if (!failure) failure = error; }
         }
       }
     }
+    if (failure) console.error("Could not release an expired resource", failure);
   };
   _ctor.prototype.refreshTime = function (t) {
     var e = $z1TimeUtils.TimeUtils.GetTimeBySecond();

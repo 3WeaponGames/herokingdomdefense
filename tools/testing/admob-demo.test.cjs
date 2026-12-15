@@ -164,7 +164,7 @@ test('the Settings action requests the native Privacy options form only when req
   assert.equal(h.adMob.privacyOptionsRequired(), false);
 });
 
-test('a live treasure ad discloses its current reward pool before offering playback', () => {
+test('both treasure ad entry points disclose the current reward pool before offering playback', () => {
   const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
   const box = { ...config.ShopCfg[80001], VedioCount: 3 };
   const manager = {
@@ -173,10 +173,9 @@ test('a live treasure ad discloses its current reward pool before offering playb
     getGoodsCfgById: id => config.GoodsCfg[id]
   };
   const dialogs = [];
-  let live = false, earned = 0, cancelled = 0;
+  let earned = 0, cancelled = 0;
   const ui = { openUIWithOwner(...args) { dialogs.push(args); } };
   const deps = {
-    AdMob: { usesLiveAdUnit: () => live },
     KinghtFallDataMgr: { KinghtFallDataMgr: { getInstance: () => manager } },
     KinghtFallConfig: { KinghtFallUIID: { UIVideoTips: 'offer' } },
     Config: { UIID: { UINONE: 'none' } },
@@ -189,16 +188,14 @@ test('a live treasure ad discloses its current reward pool before offering playb
   const progress = { time: '1', video: 1 };
   const player = { getUserData: () => ({ getShopInfo: () => progress }) };
   const open = placement => context.exports.confirm(owner, player, box, request, placement);
-  assert.equal(open('home.treasure.draw'), false);
-  assert.deepEqual(dialogs, []);
-
-  live = true;
   for (const [placement, time, banner] of [
     ['home.treasure.draw', '1', box.Banner],
     ['home.treasure.repeatDraw', '9', box.GuarantBanner]
   ]) {
     progress.time = time;
-    assert.equal(open(placement), true);
+    const priorDialogs = dialogs.length;
+    open(placement);
+    assert.equal(dialogs.length, priorDialogs + 1);
     const [id, from, callbacks, type, settle, actualPlacement, details] = dialogs.at(-1);
     assert.equal(id, 'offer');
     assert.equal(from, owner.uid);
@@ -219,18 +216,26 @@ test('an offer waits for Watch ad and forwards its own placement and dialog life
     source.indexOf('\n  _ctor.prototype.onClose =')).trimEnd().slice(0, -1);
   const sdkCalls = [];
   const context = {
-    cc: { isValid: () => true, Label: { Overflow: { SHRINK: 2 } }, Node: { EventType: { TOUCH_END: 'touch' } } },
+    cc: { isValid: () => true, color: value => value, Label: { Overflow: { SHRINK: 2 }, HorizontalAlign: { CENTER: 1 } }, Node: { EventType: { TOUCH_END: 'touch' } } },
+    require: () => ({ LanguageMgr: { getInstance: () => ({
+      bindLabel(label, key, args) {
+        const entry = require('../../assets/resources/localization/catalog.json').entries[key];
+        label.string = entry.en.replace('{0}', args[0]);
+      }
+    }) } }),
     $z1SdkMgr: { AdType: { AdFreeTime: 3 }, SdkMgr: { getInstance: () => ({ playVideo: (...args) => sdkCalls.push(args) }) } }
   };
   const button = () => ({ on(_event, tap) { this.tap = tap; }, getChildByName: () => ({}) });
   const decisions = [];
   const dialog = {
-    btnVideo: button(), btnClose: button(), labInfo: {}, labTitle: { node: { setContentSize() {} } },
+    btnVideo: button(), btnClose: button(), labInfo: { node: {} }, labTitle: { node: { setContentSize() {} } },
     typeInfo: [{ name: 'Silver', info: 'Gain 6–12 silver' }], type: 1, sprIcon: {}, sprfIconList: [],
     setActionLabel() {}, finishDecision(_callback, earned) { decisions.push(earned); },
-    T: text => text, _resourceGeneration: 1, placement: 'battle.map.silver'
+    T: text => text,
+    _resourceGeneration: 1, placement: 'battle.map.silver', amount: 11
   };
   vm.runInNewContext('(' + start + ')', context).call(dialog);
+  assert.equal(dialog.labInfo.string, 'Gain 11 Silver for this battle.');
   assert.equal(sdkCalls.length, 0);
   dialog.btnVideo.tap();
   dialog.btnVideo.tap();

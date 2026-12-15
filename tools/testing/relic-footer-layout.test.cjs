@@ -18,7 +18,8 @@ class Node{
  convertToNodeSpaceAR(p){const origin=this.convertToWorldSpaceAR({x:0,y:0});return{x:p.x-origin.x,y:p.y-origin.y};}
 }
 Node.EventType={SIZE_CHANGED:'size',POSITION_CHANGED:'position',TOUCH_END:'touch'};
-class Label{constructor(row,node){this.node=node;this.fontSize=row._fontSize||row._N$fontSize||54;this.lineHeight=row._lineHeight||row._N$lineHeight||72;this.value=row._string||row._N$string||'';}get string(){return this.value;}set string(v){this.value=v;this.node.setContentSize(Math.max(1,clean(v).length*this.fontSize*.55),this.lineHeight);}}
+class Label{constructor(row,node){this.node=node;this.fontSize=row._fontSize||row._N$fontSize||54;this.lineHeight=row._lineHeight||row._N$lineHeight||72;this.value=row._string||row._N$string||'';}get string(){return this.value;}set string(v){this.value=v;if(this.overflow!==Label.Overflow.SHRINK)this.node.setContentSize(Math.max(1,clean(v).length*this.fontSize*.55),this.lineHeight);}}
+Label.Overflow={SHRINK:'shrink'};
 class RichText extends Label{}
 class Sprite{constructor(frame){this.spriteFrame=frame;}}
 Sprite.SizeMode={CUSTOM:0};Sprite.Type={SLICED:1};
@@ -35,6 +36,7 @@ function fixture(width=750,language='en',rect={x:12,y:34,width:1500,height:716})
  function Base(){}Base.prototype.onDestroy=function(){this.baseDestroyed=(this.baseDestroyed||0)+1;};
  const deps={BaseCtrl:{default:Base},Utils:{Utils:{StringFormat:(text,...args)=>text.replace(/\{(\d+)\}/g,(_,n)=>args[+n])}},KinghtFallTextConfig:{KinghtFallTextConfig:{HomeTrea03:'[[loc:'+key+']]'}},KinghtFallEnum:{KinghtFallEnumShopEnum:{Treasure:80001}},KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData:()=>({getShopInfo:id=>{state.reads.push(id);return state.shop;}})})}},KinghtFallDataMgr:{KinghtFallDataMgr:{getInstance:()=>({getBoxCfgById:()=>state.cfg,getGoodsCfgById:id=>({icon:'goods-'+id})})}},KinghtFallConfig:{KinghtFallBundelName:{IconGood:'goods'}},KinghtFallModle:{default:{getInstance:()=>({numberFomat:v=>String(v)})}}};
  const context={exports:{},require:name=>deps[name]||{},cc:{_decorator:{ccclass:v=>v,property:()=>()=>{}},Node,Label,RichText,Sprite,isValid:v=>!!v&&!v.destroyed,rect:(x,y,width,height)=>({x,y,width,height}),size:(width,height)=>({width,height}),v2:(x,y)=>({x,y})},__extends(C,B){C.prototype=Object.create(B.prototype);C.prototype.constructor=C;},__decorate:(_d,v)=>v};
+ deps.LanguageMgr={LanguageMgr:{getInstance:()=>({bindLabel(label,key){label.string=catalog.entries[key].en;}})}};
  const header={exports:{},cc:context.cc};
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/_script/LobbyHeaderLayout.js'),'utf8'),header);
  deps.LobbyHeaderLayout=header.exports;
@@ -154,4 +156,18 @@ test('upView retains live pity arithmetic and configured ad progress without cha
 
 test('startup still fills each paid cost and currency icon through the original child bindings',()=>{
  const f=fixture();for(const method of['initEventListener','initData','initView','initBtnListener','scheduleHomeGuide'])f.controller[method]=()=>{};f.controller.start();for(const [button,cost]of[[f.controller.btnOne,'100'],[f.controller.btnTen,'900']]){const row=button.getChildByName('Layout');assert.equal(row.getChildByName('labNum').getComponent(Label).string,cost);assert.deepEqual(row.getChildByName('sprIcon').getComponent(Sprite).spriteFrame,{bundle:'goods',name:'goods-3'});}assert.equal(f.controller.btnVideo.getChildByName('Layout').getChildByName('labNum').getComponent(Label).string,'0/3');assert.equal(f.controller._homeTabReady,true);assert.equal(f.source.cloneCalls,1);
+});
+
+test('the relic ad button names the action before the reward prompt opens',()=>{
+ const f=fixture();
+ for(const method of ['initEventListener','initData','initView','initBtnListener','scheduleHomeGuide']) f.controller[method]=()=>{};
+ f.controller.start();
+ const button=f.controller.btnVideo,caption=button.getChildByName('labDay'),label=caption.getComponent(Label);
+ assert.equal(label.string,'Watch ad');
+ assert.equal(label.enableWrapText,false);
+ assert.equal(label.overflow,Label.Overflow.SHRINK);
+ for(const width of [640,750,900]){
+  f.footer.setContentSize(width,220);
+  assert(Math.abs(caption.width*caption.scaleX-(button.width-16))<1e-8);
+ }
 });

@@ -47,11 +47,13 @@ test('percent mode retains ordered cap, mixed numeric fractions and last-item re
 });
 test('actual perk refresh selects distinct valid fractional candidates and terminates empty/all-zero pools', () => {
   const h = harness(), U = h.load('Utils').Utils;
-  const refresh = method('KinghtFallUIBuff', 'onRefreshBuff', { cc__spreadArrays: (...xs) => [].concat(...xs), $z1Utils: { Utils: U }, Math: h.math });
+  const ctrGame = {perkRefreshesUntilGuarantee: () => 0};
+  const refresh = method('KinghtFallUIBuff', 'onRefreshBuff', { cc__spreadArrays: (...xs) => [].concat(...xs), $z1Utils: { Utils: U },
+    $z1KinghtFallUIGame: {default: {instance: {ctrGame}}}, Math: h.math });
   const p = { canOutBuff: [{ id: 1, weight: .001, qua: 1 }, { id: 2, weight: .001, qua: 1 }, { id: 3, weight: .001, qua: 1 }], minQua: 4, _customPerkPool: false };
-  refresh.call(p, true); assert.deepEqual([...p.selInfo].sort(), [1, 2, 3]);
-  p.canOutBuff = []; refresh.call(p, true); assert.equal(p.selInfo.length, 0);
-  p.canOutBuff = [{ id: 1, weight: 0, qua: 4 }]; refresh.call(p, true); assert.equal(p.selInfo.length, 0);
+  refresh.call(p); assert.deepEqual([...p.selInfo].sort(), [1, 2, 3]);
+  p.canOutBuff = []; refresh.call(p); assert.equal(p.selInfo.length, 0);
+  p.canOutBuff = [{ id: 1, weight: 0, qua: 4 }]; refresh.call(p); assert.equal(p.selInfo.length, 0);
 });
 test('save aliases round-trip unknown special own keys and omit inherited properties', () => {
   const U = harness().load('Utils').Utils;

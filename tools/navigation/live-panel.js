@@ -6,16 +6,18 @@
   function createWaveCompletionObserver(data, epoch) {
     var generation = 0, current = null;
     function sameWave() {
-      return current && current.round === data.round && current.queue === data.enemyQueue && current.epoch === epoch();
+      return current && current.round === data.round && current.schedule === (data.authoredTimeline || data.enemyQueue) && current.epoch === epoch();
     }
     function counts() {
       var queued = 0;
-      Object.keys(data.enemyQueue).forEach(function (key) { queued += data.enemyQueue[key].length; });
+      if (data.authoredTimeline) {
+        data.authoredTimeline.entries.forEach(function (entry) { if (entry.count > 0) queued++; });
+      } else Object.keys(data.enemyQueue).forEach(function (key) { queued += data.enemyQueue[key].length; });
       return { queuedGroups: queued, liveEnemies: data.enemyList.length, pendingEnemySpawns: data.pendingEnemySpawns || 0 };
     }
     return {
       begin: function () {
-        current = { generation: ++generation, round: data.round, queue: data.enemyQueue, epoch: epoch(), completions: 0 };
+        current = { generation: ++generation, round: data.round, schedule: data.authoredTimeline || data.enemyQueue, epoch: epoch(), completions: 0 };
       },
       cancel: function () { current = null; },
       tryEndGame: function () {
@@ -346,7 +348,7 @@
   }
   async function wave(number, multiplier, seconds, renderChecks) {
     clearCombat();await restoreBuildings();
-    game.gameData.round = number; game.gameData.enemyQueue = {}; game.gameData.time.MonsterGenerate = 0;
+    game.gameData.round = number; game.gameData.authoredTimeline = null; game.gameData.enemyQueue = {}; game.gameData.time.MonsterGenerate = 0;
     var cfg = game.gameData.levelCfg.WaveCfg[number-1];
     cfg.RefreshSoldierKind.filter(Boolean).forEach(function (entry) { var parts = entry.split('#'); game.gameData.enemyQueue[parts[0]] = parts[1].split(';').map(function(row) { var fields=row.split(','); return {id:+fields[0],num:+fields[1]*multiplier}; }); });
     waveObserver.begin();

@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const test = require('node:test');
 const storage = new Map();
 class Label {
   constructor() { this.node = {name:'Test',_localizationGenerated:false}; this._string=''; }
@@ -114,3 +115,75 @@ for (const [language, expected] of [['en', 'Own constructor entry'], ['zh', '自
 }
 assert.equal(literalFs.readFileSync(literalCatalogPath, 'utf8'), literalCatalogBytes);
 console.log('PASS: Public literal UI roundtrip in both languages and explicit own constructor catalog entries.');
+
+test('rewarded ad labels keep the action and localized reward inside the existing controls', () => {
+  class LayoutNode {
+    constructor(name, width = 0, height = 0) {
+      Object.assign(this, {name, width, height, anchorX: .5, anchorY: .5, children: [], components: new Map()});
+    }
+    set parent(node) { this._parent = node; node.children.push(this); }
+    get parent() { return this._parent; }
+    getChildByName(name) { return this.children.find(child => child.name === name); }
+    addComponent(Type) {
+      const component = new Type();
+      component.node = this;
+      this.components.set(Type, component);
+      return component;
+    }
+    getComponent(Type) { return this.components.get(Type); }
+    setPosition(x, y) { this.x = x; this.y = y; }
+    setContentSize(width, height) { this.width = width; this.height = height; }
+  }
+  Object.assign(cc, {
+    Node: LayoutNode, LabelOutline: class {}, Color: {BLACK: 'black'},
+    resources: {load: (_path, _type, done) => done(null, {})}
+  });
+  Object.assign(Label, {Overflow: {SHRINK: 'shrink'}, HorizontalAlign: {CENTER: 1}, VerticalAlign: {CENTER: 1}});
+  manager.setCatalog(JSON.parse(literalCatalogBytes));
+  manager.setCurrentLanguage('en');
+  const captions = loadLiteralUi('RewardedAdCaption');
+  const game = JSON.parse(literalFs.readFileSync(literalPath.resolve(literalSourceRoot, '../KinghtFallPrefabs/game/KinghtFallUIGame.prefab'), 'utf8'));
+  const authored = game.find(node => node.__type__ === 'cc.Node' && node._name === 'btnAddCoin');
+  const silver = new LayoutNode(authored._name, authored._contentSize.width, authored._contentSize.height);
+  silver.anchorX = authored._anchorPoint.x;
+  silver.anchorY = authored._anchorPoint.y;
+  const icon = new LayoutNode('Video');
+  icon.parent = silver;
+  const caption = captions.show(silver, 'ui.ad.reward.silver', [4], {hide: ['Video']});
+  const label = caption.getComponent(Label);
+  assert.equal(label.string, 'Watch ad\n+4 Silver');
+  assert.equal(icon.active, false);
+  assert.deepEqual([silver.width, silver.height], [authored._contentSize.width, authored._contentSize.height]);
+  assert.equal(caption.x, silver.width * (.5 - silver.anchorX));
+  assert.equal(caption.y, silver.height * (.5 - silver.anchorY));
+  assert(caption.width < silver.width && caption.height < silver.height);
+  assert(label.lineHeight * 2 <= caption.height);
+  assert.equal(label.overflow, Label.Overflow.SHRINK);
+  assert.equal(label.enableWrapText, false);
+  const energy = new LayoutNode('Energy', 224, 92);
+  const energyLabel = captions.show(energy, 'ui.ad.reward.amount', [15, '[[loc:data.goodscfg.2005.name]]']).getComponent(Label);
+  assert.equal(energyLabel.string, 'Watch ad\n+15 Energy');
+
+  const popup = loadLiteralUi('KinghtFallUIVideoTips').default.prototype;
+  const button = new LayoutNode('btnGetAll', 224, 92);
+  const videoIcon = new LayoutNode('wg_zy_sp', 50, 39);
+  videoIcon.parent = button;
+  const oldCaption = new LayoutNode('labName', 156, 102.72);
+  oldCaption.parent = button;
+  oldCaption._prefab = {fileId: '58BdjQPlBB26n5l1vChJl6'};
+  const action = oldCaption.addComponent(Label);
+  popup.setActionLabel(button, 'ui.ad.watch');
+  assert.equal(action.string, 'Watch ad');
+  assert.equal(action.overflow, Label.Overflow.SHRINK);
+  assert.equal(action.enableWrapText, false);
+  assert(oldCaption.width < button.width && oldCaption.height < button.height);
+  assert(videoIcon.x + videoIcon.width / 2 < oldCaption.x - oldCaption.width / 2);
+
+  manager.setCurrentLanguage('zh');
+  assert.equal(label.string, '观看广告\n+4银币');
+  assert.equal(energyLabel.string, '观看广告\n+15体力');
+  assert.equal(action.string, '观看广告');
+  assert.deepEqual([oldCaption.width, oldCaption.height, oldCaption.x, oldCaption.y], [144, 74, 25, 0]);
+  assert.equal(captions.show(silver, 'ui.ad.reward.silver', [4]), caption);
+  assert.equal(silver.children.length, 2);
+});

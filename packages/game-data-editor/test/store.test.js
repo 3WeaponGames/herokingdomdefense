@@ -20,6 +20,39 @@ test('install/open/no-op save does not create overrides or rewrite bytes',()=>{c
 test('one wave edit preserves all other bytes and creates verified backup',()=>{const f=fixture(),s=f.store,p=Object.keys(f.docs)[0];edit(s,'A',['LevelCfg',0,'WaveCfg',0,'count'],10);assert.equal(f.read(p),f.docs[p]);const result=s.save({version:s.version}).result;assert.equal(f.read(p),f.docs[p].replace('"count":5','"count":10'));assert.equal(fs.readFileSync(path.join(result.backup,p),'utf8'),f.docs[p]);});
 test('drafts undo/redo/discard never write game files',()=>{const f=fixture(),s=f.store;edit(s,'A',['unknown','keep'],false);s.undo({version:s.version});assert(!s.snapshot().dirty);s.redo({version:s.version});assert(s.snapshot().dirty);s.discard({version:s.version});assert(!s.snapshot().dirty);Object.keys(f.docs).forEach(p=>assert.equal(f.read(p),f.docs[p]));});
 test('stale panel mutations are rejected',()=>{const f=fixture(),s=f.store,v=s.version;edit(s,'A',['unknown','keep'],false);assert.throws(()=>s.change({version:v,edits:[{doc:'A',path:['unknown','keep'],value:true}]}),/Another panel/);});
+test('deleting an authored field with a standard object name stays undoable and can be saved', () => {
+    const { store, docs, read } = fixture(), file = Object.keys(docs)[0];
+    edit(store, 'A', ['unknown', 'toString'], 'an authored string');
+    store.save({ version: store.version });
+    const response = store.change({
+        version: store.version,
+        draftOnly: true,
+        edits: [{ doc: 'A', path: ['unknown', 'toString'], remove: true }]
+    });
+    assert.deepEqual(response.documentChanges, [{ doc: 'A', path: ['unknown', 'toString'], after: undefined }]);
+    assert.equal(Object.hasOwn(store.draftState().A.unknown, 'toString'), false);
+    assert.equal(store.undo({ version: store.version, draftOnly: true }).documentChanges[0].after, 'an authored string');
+    store.redo({ version: store.version, draftOnly: true });
+    store.save({ version: store.version });
+    assert.equal(Object.hasOwn(JSON.parse(read(file)).unknown, 'toString'), false);
+    assert.match(read(file), /"spell":1e2/);
+});
+
+test('returned draft change payloads cannot mutate the saved baseline or undo history', () => {
+    const { store, docs, read } = fixture(), file = Object.keys(docs)[0];
+    edit(store, 'A', ['unknown', 'list'], [{ value: 10 }]);
+    store.save({ version: store.version });
+    const bytes = read(file);
+    const next = edit(store, 'A', ['unknown', 'list'], [{ value: 20 }, { value: 30 }]);
+    const list = next.changes.find(change => change.path.at(-1) === 'list');
+    list.before[0].value = 100;
+    list.after[0].value = 200;
+    assert.equal(store.draftState().A.unknown.list[0].value, 20);
+    const undone = store.undo({ version: store.version });
+    assert.equal(undone.documents.A.data.unknown.list[0].value, 10);
+    assert.equal(undone.dirty, false);
+    assert.equal(read(file), bytes);
+});
 test('ordinary drafts retain authored profile values while changes to inherited fields still propagate',()=>{
     const f=fixture(),p=Object.keys(f.docs)[0],config=JSON.parse(f.docs[p]);
     config.SoldierCfg={1:{ID:1,Health:30,AttackDamage:5},2:{ID:2,Health:30,AttackDamage:91}};

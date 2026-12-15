@@ -18,6 +18,7 @@ const optionalFolders = [
   'resources/hero-items/baked/',
   'resources/character-parts/Thumbnail/',
   'KinghtFallIconMap/Generated/Maps/',
+  'KinghtFallPrefabs/_res/textures/KinghtFallUIHome/Backgrounds/',
   environmentTextureFolder,
   ...iconLibraryFolders,
 ];
@@ -26,6 +27,10 @@ const uuidPattern = /[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}/gi;
 const textAsset = /\.(?:anim|atlas|effect|fire|js|json|mtl|plist|prefab|ts|txt)$/i;
 const jsonAsset = /\.(?:anim|fire|json|mtl|prefab)$/i;
 const projectEntries = ['project.json', 'jsconfig.json', 'tsconfig.json', 'settings', 'build-templates'];
+const developmentPanels = new Set(['PreviewSaveSlots', 'RewardTestPanel', 'UnitTestEncounter', 'UnitTestPanel', 'WaveTestPanel', 'WaveTestSettings']
+  .map(name => `_script/${name}.js`));
+const releaseRuntime = new Map(['ProgressReset.js', 'RewardTestProgress.js', 'TestMode.js']
+  .map(name => [`_script/${name}`, path.join(__dirname, 'release-runtime', name)]));
 const textureQuality = [
   [/^(?:KinghtFallIconMap\/(?:Generated\/Maps|Thumbnails)\/|KinghtFallPrefabs\/_res\/textures\/KinghtFallUIHome\/Backgrounds\/|resources\/stage-loading\/)/, 84],
   [/^(?:KinghtFallIconMap\/com\/|KinghtFallIconBuild\/|resources\/(?:buildings|unit-library)\/)/, 86],
@@ -144,6 +149,7 @@ function planRelease(assetRoot) {
   function include(file) {
     if (assets.has(file) && !included.has(file)) {
       if (disabledPrefabs.has(file)) throw new Error('An active release asset references a disabled stage prefab: ' + file);
+      if (developmentPanels.has(file)) throw new Error('An active release asset references a developer tool: ' + file);
       included.add(file);
       pending.push(file);
     }
@@ -156,7 +162,7 @@ function planRelease(assetRoot) {
       variants.push(file);
       environmentVariants.set(source, variants);
     }
-    if (disabledPrefabs.has(file)) continue;
+    if (disabledPrefabs.has(file) || developmentPanels.has(file)) continue;
     if (!optionalFolders.some(prefix => file.startsWith(prefix)) || file.startsWith(generatedMountIconPrefix)) include(file);
   }
 
@@ -181,13 +187,19 @@ function planRelease(assetRoot) {
       continue;
     }
     if (!textAsset.test(file)) continue;
-    const source = path.join(assetRoot, file);
+    const source = releaseRuntime.get(file) || path.join(assetRoot, file);
     if (jsonAsset.test(file)) {
       // Thumbnail fields in this catalog are editor file paths. Runtime code
       // requests the part's resource field for both rendering and item icons.
       visitStrings(readJson(source), reference, file === 'resources/character-parts/catalog.json');
     } else {
       const text = fs.readFileSync(source, 'utf8');
+      if (/\.[jt]s$/i.test(file)) {
+        for (const [, name] of text.matchAll(/\brequire\s*\(\s*["']([^"']+)["']\s*\)/g)) {
+          const script = `_script/${path.posix.basename(name, '.js')}.js`;
+          if (developmentPanels.has(script)) throw new Error(`${file} references a developer tool: ${name}`);
+        }
+      }
       for (const value of text.match(uuidPattern) || []) reference(value);
       for (const match of text.matchAll(/"([^"\r\n]*)"|'([^'\r\n]*)'|`([^`\r\n]*)`/g)) reference(match[1] ?? match[2] ?? match[3]);
       if (/\.atlas(?:\.txt)?$|\.plist$/i.test(file)) {
@@ -213,7 +225,8 @@ function planRelease(assetRoot) {
   for (const [file, { bytes }] of assets) {
     sourceBytes += bytes;
     if (included.has(file)) continue;
-    const group = disabledPrefabs.has(file) ? 'Disabled campaign stages' : optionalFolders.find(prefix => file.startsWith(prefix));
+    const group = developmentPanels.has(file) ? 'Developer tools'
+      : disabledPrefabs.has(file) ? 'Disabled campaign stages' : optionalFolders.find(prefix => file.startsWith(prefix));
     if (!groups[group]) groups[group] = { files: 0, bytes: 0 };
     groups[group].files++;
     groups[group].bytes += bytes;
@@ -292,6 +305,7 @@ function prepareRelease(root, output, { cwebp, ffmpeg } = {}) {
   fs.mkdirSync(destination);
   const { conversions, textures } = cwebp ? convertTextures(root, destination, plan, cwebp) : { conversions: new Map(), textures: [] };
   const music = [];
+  let developerBytesSaved = 0;
   for (const file of plan.included) {
     if (conversions.has(file)) continue;
     const original = path.join(root, 'assets', file);
@@ -300,6 +314,9 @@ function prepareRelease(root, output, { cwebp, ffmpeg } = {}) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     if (file === campaignFile && plan.releaseCampaign) {
       fs.writeFileSync(target, JSON.stringify(plan.releaseCampaign, null, 2) + '\n', { flag: 'wx' });
+    } else if (releaseRuntime.has(file)) {
+      fs.copyFileSync(releaseRuntime.get(file), target, fs.constants.COPYFILE_EXCL);
+      developerBytesSaved += fs.statSync(original).size - fs.statSync(target).size;
     } else if (conversions.size && /\.(?:atlas(?:\.txt)?|plist)$/i.test(file)) {
       const text = fs.readFileSync(original, 'utf8');
       fs.writeFileSync(target, retargetAtlas(text, file, conversions), { flag: 'wx' });
@@ -318,8 +335,10 @@ function prepareRelease(root, output, { cwebp, ffmpeg } = {}) {
   const musicBytesSaved = music.reduce((sum, entry) => sum + entry.before - entry.after, 0);
   const campaignBytesSaved = plan.releaseCampaign
     ? fs.statSync(path.join(root, 'assets', campaignFile)).size - fs.statSync(path.join(destination, 'assets', campaignFile)).size : 0;
-  const report = { sourceBytes: plan.sourceBytes, stagedBytes: plan.sourceBytes - removedBytes - textureBytesSaved - musicBytesSaved - campaignBytesSaved,
-    removedBytes, textureBytesSaved, musicBytesSaved, campaignBytesSaved, campaignStages: plan.campaignStages, groups: plan.groups, textures, music, removed: plan.removed };
+  const report = { sourceBytes: plan.sourceBytes,
+    stagedBytes: plan.sourceBytes - removedBytes - textureBytesSaved - musicBytesSaved - campaignBytesSaved - developerBytesSaved,
+    removedBytes, textureBytesSaved, musicBytesSaved, campaignBytesSaved, developerBytesSaved,
+    campaignStages: plan.campaignStages, groups: plan.groups, textures, music, removed: plan.removed };
   fs.writeFileSync(path.join(destination, 'android-asset-report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
   return { destination, campaignStages: plan.campaignStages, removedFiles: plan.removed.length, removedBytes, textures: textures.length, textureBytesSaved,
     tracks: music.length, musicBytesSaved };

@@ -80,6 +80,8 @@ The new common tower perks add 20% of base damage to their respective tower type
 
 Quick Cast reduces the active hero skill cooldown by 25% at common rarity or 40% at rare rarity. The two bonuses add together. A 12-second skill has a 9-second cooldown with the common perk, 7.2 seconds with the rare perk, and 4.2 seconds with both. These battle perks affect the active run. Gear CP uses the equipped hero’s base cooldown across solo, loose-group, and clustered-group benchmarks.
 
+Refreshing the offered Battle Perks costs 2 Silver per refresh, with up to three refreshes per wave. The first two refreshes draw from the normal eligible pool. The third paid refresh, reached after spending 6 Silver, guarantees at least one Epic or Legendary perk if the pool has one available. Paid refreshes count toward the same wave's guarantee after a resume. Claim All costs 5 Silver. The prices, refresh limit, and rarity guarantee carry zero CP weight in solo, loose-group, and clustered-group encounters.
+
 After all eligible regular perks are claimed, the common perks Tower Reinforcements, Army Training, and Hero Training return each wave. Every copy adds 10% of base maximum HP and damage to its group. With two Tower Reinforcements copies, a Cannon Tower with 200 base HP and 20 base damage reaches 240 HP and 24 damage before its melee bonus. These run bonuses carry zero weight in solo, loose-group, and clustered-group CP.
 
 Each extra Endless wave adds 15% of the finale’s HP multiplier and 8% of its damage multiplier. In Stage 7, those additions are 0.8325 and 0.316 per wave before rounding to the nearest 0.05. Both grow faster than the 0.1 that each repeatable perk adds to its group’s base stat multiplier.

@@ -8,7 +8,8 @@ function fixture(kind,options={}){
  const ui={node:node('ui'),_resourceGeneration:1,ctrGame:game,ctrUI:{node:node('controls'),setMoveFunc:noop},moveFun:noop,rallyCommand:noop,followCommand:noop,openPause:noop,scheduleOnce:noop,_stopTestMovement:noop,sendEvent:noop,refreshSilverAd:noop,initView(){operations.push('view');if(options.onView)options.onView(f);},onReviveShow(){operations.push('revive-ui');},_pauseOwners:new Set()};ui.ctrUI.node.convertToNodeSpaceAR=p=>p;
  for(const name of ['btnStartFight','btnAddCoin','btnAgg','btnSuspend','btnReviveBreak','btnBuildInfo','ndTask','btnRevive','btnTest','ndCoin'])ui[name]=node(name);
  ui.btnTest.getComponentInChildren=ui.btnTest.getComponent;ui.ndCoin.children=[node('template')];holder.default.instance=ui;
- const scope={cc,$z1KinghtFallConfig:{KinghtFallEventName:{}},$z1SdkMgr:{AdType:{AdFreeTime:1},SdkMgr:one({playVideo(type,success,cancel,placement){pending.push({success,cancel,placement});if(options.sync)success();}})},$z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:one({getUserData:()=>({getMaxStage:()=>1})})},$z1PlayerMgr:{PlayerMgr:one({getTrackData:()=>({youmengTrack(){operations.push('track');if(options.onTrack)options.onTrack(f);}})})},$z1GameTrackDataEvent:{TrackId:{}},TestMode:one({clearGameplayInput:noop}),require:name=>name==='LanguageMgr'?{LanguageMgr:one({t:()=>''})}:assert.fail(name)};
+ const presentation={LanguageMgr:{LanguageMgr:one({t:()=>''})},RewardedAdCaption:{show(button,key,args){button.adCaption={key,args};}}};
+ const scope={cc,$z1KinghtFallConfig:{KinghtFallEventName:{}},$z1SdkMgr:{AdType:{AdFreeTime:1},SdkMgr:one({playVideo(type,success,cancel,placement){pending.push({success,cancel,placement});if(options.sync)success();}})},$z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:one({getUserData:()=>({getMaxStage:()=>1})})},$z1PlayerMgr:{PlayerMgr:one({getTrackData:()=>({youmengTrack(){operations.push('track');if(options.onTrack)options.onTrack(f);}})})},$z1GameTrackDataEvent:{TrackId:{}},TestMode:one({clearGameplayInput:noop}),require:name=>presentation[name]||assert.fail(name)};
  const helper={exports:{}};vm.runInNewContext(read('GameplayAdOwner'),{exports:helper.exports,cc,require:name=>name==='KinghtFallUIGame'?holder:assert.fail(name)});scope.GameplayAdOwner=helper.exports;
  const modules={AdPlacements:require('../../assets/_script/AdPlacements'),RewardedAdLimits:{}};
  vm.runInNewContext(read('RewardedAdLimits'),{exports:modules.RewardedAdLimits,require:name=>modules[name],cc});
@@ -36,6 +37,9 @@ for (const [endless, limit] of [[false, 2], [true, 5]]) {
   const f = fixture('supply', {endless}), data = f.game.gameData;
   const count = f.ui.btnAddCoin.getChildByName('AdUsesRemaining').getComponent('label');
   f.ui.refreshSilverAd();
+  assert.equal(f.pending.length, 0);
+  assert.equal(f.ui.btnAddCoin.adCaption.key, 'ui.ad.reward.silver');
+  assert.equal(f.ui.btnAddCoin.adCaption.args[0], 4);
   assert.equal(count.string, `${limit}/${limit}`);
   f.trigger();
   f.pending[0].cancel();

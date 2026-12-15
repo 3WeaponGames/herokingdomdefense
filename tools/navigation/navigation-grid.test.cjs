@@ -18,6 +18,24 @@ function safePath(grid,result,radius) {
 let passed=0;
 function test(name,run) { run();passed++;console.log('PASS '+name); }
 
+test('collision tolerance applies across spatial buckets and immediately outside the indexed map', () => {
+  const epsilon = 5e-8;
+  for (const [left, obstacle] of [
+    [0, box(120, 40, 130, 80)],
+    [1, box(120, 40, 130, 80)],
+    [0, box(300 + epsilon, 40, 310, 80)]
+  ]) {
+    const grid = new NavigationGrid([obstacle], { minX: left, minY: 0, maxX: 300, maxY: 300 }, 20);
+    const edge = obstacle[0].x;
+    for (const radius of [0, 4]) {
+      const near = { x: Math.min(300, edge - epsilon) - radius, y: 50 };
+      assert.equal(grid.isWalkable(near, radius), false);
+      assert.equal(grid.segmentClear(near, { x: near.x, y: 60 }, radius), false);
+      assert.equal(grid.isWalkable({ x: edge - radius - 4 * epsilon, y: 50 }, radius), true);
+    }
+  }
+});
+
 test('Direct empty-space path, exact goal, immutable inputs and map boundary clearance',()=>{
   const grid=new NavigationGrid([],bounds,10),start={x:-70,y:-60},goal={x:80,y:75};
   const result=grid.findPath(start,goal,10);safePath(grid,result,10);

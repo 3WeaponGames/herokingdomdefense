@@ -234,7 +234,16 @@ var def_KinghtFallUIPassport = function (t) {
     b = a.getChildByName("ndGet");
     F = a.getChildByName("ndFinish");
     P = a.getChildByName("ndMask");
-    a.getChildByName("sprVideo").active = true;
+    var adAvailable = this.bpLevel >= r.ID && !(2 & s);
+    a.getChildByName("sprVideo").active = adAvailable;
+    if (adAvailable) {
+      var good = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getGoodsCfgById(D.id);
+      require("RewardedAdCaption").show(a, "ui.ad.reward.amount", [D.num, good.name],
+        { x: 115, y: 0, width: 126, height: 76, fontSize: 27 });
+    } else {
+      var adCaption = a.getChildByName("RewardedAdCaption");
+      if (adCaption) adCaption.active = false;
+    }
     if (this.bpLevel >= r.ID) {
       if ((2 & s) > 0) {
         b.active = false, F.active = true;

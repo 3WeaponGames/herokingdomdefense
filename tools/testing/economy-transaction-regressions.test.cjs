@@ -23,13 +23,16 @@ function node() {
 }
 function context(h) {
   const chain = {}; for (const name of ['set', 'to', 'call', 'start']) chain[name] = () => chain;
+  class Label { static Overflow = { SHRINK: 'shrink' }; }
   return {
     EarnedAds: require('../../assets/_script/GlobalAdReward'),
     TreasureAdOffer: { confirm: () => false },
     $z1EventMgr: h.modules.EventMgr,
     console, Date, Math, P: 'gameSIDE_BOARD_REWARD', sp: { Skeleton() {} },
-    cc: { Node: { EventType: { TOUCH_END: 'touch' } }, Sprite() {}, Label() {}, v2: () => ({ x: 0, y: 0 }), tween: () => chain },
-    require: name => ({ RelicRuntime, HeroWeapons: require('../../assets/_script/HeroWeapons') }[name] || { LanguageMgr: singleton({ t: (_key, values) => values.join('') }) }),
+    cc: { Node: { EventType: { TOUCH_END: 'touch' } }, Sprite() {}, Label, v2: () => ({ x: 0, y: 0 }), tween: () => chain },
+    require: name => ({ RelicRuntime, HeroWeapons: require('../../assets/_script/HeroWeapons') }[name] || {
+      LanguageMgr: singleton({ t: (_key, values) => values.join(''), bindLabel(label, key, params) { label.key = key; label.params = params; } })
+    }),
     $z1KinghtFallPlayerMgr: { KinghtFallPlayerMgr: singleton(h.player) },
     $z1KinghtFallEnum: h.load('KinghtFallEnum'), $z1KinghtFallMissionData: h.load('KinghtFallMissionData'),
     $z1KinghtFallConfig: { KinghtFallEventName: {}, KinghtFallAudioId: {}, KinghtFallUIID: {}, KinghtFallBundelName: {} },

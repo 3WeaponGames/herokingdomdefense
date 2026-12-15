@@ -1,15 +1,10 @@
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
-var i;
 var $z1NetInterface = require("NetInterface");
 var $z1NetManager = require("NetManager");
 var $z1NetNode = require("NetNode");
 var $z1WebSock = require("WebSock");
-(function (t) {
-  t[t.stoped = -1] = "stoped";
-  t[t.started = 0] = "started";
-})(i || (i = {}));
 var def_SocketMgr = function () {
   function _ctor() {}
   _ctor.getInstance = function () {
@@ -36,15 +31,16 @@ var def_SocketMgr = function () {
         var n = e;
         c.onMsg(n);
       });
-      h.setOnServerStatus(function (t) {
-        t == i.stoped || i.started;
-      });
       var u = this.wsUrl + "?roomId=" + this.roomId + "&appId=" + this.appId + "&test=" + (l ? "1" : "0");
-      $z1NetManager.NetManager.getInstance().setNetNode(h);
-      $z1NetManager.NetManager.getInstance().connect({
+      var manager = $z1NetManager.NetManager.getInstance();
+      manager.setNetNode(h);
+      if (!manager.connect({
         url: u,
         autoReconnect: -1
-      });
+      })) {
+        manager.removeNetNode(0);
+        this.netNode = null;
+      }
     }
   };
   _ctor.prototype.onMsg = function (t) {

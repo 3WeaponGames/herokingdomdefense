@@ -1,12 +1,10 @@
 "use strict";
-var AdMob = require("AdMob");
 var Data = require("KinghtFallDataMgr").KinghtFallDataMgr;
 var GameConfig = require("KinghtFallConfig");
 var Config = require("Config");
 var UIMgr = require("UIMgr").UIMgr;
 
 exports.confirm = function (owner, player, box, request, placement) {
-  if (!AdMob.usesLiveAdUnit()) return false;
   var data = Data.getInstance();
   var progress = player.getUserData().getShopInfo(box.ID) || { video: 0, time: 0 };
   var guarantee = Number(progress.time) + 1 >= box.GuarantNumber;
@@ -27,7 +25,7 @@ exports.confirm = function (owner, player, box, request, placement) {
   if (!rewards.size) {
     request.cancel();
     ui.openUI(Config.UIID.UITips, Config.UIID.UINONE, "[[loc:testing.adUnavailable]]");
-    return true;
+    return;
   }
   ui.openUIWithOwner(GameConfig.KinghtFallUIID.UIVideoTips, owner.uid || Config.UIID.UINONE, {
     parent: owner,
@@ -41,5 +39,4 @@ exports.confirm = function (owner, player, box, request, placement) {
     adsRemaining: Math.max(1, box.VedioCount - progress.video),
     rewards: Array.from(rewards.values())
   });
-  return true;
 };

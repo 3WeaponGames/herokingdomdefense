@@ -79,23 +79,34 @@ test('Settings matches the shared concept while Pause keeps details above four d
  }
  assert.deepEqual(f.writes,[]);
 });
-test('Settings exposes the ad privacy form when Google requires an entry point', () => {
+test('Android Settings shows the privacy policy with or without the AdMob consent form', () => {
  const f = settings(), ui = f.owner(540, 820);
- let required = false, opened = 0;
- f.h.modules.AdMob = { privacyOptionsRequired: () => required, showPrivacyOptions: () => opened++ };
+ let required = false, consentOpens = 0;
+ const openedUrls = [];
+ f.h.cc.sys = { isNative: true, os: 'Android', OS_ANDROID: 'Android', openURL: url => openedUrls.push(url) };
+ f.h.modules.AdMob = { privacyOptionsRequired: () => required, showPrivacyOptions: () => consentOpens++ };
  const layout = f.load('SettingsPanelLayout'), root = ui.node.getChildByName('root');
  layout.settings(ui);
+ const policy = root.getChildByName('PrivacyPolicy');
+ assert.equal(policy.active, true);
+ assert.equal(policy.getChildByName('Caption').getComponent(f.h.cc.Label).string, 'settings.privacyPolicy');
+ assert.deepEqual(openedUrls, []);
+ policy.handlers.end({ stopPropagation() {} });
+ assert.deepEqual(openedUrls, ['https://hero-kingdom-defense-privacy.quaintcocoa6.chatgpt.site/']);
  assert.equal(root.getChildByName('AdPrivacyOptions'), undefined);
  required = true;
+ ui.btnExchangeCode.active = true;
  layout.settings(ui);
  const button = root.getChildByName('AdPrivacyOptions');
  assert.equal(button.active, true);
- assert(button.y - button.height / 2 > ui.version.node.y + ui.version.node.height / 2);
+ assert(policy.y - policy.height / 2 > button.y + button.height / 2);
+ assert(button.y - button.height / 2 > ui.btnExchangeCode.y + 27);
  button.handlers.end({ stopPropagation() {} });
- assert.equal(opened, 1);
+ assert.equal(consentOpens, 1);
  required = false;
  layout.settings(ui);
  assert.equal(button.active, false);
+ assert.equal(policy.active, true);
  assert.deepEqual(f.writes, []);
 });
 test('Android Settings displays the installed APK version instead of analytics metadata', () => {

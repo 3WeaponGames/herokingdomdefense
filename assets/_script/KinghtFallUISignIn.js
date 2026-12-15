@@ -123,6 +123,13 @@ var def_KinghtFallUISignIn = function (t) {
         this.btnDouble.active = false;
         this.btnGet.active = true;
     }
+    if (t === 0 || t === 1) {
+      var item = this.cfgList[e].Item;
+      var good = $z1KinghtFallDataMgr.KinghtFallDataMgr.getInstance().getGoodsCfgById(item[0]);
+      var multiplier = t === 0 ? 2 : 1;
+      require("RewardedAdCaption").show(t === 0 ? this.btnDouble : this.btnVide, "ui.ad.reward.amount",
+        [item[1] * multiplier, good.name], { hide: ["yz_ty_sp", "labDay"] });
+    }
     var n = function (n) {
       var a = i.ndDayList[n];
       var o = i.cfgList[n];

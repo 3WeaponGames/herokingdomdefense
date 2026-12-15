@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const test = require('node:test');
 
 const root = path.resolve(__dirname, '../..');
-const config = require('../../assets/KinghtFallConfig/GameJsonCfg.json').BpCfg;
+const { BpCfg: config, GoodsCfg: goods } = require('../../assets/KinghtFallConfig/GameJsonCfg.json');
 const copy = value => JSON.parse(JSON.stringify(value));
 const pointsFor = level => config.slice(0, level).reduce((sum, row) => sum + row.LevelCost, 0);
 
@@ -39,7 +39,8 @@ function harness(points = 0, claimed = {}) {
   };
   const modules = {
     BaseUI: { default: Base },
-    KinghtFallDataMgr: { KinghtFallDataMgr: singleton({ getPassCfg: () => config }) },
+    KinghtFallDataMgr: { KinghtFallDataMgr: singleton({ getPassCfg: () => config, getGoodsCfgById: id => goods[id] }) },
+    RewardedAdCaption: { show(button, key, [quantity, item]) { button.adOffer = { key, quantity, item }; } },
     KinghtFallPlayerMgr: { KinghtFallPlayerMgr: singleton(player) },
     KinghtFallConfig: { KinghtFallEventName: { TimeUpdate: 'time', UpdateRedPoint: 'redpoint' }, KinghtFallUIID: { UIGoldReward: 'reward-popup' } },
     PlayerMgr: { PlayerMgr: singleton({ getTrackData: () => ({ youmengTrack: (...args) => state.tracks.push(args) }) }) },
@@ -169,6 +170,10 @@ test('bonus-only availability stays gray and still requires the rewarded ad', ()
   h.ui.onClaimAll();
   assert.equal(h.state.grants.length, 0);
   const bonus = h.row(1).getChildByName('ndRight');
+  assert.deepEqual(bonus.adOffer, {
+    key: 'ui.ad.reward.amount', quantity: config[0].Reward2[1], item: goods[config[0].Reward2[0]].name
+  });
+  assert.equal(h.state.ads.length, 0);
   bonus.click();
   assert.equal(h.state.ads.length, 1);
   assert.equal(h.state.grants.length, 0);

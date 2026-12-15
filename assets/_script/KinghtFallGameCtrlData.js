@@ -298,6 +298,7 @@ var def_KinghtFallGameCtrlData = function () {
     }
     var timeline = entries ? new plan.Timeline(entries) : null;
     this.authoredTimeline = timeline;
+    // The timed queue is a planning snapshot. Combat consumes the timeline.
     this.enemyQueue = timeline ? timeline.queue() : queue;
   };
   _ctor.prototype.setWaveTest = function (test) {
@@ -605,28 +606,30 @@ var def_KinghtFallGameCtrlData = function () {
     if (!current()) return;
     var advancedQueue = false;
     if (this.authoredTimeline) {
-      var self = this;
-      this.authoredTimeline.advance(t, function (unit, spawn, route) { if (current()) { advancedQueue = true; self.ctrPar.addEnemy(unit, spawn, route); } });
+      this.authoredTimeline.advance(t, function (unit, spawn, route) {
+        if (!current()) return;
+        advancedQueue = true;
+        owner.addEnemy(unit, spawn, route);
+      });
       if (!current()) return;
-      if (advancedQueue) this.enemyQueue = this.authoredTimeline.queue();
     } else {
-    this.time[i.MonsterGenerate] += t;
-    if (this.time[i.MonsterGenerate] > this.packInterval) {
-      this.time[i.MonsterGenerate] = 0;
-      for (var e in this.enemyQueue) {
-        if (Object.prototype.hasOwnProperty.call(this.enemyQueue, e)) {
-          var n = this.enemyQueue[e];
-          if (n && n.length > 0) {
-            var a = n[0];
-            advancedQueue = true;
-            this.ctrPar.addEnemy(a.id, parseInt(e));
-            if (!current()) return;
-            a.num--;
-            a.num <= 0 && n.shift();
+      this.time[i.MonsterGenerate] += t;
+      if (this.time[i.MonsterGenerate] > this.packInterval) {
+        this.time[i.MonsterGenerate] = 0;
+        for (var e in this.enemyQueue) {
+          if (Object.prototype.hasOwnProperty.call(this.enemyQueue, e)) {
+            var n = this.enemyQueue[e];
+            if (n && n.length > 0) {
+              var a = n[0];
+              advancedQueue = true;
+              this.ctrPar.addEnemy(a.id, parseInt(e));
+              if (!current()) return;
+              a.num--;
+              a.num <= 0 && n.shift();
+            }
           }
         }
       }
-    }
     }
     var roster = this.enemyList, o = 0;
     var combat = roster.length && require("RelicCombat");
@@ -722,12 +725,13 @@ var def_KinghtFallGameCtrlData = function () {
     }
     if (this.authoredTimeline && this.authoredTimeline.pending()) return;
     if(!current())return;
-    var t = 0;
-    for (var e in this.enemyQueue) {
-      !this.authoredTimeline && Object.prototype.hasOwnProperty.call(this.enemyQueue, e) && (t += this.enemyQueue[e].length);
+    if (!this.authoredTimeline) {
+      for (var lane in this.enemyQueue) {
+        if (Object.prototype.hasOwnProperty.call(this.enemyQueue, lane) && this.enemyQueue[lane].length) return;
+      }
     }
     var retryAdvisor = this._advisorFinalClaimPending;
-    if ((relicCommitReady || retryAdvisor || !this._roundCompleted) && this.enemyList.length <= 0 && t <= 0 && !(this.pendingEnemySpawns > 0)) {
+    if ((relicCommitReady || retryAdvisor || !this._roundCompleted) && this.enemyList.length <= 0 && !(this.pendingEnemySpawns > 0)) {
       this._roundCompleted = true;
       if (this.captureMillIncome) this.captureMillIncome();
       if(!current())return;

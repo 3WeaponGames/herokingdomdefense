@@ -16,6 +16,23 @@ test('legacy startup and restore retain exact last-lane, wait and credit semanti
  const wave={Wave:1,id:1,StartSliver:17,CommerceSliver:3,RefreshSoldierKind:['1#90001,9','1#-1,2;90002,1','2#90003,4']},before=JSON.stringify(wave),h=fixture(wave),expected={1:[{id:-1,num:2},{id:90002,num:1}],2:[{id:90003,num:4}]};h.d.loadMonster();assert.equal(h.d.coin,37);assert.equal(h.d.authoredTimeline,null);assert.deepEqual(plain(h.d.enemyQueue),expected);h.d.setRound();assert.equal(h.d.coin,321);assert.equal(h.d.authoredTimeline,null);assert.deepEqual(plain(h.d.enemyQueue),expected);assert.equal(h.missions.length,1);assert.equal(JSON.stringify(wave),before);
 });
 
+test('timed combat emits the authored order without rebuilding the planning queue', () => {
+  const wave = timed(), h = fixture(wave), emitted = [];
+  wave.SpawnTimeline.push({ spawnId: 2, unitId: 90002, count: 1, startSeconds: .5, intervalSeconds: 0 });
+  h.d.loadMonster();
+  const planned = h.d.enemyQueue, originalPlan = plain(planned);
+  h.g.gameStatus = h.e.stubs.KinghtFallModle.KinghtFallGameStage.Fight;
+  h.g.addEnemy = (...args) => emitted.push(args);
+  h.d.tryEndGame = () => {};
+  h.d.authoredTimeline.queue = () => assert.fail('The planning queue should be built only when the wave is selected');
+  h.d.onUpdata(.5);
+  h.d.onUpdata(.75);
+  assert.deepEqual(emitted, [[90001, 1, null], [90002, 2, null], [90001, 1, null]]);
+  assert.equal(h.d.authoredTimeline.pending(), false);
+  assert.equal(h.d.enemyQueue, planned);
+  assert.deepEqual(plain(planned), originalPlan);
+});
+
 function settings() {
   const exports = {};
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../assets/_script/WaveTestSettings.js'), 'utf8'),

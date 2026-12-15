@@ -11,14 +11,22 @@ function fixture(kind,options={}){
  const game={node:node(),gameData:data(),_combatEpoch:1,gameStatus:0,ctrPlay:{node:node(),ctrPlayAni:{setBus:n=>calls.cosmetics.push(n)}},vec2_1:{},saveGame(){calls.saves++;calls.savedSilverWave=this.gameData.businessAdd[K.SilverClaimedWave];},T:x=>x,camera:{getWorldToScreenPoint:p=>p}};
  const coin=node();coin.children=[node()];const ui={node:node(),_resourceGeneration:1,ctrGame:game,ndCoin:coin,ctrUI:{node:node()},initView(){},_pauseOwners:new Set(),onPauseGame(value,owner){assert(owner,'Every gameplay ad pause must have an owner');calls.pauses.push(value);if(value)this._pauseOwners.add(owner);else this._pauseOwners.delete(owner);this.isPauset=this._pauseOwners.size>0;if(options.onPause)options.onPause(value,{game,ui});}};
  const holder={default:{instance:ui}},cc={isValid:v=>!!v&&!v.destroyed,Sprite:function(){},v2:(x=0,y=0)=>({x,y}),v3:(x=0,y=0,z=0)=>({x,y,z}),Vec2:{random(){}},instantiate:()=>node(),tween(){const x={set:()=>x,by:()=>x,to:()=>x,call:()=>x,start:()=>x};return x;}};
- const manager={openUI(){if(options.onTips)options.onTips({game,ui});},closeUI(){calls.closed++;},openUIWithOwner(id,from,callbacks,type,callback,placement){const dialog={cancelled:false,cancel(){if(this.cancelled)return;this.cancelled=true;callbacks.onCancel();}};dialogs.push({dialog,callbacks,type,callback,placement});return dialog;}};
+ const manager={openUI(){if(options.onTips)options.onTips({game,ui});},closeUI(){calls.closed++;},openUIWithOwner(id,from,callbacks,type,callback,placement,details){const dialog={cancelled:false,cancel(){if(this.cancelled)return;this.cancelled=true;callbacks.onCancel();}};dialogs.push({dialog,callbacks,type,callback,placement,details});return dialog;}};
  const noop=()=>{},mods={cc,t:{prototype:{onDestroy(){},reset(){}}},BattleSounds:{},GameToolsOverrides:{clear(){}},r:{Reborn:'Reborn',RebornMax:'RebornMax'},$z1KinghtFallGameCtrlData:{KinghtFallCommerceKeyType:K},$z1KinghtFallModle:{KinghtFallGameStage:{Prepare:0},KinghtFallSwitch:{isMapShopOpen:()=>!!options.confirm,isMapShopSecondOpen:()=>true}},$z1KinghtFallUIGame:holder,$z1KinghtFallConfig:{KinghtFallEventName:{GamePause:'pause'},KinghtFallUIID:{UIVideoTips:1}},$z1KinghtFallTextConfig:{KinghtFallTextConfig:{}},$z1PlayerMgr:{PlayerMgr:{getInstance:()=>({getTrackData:()=>({youmengTrack(){calls.tracks++;if(options.onTrack)options.onTrack({game,ui});}})})}},$z1GameTrackDataEvent:{TrackId:{}},$z1KinghtFallPlayerMgr:{KinghtFallPlayerMgr:{getInstance:()=>({getUserData:()=>({getMaxStage:()=>1})})}},$z1UIMgr:{UIMgr:{getInstance:()=>manager}},$z1Config:{UIID:{}},$z1Utils:{Utils:{StringFormat:noop}},$z1SdkMgr:{AdType:{AdFreeTime:0},SdkMgr:{getInstance:()=>({playVideo(type,success,failure){pending.push({success,failure});if(options.synchronous)success();}})}},TestMode:{getInstance:()=>({shouldBypassAdLimits:()=>false})}};
  mods.require=name=>name==='AudioMgr'?{AudioMgr:{getInstance:()=>({stopOwnedEffects(){}})}}:name==='GameplayAdOwner'?helper.exports:{};
  const helper={exports:{}};vm.runInNewContext(fs.readFileSync(path.join(sourceDir,'GameplayAdOwner.js'),'utf8'),{cc,module:helper,exports:helper.exports,require:name=>({KinghtFallUIGame:holder,UIMgr:mods.$z1UIMgr})[name]});mods.GameplayAdOwner=helper.exports;
- mods.AdMob={usesLiveAdUnit:()=>!!options.live};
  const owner=game,run=vm.runInNewContext('('+method('KinghtFallGameCtrl','onCommerce')+')',mods);
  owner.offerMapReward=vm.runInNewContext('('+method('KinghtFallGameCtrl','offerMapReward')+')',mods);
- return {game,ui,owner,calls,pending,dialogs,holder,data,helper:helper.exports,run:()=>run.call(owner,.016),node,invoke:(file,name,args=[])=>vm.runInNewContext('('+method(file,name)+')',mods).apply(owner,args)};
+ function runOffer(){
+  const before=dialogs.length;
+  run.call(owner,.016);
+  if(options.confirm||dialogs.length===before)return;
+  // Ownership cases simulate a player accepting from the dialog before an ad result.
+  const dialog=dialogs.at(-1), result={success:()=>dialog.callback(true),failure:()=>dialog.callback(false)};
+  pending.push(result);
+  if(options.synchronous)result.success();
+ }
+ return {game,ui,owner,calls,pending,dialogs,holder,data,helper:helper.exports,run:runOffer,node,invoke:(file,name,args=[])=>vm.runInNewContext('('+method(file,name)+')',mods).apply(owner,args)};
 }
 const kinds=['silver','weapon1','weapon2','horse1','horse2'];
 function unchanged(f){assert.equal(f.game.gameData.coin,10);assert.equal(f.calls.saves,0);assert.deepEqual(f.calls.cosmetics,[]);}
@@ -68,20 +76,21 @@ test('pending and opened confirmation UI belong to the captured offer',()=>{
 test('confirmation cancellation releases its token and a valid confirmed reward still grants once',()=>{
  for(const kind of kinds){const f=fixture(kind,{confirm:true});f.run();f.dialogs[0].dialog.cancel();f.dialogs[0].callback(true);unchanged(f);assert.equal(f.ui._pauseOwners.size,0);const g=fixture(kind,{confirm:true});g.run();g.dialogs[0].callback(true);assert.equal(g.calls.tracks,2);assert.equal(g.ui._pauseOwners.size,0);}
 });
-test('live map offers ask for confirmation with their original placement IDs', () => {
+test('map offers require confirmation and describe the exact silver payout', () => {
  for (const kind of kinds) {
-  const f=fixture(kind,{live:true});
+  const f=fixture(kind,{confirm:true});
   f.run();
   assert.equal(f.pending.length,0);
   assert.equal(f.dialogs.length,1);
   assert.equal(f.dialogs[0].placement,'battle.map.'+kind);
+  if (kind === 'silver') assert.equal(f.dialogs[0].details.amount, 30);
   assert.equal(f.calls.exitRequired,1);
   f.dialogs[0].callback(false);
   unchanged(f);
   assert.equal(f.ui._pauseOwners.size,0);
  }
 });
-test('a map offer waits for the hero to step out after opening a live confirmation', () => {
+test('a map offer waits for the hero to step out after opening a confirmation', () => {
  const offer={node:{active:true,x:0,y:0,width:20,height:20,anchorX:.5,anchorY:.5},standTimeMax:1.5,keepTime:0,sprPro:{}};
  const inside={x:0,y:0},outside={x:20,y:20};
  const enter=vm.runInNewContext('('+method('KinghtFallCommerce','getInClick')+')').bind(offer);

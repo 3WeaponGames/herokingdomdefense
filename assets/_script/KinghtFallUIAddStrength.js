@@ -52,7 +52,12 @@ var def_KinghtFallUIAddStrength = function (t) {
       if (player.purchase([{ id: $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Diamond, num: a }], function () { player.getUserData().addPowerNum(t.goldNum[0]); })) t.onBtnBuy(0);
     }, this);
     i.getChildByName("Layout").getChildByName("LabNum").getComponent(cc.Label).string = $z1KinghtFallModle.default.getInstance().numberFomat(a);
-    this.ndRight.getChildByName("LabNum").getComponent(cc.Label).string = $z1KinghtFallModle.default.getInstance().numberFomat(this.goldNum[1]);
+    var reward = this.ndRight.getChildByName("LabNum").getComponent(cc.Label);
+    reward._manualLocalizedLayout = true;
+    reward.overflow = cc.Label.Overflow.SHRINK;
+    reward.enableWrapText = false;
+    reward.node.width = 320;
+    require("LanguageMgr").LanguageMgr.getInstance().bindLabel(reward, "ui.ad.reward.amount", [this.goldNum[1], e.name]);
     (i = this.ndRight.getChildByName("ndBtn")).on(cc.Node.EventType.TOUCH_END, function () {
       if (t.isclose) return;
       var pending = EarnedAds.get(t, "_energyAdReward");

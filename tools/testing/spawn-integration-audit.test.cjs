@@ -12,6 +12,24 @@ test('point-spawn enemies use the spawn marker world position across transformed
 test('a missing spawn marker recycles its borrowed node and releases pending ownership',()=>{
  const h=fixture();h.spawn.setParent(null);h.g.addEnemy(90001,1);h.pending[0](prefab(()=>{throw Error('Missing spawn must not initialize an actor');}));assert.equal(h.recycled.length,1);assert.equal(h.d.pendingEnemySpawns,0);assert.equal(h.d.enemyList.length,0);
 });
+test('a rejected final asynchronous spawn lets the fight advance once after the backlog drains', () => {
+  const h = fixture();
+  h.g.gameStatus = h.e.stubs.KinghtFallModle.KinghtFallGameStage.Fight;
+  h.d.packInterval = .5;
+  h.d.enemyQueue = { 1: [{ id: 90001, num: 1 }], 2: [{ id: 90001, num: 1 }] };
+  h.spawn.setParent(null);
+  h.d.onUpdata(.6);
+  assert.equal(h.d.pendingEnemySpawns, 2);
+  const rejected = prefab(() => assert.fail('Missing markers must never initialize an enemy'));
+  h.pending[1](rejected);
+  assert.equal(h.d.pendingEnemySpawns, 1);
+  assert.deepEqual(h.events, []);
+  h.pending[0](rejected);
+  assert.equal(h.d.pendingEnemySpawns, 0);
+  assert.deepEqual(h.events, [['RoundEnd']]);
+  h.d.onUpdata(.6);
+  assert.deepEqual(h.events, [['RoundEnd']]);
+});
 test('legacy route lookup with no eligible path returns an empty route instead of crashing a wave',()=>{
  const h=fixture();h.g.ndPath.getComponentsInChildren=()=>[];const route=h.g.setPath(1);assert.equal(route.pathList.length,0);assert.equal(route.nodeIndex,0);
 });

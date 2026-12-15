@@ -81,20 +81,25 @@ var exp_KinghtFallPlayerMgr = function () {
     } catch (error) { this.rewardSaveFailure(); return false; }
     this.rewardStorageCheckPending = false;
     $z1EventMgr.EventMgr.getInstance().emit("SaveRecovered", { key: key });
-    return true;
+    return !this.pendingRewardJournal && !this.rewardStorageCheckPending;
   };
   _ctor.prototype.restorePendingRewards = function () {
     if (this.claimingRewardTransaction) return false;
-    var key = this.rewardJournalKey();
+    var key = this.rewardJournalKey(), targets;
+    function byKey(records) {
+      return new Map(records.map(function (record) { return [record.gameKey, record]; }));
+    }
     if (!this.pendingRewardJournal) {
       try {
         var raw = $z1CacheUtils.CacheUtils.getData(key);
         if (!raw) return true;
         var journal = JSON.parse(raw);
-        var records = this.rewardRecords();
+        var seen = new Set();
+        targets = byKey(this.rewardRecords());
         if (journal.version !== 1 || typeof journal.id !== "string" || !Array.isArray(journal.records) || !journal.records.length || !journal.records.every(function (entry) {
-          var record = records.filter(function (record) { return record.gameKey === entry.key; })[0];
-          if (!record || !entry.data || Array.isArray(entry.data) || entry.data.rewardTransaction !== journal.id) return false;
+          var record = entry && targets.get(entry.key);
+          if (!record || seen.has(entry.key) || !entry.data || Array.isArray(entry.data) || entry.data.rewardTransaction !== journal.id) return false;
+          seen.add(entry.key);
           var checked = record.validateSaveRecord(JSON.parse(JSON.stringify(entry.data)));
           return JSON.stringify(checked) === JSON.stringify(entry.data);
         })) throw new Error("Invalid reward recovery journal");
@@ -110,13 +115,16 @@ var exp_KinghtFallPlayerMgr = function () {
       }
     }
     var pending = this.pendingRewardJournal;
-    var targets = this.rewardRecords();
-    // Install all journal receipts together in memory before any write. Ordinary
-    // gameplay saves during a disk failure then retain the receipt and new state.
+    targets = targets || byKey(this.rewardRecords());
+    var records = pending.records.map(function (entry) { return targets.get(entry.key); });
+    if (records.some(function (record) { return !record || record.pause || record.clearPending || record.saveBlockedByRecovery; })) {
+      this.rewardSaveFailure();
+      return false;
+    }
+    // Every target is available before we install the complete transaction in memory.
     for (var i = 0; i < pending.records.length; i++) {
       var entry = pending.records[i];
-      var record = targets.filter(function (target) { return target.gameKey === entry.key; })[0];
-      if (record.saveBlockedByRecovery) { this.rewardSaveFailure(); return false; }
+      var record = records[i];
       if (record.data.rewardTransaction !== pending.id) record.data = JSON.parse(JSON.stringify(entry.data));
     }
     if (this.dailyData) this.dailyData.ensureCurrentDay();
@@ -124,8 +132,7 @@ var exp_KinghtFallPlayerMgr = function () {
     if (this.missionData) this.missionData.initData();
     if (this.pendingRewardJournal !== pending) return !this.pendingRewardJournal;
     for (var j = 0; j < pending.records.length; j++) {
-      var targetKey = pending.records[j].key;
-      record = targets.filter(function (target) { return target.gameKey === targetKey; })[0];
+      record = records[j];
       // A matching in-memory receipt can still have a failed write pending.
       var saved = record.saveData();
       // SaveRecovered listeners may finish this journal and begin another one.
@@ -141,16 +148,18 @@ var exp_KinghtFallPlayerMgr = function () {
     $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.RefreshGold);
     $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.RefreshDiamond);
     $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.RefreshPower);
-    return true;
+    // The notifications can synchronously start a new transaction.
+    return !this.pendingRewardJournal;
   };
   // Reward balances, achievement counters, and their one-time claim flags are
   // staged together. No target save runs until the complete journal is durable.
-  _ctor.prototype.claimRewards = function (rewards, multiplier, position, markClaim, eligible) {
+  _ctor.prototype.claimRewards = function (rewards, multiplier, position, markClaim, eligible, acceptJournaled) {
     if (this.claimingRewardTransaction || !this.restorePendingRewards()) return null;
     if (this.dailyData) this.dailyData.ensureCurrentDay();
-    if (!eligible()) return null;
+    if (this.pendingRewardJournal) return null;
+    if (!eligible() || this.pendingRewardJournal) return null;
     var records = this.rewardRecords();
-    if (records.some(function (record) { return record.pause || record.saveBlockedByRecovery; })) { this.rewardSaveFailure(); return null; }
+    if (records.some(function (record) { return record.pause || record.clearPending || record.saveBlockedByRecovery; })) { this.rewardSaveFailure(); return null; }
     var originals = records.map(function (record) { return record.data; });
     var id = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
     var journal = { version: 1, id: id, records: [] };
@@ -176,7 +185,7 @@ var exp_KinghtFallPlayerMgr = function () {
     if (!journal.records.length) return null;
     if ($z1CacheUtils.CacheUtils.saveData(this.rewardJournalKey(), JSON.stringify(journal)) === false) { this.rewardSaveFailure(); return null; }
     this.pendingRewardJournal = journal;
-    if (!this.restorePendingRewards()) return null;
+    if (!this.restorePendingRewards()) return acceptJournaled ? result : null;
     if (position) rewards.forEach(function (reward) {
       if (reward.id === $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Coin) $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.AniGold, position);
       if (reward.id === $z1KinghtFallEnum.KinghtFallEnumGoodsCfg.Diamond) $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.AniDiamond, position);
@@ -254,12 +263,9 @@ var exp_KinghtFallPlayerMgr = function () {
     return settled;
   };
   _ctor.prototype.grantAdRewards = function (rewards, position, markClaim) {
-    if (!this.restorePendingRewards()) return false;
-    var previous = this.pendingRewardJournal;
-    var granted = this.claimRewards(rewards, 1, position, markClaim || function () {}, function () { return true; });
     // A failed target write still owns a durable award. A failed journal write
     // leaves the earned reward on its panel so Retry never requires another ad.
-    return !!granted || !!this.pendingRewardJournal && this.pendingRewardJournal !== previous;
+    return !!this.claimRewards(rewards, 1, position, markClaim || function () {}, function () { return true; }, true);
   };
   _ctor.prototype.grantDailyAdRewards = function (placement, rewards, position) {
     var daily = this.getDailyData();

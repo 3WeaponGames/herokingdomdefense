@@ -55,16 +55,27 @@ var exp_NetNode = function () {
   _ctor.prototype.setOnServerStatus = function (t) {
     this.onServerStatus = t;
   };
-  _ctor.prototype.connect = function (t) {
+  function cancelReconnectTimer(node) {
+    if (node._reconnectTimer === null) return false;
+    clearTimeout(node._reconnectTimer);
+    node._reconnectTimer = null;
+    return true;
+  }
+  _ctor.prototype.connect = function (t, automaticRetry) {
     if (!this._socket || this._state !== a.Closed) return false;
-    if (this._reconnectTimer !== null) { clearTimeout(this._reconnectTimer); this._reconnectTimer = null; }
+    var replacedRetry = cancelReconnectTimer(this);
     if (!this._isSocketInit) this.initSocket();
     this._state = a.Connecting; this._intentionalClose = false;
-    this._connectionGeneration = (this._connectionGeneration || 0) + 1;
+    var generation = this._connectionGeneration = (this._connectionGeneration || 0) + 1;
+    if (replacedRetry) {
+      this.updateNetTips(i.ReConnecting, false);
+      if (generation !== this._connectionGeneration) return false;
+    }
     var accepted;
     try { accepted = this._socket.connect(t); } catch (error) { this.onError(error); }
+    if (generation !== this._connectionGeneration) return false;
     if (!accepted) { this._state = a.Closed; this._isSocketOpen = false; this.updateNetTips(i.Connecting, false); return false; }
-    if (this._connectOptions === null) this._autoReconnect = t.autoReconnect || 0;
+    if (!automaticRetry) this._autoReconnect = t.autoReconnect || 0;
     this._connectOptions = t; this.updateNetTips(i.Connecting, true); return true;
   };
   _ctor.prototype.initSocket = function () {
@@ -189,23 +200,26 @@ var exp_NetNode = function () {
     console.log("socket closed......");
     var reconnect = !this._disconnectCallback || this._disconnectCallback();
     if (generation !== this._connectionGeneration || this._intentionalClose) return;
-    if (reconnect) {
-      if (this.isAutoReconnect()) {
-        this.updateNetTips(i.ReConnecting, true);
-        if (generation !== this._connectionGeneration || this._intentionalClose || !this.isAutoReconnect()) return;
-        this._reconnectTimer = setTimeout(function () {
-          if (generation !== t._connectionGeneration || t._intentionalClose || !t.isAutoReconnect()) return;
-          t._reconnectTimer = null;
-          // onClosed already owns the closed socket; closing it again can invoke
-          // another status callback and replace this connection mid-retry.
-          t._autoReconnect > 0 && (t._autoReconnect -= 1);
-          t.connect(t._connectOptions);
-        }, this._reconnetTimeOut);
-      } else {
-        this._state = a.Closed;
+    if (!reconnect || !this.isAutoReconnect()) {
+      this.updateNetTips(i.ReConnecting, false);
+      return;
+    }
+    this.updateNetTips(i.ReConnecting, true);
+    scheduleReconnect(generation);
+
+    function scheduleReconnect(expectedGeneration) {
+      if (expectedGeneration !== t._connectionGeneration || t._intentionalClose) return;
+      if (!t.isAutoReconnect()) {
+        t.updateNetTips(i.ReConnecting, false);
+        return;
       }
-    } else {
-      console.log("disconnect return!");
+      t._reconnectTimer = setTimeout(function () {
+        if (expectedGeneration !== t._connectionGeneration || t._intentionalClose || !t.isAutoReconnect()) return;
+        t._reconnectTimer = null;
+        if (t._autoReconnect > 0) t._autoReconnect--;
+        // A failed transport start has no close event to schedule its next attempt.
+        if (!t.connect(t._connectOptions, true)) scheduleReconnect(expectedGeneration + 1);
+      }, t._reconnetTimeOut);
     }
   };
   _ctor.prototype.close = function (t, e) {
@@ -355,8 +369,8 @@ var exp_NetNode = function () {
     null !== this._fixSeedTimer && clearTimeout(this._fixSeedTimer);
     null !== this._receiveMsgTimer && clearTimeout(this._receiveMsgTimer);
     null !== this._keepAliveTimer && clearTimeout(this._keepAliveTimer);
-    null !== this._reconnectTimer && clearTimeout(this._reconnectTimer);
-    this._SeedTimer = this._fixSeedTimer = this._receiveMsgTimer = this._keepAliveTimer = this._reconnectTimer = null;
+    cancelReconnectTimer(this);
+    this._SeedTimer = this._fixSeedTimer = this._receiveMsgTimer = this._keepAliveTimer = null;
     this._needFixSeedHeard = true;
   };
   _ctor.prototype.isAutoReconnect = function () {
@@ -364,7 +378,8 @@ var exp_NetNode = function () {
   };
   _ctor.prototype.rejectReconnect = function () {
     this._autoReconnect = 0;
-    this.clearTimer();
+    cancelReconnectTimer(this);
+    this.updateNetTips(i.ReConnecting, false);
   };
   return _ctor;
 }();

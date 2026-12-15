@@ -187,6 +187,41 @@ test('temporary and permanent acquisitions share the asset and release each perm
   h.cache.releaseAssetsFromMap('scene-b'); assert.equal(asset.refCount, 0);
 });
 
+test('expired temporary assets retire their unused permanent cache entries', () => {
+  const h = harness();
+  for (let index = 0; index < 12; index++) {
+    const asset = h.asset(), path = 'stage-' + index;
+    h.resources.loadRes('battle', path, h.cc.Prefab, () => {}, false, 10, 'scene');
+    h.requests.shift().done(null, asset);
+    h.resources.loadRes('battle', path, h.cc.Prefab, () => {}, true, 10);
+    h.cache.releaseAssetsFromMap('scene');
+    assert.equal(asset.refCount, 1, 'The temporary owner still holds the asset');
+    h.cache.refreshTime([h.key('battle', path, h.cc.Prefab, asset)]);
+    h.expire();
+    assert.equal(asset.releases, 2);
+    assert.equal(h.cache.permanentCache.length, 0);
+    assert.equal(h.cache.temporaryCache.length, 0);
+  }
+});
+
+test('a temporary release exception does not strand other credits or assets', () => {
+  const h = harness(), bad = h.asset(), healthy = h.asset();
+  for (const [key, asset] of [['healthy', healthy], ['bad', bad]]) {
+    h.resources.loadRes('battle', key, h.cc.Prefab, () => {}, true);
+    h.requests.shift().done(null, asset);
+  }
+  h.resources.loadRes('battle', 'bad', h.cc.Prefab, () => {}, true);
+  h.cache.refreshTime([h.key('battle', 'healthy', h.cc.Prefab, healthy), h.key('battle', 'bad', h.cc.Prefab, bad), h.key('battle', 'bad', h.cc.Prefab, bad)]);
+  const release = bad.decRef;
+  bad.decRef = function () { release.call(this); throw Error('native release failed after decrement'); };
+  h.expire();
+  assert.equal(bad.refCount, 0);
+  assert.equal(healthy.refCount, 0);
+  assert.equal(h.cache.temporaryCache.length, 0);
+  h.expire();
+  assert.deepEqual([bad.releases, healthy.releases], [2, 1]);
+});
+
 test('a resource release error cannot strand another asset or repeat an owner credit', () => {
   const h = harness(), bad = h.asset(), healthy = h.asset(), issue = Error('native asset released');
   h.resources.loadRes('battle', 'bad', h.cc.Prefab, () => {}, false, 10, 'stage');

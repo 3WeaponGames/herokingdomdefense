@@ -26,7 +26,7 @@ exports.use = function (uses, placement, battle) {
   return true;
 };
 
-function showCounter(button, text, enabled, daily, wide) {
+function showCounter(button, text, enabled, daily) {
   var node = button.getChildByName("AdUsesRemaining");
   if (!node) {
     node = new cc.Node("AdUsesRemaining");
@@ -44,7 +44,6 @@ function showCounter(button, text, enabled, daily, wide) {
     outline.color = cc.Color.BLACK;
   }
   node.setPosition(button.width * (.5 - button.anchorX), -button.height * button.anchorY - 16);
-  node.width = wide ? button.width : 104;
   var count = node.getComponent(cc.Label);
   if (count.string !== text) count.string = text;
   var control = button.getComponent(cc.Button);
@@ -59,10 +58,7 @@ function showCounter(button, text, enabled, daily, wide) {
 }
 
 exports.show = function (button, placement, left, daily, battle) {
-  showCounter(button, left + "/" + limit(placement, battle), left > 0, daily, false);
-};
-exports.showPrice = function (button, text, enabled) {
-  showCounter(button, text, enabled, false, true);
+  showCounter(button, left + "/" + limit(placement, battle), left > 0, daily);
 };
 
 exports.explainDailyLimit = function (owner) {

@@ -102,12 +102,9 @@ var def_KinghtFallUITalentInfo = function (t) {
   };
   _ctor.prototype.refreshVideoCount = function () {
     var progress = $z1KinghtFallPlayerMgr.KinghtFallPlayerMgr.getInstance().getUserData().getTalentLevel(this.cfg.ID);
-    var label = this.btnVideo.getChildByName("Layout").getChildByName("labNum").getComponent(cc.Label);
-    if (this.cfg.vedioCount > 1 && !TestMode.getInstance().shouldBypassAdLimits()) {
-      label.string = (progress ? progress.video : 0) + "/" + this.cfg.vedioCount;
-    } else {
-      label.string = this.T($z1KinghtFallTextConfig.KinghtFallTextConfig.HomeTalent01);
-    }
+    var remaining = TestMode.getInstance().shouldBypassAdLimits() ? 1 : this.cfg.vedioCount - (progress && progress.video || 0);
+    require("RewardedAdCaption").show(this.btnVideo, remaining > 1 ? "ui.ad.reward.talentProgress" : "ui.ad.reward.talentUnlock",
+      [remaining], { hide: ["Layout"] });
   };
   _ctor.prototype.initView = function () {
     this.labName.string = this.T(this.cfgInfo.Name);
@@ -150,13 +147,13 @@ var def_KinghtFallUITalentInfo = function (t) {
       $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.talent);
       $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.pay_talent_Y, stage);
       if (unlocked) $z1PlayerMgr.PlayerMgr.getInstance().getTrackData().youmengTrack($z1GameTrackDataEvent.TrackId.talent_unlock_X, cfg.ID); }
-      return { done: true, value: { unlocked: unlocked, video: progress.video } };
-    }, function (result, current) {
-      if (result.unlocked) {
+      return { done: true, value: unlocked };
+    }, function (unlocked, current) {
+      if (unlocked) {
         $z1AudioMgr.AudioMgr.getInstance().playEffect($z1KinghtFallConfig.KinghtFallAudioId.unlock);
         if (current()) t.closeUI();
       } else {
-        t.btnVideo.getChildByName("Layout").getChildByName("labNum").getComponent(cc.Label).string = result.video + "/" + cfg.vedioCount;
+        t.refreshVideoCount();
       }
     }, function () { $z1EventMgr.EventMgr.getInstance().emit($z1KinghtFallConfig.KinghtFallEventName.TalentUpdate); });
     if (request) $z1SdkMgr.SdkMgr.getInstance().playVideo($z1SdkMgr.AdType.AdFreeTime, request.earn, request.cancel, "home.talent.unlock");

@@ -123,3 +123,20 @@ test('teardown and a new wave cannot inherit an old completion or accept an obso
   assert.equal(observer.report().waveFinished, true); assert.equal(observer.report().generation, generation);
   observer.cancel(); h.d.tryEndGame(); assert.equal(observer.report().waveFinished, false);
 });
+
+test('the diagnostic tracks the timed spawn backlog independently of the planning snapshot', () => {
+  const h = setup({ AuthoredSpawnPlan: require('../../assets/_script/AuthoredSpawnPlan') });
+  h.d.resetEnemyWave({ SpawnTimeline: [{ spawnId: 1, unitId: -1, count: 2, startSeconds: .5, intervalSeconds: .5 }] });
+  const observer = attach(h);
+  const originalQueue = h.d.enemyQueue;
+  h.d.onUpdata(.5);
+  assert.equal(h.d.enemyQueue, originalQueue);
+  assert.equal(observer.report().sameWave, true);
+  assert.equal(observer.report().queuedGroups, 1);
+  assert.equal(observer.report().waveFinished, false);
+  h.d.onUpdata(.5);
+  assert.equal(observer.report().queuedGroups, 0);
+  assert.equal(observer.report().waveFinished, true);
+  h.d.resetEnemyWave({ SpawnTimeline: [] });
+  assert.equal(observer.report().sameWave, false);
+});

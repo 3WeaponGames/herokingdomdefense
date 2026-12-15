@@ -174,10 +174,16 @@ exports.create = function (player, dataMgr, options) {
     return true;
   }
 
-  function readyState() {
+  function readyCommerce() {
     if (!catalog || catalogError) return failure("unavailable", "The shop is unavailable. Please reopen it after the game finishes loading.");
     if (!recover()) return failure("save", "Your previous change is still saving. Please try again.");
-    try { commerce(); } catch (error) { return failure("unavailable", "Shop purchase history could not be read safely. Your saved progress has been kept."); }
+    try { return { ok: true, commerce: commerce() }; }
+    catch (error) { return failure("unavailable", "Shop purchase history could not be read safely. Your saved progress has been kept."); }
+  }
+
+  function readyState() {
+    var ready = readyCommerce();
+    if (!ready.ok) return ready;
     var timestamp = Number(now()), today;
     try { today = Core.localDay(timestamp); } catch (error) { return failure("unavailable", "The device date is unavailable."); }
     var hasState = Object.prototype.hasOwnProperty.call(player.udata.data, "shopState");
@@ -255,7 +261,8 @@ exports.create = function (player, dataMgr, options) {
     if (busy) return failure("save", "The shop is updating. Your paid purchase can be restored shortly.");
     busy = true;
     try {
-      var ready = readyState();
+      // Paid entitlements use the lifetime ledger and can be restored before daily stock is ready.
+      var ready = readyCommerce();
       if (!ready.ok) return ready;
       var kind, offer;
       ["bundles", "resources"].some(function (group) {
@@ -263,7 +270,7 @@ exports.create = function (player, dataMgr, options) {
         if (offer) { kind = group; return true; } return false;
       });
       if (!offer) return failure("unavailable", "This verified product is unavailable. Your purchase has been kept for restoration.");
-      var previous = commerce(), next;
+      var previous = ready.commerce, next;
       if (previous.accountId && previous.accountId !== proof.accountId) return failure("accountMismatch", "Load the game profile belonging to this store account before restoring this purchase.");
       try { next = Commerce.recordPurchase(previous, proof, kind, offer); }
       catch (error) { return failure(offer.purchaseLimit && proof.purchaseNumber > offer.purchaseLimit ? "purchaseLimit" : "verification", error.message); }
@@ -275,9 +282,7 @@ exports.create = function (player, dataMgr, options) {
         // The verified lifetime ordinal remains authoritative after restore and
         // when multiple devices deliver their first transactions out of order.
         if (offer.firstPurchaseDouble && proof.firstPurchase) rewards.forEach(function (row) { row.num *= 2; });
-        var actual = grantMixed(rewards);
-        bumpStock();
-        return { rewards: actual };
+        return { rewards: grantMixed(rewards) };
       }, function () { return commerce().revision === revision && !Commerce.purchaseReceipt(commerce(), proof); }));
     } finally { busy = false; }
   }

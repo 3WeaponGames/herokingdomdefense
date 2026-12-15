@@ -62,6 +62,16 @@ TestMode.prototype.showLobbyRewardTesting = function () {
   return !this._startupActive && this.isEnabled() && !this._hasGameplayTarget();
 };
 
+TestMode.prototype.createLobbyRewardTestingButton = function (parent, width, height) {
+  var mode = this;
+  var button = require("UnitTestPanel").controls.button(parent, "RewardTestingButton", "", 0, 0,
+    width, height, function () {
+      if (parent.activeInHierarchy && mode.showLobbyRewardTesting()) mode.toggleRewardTesting();
+    }, true);
+  LanguageMgr.getInstance().bindLabel(button.caption, "lobby.rewardTesting");
+  return button.caption.node.parent;
+};
+
 TestMode.prototype.toggleRewardTesting = function (startScreen, pause) {
   if (!this.isAvailable() || this._startupActive && !startScreen) return false;
   if (!require("RewardTestPanel").toggle(this, startScreen, this.ownsBattlePause(pause))) return false;

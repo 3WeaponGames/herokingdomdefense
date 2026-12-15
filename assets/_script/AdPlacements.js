@@ -13,8 +13,6 @@ var placements = {
   "home.signIn.extra": { adUnitId: "", description: "Extra daily sign-in reward" },
   "home.signIn.double": { adUnitId: "", description: "Double daily sign-in reward" },
   "home.pass.premium": { adUnitId: "", description: "Unlocked pass rank premium reward" },
-  "battle.buff.refresh": { adUnitId: "", description: "Refresh offered battle buffs", limit: 2, perWave: true, silverCost: 10 },
-  "battle.buff.takeAll": { adUnitId: "", description: "Take all offered battle buffs", limit: 5, silverCost: 30 },
   "battle.silver.supply": { adUnitId: "", description: "Battle silver supply", limit: 2, endlessLimit: 5, rewardAmount: 4 },
   "battle.hero.revive": { adUnitId: "", description: "Instant hero revival" },
   "battle.retry": { adUnitId: "", description: "Retry defeat with bonus silver", limit: 3, rewardAmount: 4 },
